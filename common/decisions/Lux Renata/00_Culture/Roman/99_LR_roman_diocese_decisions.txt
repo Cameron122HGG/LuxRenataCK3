@@ -14,7 +14,7 @@
 	is_shown = {
 		is_ruler = yes
 		is_playable_character = yes
-		has_title = title:e_spqr
+		has_title = title:e_western_roman_empire
 		is_target_in_global_variable_list = {
 				name = unavailable_unique_decisions
 				target = flag:western_roman_diocese_restored
@@ -29,7 +29,8 @@
 	}
 
 	is_valid = {
-		completely_controls_region = custom_theodosian_wre
+		# LR: only the Italian core, not the whole Theodosian West; the dioceses below must still be yours
+		completely_controls_region = custom_western_roman_imperial_core
 		
 		##Checking if Restoring Provinces has started and then how many
 		custom_tooltip = {
@@ -44,14 +45,14 @@
 		custom_tooltip = {
 			text = LR_western_kingdoms_held_or_vassals_tt
 			
-			title:k_diocese_italia_annonaria.holder = { liege = root }
-			title:k_diocese_italia_suburbicaria.holder = { liege = root }
-			title:k_diocese_illyricum.holder = { liege = root }
-			title:k_diocese_lugdunensis.holder = { liege = root }
-			title:k_diocese_viennensis.holder = { liege = root }
-			title:k_diocese_africa.holder = { liege = root }
-			title:k_diocese_mauretania.holder = { liege = root }
-			title:k_diocese_hispania.holder = { liege = root }
+			title:k_diocese_italia_annonaria.holder = { OR = { this = root liege = root } }
+			title:k_diocese_italia_suburbicaria.holder = { OR = { this = root liege = root } }
+			title:k_diocese_illyricum.holder = { OR = { this = root liege = root } }
+			title:k_diocese_lugdunensis.holder = { OR = { this = root liege = root } }
+			title:k_diocese_viennensis.holder = { OR = { this = root liege = root } }
+			title:k_diocese_africa.holder = { OR = { this = root liege = root } }
+			title:k_diocese_mauretania.holder = { OR = { this = root liege = root } }
+			title:k_diocese_hispania.holder = { OR = { this = root liege = root } }
 		}
 	}
 
@@ -111,8 +112,10 @@ restore_western_roman_administration_decision = {
         has_ep3_dlc_trigger = yes
         is_ruler = yes
         is_playable_character = yes
-        is_decayed_roman_emperor_excluding_byzantium_trigger = yes
-		has_title = title:e_spqr
+		OR = {
+			has_title = title:e_spqr
+			has_title = title:e_western_roman_empire # Already restored: just set up the dioceses
+		}
         NOT = { #Can only do it once.
             is_target_in_global_variable_list = {
                 name = unavailable_unique_decisions
@@ -130,7 +133,7 @@ restore_western_roman_administration_decision = {
 			limit = {
 			has_dlc_feature = all_under_heaven
 			}
-			change_government = roman_autocratic_government
+			change_government = roman_dominate_government
 			save_scope_as = actor
 		}
 		create_title_and_vassal_change = {
@@ -150,7 +153,7 @@ restore_western_roman_administration_decision = {
 						}
 					}
 				}
-				change_government = roman_autocratic_government
+				change_government = roman_dominate_government
 			}
 			else_if = {
 				limit = {
@@ -166,6 +169,11 @@ restore_western_roman_administration_decision = {
 				change_government = roman_administrative_government
 			}
 		}
+		if = {
+			limit = { has_title = title:e_spqr }
+			LR_transfer_empire_title_effect = { OLD = e_spqr NEW = e_western_roman_empire }
+		}
+
         custom_tooltip = restore_western_diocese_system_effect_tooltip
         custom_tooltip = restore_western_diocese_system_unlock_tooltip
 		
@@ -173,6 +181,21 @@ restore_western_roman_administration_decision = {
 		set_global_variable = {
 			name = num_of_provinces_restored_wre
 			value = 0
+		}
+		# Dioceses that already exist count toward Restore the Hegemony of the Romans of the West
+		# (Africa and Mauretania are restored together, so they count once, as in the decision)
+		hidden_effect = {
+			if = { limit = { exists = title:k_diocese_italia_annonaria.holder } change_global_variable = { name = num_of_provinces_restored_wre add = 1 } }
+			if = { limit = { exists = title:k_diocese_italia_suburbicaria.holder } change_global_variable = { name = num_of_provinces_restored_wre add = 1 } }
+			if = { limit = { exists = title:k_diocese_africa.holder } change_global_variable = { name = num_of_provinces_restored_wre add = 1 } }
+			if = { limit = { exists = title:k_diocese_lugdunensis.holder } change_global_variable = { name = num_of_provinces_restored_wre add = 1 } }
+			if = { limit = { exists = title:k_diocese_viennensis.holder } change_global_variable = { name = num_of_provinces_restored_wre add = 1 } }
+			if = { limit = { exists = title:k_diocese_hispania.holder } change_global_variable = { name = num_of_provinces_restored_wre add = 1 } }
+			if = { limit = { exists = title:k_diocese_britannia.holder } change_global_variable = { name = num_of_provinces_restored_wre add = 1 } }
+			if = { limit = { exists = title:k_diocese_illyricum.holder } change_global_variable = { name = num_of_provinces_restored_wre add = 1 } }
+			if = { limit = { exists = title:k_diocese_noricum.holder } change_global_variable = { name = num_of_provinces_restored_wre add = 1 } }
+			if = { limit = { exists = title:k_diocese_pannonia.holder } change_global_variable = { name = num_of_provinces_restored_wre add = 1 } }
+			if = { limit = { exists = title:k_diocese_dardania.holder } change_global_variable = { name = num_of_provinces_restored_wre add = 1 } }
 		}
 
         hidden_effect = {
@@ -200,7 +223,7 @@ restore_western_roman_administration_decision = {
 
     ai_potential = {
         OR = {
-			#has_title = title:e_western_roman_empire
+			has_title = title:e_western_roman_empire
             has_title = title:e_spqr
             #has_title = title:h_western_roman_empire
 			#has_title = title:h_roman_empire
@@ -239,7 +262,7 @@ LR_restore_eastern_hegemony_decision = {
 	is_shown = {
 		is_ruler = yes
 		is_playable_character = yes
-		has_title = title:e_byzantium
+		has_title = title:e_eastern_roman_empire
 		is_target_in_global_variable_list = {
 				name = unavailable_unique_decisions
 				target = flag:eastern_roman_diocese_restored
@@ -251,15 +274,27 @@ LR_restore_eastern_hegemony_decision = {
 				target = flag:retake_eastern_provinces_decision
 			}
 		}
+		NOT = {
+			is_target_in_global_variable_list = {
+				name = unavailable_unique_decisions
+				target = flag:LR_restore_eastern_hegemony_decision
+			}
+		}
 	}
 
 	is_valid = {
-		government_has_flag = government_is_administrative
-		completely_controls_region = custom_theodosian_ere
-		is_target_in_global_variable_list = {
-				name = unavailable_unique_decisions
-				target = flag:eastern_roman_diocese_restored
+		government_has_mechanic = administrative # LR: incl. Roman Imperial, which lacks the vanilla administrative flag
+		# LR: only the Eastern core (Thracia, Macedonia, Asia, Pontus), not the whole Theodosian East
+		completely_controls_region = custom_eastern_roman_imperial_core
+		##Checking if Restoring Provinces has started and then how many
+		custom_tooltip = {
+			text = LR_has_restored_at_least_three_eastern_provinces_tooltip
+			trigger_if = {
+				limit = { exists = global_var:num_of_provinces_restored_ere }
+				global_var:num_of_provinces_restored_ere > 2
 			}
+			trigger_else = { always = no }
+		}
 		custom_tooltip = {
 			text = eastern_kingdoms_held_or_vassals_tt
 			trigger_if = {
@@ -355,13 +390,17 @@ LR_restore_eastern_hegemony_decision = {
 			LR_restore_eastern_hegemony_decision_effect = yes
 		}
 		trigger_event = {
-			id = ep3_decisions_event.4000
-			days = 1
+			id = LR_major_decisions.0017
 		}
 		#Can only be done once
 		add_to_global_variable_list = {
 			name = unavailable_unique_decisions
 			target = flag:LR_restore_eastern_hegemony_decision
+		}
+		# Also counts as the vanilla Theodosian Borders decision, which this replaces
+		add_to_global_variable_list = {
+			name = unavailable_unique_decisions
+			target = flag:retake_eastern_provinces_decision
 		}
 		if = {
 			limit = {
@@ -375,7 +414,7 @@ LR_restore_eastern_hegemony_decision = {
 		}
 	}
 	ai_potential = {
-		has_title = title:e_byzantium
+		has_title = title:e_eastern_roman_empire
 		is_at_war = no
 		NOT = { exists = involved_activity }
 		is_imprisoned = no
@@ -403,7 +442,10 @@ restore_eastern_roman_administration_decision = {
         has_ep3_dlc_trigger = yes
         is_ruler = yes
         is_playable_character = yes
-		has_title = title:e_byzantium
+		OR = {
+			has_title = title:e_byzantium
+			has_title = title:e_eastern_roman_empire # Already restored (e.g. the 936 start): just set up the dioceses
+		}
         NOT = { #Can only do it once.
             is_target_in_global_variable_list = {
                 name = unavailable_unique_decisions
@@ -421,7 +463,7 @@ restore_eastern_roman_administration_decision = {
 			limit = {
 			has_dlc_feature = all_under_heaven
 			}
-			change_government = roman_autocratic_government
+			change_government = roman_dominate_government
 			save_scope_as = actor
 		}
 		create_title_and_vassal_change = {
@@ -441,7 +483,7 @@ restore_eastern_roman_administration_decision = {
 						}
 					}
 				}
-				change_government = roman_autocratic_government
+				change_government = roman_dominate_government
 			}
 			else_if = {
 				limit = {
@@ -454,9 +496,14 @@ restore_eastern_roman_administration_decision = {
 						}
 					}
 				}
-				change_government = roman_autocratic_government
+				change_government = roman_dominate_government
 			}
 		}
+		if = {
+			limit = { has_title = title:e_byzantium }
+			LR_transfer_empire_title_effect = { OLD = e_byzantium NEW = e_eastern_roman_empire }
+		}
+
         custom_tooltip = restore_eastern_diocese_system_effect_tooltip
         custom_tooltip = restore_eastern_diocese_system_unlock_tooltip
 		
@@ -464,6 +511,18 @@ restore_eastern_roman_administration_decision = {
 		set_global_variable = {
 			name = num_of_provinces_restored_ere
 			value = 0
+		}
+		# Dioceses that already exist (e.g. in the 936 start) count toward Reassert Eastern Hegemony
+		hidden_effect = {
+			if = { limit = { exists = title:k_diocese_thracia.holder } change_global_variable = { name = num_of_provinces_restored_ere add = 1 } }
+			if = { limit = { exists = title:k_diocese_macedonia.holder } change_global_variable = { name = num_of_provinces_restored_ere add = 1 } }
+			if = { limit = { exists = title:k_diocese_pontus.holder } change_global_variable = { name = num_of_provinces_restored_ere add = 1 } }
+			if = { limit = { exists = title:k_diocese_asia.holder } change_global_variable = { name = num_of_provinces_restored_ere add = 1 } }
+			if = { limit = { exists = title:k_diocese_armenia.holder } change_global_variable = { name = num_of_provinces_restored_ere add = 1 } }
+			if = { limit = { exists = title:k_diocese_gothia.holder } change_global_variable = { name = num_of_provinces_restored_ere add = 1 } }
+			if = { limit = { exists = title:k_diocese_syria.holder } change_global_variable = { name = num_of_provinces_restored_ere add = 1 } }
+			if = { limit = { exists = title:k_diocese_palestine.holder } change_global_variable = { name = num_of_provinces_restored_ere add = 1 } }
+			if = { limit = { exists = title:k_diocese_aegyptus.holder } change_global_variable = { name = num_of_provinces_restored_ere add = 1 } }
 		}
 
         hidden_effect = {
@@ -492,6 +551,7 @@ restore_eastern_roman_administration_decision = {
     ai_potential = {
         OR = {
             has_title = title:e_byzantium
+            has_title = title:e_eastern_roman_empire
             has_title = title:h_eastern_roman_empire
 			has_title = title:h_roman_empire
         }
@@ -510,6 +570,7 @@ restore_italia_roman_provinces_decision = {
 	picture = {
 		reference = "gfx/interface/illustrations/loading_screens/load_31.dds"
 	}
+	ai_check_interval = 120
 	decision_group_type = roman
 
 	desc = restore_italia_roman_provinces_decision_desc
@@ -522,29 +583,9 @@ restore_italia_roman_provinces_decision = {
 				name = unavailable_unique_decisions
 				target = flag:western_roman_diocese_restored
 			}
+		is_restored_western_roman_emperor_trigger = yes
+		government_has_flag = government_is_classical_group # LR: a Roman government, whatever the culture
 		OR = {
-			has_primary_title = title:e_spqr
-			has_primary_title = title:h_western_roman_empire
-			has_primary_title = title:e_western_roman_empire
-			has_primary_title = title:h_roman_empire
-		}
-		OR = {
-			culture = { has_cultural_pillar = heritage_latin }
-			culture = { has_cultural_pillar = heritage_byzantine }
-		}
-		OR = {
-			OR = {
-				title:k_diocese_pannonia = {
-					is_titular = yes
-				}
-				title:k_diocese_pannonia = {
-					NOT = {
-						any_in_de_jure_hierarchy = {
-							is_titular = no
-						}
-					}
-				}
-			}
 			OR = {
 				title:k_diocese_italia_suburbicaria = {
 					is_titular = yes
@@ -562,54 +603,6 @@ restore_italia_roman_provinces_decision = {
 					is_titular = yes
 				}
 				title:k_diocese_italia_annonaria = {
-					NOT = {
-						any_in_de_jure_hierarchy = {
-							is_titular = no
-						}
-					}
-				}
-			}
-			OR = {
-				title:k_diocese_hispania = {
-					is_titular = yes
-				}
-				title:k_diocese_hispania = {
-					NOT = {
-						any_in_de_jure_hierarchy = {
-							is_titular = no
-						}
-					}
-				}
-			}
-			OR = {
-				title:k_diocese_viennensis = {
-					is_titular = yes
-				}
-				title:k_diocese_viennensis = {
-					NOT = {
-						any_in_de_jure_hierarchy = {
-							is_titular = no
-						}
-					}
-				}
-			}
-			OR = {
-				title:k_diocese_lugdunensis = {
-					is_titular = yes
-				}
-				title:k_diocese_lugdunensis = {
-					NOT = {
-						any_in_de_jure_hierarchy = {
-							is_titular = no
-						}
-					}
-				}
-			}
-			OR = {
-				title:k_diocese_britannia = {
-					is_titular = yes
-				}
-				title:k_diocese_britannia = {
 					NOT = {
 						any_in_de_jure_hierarchy = {
 							is_titular = no
@@ -656,36 +649,13 @@ restore_italia_roman_provinces_decision = {
 	}
 
 	is_valid = {
-		OR = {
-			has_title = title:e_spqr
-			has_title = title:e_western_roman_empire
-			has_title = title:h_western_roman_empire
-			has_title = title:h_roman_empire
-		}
-		OR = {
-			culture = { has_cultural_pillar = heritage_latin }
-			culture = { has_cultural_pillar = heritage_byzantine }
-		}
+		is_restored_western_roman_emperor_trigger = yes
+		government_has_flag = government_is_classical_group # LR: a Roman government, whatever the culture
 		prestige_level >= medium_prestige_level
 		custom_description = {
 			text = restore_italia_roman_provinces_decision_trigger_1
 			subject = root
 			OR = {
-				AND = {
-					completely_controls_region = custom_roman_noricum
-					OR = {
-						title:k_diocese_noricum = {
-							is_titular = yes
-						}
-						title:k_diocese_noricum = {
-							NOT = {
-								any_in_de_jure_hierarchy = {
-									is_titular = no
-								}
-							}
-						}
-					}
-				}
 				AND = {
 					completely_controls_region = custom_roman_italia_suburbicaria
 					OR = {
@@ -708,66 +678,6 @@ restore_italia_roman_provinces_decision = {
 							is_titular = yes
 						}
 						title:k_diocese_italia_annonaria = {
-							NOT = {
-								any_in_de_jure_hierarchy = {
-									is_titular = no
-								}
-							}
-						}
-					}
-				}
-				AND = {
-					completely_controls_region = custom_roman_hispania
-					OR = {
-						title:k_diocese_hispania = {
-							is_titular = yes
-						}
-						title:k_diocese_hispania = {
-							NOT = {
-								any_in_de_jure_hierarchy = {
-									is_titular = no
-								}
-							}
-						}
-					}
-				}
-				AND = {
-					completely_controls_region = custom_roman_viennensis
-					OR = {
-						title:k_diocese_viennensis = {
-							is_titular = yes
-						}
-						title:k_diocese_viennensis = {
-							NOT = {
-								any_in_de_jure_hierarchy = {
-									is_titular = no
-								}
-							}
-						}
-					}
-				}
-				AND = {
-					completely_controls_region = custom_roman_lugdunensis
-					OR = {
-						title:k_diocese_lugdunensis = {
-							is_titular = yes
-						}
-						title:k_diocese_lugdunensis = {
-							NOT = {
-								any_in_de_jure_hierarchy = {
-									is_titular = no
-								}
-							}
-						}
-					}
-				}
-				AND = {
-					completely_controls_region = custom_roman_britannia
-					OR = {
-						title:k_diocese_britannia = {
-							is_titular = yes
-						}
-						title:k_diocese_britannia = {
 							NOT = {
 								any_in_de_jure_hierarchy = {
 									is_titular = no
@@ -804,43 +714,8 @@ restore_italia_roman_provinces_decision = {
 	widget = {
 		gui = "decision_view_widget_recover_fallen_dioceses"
 		controller = decision_option_list_controller
-    	
-		decision_has_second_step = yes
-		decision_custom_widget_container = "custom_widgets_container_step_two"
-		decision_to_second_step_button = "CHOOSE_DIOCESE_BUTTON" 
-
-		item = {
-			value = custom_roman_noricum
-			current_description = {
-				desc = noricum_diocese_desc
-			}
-			localization  = {
-				desc = noricum_diocese_desc
-			}
-			#icon = "gfx/interface/icons/diocese_restoration/roman_illyricum.dds"
-			is_shown = {
-				OR = {
-					title:k_diocese_noricum = {
-						is_titular = yes
-					}
-					title:k_diocese_noricum = {
-						NOT = {
-							any_in_de_jure_hierarchy = {
-								is_titular = no
-							}
-						}
-					}
-				}
-			}
-			
-			is_valid = {
-				completely_controls_region = custom_roman_noricum
-			}
-	
-			ai_chance = {
-				value = 0
-			}
-		}
+		decision_to_second_step_button = "CHOOSE_DIOCESE_BUTTON"
+		show_from_start = yes
 
 		item = {
 			value = custom_roman_italia_suburbicaria
@@ -910,148 +785,6 @@ restore_italia_roman_provinces_decision = {
 		}
 
 		item = {
-			value = hispania_diocese
-			current_description = {
-				desc = hispania_diocese_desc
-			}
-			localization  = {
-				desc = hispania_diocese_desc
-			}
-			#icon = "gfx/interface/icons/diocese_restoration/roman_hispania.dds"
-			is_shown = {
-				OR = {
-					title:k_diocese_hispania = {
-						is_titular = yes
-					}
-					title:k_diocese_hispania = {
-						NOT = {
-							any_in_de_jure_hierarchy = {
-								is_titular = no
-							}
-						}
-					}
-				}
-			}
-
-			is_valid = {
-				completely_controls_region = custom_roman_hispania
-			}
-
-			ai_chance = {
-				value = 0
-			}
-		}
-
-		item = {
-			value = roman_viennensis
-			current_description = {
-				desc = viennensis_diocese_desc
-			}
-			localization  = {
-				desc = viennensis_diocese_desc
-			}
-			#icon = "gfx/interface/icons/diocese_restoration/roman_viennensis.dds"
-			is_shown = {
-				OR = {
-					title:k_diocese_viennensis = {
-						is_titular = yes
-					}
-					title:k_diocese_viennensis = {
-						NOT = {
-							any_in_de_jure_hierarchy = {
-								is_titular = no
-							}
-						}
-					}
-				}
-			}
-			
-			is_valid = {
-				completely_controls_region = custom_roman_viennensis
-			}
-
-			ai_chance = {
-				value = 0
-			}
-		}
-
-		item = {
-			value = roman_lugdunensis
-			current_description = {
-				desc = lugdunensis_diocese_desc
-			}
-			localization  = {
-				desc = lugdunensis_diocese_desc
-			}
-			#icon = "gfx/interface/icons/diocese_restoration/roman_lugdunensis.dds"
-			is_shown = {
-				OR = {
-					title:k_diocese_lugdunensis = {
-						is_titular = yes
-					}
-					title:k_diocese_lugdunensis = {
-						NOT = {
-							any_in_de_jure_hierarchy = {
-								is_titular = no
-							}
-						}
-					}
-				}
-			}
-
-			is_valid = {
-				completely_controls_region = custom_roman_lugdunensis
-			}
-
-			ai_chance = {
-				value = 0
-			}
-		}
-		
-		item = {
-			value = custom_roman_britannia
-			current_description = {
-				desc = britannia_diocese_desc
-			}
-			localization  = {
-				desc = britannia_diocese_desc
-			}
-			#icon = "gfx/interface/icons/diocese_restoration/roman_britannia.dds"
-			is_shown = {
-				OR = {
-					title:k_diocese_britannia = {
-						is_titular = yes
-					}
-					title:k_diocese_britannia = {
-						NOT = {
-							any_in_de_jure_hierarchy = {
-								is_titular = no
-							}
-						}
-					}
-				}
-			}
-
-			is_valid = {
-				completely_controls_region = custom_roman_britannia
-				custom_tooltip = { 
-					text = gallia_first_restore_tt
-					OR = { # must first restore diocese of lugdunensis
-						any_vassal = {
-							has_title = title:k_diocese_lugdunensis
-						}
-						has_title = title:k_diocese_lugdunensis
-					}
-				}
-			}
-
-			ai_chance = {
-				value = 0
-			}
-		}
-
-
-		item = {
 			value = custom_roman_africa
 			current_description = {
 				desc = africa_diocese_desc
@@ -1083,70 +816,7 @@ restore_italia_roman_provinces_decision = {
 				value = 0
 			}
 		}
-		item = {
-			value = custom_roman_syria
-			current_description = {
-				desc = syria_diocese_desc
-			}
-			localization  = {
-				desc = syria_diocese_desc
-			}
-			#icon = "gfx/interface/icons/diocese_restoration/roman_syria.dds"
-			is_shown = {
-				OR = {
-					title:k_diocese_syria = {
-						is_titular = yes
-					}
-					title:k_diocese_syria = {
-						NOT = {
-							any_in_de_jure_hierarchy = {
-								is_titular = no
-							}
-						}
-					}
-				}
-			}
 
-			is_valid = {
-				completely_controls_region = custom_roman_syria
-			}
-
-			ai_chance = {
-				value = 0
-			}
-		}
-		item = {
-			value = custom_roman_aegyptus
-			current_description = {
-				desc = aegyptus_diocese_desc
-			}
-			localization  = {
-				desc = aegyptus_diocese_desc
-			}
-			#icon = "gfx/interface/icons/diocese_restoration/roman_aegyptus.dds"
-			is_shown = {
-				OR = {
-					title:k_diocese_aegyptus = {
-						is_titular = yes
-					}
-					title:k_diocese_aegyptus = {
-						NOT = {
-							any_in_de_jure_hierarchy = {
-								is_titular = no
-							}
-						}
-					}
-				}
-			}
-
-			is_valid = {
-				completely_controls_region = custom_roman_aegyptus
-			}
-
-			ai_chance = {
-				value = 0
-			}
-		}
 	}
 
 	effect = {
@@ -1154,7 +824,7 @@ restore_italia_roman_provinces_decision = {
 		hidden_effect = {
 			if = {
 				limit = {
-					scope:roman_italia_suburbicaria = yes
+					scope:custom_roman_italia_suburbicaria = yes
 				}
 				create_title_and_vassal_change = {
 					type = created
@@ -1173,6 +843,7 @@ restore_italia_roman_provinces_decision = {
 				}
 				resolve_title_and_vassal_change = scope:title_change
 				restore_roman_italia_suburbicaria_effect = yes
+				change_global_variable = { name = num_of_provinces_restored_wre add = 1 }
 				trigger_event = {
 					id = LR_roman_diocese_event.0009
 				}
@@ -1182,35 +853,7 @@ restore_italia_roman_provinces_decision = {
 		hidden_effect = {
 			if = {
 				limit = {
-					scope:roman_pannonia = yes
-				}
-				create_title_and_vassal_change = {
-					type = created
-					save_scope_as = title_change
-					add_claim_on_loss = no
-				}
-				title:k_diocese_pannonia = {
-					save_scope_as = title_k_diocese_pannonia
-				}
-				title:k_diocese_pannonia = {
-					set_de_jure_liege_title = root.primary_title
-					change_title_holder = {
-						holder = root
-						change = scope:title_change
-					}
-				}
-				resolve_title_and_vassal_change = scope:title_change
-				restore_roman_provinces_pannonia_effect = yes
-				trigger_event = {
-					id = LR_roman_diocese_event.0008
-				}
-			}
-		}
-	
-		hidden_effect = {
-			if = {
-				limit = {
-					scope:roman_italia_annonaria = yes
+					scope:custom_roman_italia_annonaria = yes
 				}
 				create_title_and_vassal_change = {
 					type = created
@@ -1229,120 +872,9 @@ restore_italia_roman_provinces_decision = {
 				}
 				resolve_title_and_vassal_change = scope:title_change
 				restore_roman_provinces_italia_annonaria_effect = yes
+				change_global_variable = { name = num_of_provinces_restored_wre add = 1 }
 				trigger_event = {
 					id = LR_roman_diocese_event.0010
-				}
-			}
-		}
-	
-		hidden_effect = {
-			if = {
-				limit = {
-					scope:hispania_diocese = yes
-				}
-				create_title_and_vassal_change = {
-					type = created
-					save_scope_as = title_change
-					add_claim_on_loss = no
-				}
-				title:k_diocese_hispania = {
-					save_scope_as = title_k_diocese_hispania
-				}
-				title:k_diocese_hispania = {
-					set_de_jure_liege_title = root.primary_title
-					change_title_holder = {
-						holder = root
-						change = scope:title_change
-					}
-				}
-				resolve_title_and_vassal_change = scope:title_change
-				restore_roman_provinces_hispania_decision_effect = yes
-				trigger_event = {
-					id = LR_roman_diocese_event.0004
-				}
-			}
-		}
-	
-		hidden_effect = {
-			if = {
-				limit = {
-					scope:roman_viennensis = yes
-				}
-				create_title_and_vassal_change = {
-					type = created
-					save_scope_as = title_change
-					add_claim_on_loss = no
-				}
-				title:k_diocese_viennensis = {
-					save_scope_as = title_k_diocese_viennensis
-				}
-				title:k_diocese_viennensis = {
-					set_de_jure_liege_title = root.primary_title
-					change_title_holder = {
-						holder = root
-						change = scope:title_change
-					}
-				}
-				resolve_title_and_vassal_change = scope:title_change
-				restore_roman_provinces_viennensis_decision_effect = yes
-				trigger_event = {
-					id = LR_roman_diocese_event.0002
-				}
-			}
-		}
-	
-		hidden_effect = {
-			if = {
-				limit = {
-					scope:roman_lugdunensis = yes
-				}
-				create_title_and_vassal_change = {
-					type = created
-					save_scope_as = title_change
-					add_claim_on_loss = no
-				}
-				title:k_diocese_lugdunensis = {
-					save_scope_as = title_k_diocese_lugdunensis
-				}
-				title:k_diocese_lugdunensis = {
-					set_de_jure_liege_title = root.primary_title
-					change_title_holder = {
-						holder = root
-						change = scope:title_change
-					}
-				}
-				resolve_title_and_vassal_change = scope:title_change
-				restore_roman_provinces_lugdunensis_decision_effect = yes
-				trigger_event = {
-					id = LR_roman_diocese_event.0003
-				}
-			}
-		}
-
-		hidden_effect = {
-			if = {
-				limit = {
-					scope:custom_roman_britannia = yes
-				}
-				create_title_and_vassal_change = {
-					type = created
-					save_scope_as = title_change
-					add_claim_on_loss = no
-				}
-				title:k_diocese_britannia = {
-					save_scope_as = title_k_diocese_britannia
-				}
-				title:k_diocese_britannia = {
-					set_de_jure_liege_title = root.primary_title
-					change_title_holder = {
-						holder = root
-						change = scope:title_change
-					}
-				}
-				resolve_title_and_vassal_change = scope:title_change
-				restore_roman_provinces_britannia_decision_effect = yes
-				trigger_event = {
-					id = LR_roman_diocese_event.0001
 				}
 			}
 		}
@@ -1369,11 +901,13 @@ restore_italia_roman_provinces_decision = {
 				}
 				resolve_title_and_vassal_change = scope:title_change
 				restore_roman_provinces_africa_mauretania_decision_effect = yes
+				change_global_variable = { name = num_of_provinces_restored_wre add = 1 }
 				trigger_event = {
 					id = LR_roman_diocese_event.0007
 				}
 			}
 		}
+
 	}
 
 	ai_potential = {
@@ -1384,38 +918,39 @@ restore_italia_roman_provinces_decision = {
 		base = 100
 	}
 }
-restore_macedonia_roman_provinces_decision = {
+
+restore_gallia_roman_provinces_decision = {
 	picture = {
 		reference = "gfx/interface/illustrations/loading_screens/load_31.dds"
 	}
+	ai_check_interval = 120
 	decision_group_type = roman
 
-	desc = restore_macedonia_roman_provinces_decision_desc
-	selection_tooltip = restore_macedonia_roman_provinces_decision_tooltip
+	desc = restore_gallia_roman_provinces_decision_desc
+	selection_tooltip = restore_gallia_roman_provinces_decision_tooltip
 
 	is_shown = {
 		is_ruler = yes
 		is_landed = yes
-		is_target_in_global_variable_list = {
-				name = unavailable_unique_decisions
-				target = flag:eastern_roman_diocese_restored
-			}
+		# LR: the Roman emperor needs the administration decision first; a regional empire's own proclamation is its unlock
 		OR = {
-			has_primary_title = title:e_byzantium
-			has_primary_title = title:h_eastern_roman_empire
-			has_primary_title = title:e_eastern_roman_empire
-			has_primary_title = title:h_roman_empire
+			AND = {
+				is_restored_western_roman_emperor_trigger = yes
+				is_target_in_global_variable_list = {
+					name = unavailable_unique_decisions
+					target = flag:western_roman_diocese_restored
+				}
+			}
+			has_title = title:e_gallic_empire
+			has_title = title:e_brittanic_empire
 		}
-		OR = {
-			culture = { has_cultural_pillar = heritage_latin }
-			culture = { has_cultural_pillar = heritage_byzantine }
-		}
+		government_has_flag = government_is_classical_group # LR: a Roman government, whatever the culture
 		OR = {
 			OR = {
-				title:k_diocese_thracia = {
+				title:k_diocese_hispania = {
 					is_titular = yes
 				}
-				title:k_diocese_thracia = {
+				title:k_diocese_hispania = {
 					NOT = {
 						any_in_de_jure_hierarchy = {
 							is_titular = no
@@ -1424,10 +959,10 @@ restore_macedonia_roman_provinces_decision = {
 				}
 			}
 			OR = {
-				title:k_diocese_macedonia = {
+				title:k_diocese_viennensis = {
 					is_titular = yes
 				}
-				title:k_diocese_macedonia = {
+				title:k_diocese_viennensis = {
 					NOT = {
 						any_in_de_jure_hierarchy = {
 							is_titular = no
@@ -1436,10 +971,10 @@ restore_macedonia_roman_provinces_decision = {
 				}
 			}
 			OR = {
-				title:k_diocese_dardania = {
+				title:k_diocese_lugdunensis = {
 					is_titular = yes
 				}
-				title:k_diocese_dardania = {
+				title:k_diocese_lugdunensis = {
 					NOT = {
 						any_in_de_jure_hierarchy = {
 							is_titular = no
@@ -1448,58 +983,10 @@ restore_macedonia_roman_provinces_decision = {
 				}
 			}
 			OR = {
-				title:k_diocese_pontus = {
+				title:k_diocese_britannia = {
 					is_titular = yes
 				}
-				title:k_diocese_pontus = {
-					NOT = {
-						any_in_de_jure_hierarchy = {
-							is_titular = no
-						}
-					}
-				}
-			}
-			OR = {
-				title:k_diocese_asia = {
-					is_titular = yes
-				}
-				title:k_diocese_asia = {
-					NOT = {
-						any_in_de_jure_hierarchy = {
-							is_titular = no
-						}
-					}
-				}
-			}
-			OR = {
-				title:k_diocese_syria = {
-					is_titular = yes
-				}
-				title:k_diocese_syria = {
-					NOT = {
-						any_in_de_jure_hierarchy = {
-							is_titular = no
-						}
-					}
-				}
-			}
-			OR = {
-				title:k_diocese_palestine = {
-					is_titular = yes
-				}
-				title:k_diocese_palestine = {
-					NOT = {
-						any_in_de_jure_hierarchy = {
-							is_titular = no
-						}
-					}
-				}
-			}
-			OR = {
-				title:k_diocese_aegyptus = {
-					is_titular = yes
-				}
-				title:k_diocese_aegyptus = {
+				title:k_diocese_britannia = {
 					NOT = {
 						any_in_de_jure_hierarchy = {
 							is_titular = no
@@ -1534,14 +1021,969 @@ restore_macedonia_roman_provinces_decision = {
 
 	is_valid = {
 		OR = {
-			has_title = title:e_byzantium
-			has_title = title:h_eastern_roman_empire
-			has_title = title:h_roman_empire
+			is_restored_western_roman_emperor_trigger = yes
+			has_title = title:e_gallic_empire
+			has_title = title:e_brittanic_empire
 		}
+		government_has_flag = government_is_classical_group # LR: a Roman government, whatever the culture
+		prestige_level >= medium_prestige_level
+		custom_description = {
+			text = restore_gallia_roman_provinces_decision_trigger_1
+			subject = root
+			OR = {
+				AND = {
+					completely_controls_region = custom_roman_hispania
+					OR = {
+						title:k_diocese_hispania = {
+							is_titular = yes
+						}
+						title:k_diocese_hispania = {
+							NOT = {
+								any_in_de_jure_hierarchy = {
+									is_titular = no
+								}
+							}
+						}
+					}
+				}
+				AND = {
+					completely_controls_region = custom_roman_viennensis
+					OR = {
+						title:k_diocese_viennensis = {
+							is_titular = yes
+						}
+						title:k_diocese_viennensis = {
+							NOT = {
+								any_in_de_jure_hierarchy = {
+									is_titular = no
+								}
+							}
+						}
+					}
+				}
+				AND = {
+					completely_controls_region = custom_roman_lugdunensis
+					OR = {
+						title:k_diocese_lugdunensis = {
+							is_titular = yes
+						}
+						title:k_diocese_lugdunensis = {
+							NOT = {
+								any_in_de_jure_hierarchy = {
+									is_titular = no
+								}
+							}
+						}
+					}
+				}
+				AND = {
+					completely_controls_region = custom_roman_britannia
+					OR = {
+						title:k_diocese_britannia = {
+							is_titular = yes
+						}
+						title:k_diocese_britannia = {
+							NOT = {
+								any_in_de_jure_hierarchy = {
+									is_titular = no
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		is_capable_adult = yes
+		is_imprisoned = no
+		is_independent_ruler = yes
+	}
+
+	widget = {
+		gui = "decision_view_widget_recover_fallen_dioceses"
+		controller = decision_option_list_controller
+		decision_to_second_step_button = "CHOOSE_DIOCESE_BUTTON"
+		show_from_start = yes
+
+		item = {
+			value = hispania_diocese
+			current_description = {
+				desc = hispania_diocese_desc
+			}
+			localization  = {
+				desc = hispania_diocese_desc
+			}
+			#icon = "gfx/interface/icons/diocese_restoration/roman_hispania.dds"
+			is_shown = {
+				OR = {
+					title:k_diocese_hispania = {
+						is_titular = yes
+					}
+					title:k_diocese_hispania = {
+						NOT = {
+							any_in_de_jure_hierarchy = {
+								is_titular = no
+							}
+						}
+					}
+				}
+			}
+
+			is_valid = {
+				completely_controls_region = custom_roman_hispania
+				trigger_if = { # LR: like Constantine III, the Brittanic emperor crosses to the continent from a restored Britannia
+					limit = { has_title = title:e_brittanic_empire }
+					custom_tooltip = {
+						text = LR_brittanic_britannia_first_tt
+						OR = {
+							has_title = title:k_diocese_britannia
+							any_vassal = { has_title = title:k_diocese_britannia }
+						}
+					}
+				}
+			}
+
+			ai_chance = {
+				value = 0
+			}
+		}
+
+		item = {
+			value = roman_viennensis
+			current_description = {
+				desc = viennensis_diocese_desc
+			}
+			localization  = {
+				desc = viennensis_diocese_desc
+			}
+			#icon = "gfx/interface/icons/diocese_restoration/roman_viennensis.dds"
+			is_shown = {
+				OR = {
+					title:k_diocese_viennensis = {
+						is_titular = yes
+					}
+					title:k_diocese_viennensis = {
+						NOT = {
+							any_in_de_jure_hierarchy = {
+								is_titular = no
+							}
+						}
+					}
+				}
+			}
+			
+			is_valid = {
+				completely_controls_region = custom_roman_viennensis
+				trigger_if = { # LR: like Constantine III, the Brittanic emperor crosses to the continent from a restored Britannia
+					limit = { has_title = title:e_brittanic_empire }
+					custom_tooltip = {
+						text = LR_brittanic_britannia_first_tt
+						OR = {
+							has_title = title:k_diocese_britannia
+							any_vassal = { has_title = title:k_diocese_britannia }
+						}
+					}
+				}
+			}
+
+			ai_chance = {
+				value = 0
+			}
+		}
+
+		item = {
+			value = roman_lugdunensis
+			current_description = {
+				desc = lugdunensis_diocese_desc
+			}
+			localization  = {
+				desc = lugdunensis_diocese_desc
+			}
+			#icon = "gfx/interface/icons/diocese_restoration/roman_lugdunensis.dds"
+			is_shown = {
+				OR = {
+					title:k_diocese_lugdunensis = {
+						is_titular = yes
+					}
+					title:k_diocese_lugdunensis = {
+						NOT = {
+							any_in_de_jure_hierarchy = {
+								is_titular = no
+							}
+						}
+					}
+				}
+			}
+
+			is_valid = {
+				completely_controls_region = custom_roman_lugdunensis
+				trigger_if = { # LR: like Constantine III, the Brittanic emperor crosses to the continent from a restored Britannia
+					limit = { has_title = title:e_brittanic_empire }
+					custom_tooltip = {
+						text = LR_brittanic_britannia_first_tt
+						OR = {
+							has_title = title:k_diocese_britannia
+							any_vassal = { has_title = title:k_diocese_britannia }
+						}
+					}
+				}
+			}
+
+			ai_chance = {
+				value = 0
+			}
+		}
+		
+		item = {
+			value = custom_roman_britannia
+			current_description = {
+				desc = britannia_diocese_desc
+			}
+			localization  = {
+				desc = britannia_diocese_desc
+			}
+			#icon = "gfx/interface/icons/diocese_restoration/roman_britannia.dds"
+			is_shown = {
+				NOT = { has_title = title:e_gallic_empire } # LR: the Gallic Empire's home is Gaul and Hispania
+				OR = {
+					title:k_diocese_britannia = {
+						is_titular = yes
+					}
+					title:k_diocese_britannia = {
+						NOT = {
+							any_in_de_jure_hierarchy = {
+								is_titular = no
+							}
+						}
+					}
+				}
+			}
+
+			is_valid = {
+				completely_controls_region = custom_roman_britannia
+				trigger_if = { # LR: the Brittanic Empire restores Britannia on its own
+					limit = { NOT = { has_title = title:e_brittanic_empire } }
+					custom_tooltip = { 
+						text = gallia_first_restore_tt
+						OR = { # must first restore diocese of lugdunensis
+							any_vassal = {
+								has_title = title:k_diocese_lugdunensis
+							}
+							has_title = title:k_diocese_lugdunensis
+						}
+					}
+				}
+			}
+
+			ai_chance = {
+				value = 0
+			}
+		}
+
+
+	}
+
+	effect = {
+		custom_tooltip = restore_gallia_roman_provinces_decision_tooltip_1
+		hidden_effect = {
+			if = {
+				limit = {
+					scope:hispania_diocese = yes
+				}
+				create_title_and_vassal_change = {
+					type = created
+					save_scope_as = title_change
+					add_claim_on_loss = no
+				}
+				title:k_diocese_hispania = {
+					save_scope_as = title_k_diocese_hispania
+				}
+				title:k_diocese_hispania = {
+					set_de_jure_liege_title = root.primary_title
+					change_title_holder = {
+						holder = root
+						change = scope:title_change
+					}
+				}
+				resolve_title_and_vassal_change = scope:title_change
+				restore_roman_provinces_hispania_decision_effect = yes
+				if = { # LR: only the Roman emperor's restorations count toward the hegemony
+					limit = { is_restored_western_roman_emperor_trigger = yes }
+					change_global_variable = { name = num_of_provinces_restored_wre add = 1 }
+				}
+				trigger_event = {
+					id = LR_roman_diocese_event.0004
+				}
+			}
+		}
+	
+		hidden_effect = {
+			if = {
+				limit = {
+					scope:roman_viennensis = yes
+				}
+				create_title_and_vassal_change = {
+					type = created
+					save_scope_as = title_change
+					add_claim_on_loss = no
+				}
+				title:k_diocese_viennensis = {
+					save_scope_as = title_k_diocese_viennensis
+				}
+				title:k_diocese_viennensis = {
+					set_de_jure_liege_title = root.primary_title
+					change_title_holder = {
+						holder = root
+						change = scope:title_change
+					}
+				}
+				resolve_title_and_vassal_change = scope:title_change
+				restore_roman_provinces_viennensis_decision_effect = yes
+				if = { # LR: only the Roman emperor's restorations count toward the hegemony
+					limit = { is_restored_western_roman_emperor_trigger = yes }
+					change_global_variable = { name = num_of_provinces_restored_wre add = 1 }
+				}
+				trigger_event = {
+					id = LR_roman_diocese_event.0002
+				}
+			}
+		}
+	
+		hidden_effect = {
+			if = {
+				limit = {
+					scope:roman_lugdunensis = yes
+				}
+				create_title_and_vassal_change = {
+					type = created
+					save_scope_as = title_change
+					add_claim_on_loss = no
+				}
+				title:k_diocese_lugdunensis = {
+					save_scope_as = title_k_diocese_lugdunensis
+				}
+				title:k_diocese_lugdunensis = {
+					set_de_jure_liege_title = root.primary_title
+					change_title_holder = {
+						holder = root
+						change = scope:title_change
+					}
+				}
+				resolve_title_and_vassal_change = scope:title_change
+				restore_roman_provinces_lugdunensis_decision_effect = yes
+				if = { # LR: only the Roman emperor's restorations count toward the hegemony
+					limit = { is_restored_western_roman_emperor_trigger = yes }
+					change_global_variable = { name = num_of_provinces_restored_wre add = 1 }
+				}
+				trigger_event = {
+					id = LR_roman_diocese_event.0003
+				}
+			}
+		}
+
+		hidden_effect = {
+			if = {
+				limit = {
+					scope:custom_roman_britannia = yes
+				}
+				create_title_and_vassal_change = {
+					type = created
+					save_scope_as = title_change
+					add_claim_on_loss = no
+				}
+				title:k_diocese_britannia = {
+					save_scope_as = title_k_diocese_britannia
+				}
+				title:k_diocese_britannia = {
+					set_de_jure_liege_title = root.primary_title
+					change_title_holder = {
+						holder = root
+						change = scope:title_change
+					}
+				}
+				resolve_title_and_vassal_change = scope:title_change
+				restore_roman_provinces_britannia_decision_effect = yes
+				if = { # LR: only the Roman emperor's restorations count toward the hegemony
+					limit = { is_restored_western_roman_emperor_trigger = yes }
+					change_global_variable = { name = num_of_provinces_restored_wre add = 1 }
+				}
+				trigger_event = {
+					id = LR_roman_diocese_event.0001
+				}
+			}
+		}
+
+	}
+
+	ai_potential = {
+		always = yes
+	}
+
+	ai_will_do = {
+		base = 100
+	}
+}
+
+restore_illyricum_roman_provinces_decision = {
+	picture = {
+		reference = "gfx/interface/illustrations/loading_screens/load_31.dds"
+	}
+	ai_check_interval = 120
+	decision_group_type = roman
+
+	desc = restore_illyricum_roman_provinces_decision_desc
+	selection_tooltip = restore_illyricum_roman_provinces_decision_tooltip
+
+	is_shown = {
+		is_ruler = yes
+		is_landed = yes
+		is_target_in_global_variable_list = {
+				name = unavailable_unique_decisions
+				target = flag:western_roman_diocese_restored
+			}
+		is_restored_western_roman_emperor_trigger = yes
+		government_has_flag = government_is_classical_group # LR: a Roman government, whatever the culture
 		OR = {
-			culture = { has_cultural_pillar = heritage_latin }
-			culture = { has_cultural_pillar = heritage_byzantine }
+			OR = {
+				title:k_diocese_noricum = {
+					is_titular = yes
+				}
+				title:k_diocese_noricum = {
+					NOT = {
+						any_in_de_jure_hierarchy = {
+							is_titular = no
+						}
+					}
+				}
+			}
+			OR = {
+				title:k_diocese_pannonia = {
+					is_titular = yes
+				}
+				title:k_diocese_pannonia = {
+					NOT = {
+						any_in_de_jure_hierarchy = {
+							is_titular = no
+						}
+					}
+				}
+			}
+			OR = {
+				title:k_diocese_illyricum = {
+					is_titular = yes
+				}
+				title:k_diocese_illyricum = {
+					NOT = {
+						any_in_de_jure_hierarchy = {
+							is_titular = no
+						}
+					}
+				}
+			}
+			OR = {
+				title:k_diocese_dardania = {
+					is_titular = yes
+				}
+				title:k_diocese_dardania = {
+					NOT = {
+						any_in_de_jure_hierarchy = {
+							is_titular = no
+						}
+					}
+				}
+			}
 		}
+	}
+
+	cost = {
+		treasury = {
+            value = 0
+            if = {
+                limit = {
+                    has_treasury = yes
+                }
+                add = 500
+            }
+        }
+		gold = {
+            value = 0
+            if = {
+                limit = {
+                    has_treasury = no
+                }
+                add = 500
+           }
+        }
+		prestige = 500
+	}
+
+	is_valid = {
+		is_restored_western_roman_emperor_trigger = yes
+		government_has_flag = government_is_classical_group # LR: a Roman government, whatever the culture
+		prestige_level >= medium_prestige_level
+		custom_description = {
+			text = restore_illyricum_roman_provinces_decision_trigger_1
+			subject = root
+			OR = {
+				AND = {
+					completely_controls_region = custom_roman_noricum
+					OR = {
+						title:k_diocese_noricum = {
+							is_titular = yes
+						}
+						title:k_diocese_noricum = {
+							NOT = {
+								any_in_de_jure_hierarchy = {
+									is_titular = no
+								}
+							}
+						}
+					}
+				}
+				AND = {
+					completely_controls_region = custom_roman_pannonia
+					OR = {
+						title:k_diocese_pannonia = {
+							is_titular = yes
+						}
+						title:k_diocese_pannonia = {
+							NOT = {
+								any_in_de_jure_hierarchy = {
+									is_titular = no
+								}
+							}
+						}
+					}
+				}
+				AND = {
+					completely_controls_region = custom_roman_illyricum
+					OR = {
+						title:k_diocese_illyricum = {
+							is_titular = yes
+						}
+						title:k_diocese_illyricum = {
+							NOT = {
+								any_in_de_jure_hierarchy = {
+									is_titular = no
+								}
+							}
+						}
+					}
+				}
+				AND = {
+					completely_controls_region = custom_roman_dardania
+					OR = {
+						title:k_diocese_dardania = {
+							is_titular = yes
+						}
+						title:k_diocese_dardania = {
+							NOT = {
+								any_in_de_jure_hierarchy = {
+									is_titular = no
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		is_capable_adult = yes
+		is_imprisoned = no
+		is_independent_ruler = yes
+	}
+
+	widget = {
+		gui = "decision_view_widget_recover_fallen_dioceses"
+		controller = decision_option_list_controller
+		decision_to_second_step_button = "CHOOSE_DIOCESE_BUTTON"
+		show_from_start = yes
+
+		item = {
+			value = custom_roman_noricum
+			current_description = {
+				desc = noricum_diocese_desc
+			}
+			localization  = {
+				desc = noricum_diocese_desc
+			}
+			#icon = "gfx/interface/icons/diocese_restoration/roman_illyricum.dds"
+			is_shown = {
+				OR = {
+					title:k_diocese_noricum = {
+						is_titular = yes
+					}
+					title:k_diocese_noricum = {
+						NOT = {
+							any_in_de_jure_hierarchy = {
+								is_titular = no
+							}
+						}
+					}
+				}
+			}
+			
+			is_valid = {
+				completely_controls_region = custom_roman_noricum
+			}
+	
+			ai_chance = {
+				value = 0
+			}
+		}
+		item = {
+			value = custom_roman_pannonia
+			current_description = {
+				desc = pannonia_diocese_desc
+			}
+			localization  = {
+				desc = pannonia_diocese_desc
+			}
+			#icon = "gfx/interface/icons/diocese_restoration/roman_illyricum.dds"
+			is_shown = {
+				OR = {
+					title:k_diocese_pannonia = {
+						is_titular = yes
+					}
+					title:k_diocese_pannonia = {
+						NOT = {
+							any_in_de_jure_hierarchy = {
+								is_titular = no
+							}
+						}
+					}
+				}
+			}
+			
+			is_valid = {
+				completely_controls_region = custom_roman_pannonia
+			}
+	
+			ai_chance = {
+				value = 0
+			}
+		}
+
+		item = {
+			value = custom_roman_illyricum
+			current_description = {
+				desc = illyricum_pannonia_diocese_desc
+			}
+			localization  = {
+				desc = illyricum_pannonia_diocese_desc
+			}
+			#icon = "gfx/interface/icons/diocese_restoration/roman_illyricum.dds"
+			is_shown = {
+				OR = {
+					title:k_diocese_illyricum = {
+						is_titular = yes
+					}
+					title:k_diocese_illyricum = {
+						NOT = {
+							any_in_de_jure_hierarchy = {
+								is_titular = no
+							}
+						}
+					}
+				}
+			}
+			
+			is_valid = {
+				completely_controls_region = custom_roman_illyricum
+			}
+	
+			ai_chance = {
+				value = 0
+			}
+		}
+
+		item = {
+			value = roman_dardania
+			current_description = {
+				desc = dardania_diocese_desc
+			}
+			localization  = {
+				desc = dardania_diocese_desc
+			}
+			#icon = "gfx/interface/icons/diocese_restoration/roman_illyricum.dds"
+			is_shown = {
+				OR = {
+					title:k_diocese_dardania = {
+						is_titular = yes
+					}
+					title:k_diocese_dardania = {
+						NOT = {
+							any_in_de_jure_hierarchy = {
+								is_titular = no
+							}
+						}
+					}
+				}
+			}
+			
+			is_valid = {
+				completely_controls_region = custom_roman_dardania
+			}
+	
+			ai_chance = {
+				value = 0
+			}
+		}
+
+	}
+
+	effect = {
+		custom_tooltip = restore_illyricum_roman_provinces_decision_tooltip_1
+		hidden_effect = {
+			if = {
+				limit = {
+					scope:custom_roman_noricum = yes
+				}
+				create_title_and_vassal_change = {
+					type = created
+					save_scope_as = title_change
+					add_claim_on_loss = no
+				}
+				title:k_diocese_noricum = {
+					save_scope_as = title_k_diocese_noricum
+				}
+				title:k_diocese_noricum = {
+					set_de_jure_liege_title = root.primary_title
+					change_title_holder = {
+						holder = root
+						change = scope:title_change
+					}
+				}
+				resolve_title_and_vassal_change = scope:title_change
+				restore_roman_provinces_noricum_decision_effect = yes
+				change_global_variable = { name = num_of_provinces_restored_wre add = 1 }
+				trigger_event = {
+					id = LR_roman_diocese_event.0027
+				}
+			}
+		}
+		hidden_effect = {
+			if = {
+				limit = {
+					scope:custom_roman_pannonia = yes
+				}
+				create_title_and_vassal_change = {
+					type = created
+					save_scope_as = title_change
+					add_claim_on_loss = no
+				}
+				title:k_diocese_pannonia = {
+					save_scope_as = title_k_diocese_pannonia
+				}
+				title:k_diocese_pannonia = {
+					set_de_jure_liege_title = root.primary_title
+					change_title_holder = {
+						holder = root
+						change = scope:title_change
+					}
+				}
+				resolve_title_and_vassal_change = scope:title_change
+				restore_roman_provinces_pannonia_decision_effect = yes
+				change_global_variable = { name = num_of_provinces_restored_wre add = 1 }
+				trigger_event = {
+					id = LR_roman_diocese_event.0029
+				}
+			}
+		}
+	
+
+		hidden_effect = {
+			if = {
+				limit = {
+					scope:custom_roman_illyricum = yes
+				}
+				create_title_and_vassal_change = {
+					type = created
+					save_scope_as = title_change
+					add_claim_on_loss = no
+				}
+				title:k_diocese_illyricum = {
+					save_scope_as = title_k_diocese_illyricum
+				}
+				title:k_diocese_illyricum = {
+					set_de_jure_liege_title = root.primary_title
+					change_title_holder = {
+						holder = root
+						change = scope:title_change
+					}
+				}
+				resolve_title_and_vassal_change = scope:title_change
+				restore_roman_provinces_illyricum_decision_effect = yes
+				change_global_variable = { name = num_of_provinces_restored_wre add = 1 }
+				trigger_event = {
+					id = LR_roman_diocese_event.0008
+				}
+			}
+		}
+	
+		hidden_effect = {
+			if = {
+				limit = {
+					scope:roman_dardania = yes
+				}
+				create_title_and_vassal_change = {
+					type = created
+					save_scope_as = title_change
+					add_claim_on_loss = no
+				}
+				title:k_diocese_dardania = {
+					save_scope_as = title_k_diocese_dardania
+				}
+				title:k_diocese_dardania = {
+					set_de_jure_liege_title = root.primary_title
+					change_title_holder = {
+						holder = root
+						change = scope:title_change
+					}
+				}
+				resolve_title_and_vassal_change = scope:title_change
+				restore_roman_provinces_dardania_effect = yes
+				change_global_variable = { name = num_of_provinces_restored_wre add = 1 }
+				trigger_event = {
+					id = LR_roman_diocese_event.0014
+				}
+			}
+		}
+	
+	}
+
+	ai_potential = {
+		always = yes
+	}
+
+	ai_will_do = {
+		base = 100
+	}
+}
+restore_macedonia_roman_provinces_decision = {
+	picture = {
+		reference = "gfx/interface/illustrations/loading_screens/load_31.dds"
+	}
+	ai_check_interval = 120
+	decision_group_type = roman
+
+	desc = restore_macedonia_roman_provinces_decision_desc
+	selection_tooltip = restore_macedonia_roman_provinces_decision_tooltip
+
+	is_shown = {
+		is_ruler = yes
+		is_landed = yes
+		is_target_in_global_variable_list = {
+				name = unavailable_unique_decisions
+				target = flag:eastern_roman_diocese_restored
+			}
+		is_restored_eastern_roman_emperor_trigger = yes
+		government_has_flag = government_is_classical_group # LR: a Roman government, whatever the culture
+		OR = {
+			OR = {
+				title:k_diocese_thracia = {
+					is_titular = yes
+				}
+				title:k_diocese_thracia = {
+					NOT = {
+						any_in_de_jure_hierarchy = {
+							is_titular = no
+						}
+					}
+				}
+			}
+			OR = {
+				title:k_diocese_macedonia = {
+					is_titular = yes
+				}
+				title:k_diocese_macedonia = {
+					NOT = {
+						any_in_de_jure_hierarchy = {
+							is_titular = no
+						}
+					}
+				}
+			}
+			OR = {
+				title:k_diocese_pontus = {
+					is_titular = yes
+				}
+				title:k_diocese_pontus = {
+					NOT = {
+						any_in_de_jure_hierarchy = {
+							is_titular = no
+						}
+					}
+				}
+			}
+			OR = {
+				title:k_diocese_asia = {
+					is_titular = yes
+				}
+				title:k_diocese_asia = {
+					NOT = {
+						any_in_de_jure_hierarchy = {
+							is_titular = no
+						}
+					}
+				}
+			}
+			OR = {
+				title:k_diocese_armenia = {
+					is_titular = yes
+				}
+				title:k_diocese_armenia = {
+					NOT = {
+						any_in_de_jure_hierarchy = {
+							is_titular = no
+						}
+					}
+				}
+			}
+			OR = {
+				title:k_diocese_gothia = {
+					is_titular = yes
+				}
+				title:k_diocese_gothia = {
+					NOT = {
+						any_in_de_jure_hierarchy = {
+							is_titular = no
+						}
+					}
+				}
+			}
+		}
+	}
+
+	cost = {
+		treasury = {
+            value = 0
+            if = {
+                limit = {
+                    has_treasury = yes
+                }
+                add = 500
+            }
+        }
+		gold = {
+            value = 0
+            if = {
+                limit = {
+                    has_treasury = no
+                }
+                add = 500
+           }
+        }
+		prestige = 500
+	}
+
+	is_valid = {
+		is_restored_eastern_roman_emperor_trigger = yes
+		government_has_flag = government_is_classical_group # LR: a Roman government, whatever the culture
 		OR = {
 			religion = religion:christianity_religion
 			religion = religion:hellenism_religion
@@ -1585,21 +2027,6 @@ restore_macedonia_roman_provinces_decision = {
 					}
 				}
 				AND = {
-					completely_controls_region = custom_roman_dardania
-					OR = {
-						title:k_diocese_dardania = {
-							is_titular = yes
-						}
-						title:k_diocese_dardania = {
-							NOT = {
-								any_in_de_jure_hierarchy = {
-									is_titular = no
-								}
-							}
-						}
-					}
-				}
-				AND = {
 					completely_controls_region = custom_roman_pontus
 					OR = {
 						title:k_diocese_pontus = {
@@ -1630,12 +2057,12 @@ restore_macedonia_roman_provinces_decision = {
 					}
 				}
 				AND = {
-					completely_controls_region = custom_roman_syria
+					completely_controls_region = custom_roman_armenia
 					OR = {
-						title:k_diocese_syria = {
+						title:k_diocese_armenia = {
 							is_titular = yes
 						}
-						title:k_diocese_syria = {
+						title:k_diocese_armenia = {
 							NOT = {
 								any_in_de_jure_hierarchy = {
 									is_titular = no
@@ -1645,27 +2072,12 @@ restore_macedonia_roman_provinces_decision = {
 					}
 				}
 				AND = {
-					completely_controls_region = custom_roman_aegyptus
+					completely_controls_region = custom_roman_gothia
 					OR = {
-						title:k_diocese_aegyptus = {
+						title:k_diocese_gothia = {
 							is_titular = yes
 						}
-						title:k_diocese_aegyptus = {
-							NOT = {
-								any_in_de_jure_hierarchy = {
-									is_titular = no
-								}
-							}
-						}
-					}
-				}
-				AND = {
-					completely_controls_region = custom_roman_palestine
-					OR = {
-						title:k_diocese_palestine = {
-							is_titular = yes
-						}
-						title:k_diocese_palestine = {
+						title:k_diocese_gothia = {
 							NOT = {
 								any_in_de_jure_hierarchy = {
 									is_titular = no
@@ -1687,10 +2099,8 @@ restore_macedonia_roman_provinces_decision = {
 	widget = {
 		gui = "decision_view_widget_recover_fallen_dioceses"
 		controller = decision_option_list_controller
-    	
-		decision_has_second_step = yes
-		decision_custom_widget_container = "custom_widgets_container_step_two"
-		decision_to_second_step_button = "CHOOSE_DIOCESE_BUTTON" 
+		decision_to_second_step_button = "CHOOSE_DIOCESE_BUTTON"
+		show_from_start = yes
 
 		item = {
 			value = custom_roman_macedonia
@@ -1726,20 +2136,19 @@ restore_macedonia_roman_provinces_decision = {
 		}
 
 		item = {
-			value = roman_dardania
+			value = custom_roman_thracia
 			current_description = {
-				desc = dardania_diocese_desc
+				desc = thracia_diocese_desc
 			}
 			localization  = {
-				desc = dardania_diocese_desc
+				desc = thracia_diocese_desc
 			}
-			#icon = "gfx/interface/icons/diocese_restoration/roman_illyricum.dds"
 			is_shown = {
 				OR = {
-					title:k_diocese_dardania = {
+					title:k_diocese_thracia = {
 						is_titular = yes
 					}
-					title:k_diocese_dardania = {
+					title:k_diocese_thracia = {
 						NOT = {
 							any_in_de_jure_hierarchy = {
 								is_titular = no
@@ -1748,11 +2157,11 @@ restore_macedonia_roman_provinces_decision = {
 					}
 				}
 			}
-			
+
 			is_valid = {
-				completely_controls_region = custom_roman_dardania
+				completely_controls_region = custom_roman_thracia
 			}
-	
+
 			ai_chance = {
 				value = 0
 			}
@@ -1823,6 +2232,431 @@ restore_macedonia_roman_provinces_decision = {
 				value = 0
 			}
 		}
+
+		item = {
+			value = custom_roman_armenia
+			current_description = {
+				desc = armenia_diocese_desc
+			}
+			localization  = {
+				desc = armenia_diocese_desc
+			}
+			is_shown = {
+				OR = {
+					title:k_diocese_armenia = {
+						is_titular = yes
+					}
+					title:k_diocese_armenia = {
+						NOT = {
+							any_in_de_jure_hierarchy = {
+								is_titular = no
+							}
+						}
+					}
+				}
+			}
+
+			is_valid = {
+				completely_controls_region = custom_roman_armenia
+			}
+
+			ai_chance = {
+				value = 0
+			}
+		}
+		item = {
+			value = custom_roman_gothia
+			current_description = {
+				desc = gothia_diocese_desc
+			}
+			localization  = {
+				desc = gothia_diocese_desc
+			}
+			is_shown = {
+				OR = {
+					title:k_diocese_gothia = {
+						is_titular = yes
+					}
+					title:k_diocese_gothia = {
+						NOT = {
+							any_in_de_jure_hierarchy = {
+								is_titular = no
+							}
+						}
+					}
+				}
+			}
+
+			is_valid = {
+				completely_controls_region = custom_roman_gothia
+			}
+
+			ai_chance = {
+				value = 0
+			}
+		}
+
+
+	}
+
+	effect = {
+		custom_tooltip = restore_macedonia_roman_provinces_decision_tooltip_1
+		hidden_effect = {
+			if = {
+				limit = {
+					scope:custom_roman_macedonia = yes
+				}
+				create_title_and_vassal_change = {
+					type = created
+					save_scope_as = title_change
+					add_claim_on_loss = no
+				}
+				title:k_diocese_macedonia = {
+					save_scope_as = title_k_diocese_macedonia
+				}
+				title:k_diocese_macedonia = {
+					set_de_jure_liege_title = root.primary_title
+					change_title_holder = {
+						holder = root
+						change = scope:title_change
+					}
+				}
+				resolve_title_and_vassal_change = scope:title_change
+				restore_roman_provinces_macedonia_effect = yes
+				LR_sort_macedonian_diocese_prefecture_effect = { DIOCESE = k_diocese_macedonia }
+				change_global_variable = { name = num_of_provinces_restored_ere add = 1 }
+				trigger_event = {
+					id = LR_roman_diocese_event.0021
+				}
+			}
+		}
+	
+		hidden_effect = {
+			if = {
+				limit = {
+					scope:custom_roman_thracia = yes
+				}
+				create_title_and_vassal_change = {
+					type = created
+					save_scope_as = title_change
+					add_claim_on_loss = no
+				}
+				title:k_diocese_thracia = {
+					save_scope_as = title_k_diocese_thracia
+				}
+				title:k_diocese_thracia = {
+					set_de_jure_liege_title = root.primary_title
+					change_title_holder = {
+						holder = root
+						change = scope:title_change
+					}
+				}
+				resolve_title_and_vassal_change = scope:title_change
+				restore_roman_provinces_thracia_effect = yes
+				LR_sort_macedonian_diocese_prefecture_effect = { DIOCESE = k_diocese_thracia }
+				change_global_variable = { name = num_of_provinces_restored_ere add = 1 }
+				trigger_event = {
+					id = LR_roman_diocese_event.0015
+				}
+			}
+		}
+	
+		hidden_effect = {
+			if = {
+				limit = {
+					scope:custom_roman_pontus = yes
+				}
+				create_title_and_vassal_change = {
+					type = created
+					save_scope_as = title_change
+					add_claim_on_loss = no
+				}
+				title:k_diocese_pontus = {
+					save_scope_as = title_k_diocese_pontus
+				}
+				title:k_diocese_pontus = {
+					set_de_jure_liege_title = root.primary_title
+					change_title_holder = {
+						holder = root
+						change = scope:title_change
+					}
+				}
+				resolve_title_and_vassal_change = scope:title_change
+				restore_roman_provinces_pontus_decision_effect = yes
+				LR_sort_macedonian_diocese_prefecture_effect = { DIOCESE = k_diocese_pontus }
+				change_global_variable = { name = num_of_provinces_restored_ere add = 1 }
+				trigger_event = {
+					id = LR_roman_diocese_event.0023
+				}
+			}
+		}
+	
+		hidden_effect = {
+			if = {
+				limit = {
+					scope:custom_roman_asia = yes
+				}
+				create_title_and_vassal_change = {
+					type = created
+					save_scope_as = title_change
+					add_claim_on_loss = no
+				}
+				title:k_diocese_asia = {
+					save_scope_as = title_k_diocese_asia
+				}
+				title:k_diocese_asia = {
+					set_de_jure_liege_title = root.primary_title
+					change_title_holder = {
+						holder = root
+						change = scope:title_change
+					}
+				}
+				resolve_title_and_vassal_change = scope:title_change
+				restore_roman_provinces_asia_decision_effect = yes
+				LR_sort_macedonian_diocese_prefecture_effect = { DIOCESE = k_diocese_asia }
+				change_global_variable = { name = num_of_provinces_restored_ere add = 1 }
+				trigger_event = {
+					id = LR_roman_diocese_event.0024
+				}
+			}
+		}
+	
+
+		hidden_effect = {
+			if = {
+				limit = {
+					scope:custom_roman_armenia = yes
+				}
+				create_title_and_vassal_change = {
+					type = created
+					save_scope_as = title_change
+					add_claim_on_loss = no
+				}
+				title:k_diocese_armenia = {
+					save_scope_as = title_k_diocese_armenia
+				}
+				title:k_diocese_armenia = {
+					set_de_jure_liege_title = root.primary_title
+					change_title_holder = {
+						holder = root
+						change = scope:title_change
+					}
+				}
+				resolve_title_and_vassal_change = scope:title_change
+				restore_roman_provinces_armenia_decision_effect = yes
+				LR_sort_macedonian_diocese_prefecture_effect = { DIOCESE = k_diocese_armenia }
+				change_global_variable = { name = num_of_provinces_restored_ere add = 1 }
+				trigger_event = {
+					id = LR_roman_diocese_event.0026
+				}
+			}
+		}
+		hidden_effect = {
+			if = {
+				limit = {
+					scope:custom_roman_gothia = yes
+				}
+				create_title_and_vassal_change = {
+					type = created
+					save_scope_as = title_change
+					add_claim_on_loss = no
+				}
+				title:k_diocese_gothia = {
+					save_scope_as = title_k_diocese_gothia
+				}
+				title:k_diocese_gothia = {
+					set_de_jure_liege_title = root.primary_title
+					change_title_holder = {
+						holder = root
+						change = scope:title_change
+					}
+				}
+				resolve_title_and_vassal_change = scope:title_change
+				restore_roman_provinces_gothia_decision_effect = yes
+				LR_sort_macedonian_diocese_prefecture_effect = { DIOCESE = k_diocese_gothia }
+				change_global_variable = { name = num_of_provinces_restored_ere add = 1 }
+				trigger_event = {
+					id = LR_roman_diocese_event.0028
+				}
+			}
+		}
+	
+	}
+
+	ai_potential = {
+		always = yes
+	}
+
+	ai_will_do = {
+		base = 100
+	}
+}
+
+restore_oriens_roman_provinces_decision = {
+	picture = {
+		reference = "gfx/interface/illustrations/loading_screens/load_31.dds"
+	}
+	ai_check_interval = 120
+	decision_group_type = roman
+
+	desc = restore_oriens_roman_provinces_decision_desc
+	selection_tooltip = restore_oriens_roman_provinces_decision_tooltip
+
+	is_shown = {
+		is_ruler = yes
+		is_landed = yes
+		# LR: the Roman emperor needs the administration decision first; a regional empire's own proclamation is its unlock
+		OR = {
+			AND = {
+				is_restored_eastern_roman_emperor_trigger = yes
+				is_target_in_global_variable_list = {
+					name = unavailable_unique_decisions
+					target = flag:eastern_roman_diocese_restored
+				}
+			}
+			has_title = title:e_palmyrene_empire
+		}
+		government_has_flag = government_is_classical_group # LR: a Roman government, whatever the culture
+		OR = {
+			OR = {
+				title:k_diocese_syria = {
+					is_titular = yes
+				}
+				title:k_diocese_syria = {
+					NOT = {
+						any_in_de_jure_hierarchy = {
+							is_titular = no
+						}
+					}
+				}
+			}
+			OR = {
+				title:k_diocese_palestine = {
+					is_titular = yes
+				}
+				title:k_diocese_palestine = {
+					NOT = {
+						any_in_de_jure_hierarchy = {
+							is_titular = no
+						}
+					}
+				}
+			}
+			OR = {
+				title:k_diocese_aegyptus = {
+					is_titular = yes
+				}
+				title:k_diocese_aegyptus = {
+					NOT = {
+						any_in_de_jure_hierarchy = {
+							is_titular = no
+						}
+					}
+				}
+			}
+		}
+	}
+
+	cost = {
+		treasury = {
+            value = 0
+            if = {
+                limit = {
+                    has_treasury = yes
+                }
+                add = 500
+            }
+        }
+		gold = {
+            value = 0
+            if = {
+                limit = {
+                    has_treasury = no
+                }
+                add = 500
+           }
+        }
+		prestige = 500
+	}
+
+	is_valid = {
+		OR = {
+			is_restored_eastern_roman_emperor_trigger = yes
+			has_title = title:e_palmyrene_empire
+		}
+		government_has_flag = government_is_classical_group # LR: a Roman government, whatever the culture
+		OR = {
+			religion = religion:christianity_religion
+			religion = religion:hellenism_religion
+			religion = religion:roman_religion
+			religion = religion:solar_religion
+			religion = religion:mithras_religion
+		}
+		prestige_level >= medium_prestige_level
+		custom_description = {
+			text = restore_oriens_roman_provinces_decision_trigger_01
+			subject = root
+			OR = {
+				AND = {
+					completely_controls_region = custom_roman_syria
+					OR = {
+						title:k_diocese_syria = {
+							is_titular = yes
+						}
+						title:k_diocese_syria = {
+							NOT = {
+								any_in_de_jure_hierarchy = {
+									is_titular = no
+								}
+							}
+						}
+					}
+				}
+				AND = {
+					completely_controls_region = custom_roman_aegyptus
+					OR = {
+						title:k_diocese_aegyptus = {
+							is_titular = yes
+						}
+						title:k_diocese_aegyptus = {
+							NOT = {
+								any_in_de_jure_hierarchy = {
+									is_titular = no
+								}
+							}
+						}
+					}
+				}
+				AND = {
+					completely_controls_region = custom_roman_palestine
+					OR = {
+						title:k_diocese_palestine = {
+							is_titular = yes
+						}
+						title:k_diocese_palestine = {
+							NOT = {
+								any_in_de_jure_hierarchy = {
+									is_titular = no
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		is_capable_adult = yes
+		is_imprisoned = no
+		is_independent_ruler = yes
+	}
+
+	widget = {
+		gui = "decision_view_widget_recover_fallen_dioceses"
+		controller = decision_option_list_controller
+		decision_to_second_step_button = "CHOOSE_DIOCESE_BUTTON"
+		show_from_start = yes
 
 		item = {
 			value = custom_roman_syria
@@ -1924,151 +2758,11 @@ restore_macedonia_roman_provinces_decision = {
 	}
 
 	effect = {
-		custom_tooltip = restore_macedonia_roman_provinces_decision_tooltip_1
+		custom_tooltip = restore_oriens_roman_provinces_decision_tooltip_1
 		hidden_effect = {
 			if = {
 				limit = {
-					scope:roman_macedonia = yes
-				}
-				create_title_and_vassal_change = {
-					type = created
-					save_scope_as = title_change
-					add_claim_on_loss = no
-				}
-				title:k_diocese_macedonia = {
-					save_scope_as = title_k_diocese_macedonia
-				}
-				title:k_diocese_macedonia = {
-					set_de_jure_liege_title = root.primary_title
-					change_title_holder = {
-						holder = root
-						change = scope:title_change
-					}
-				}
-				resolve_title_and_vassal_change = scope:title_change
-				restore_roman_provinces_macedonia_effect = yes
-				trigger_event = {
-					id = LR_roman_diocese_event.0009
-				}
-			}
-		}
-	
-		hidden_effect = {
-			if = {
-				limit = {
-					scope:roman_pannonia = yes
-				}
-				create_title_and_vassal_change = {
-					type = created
-					save_scope_as = title_change
-					add_claim_on_loss = no
-				}
-				title:k_diocese_thracia = {
-					save_scope_as = title_k_diocese_thracia
-				}
-				title:k_diocese_thracia = {
-					set_de_jure_liege_title = root.primary_title
-					change_title_holder = {
-						holder = root
-						change = scope:title_change
-					}
-				}
-				resolve_title_and_vassal_change = scope:title_change
-				restore_roman_provinces_pannonia_effect = yes
-				trigger_event = {
-					id = LR_roman_diocese_event.0008
-				}
-			}
-		}
-	
-		hidden_effect = {
-			if = {
-				limit = {
-					scope:roman_dardania = yes
-				}
-				create_title_and_vassal_change = {
-					type = created
-					save_scope_as = title_change
-					add_claim_on_loss = no
-				}
-				title:k_diocese_dardania = {
-					save_scope_as = title_k_diocese_dardania
-				}
-				title:k_diocese_dardania = {
-					set_de_jure_liege_title = root.primary_title
-					change_title_holder = {
-						holder = root
-						change = scope:title_change
-					}
-				}
-				resolve_title_and_vassal_change = scope:title_change
-				restore_roman_provinces_dardania_effect = yes
-				trigger_event = {
-					id = LR_roman_diocese_event.0010
-				}
-			}
-		}
-	
-		hidden_effect = {
-			if = {
-				limit = {
-					scope:pontus_diocese = yes
-				}
-				create_title_and_vassal_change = {
-					type = created
-					save_scope_as = title_change
-					add_claim_on_loss = no
-				}
-				title:k_diocese_pontus = {
-					save_scope_as = title_k_diocese_pontus
-				}
-				title:k_diocese_pontus = {
-					set_de_jure_liege_title = root.primary_title
-					change_title_holder = {
-						holder = root
-						change = scope:title_change
-					}
-				}
-				resolve_title_and_vassal_change = scope:title_change
-				restore_roman_provinces_pontus_decision_effect = yes
-				trigger_event = {
-					id = LR_roman_diocese_event.0004
-				}
-			}
-		}
-	
-		hidden_effect = {
-			if = {
-				limit = {
-					scope:roman_asia = yes
-				}
-				create_title_and_vassal_change = {
-					type = created
-					save_scope_as = title_change
-					add_claim_on_loss = no
-				}
-				title:k_diocese_asia = {
-					save_scope_as = title_k_diocese_asia
-				}
-				title:k_diocese_asia = {
-					set_de_jure_liege_title = root.primary_title
-					change_title_holder = {
-						holder = root
-						change = scope:title_change
-					}
-				}
-				resolve_title_and_vassal_change = scope:title_change
-				restore_roman_provinces_asia_decision_effect = yes
-				trigger_event = {
-					id = LR_roman_diocese_event.0002
-				}
-			}
-		}
-	
-		hidden_effect = {
-			if = {
-				limit = {
-					scope:roman_syria = yes
+					scope:custom_roman_syria = yes
 				}
 				create_title_and_vassal_change = {
 					type = created
@@ -2087,8 +2781,12 @@ restore_macedonia_roman_provinces_decision = {
 				}
 				resolve_title_and_vassal_change = scope:title_change
 				restore_roman_provinces_syria_decision_effect = yes
+				if = { # LR: only the Roman emperor's restorations count toward the hegemony
+					limit = { is_restored_eastern_roman_emperor_trigger = yes }
+					change_global_variable = { name = num_of_provinces_restored_ere add = 1 }
+				}
 				trigger_event = {
-					id = LR_roman_diocese_event.0003
+					id = LR_roman_diocese_event.0005
 				}
 			}
 		}
@@ -2115,8 +2813,12 @@ restore_macedonia_roman_provinces_decision = {
 				}
 				resolve_title_and_vassal_change = scope:title_change
 				restore_roman_provinces_aegyptus_decision_effect = yes
+				if = { # LR: only the Roman emperor's restorations count toward the hegemony
+					limit = { is_restored_eastern_roman_emperor_trigger = yes }
+					change_global_variable = { name = num_of_provinces_restored_ere add = 1 }
+				}
 				trigger_event = {
-					id = LR_roman_diocese_event.0001
+					id = LR_roman_diocese_event.0006
 				}
 			}
 		}
@@ -2143,8 +2845,12 @@ restore_macedonia_roman_provinces_decision = {
 				}
 				resolve_title_and_vassal_change = scope:title_change
 				restore_roman_provinces_palestine_decision_effect = yes
+				if = { # LR: only the Roman emperor's restorations count toward the hegemony
+					limit = { is_restored_eastern_roman_emperor_trigger = yes }
+					change_global_variable = { name = num_of_provinces_restored_ere add = 1 }
+				}
 				trigger_event = {
-					id = LR_roman_diocese_event.0007
+					id = LR_roman_diocese_event.0025
 				}
 			}
 		}
@@ -2159,7 +2865,59 @@ restore_macedonia_roman_provinces_decision = {
 	}
 }
 
+# Split Pontus, Armenia and Gothia from the Macedonian prefecture into the Prefecture of Pontica
+LR_split_pontic_prefecture_decision = {
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/ep3_decision_roman_restoration.dds"
+	}
+	ai_check_interval = 120
+	decision_group_type = roman
 
+	desc = LR_split_pontic_prefecture_decision_desc
+	selection_tooltip = LR_split_pontic_prefecture_decision_tooltip
+	confirm_text = LR_split_pontic_prefecture_decision_confirm
 
+	is_shown = {
+		is_ruler = yes
+		OR = {
+			has_title = title:h_eastern_roman_empire
+			has_title = title:h_roman_empire
+		}
+		NOT = { has_global_variable = LR_pontic_prefecture_split }
+	}
 
+	is_valid = {
+		custom_tooltip = {
+			text = LR_split_pontic_prefecture_two_dioceses_tt
+			calc_true_if = {
+				amount >= 2
+				exists = title:k_diocese_pontus.holder
+				exists = title:k_diocese_armenia.holder
+				exists = title:k_diocese_gothia.holder
+			}
+		}
+	}
 
+	is_valid_showing_failures_only = {
+		is_capable_adult = yes
+		is_imprisoned = no
+		is_at_war = no
+	}
+
+	cost = {
+		prestige = 1000
+	}
+
+	effect = {
+		custom_tooltip = LR_split_pontic_prefecture_decision_effect_tt
+		hidden_effect = { LR_split_pontic_prefecture_effect = yes }
+	}
+
+	ai_potential = {
+		always = yes
+	}
+
+	ai_will_do = {
+		base = 50
+	}
+}
