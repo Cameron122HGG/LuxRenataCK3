@@ -11,6 +11,9 @@ window = {
 	layer = middle
 	allow_outside = yes
 
+	# LR 2026-11-25 GRADUS window (tools/gradus_window/build_gradus_window.py): the GRADUS window, opened by the button beside the realm name
+	LR_gradus_window = {}
+
 	using = Window_Size_Sidebar
 	using = Window_Background_Sidebar
 	using = Historical_Bloodline
@@ -759,7 +762,7 @@ window = {
 
 						text_label_center = {
 							visible = "[Not( Character.IsHostage )]"
-							text = "[suzerain|E]"
+							text = "SUZERAIN_OR_PATRON"
 							margin_left = 28
 
 							### Tributary Icon
@@ -1180,6 +1183,29 @@ window = {
 						name = "name_health_and_relationship"
 						layoutpolicy_horizontal = expanding
 
+						# LR (user, 2026-11-21): rulers get their style of address and name on its own line, with the
+						# held title and age on the line under it (LR_character_view_name_top / _title_line custom loc).
+						hbox = {
+							name = "LR_character_view_name_top_line"
+							layoutpolicy_horizontal = expanding
+							margin = { 3 0 }
+							margin_top = 1
+							margin_left = 2
+							visible = "[Not( StringIsEmpty( Character.Custom('LR_character_view_name_top') ) )]"
+
+							text_single = {
+								name = "LR_character_name_top"
+								max_width = 430
+								default_format = "#medium"
+								fontsize = 20
+								fontsize_min = 14
+								align = nobaseline
+								text = "[Character.Custom('LR_character_view_name_top')]"
+								tooltip = "CHARACTER_VIEW_NAME_TT"
+							}
+							expand = {}
+						}
+
 						hbox_character_view_name_age_health = {
 							margin = { 3 0 }
 							margin_top = 1
@@ -1192,7 +1218,7 @@ window = {
 
 							blockoverride "name_text"
 							{
-								text = "CHARACTER_VIEW_NAME"
+								text = "[SelectLocalization( StringIsEmpty( Character.Custom('LR_character_view_name_top') ), 'CHARACTER_VIEW_NAME', 'LR_CHARACTER_VIEW_TITLE_LINE' )]"
 							}
 						}
 
@@ -1314,7 +1340,7 @@ window = {
 						}
 
 						vbox = {
-							visible = "[Or( Character.GetGovernment.HasMechanic( 'administrative' ), And( And( Not( Character.HasLandedTitles ), Not( Character.HasLiege ) ), GetPlayer.GetGovernment.HasMechanic( 'administrative' ) ) )]"
+							visible = "[And( Not( Character.IsTheocraticLessee ), Or( Character.GetGovernment.HasMechanic( 'administrative' ), And( And( Not( Character.HasLandedTitles ), Not( Character.HasLiege ) ), GetPlayer.GetGovernment.HasMechanic( 'administrative' ) ) ) )]"
 							margin_right = 3
 							spacing = -3
 
@@ -1675,27 +1701,38 @@ window = {
 						}
 
 						vbox = {
-							datacontext = "[CharacterWindow.GetCharacter]"
-							visible = "[And( Not( Character.GetPrimaryTitle.HasFaction ), And( Character.HasLandedTitles, Character.IsAlive ) )]"
-							tooltip = "[Character.GetDomainLimitTooltip]"
-							spacing = -2
+							hbox = {
+								datacontext = "[CharacterWindow.GetCharacter]"
+								visible = "[And( Not( Character.GetPrimaryTitle.HasFaction ), And( Character.HasLandedTitles, Character.IsAlive ) )]"
+								tooltip = "[Character.GetDomainLimitTooltip]"
+								margin = { 4 4 }
+								spacing = 4
 
-							background = {
-								visible = "[GreaterThan_int32( Character.GetDomainSize, Character.GetDomainLimit )]"
-								using = Status_Bad
+								background = {
+									visible = "[GreaterThan_int32( Character.GetDomainSize, Character.GetDomainLimit )]"
+									using = Status_Bad
+								}
+
+								icon = {
+									name = "domain_icon"
+									size = { 30 30 }
+									texture = "gfx/interface/icons/icon_domain.dds"
+								}
+
+								text_single = {
+									name = "domain_limit"
+									text = "[Character.GetDomainSize]/[Character.GetDomainLimit]"
+									default_format = "#high"
+									align = center|nobaseline
+								}
 							}
 
-							icon = {
-								name = "domain_icon"
-								size = { 30 30 }
-								texture = "gfx/interface/icons/icon_domain.dds"
-							}
-
-							text_single = {
-								name = "domain_limit"
-								text = "[Character.GetDomainSize]/[Character.GetDomainLimit]"
-								default_format = "#high"
-								align = center|nobaseline
+							# Trade posts
+							hbox_trade_posts = {
+								visible = "[And(Character.CanOwnTradePosts(), Character.GetGovernment.HasGovernmentFlag( 'government_has_trade_posts' ) )]"
+								margin = { 4 4 }
+								spacing = 4
+								using = Animation_Character_Window_Refresh
 							}
 						}
 
@@ -1709,9 +1746,14 @@ window = {
 
 							flowcontainer = {
 								visible = "[Character.IsTheocraticLessee]"
-								tooltip = "CV_THEOCRACY_LESSEE_TOOLTIP"
 								spacing = -2
 								direction = horizontal
+								
+								tooltipwidget = {
+									widget_value_breakdown_tooltip = {
+										datacontext = "[Character.GetTheocraticLesseeBreakdown]"
+									}
+								}
 
 								background = {
 									using = Background_Area_Dark
@@ -1759,6 +1801,7 @@ window = {
 							name = "name_and_stats"
 							layoutpolicy_horizontal = expanding
 							margin_right = 10
+							spacing = 8
 
 							using = Animation_Character_Window_Refresh
 
@@ -1778,8 +1821,21 @@ window = {
 
 								text_single = {
 									name = "government_type"
+									visible = "[Not( Character.IsTrader )]"
 									layoutpolicy_horizontal = expanding
 									text = "[Character.GetLocationDesc]"
+									default_format = "#low"
+									format_override = { high medium }
+									format_override = { V medium }
+									align = nobaseline
+									autoresize = no
+								}
+
+								text_single = {
+									name = "trader_location"
+									visible = "[Character.IsTrader]"
+									layoutpolicy_horizontal = expanding
+									text = "[Character.Custom('GetTraderLocationDesc')]"
 									default_format = "#low"
 									format_override = { high medium }
 									format_override = { V medium }
@@ -1793,6 +1849,16 @@ window = {
 								visible = "[Character.HasLandedTitles]"
 								datacontext = "[Character.GetPrimaryTitle]"
 								max_width = 250
+							}
+							# LR 2026-11-25 GRADUS window (tools/gradus_window/build_gradus_window.py): opens the GRADUS window (gui/LR_gradus_window.gui)
+							button_normal = {
+								name = "lr_gradus_button"
+								visible = "[And( Character.HasLandedTitles, Character.IsLocalPlayer )]" # the window shows the player's own standing
+								size = { 34 34 }
+								texture = "[Character.GetGovernment.GetIcon]"
+								onclick = "[GetVariableSystem.Toggle( 'lr_gradus_window' )]"
+								tooltip = "LR_GRADUS_BUTTON_TT"
+								using = tooltip_se
 							}
 
 							expand = {}
@@ -1895,7 +1961,6 @@ window = {
 									text = "[Character.GetTreasury|0]"
 									align = nobaseline
 									default_format = "#high"
-									using = Font_Size_Medium
 								}
 
 								text_single = {
@@ -1910,9 +1975,68 @@ window = {
 								}
 							}
 
+							# Trading
+							hbox = {
+								ignoreinvisible = yes
+
+								datacontext = "[Character.GetActiveLawInGroupWithFlag('company_size')]"
+								visible = "[Or( Character.GetActiveLawInGroupWithFlag('company_size').IsValid, GreaterThan_int32( Character.GetCurrentProfitRouteCount, '(int32)0' ) )]"
+
+								background = {
+									margin = { 6 0 }
+									using = Background_Area_Titles
+								}
+
+								# Company size
+								hbox = {
+									visible = "[Character.GetActiveLawInGroupWithFlag('company_size').IsValid]"
+									margin = { 4 4 }
+									spacing = 4
+
+									using = Animation_Character_Window_Refresh
+
+									tooltipwidget = {
+										general_law_tooltip = {}
+									}
+									using = tooltip_ne
+
+									widget_company_size = {
+										name = "company_size_icon"
+
+										blockoverride "company_size_tooltip" {}
+									}
+								}
+
+								# Top trade expertise category
+								widget_trade_good_category_tiny = {
+									datacontext = "[Character.GetHighestTradeGoodCategory]"
+									visible = "[TradeGoodCategory.IsValid]"
+
+									blockoverride "title_text" {
+										margin = { 0 5 }
+										text = TRADE_GOOD_CATEGORY_HIGHEST_LEVEL
+										default_format = "#T"
+									}
+
+									blockoverride "expertise_desc" {
+										cooltip_paragraph = {
+											text = "TRADE_GOOD_CATEGORY_HIGHEST_LEVEL_DESC"
+											default_format = "#weak"
+										}
+									}
+
+								}
+
+								# Profit routes
+								hbox_profit_routes = {
+									using = Animation_Character_Window_Refresh
+									using = tooltip_ne
+								}
+							}
+
 							spacer = {
-								visible = "[And( Character.HasTreasury, GreaterThan_int32( GetDataModelSize(CharacterWindow.GetDiplomacyItems), '(int32)0' ) )]"
-								size = { 10 0 }
+								visible = "[GreaterThan_int32( GetDataModelSize(CharacterWindow.GetDiplomacyItems), '(int32)0' )]"
+								size = { 2 0 }
 							}
 						}
 
@@ -2000,7 +2124,7 @@ window = {
 			datacontext = "[CharacterWindow.GetCharacter]"
 			visible = "[And(CharacterWindow.AreNoneExpanded, Not( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var('hide_ui_character_sheet_bottom').GetValue, '(CFixedPoint)0' ) ))]"
 			layoutpolicy_horizontal = expanding
-			using = Animation_ShowHide_Quick
+			using = Animation_Tab_Switch
 
 			button_tab = {
 				name = "family_button"
@@ -2247,7 +2371,7 @@ window = {
 
 				vbox = {
 					name = "family_main_view"
-					visible = "[Not( Or(CharacterWindow.IsRelationExpanded( 'children' ), Or(CharacterWindow.IsRelationExpanded( 'siblings' ), CharacterWindow.IsRelationExpanded( 'concubines' ), ) ) )]"
+					visible = "[Not( Or(CharacterWindow.IsRelationExpanded( 'children' ), Or(CharacterWindow.IsRelationExpanded( 'siblings' ), Or(CharacterWindow.IsRelationExpanded( 'concubines' ), CharacterWindow.IsRelationExpanded( 'secondary_spouses') ), ) ) )]"
 
 					widget = {
 						name = "parents_grandparents_spouses"
@@ -2330,7 +2454,7 @@ window = {
 
 							vbox_character_row_item = {
 								name = "secondary_spouses"
-								visible = "[GreaterThan_int32( Character.GetMaxSpouses, '(int32)1' )]"
+								visible = "[And(GreaterThan_int32( Character.GetMaxSpouses, '(int32)1' ), LessThan_int32( Character.GetMaxConsorts, '(int32)1' ))]"
 								layoutpolicy_vertical = expanding
 
 								blockoverride "portrait_datamodel" {
@@ -2413,7 +2537,7 @@ window = {
 
 							vbox_character_row_item = {
 								name = "consorts"
-								visible = "[And(GreaterThan_int32( Character.GetMaxConsorts, '(int32)0' ), LessThan_int32( GetDataModelSize(CharacterWindow.GetConcubines), '(int32)3' ))]"
+								visible = "[And( And(GreaterThan_int32( Character.GetMaxConsorts, '(int32)0' ), LessThan_int32( Character.GetMaxSpouses, '(int32)2' )), LessThan_int32( GetDataModelSize(CharacterWindow.GetConcubines), '(int32)3' ))]"
 								layoutpolicy_vertical = expanding
 
 								blockoverride "portrait_datamodel" {
@@ -2474,7 +2598,7 @@ window = {
 
 							vbox_character_row_item = {
 								name = "consorts_contracted"
-								visible = "[And(GreaterThan_int32( Character.GetMaxConsorts, '(int32)0' ), GreaterThan_int32( GetDataModelSize(CharacterWindow.GetConcubines), '(int32)2' ))]"
+								visible = "[And( And(GreaterThan_int32( Character.GetMaxConsorts, '(int32)0' ), LessThan_int32( Character.GetMaxSpouses, '(int32)2' )), GreaterThan_int32( GetDataModelSize(CharacterWindow.GetConcubines), '(int32)2' ))]"
 								layoutpolicy_vertical = expanding
 
 								blockoverride "portrait_datamodel" {
@@ -2551,6 +2675,192 @@ window = {
 									}
 								}
 							}
+							vbox_character_row_item = {
+								name = "consorts_n_spouses_1"
+								visible = "[And( GreaterThan_int32( Character.GetMaxConsorts, '(int32)1' ), GreaterThan_int32( Character.GetMaxSpouses, '(int32)1' ))]"
+								layoutpolicy_vertical = expanding
+
+								blockoverride "portrait_datamodel" {
+									datamodel = "[CharacterWindow.GetSecondarySpouses]"
+								}
+
+								blockoverride "header_text"
+								{
+									text = "SECONDARY_SPOUSES"
+								}
+
+								blockoverride "expand_button_inside" {
+									visible = "[GreaterThan_int32( GetDataModelSize(CharacterWindow.GetSecondarySpouses), '(int32)0' )]"
+									onclick = "[CharacterWindow.ToggleExpandedRelation( 'secondary_spouses' )]"
+								}
+
+								#blockoverride "find_partner"
+								#{
+								#	fixedgridbox = {
+								#		name = "potential"
+								#		datamodel = "[GetNullCharacterDataModel( '(int32)1' )]"
+								#		visible = "[Character.IsPlayerInteractionShown('marry_off_interaction')]"
+								#
+								#		flipdirection = yes
+								#		addcolumn = 85
+								#		addrow = 90
+								#
+								#		item = {
+								#			container = {
+								#				portrait_head_small = {
+								#					visible = "[Not( ObjectsEqual( GetPlayer, CharacterWindow.GetCharacter ) )]"
+								#
+								#					blockoverride "portrait_button_template_onclick"
+								#					{
+								#						onclick = "[CharacterWindow.GetCharacter.OpenPlayerInteraction('marry_off_interaction')]"
+								#					}
+								#					blockoverride "portrait_button_template_tooltip"
+								#					{
+								#						tooltip = "CHARACTER_WINDOW_FIND_SPOUSE"
+								#					}
+								#					blockoverride "onclick"
+								#					{
+								#						onclick = "[CharacterWindow.GetCharacter.OpenPlayerInteraction('marry_off_interaction')]"
+								#
+								#						button_icon = {
+								#							parentanchor = center
+								#							alwaystransparent = yes
+								#							size = { 20 20 }
+								#							position = {-5 -5}
+								#							texture = "gfx/interface/icons/flat_icons/plus.dds"
+								#						}
+								#					}
+								#				}
+								#
+								#				portrait_head_small = {
+								#					visible = "[ObjectsEqual( GetPlayer, CharacterWindow.GetCharacter )]"
+								#					blockoverride "portrait_button_template_onclick"
+								#					{
+								#						onclick = "[CharacterWindow.GetCharacter.OpenPlayerInteraction('marry_off_interaction')]"
+								#					}
+								#					blockoverride "portrait_button_template_tooltip"
+								#					{
+								#						tooltip = "CHARACTER_WINDOW_FIND_SPOUSE_SELF"
+								#					}
+								#					blockoverride "onclick"
+								#					{
+								#						onclick = "[CharacterWindow.GetCharacter.OpenPlayerInteraction('marry_off_interaction')]"
+								#
+								#						button_icon = {
+								#							parentanchor = center
+								#							alwaystransparent = yes
+								#							size = { 26 26 }
+								#							position = {-5 0}
+								#							texture = "gfx/interface/icons/flat_icons/plus.dds"
+								#						}
+								#					}
+								#				}
+								#			}
+								#		}
+								#	}
+								#}
+								
+								blockoverride "gridbox"
+								{
+									overlappingitembox = {
+										size = { 138 90 }
+								
+										block "portrait_datamodel" {
+											datamodel = "[CharacterWindow.GetSecondarySpouses]"
+										}
+								
+										item = {
+											portrait_head_small = {
+												blockoverride "portrait_button"
+												{
+													using = tooltip_ne
+												}
+								
+											}
+										}
+									}
+								}
+								expand = {}
+							}
+							vbox_character_row_item = {
+								name = "consorts_n_spouses_2"
+								visible = "[And( GreaterThan_int32( Character.GetMaxConsorts, '(int32)1' ), GreaterThan_int32( Character.GetMaxSpouses, '(int32)1' ))]"
+								layoutpolicy_vertical = expanding
+
+								blockoverride "portrait_datamodel" {
+									datamodel = "[DataModelFirst( CharacterWindow.GetConcubines, Character.GetMaxConsorts )]"
+								}
+
+								blockoverride "header_text"
+								{
+									text = "CV_CONCUBINES_HEADING"
+								}
+
+								blockoverride "remaining_items"
+								{
+									visible = "[GreaterThan_int32( GetDataModelSize(CharacterWindow.GetConcubines), Character.GetMaxConsorts )]"
+									text = "[GetNumberAbove_int32( GetDataModelSize(CharacterWindow.GetConcubines), Character.GetMaxConsorts )|=]"
+								}
+
+								blockoverride "expand_button_inside" {
+									visible = "[GreaterThan_int32( GetDataModelSize(CharacterWindow.GetConcubines), '(int32)0' )]"
+									onclick = "[CharacterWindow.ToggleExpandedRelation( 'concubines' )]"
+								}
+
+								#blockoverride "find_partner"
+								#{
+								#	fixedgridbox = {
+								#		name = "potential"
+								#		datamodel = "[GetNullCharacterDataModel( '(int32)1' )]"
+								#		visible = "[And(GreaterThan_int32( Character.GetMaxConsorts, GetDataModelSize(CharacterWindow.GetConcubines) ), Character.IsPlayerInteractionShown('find_concubine'))]"
+								#
+								#		flipdirection = yes
+								#		addcolumn = 85
+								#		addrow = 90
+								#		maxverticalslots = 1
+								#
+								#		item = {
+								#			portrait_head_small = {
+								#				blockoverride "portrait_button_template_onclick"
+								#				{
+								#					onclick = "[CharacterWindow.GetCharacter.OpenPlayerInteraction('find_concubine')]"
+								#					enabled = "[CharacterWindow.GetCharacter.IsPlayerInteractionValid('find_concubine')]"
+								#					
+								#					button_plus = {
+								#						parentanchor = center
+								#						alwaystransparent = yes
+								#					}
+								#				}
+								#				blockoverride "portrait_button_template_tooltip"
+								#				{
+								#					tooltip = "[CharacterWindow.GetCharacter.GetPlayerInteractionTooltip('find_concubine')]"
+								#				}
+								#			}
+								#		}
+								#	}
+								#}
+
+								blockoverride "gridbox"
+								{
+									overlappingitembox = {
+										size = { 120 90 }
+
+										block "portrait_datamodel" {
+											datamodel = "[CharacterWindow.GetConcubines]"
+										}
+
+										item = {
+											portrait_head_small = {
+												blockoverride "portrait_button"
+												{
+													using = tooltip_ne
+												}
+
+											}
+										}
+									}
+								}
+							}							
 
 							expand = {}
 						}
@@ -2717,6 +3027,37 @@ window = {
 						}
 					}
 				}
+				### SECONDARY SPOUSES EXPANDED
+				scrollbox = {
+					name = "family_secondary_spouses_expanded"
+					visible = "[CharacterWindow.IsRelationExpanded( 'secondary_spouses' )]"
+					size = { 100% 100% }
+
+					blockoverride "scrollbox_replace_vbox" {
+						vbox_character_row_item = {
+							name = "secondary_spouses"
+							margin_top = 10
+							spacing = 5
+
+
+							blockoverride "portrait_datamodel" {
+								datamodel = "[CharacterWindow.GetSecondarySpouses]"
+							}
+
+							blockoverride "header_text"
+							{
+								text = "SECONDARY_SPOUSES"
+							}
+
+							blockoverride "expand_button_inside" {
+								onclick = "[CharacterWindow.ToggleExpandedRelation( 'secondary_spouses' )]"
+								down = "[CharacterWindow.IsRelationExpanded( 'secondary_spouses' )]"
+							}
+
+							blockoverride "gridbox_slots" {}
+						}
+					}
+				}				
 			}
 
 			####################################
@@ -3613,7 +3954,7 @@ window = {
 											spacing = 10
 
 											text_single = {
-												visible = "[NotEqualTo_int32(Character.GetPrimaryTitle.GetTierFrame, '(int32)2')]" #nonbaron
+												visible = "[And(NotEqualTo_int32(Character.GetPrimaryTitle.GetTierFrame, '(int32)2'), Character.IsLandedRuler)]" #nonbaron
 												layoutpolicy_horizontal = expanding
 
 												text = "REALM_WINDOW_SIZE"
@@ -3841,21 +4182,25 @@ window = {
 						datamodel_wrap = 6
 
 						item = {
-							icon_trait = {
-								blockoverride "icon_size"
-								{
-									size = { 70 70 }
-								}
+							widget = {
+								size = { 90 105 }
+								icon_trait = {
+									parentanchor = top|hcenter
+									blockoverride "icon_size"
+									{
+										size = { 70 70 }
+									}
 
-								text_multi = {
-									parentanchor = bottom|hcenter
-									widgetanchor = top|hcenter
-									position = { 0 -5 }
-									autoresize = yes
-									max_width = 80
-									text = "[Trait.GetNameNoTooltip(Character.Self)]"
-									default_format = "#high"
-									align = hcenter
+									text_multi = {
+										parentanchor = bottom|hcenter
+										widgetanchor = top|hcenter
+										position = { 0 -3 }
+										autoresize = yes
+										max_width = 80
+										text = "[Trait.GetNameNoTooltip(Character.Self)]"
+										default_format = "#high"
+										align = hcenter
+									}
 								}
 							}
 						}
@@ -3874,20 +4219,25 @@ window = {
 						datamodel_wrap = 6
 
 						item = {
-							icon_trait = {
-								blockoverride "icon_size"
-								{
-									size = { 70 70 }
-								}
+							widget = {
+								size = { 90 105 }
+								icon_trait = {
+									parentanchor = top|hcenter
+									blockoverride "icon_size"
+									{
+										size = { 70 70 }
+									}
 
-								text_multi = {
-									parentanchor = bottom|hcenter
-									widgetanchor = top|hcenter
-									position = { 0 -5 }
-									size = { 80 40 }
-									text = "[Trait.GetNameNoTooltip(Character.Self)]"
-									default_format = "#high"
-									align = top|hcenter
+									text_multi = {
+										parentanchor = bottom|hcenter
+										widgetanchor = top|hcenter
+										position = { 0 -3 }
+										autoresize = yes
+										max_width = 80
+										text = "[Trait.GetNameNoTooltip(Character.Self)]"
+										default_format = "#high"
+										align = top|hcenter
+									}
 								}
 							}
 						}
@@ -4079,11 +4429,11 @@ window = {
 											button = {
 												parentanchor = top|hcenter
 												alwaystransparent = "[DiplomacyItem.IsConfederation]"
-												position = { 0 -30 }
-												size = { 50 50 }
+												position = { 0 -34 }
+												size = { 44 24 }
 												texture = "gfx/interface/icons/diplomatic_icons.dds"
 												frame = "[DiplomacyItem.GetDiplomacyFrame]"
-												framesize = { 120 120 }
+												framesize = { 120 60 }
 												scale = 1.3
 
 												tooltip_visible = no
@@ -4111,6 +4461,11 @@ window = {
 														margin = { 3 1 }
 													}
 												}
+
+												blockoverride "hat" {
+													visible = no
+												}
+
 											}
 
 											coa_confederation_medium = {
@@ -4216,7 +4571,8 @@ window = {
 							hbox = {
 								layoutpolicy_horizontal = expanding
 
-								hbox = {
+								vbox = {
+									layoutpolicy_vertical = expanding
 									margin_right = 10
 									margin_top = 8
 									margin_left = -4
@@ -4225,103 +4581,103 @@ window = {
 										size = { 32 32 }
 										texture = "[ModifierItem.GetIcon]"
 									}
-								}
-
-								text_single = {
-									layoutpolicy_horizontal = expanding
-									text = "[ModifierItem.GetStaticModifier.GetName]"
-								}
-							}
-
-							textbox = {
-								layoutpolicy_horizontal = expanding
-								visible = "[ModifierItem.HasTooltipDataByTag('single_modifier')]"
-								datacontext = "[ModifierItem.GetSingleModifierTooltipData]"
-								max_width = 500
-								using = DefaultTooltipText
-								multiline = yes
-								text = "[TimedModifierSingleItem.GetDesc]"
-								alwaystransparent = no
-							}
-
-							vbox = {
-								visible = "[ModifierItem.HasTooltipDataByTag('preview_list')]"
-								datacontext = "[ModifierItem.GetPreviewList]"
-								layoutpolicy_horizontal = expanding
-
-								textbox = {
-									layoutpolicy_horizontal = expanding
-									max_width = 500
-									using = DefaultTooltipText
-									multiline = yes
-									text = "[TimedModifierPreviewList.GetScaledDesc]"
-									alwaystransparent = no
+									expand = {}
 								}
 
 								vbox = {
-									datamodel = "[TimedModifierPreviewList.GetItems]"
 									layoutpolicy_horizontal = expanding
+									layoutpolicy_vertical = expanding
 									max_width = 500
 
-									item = {
-										vbox = {
+									hbox = {
+										layoutpolicy_horizontal = expanding
+										min_height = 40
+										text_single = {
 											layoutpolicy_horizontal = expanding
-
-											text_single = {
-												layoutpolicy_horizontal = expanding
-												text = "[TimedModifierPreviewItem.GetTitle]"
-											}
-
-											text_single = {
-												layoutpolicy_horizontal = expanding
-												text = "[TimedModifierPreviewItem.GetExpirationDate]"
-											}
-
-											expand = {}
+											text = "[ModifierItem.GetStaticModifier.GetName]"
 										}
 									}
-								}
-							}
 
-							vbox = {
-								layoutpolicy_horizontal = expanding
-								visible = "[ModifierItem.HasTooltipDataByTag('scaled_single_modifier')]"
-								datacontext = "[ModifierItem.GetScaledSingleModifierTooltipData]"
+									textbox = {
+										layoutpolicy_horizontal = expanding
+										visible = "[ModifierItem.HasTooltipDataByTag('single_modifier')]"
+										datacontext = "[ModifierItem.GetSingleModifierTooltipData]"
+										max_width = 500
+										using = DefaultTooltipText
+										multiline = yes
+										text = "[TimedModifierSingleItem.GetDesc]"
+										alwaystransparent = no
+									}
 
-								textbox = {
-									layoutpolicy_horizontal = expanding
-									max_width = 500
-									using = DefaultTooltipText
-									multiline = yes
-									text = "[TimedModifierScaledSingleItem.GetDesc]"
-									alwaystransparent = no
-								}
+									vbox = {
+										visible = "[ModifierItem.HasTooltipDataByTag('preview_list')]"
+										datacontext = "[ModifierItem.GetPreviewList]"
+										layoutpolicy_horizontal = expanding
 
-								vbox = {
-									layoutpolicy_horizontal = expanding
-									datamodel = "[TimedModifierScaledSingleItem.GetEffectItems]"
-
-									item = {
 										textbox = {
 											layoutpolicy_horizontal = expanding
 											max_width = 500
-											margin_top = 5
-											margin_left = 10
-											margin_right = 5
-											margin_bottom = 10
 											using = DefaultTooltipText
-											using = Background_Area
-											text = "[CString.GetString]"
+											multiline = yes
+											text = "[TimedModifierPreviewList.GetScaledDesc]"
 											alwaystransparent = no
+										}
+
+										text_single = {
+											layoutpolicy_horizontal = expanding
+											text = "MODIFIER_STACKS"
+											default_format = "#underline"
+											using = tooltip_se
+
+											tooltipwidget = {
+												modifier_stacks_tooltip = {}
+											}
+										}
+									}
+
+									vbox = {
+										layoutpolicy_horizontal = expanding
+										visible = "[ModifierItem.HasTooltipDataByTag('scaled_single_modifier')]"
+										datacontext = "[ModifierItem.GetScaledSingleModifierTooltipData]"
+
+										textbox = {
+											layoutpolicy_horizontal = expanding
+											max_width = 500
+											using = DefaultTooltipText
+											multiline = yes
+											text = "[TimedModifierScaledSingleItem.GetDesc]"
+											alwaystransparent = no
+										}
+
+										vbox = {
+											layoutpolicy_horizontal = expanding
+											datamodel = "[TimedModifierScaledSingleItem.GetEffectItems]"
+
+											item = {
+												textbox = {
+													layoutpolicy_horizontal = expanding
+													max_width = 500
+													margin_top = 5
+													margin_left = 10
+													margin_right = 5
+													margin_bottom = 10
+													using = DefaultTooltipText
+													using = Background_Area
+													text = "[CString.GetString]"
+													alwaystransparent = no
+												}
+											}
+										}
+
+										text_single = {
+											layoutpolicy_horizontal = growing
+											max_width = 500
+											text = "[TimedModifierScaledSingleItem.GetExpirationDate]"
 										}
 									}
 								}
 
-								text_single = {
-									layoutpolicy_horizontal = growing
-									max_width = 500
-									text = "[TimedModifierScaledSingleItem.GetExpirationDate]"
-								}
+								expand = {}
 							}
 
 							spacer = {
@@ -4515,7 +4871,7 @@ window = {
 			vbox_filter_group = {
 				layoutpolicy_horizontal = expanding
 				datacontext = "[CharacterSelectionList.GetCategory('age_filter_category')]"
-				
+
 				blockoverride "filters" {
 					filter_item = {
 						layoutpolicy_horizontal = expanding
@@ -4527,7 +4883,7 @@ window = {
 			vbox_filter_group = {
 				layoutpolicy_horizontal = expanding
 				datacontext = "[CharacterSelectionList.GetCategory('personal_filter_category')]"
-				
+
 				blockoverride "filters" {
 					filter_item = {
 						layoutpolicy_horizontal = expanding
@@ -4563,7 +4919,7 @@ window = {
 			vbox_filter_group = {
 				layoutpolicy_horizontal = expanding
 				datacontext = "[CharacterSelectionList.GetCategory('politics_filter_category')]"
-				
+
 				blockoverride "filters" {
 					filter_item = {
 						layoutpolicy_horizontal = expanding
@@ -4652,6 +5008,146 @@ types CharacterWindow
 
 		expand = {}
 	}
+
+
+	### Trade post count
+	# Number of trade posts, and limit
+	# Placed in the main title section, next to treasury and radiance
+	type hbox_trade_posts = hbox {
+		visible = "[And(Character.CanOwnTradePosts(), Character.GetGovernment.HasGovernmentFlag( 'government_has_trade_posts' ) )]"
+		margin = { 32 4 }
+		spacing = 4
+
+		icon = {
+			name = "trade_post_icon"
+			size = { 30 30 }
+			texture = "gfx/interface/icons/trade/icon_trade_post.dds"
+		}
+
+		text_single = {
+			max_width = 128
+			text = "CHARACTER_VIEW_TRADE_POSTS"
+			default_format = "#V"
+			align = nobaseline
+		}
+
+		tooltipwidget = {
+			container = {
+				using = GeneralTooltipSetup
+				alwaystransparent = no
+
+				object_tooltip_pop_out = {
+					blockoverride "title_text" {
+						default_format = "#T"
+						text = "CHARACTER_VIEW_TRADE_POSTS_TT"
+					}
+
+					blockoverride "concept_link" {}
+
+					blockoverride "main_description" {
+						cooltip_paragraph = {
+							visible = "[GreaterThan_int32( Character.GetNumTradePosts, Character.GetMaxTradePosts )]"
+							text = "CHARACTER_VIEW_TRADE_POST_OVER_LIMIT_HEADER"
+						}
+						cooltip_paragraph = {
+							margin_left = 12
+							visible = "[GreaterThan_int32( Character.GetNumTradePosts, Character.GetMaxTradePosts )]"
+							text = "[GetModifier( 'above_trade_post_limit_modifier' ).GetDescWithEffects]"
+						}
+						spacer = {
+							size = { 0 10 }
+							visible = "[GreaterThan_int32( Character.GetNumTradePosts, Character.GetMaxTradePosts )]"
+						}
+
+						vbox = {
+							layoutpolicy_horizontal = expanding
+							datamodel = "[Character.GetTradePosts]"
+
+							item = {
+								text_single = {
+									layoutpolicy_horizontal = expanding
+									datacontext = "[District.GetHolding]"
+									datacontext = "[Holding.GetProvince.GetTitle.GetTradeMarket]"
+									text = "CHARACTER_VIEW_TRADE_POST_DISTRICT"
+									expand = {}
+								}
+							}
+						}
+
+						spacer = {
+							size = { 0 10 }
+						}
+
+						cooltip_paragraph = {
+							default_format = "#bold"
+							text = "CHARACTER_VIEW_TRADE_POST_LIMIT"
+						}
+
+						cooltip_paragraph = {
+							text = "[Character.GetTradePostLimitBreakdown]"
+						}
+					}
+				}
+			}
+		}
+	}
+
+
+	# Profit routes
+	type hbox_profit_routes = hbox {
+		# not enough room to show this for republics
+		visible = "[And( Character.IsMerchant, GreaterThan_int32( Character.GetCurrentProfitRouteCount, '(int32)0' ) )]"
+		margin = { 4 4 }
+		spacing = 4
+
+		tooltipwidget = {
+			container = {
+				using = GeneralTooltipSetup
+				alwaystransparent = no
+
+				object_tooltip_pop_out = {
+					blockoverride "title_text" {
+						default_format = "#T"
+						text = "CHARACTER_VIEW_PROFIT_ROUTES_TT"
+					}
+
+					blockoverride "concept_link" {}
+
+					blockoverride "main_description" {
+						vbox = {
+							layoutpolicy_horizontal = expanding
+							datamodel = "[Character.GetTradeRoutes]"
+
+							item = {
+								text_single = {
+									visible = "[TradeRoute.IsProfitRoute]"
+									layoutpolicy_horizontal = expanding
+									text = "CHARACTER_VIEW_PROFIT_ROUTE_NAME"
+									align = nobaseline
+									expand = {}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+
+		icon = {
+			name = "profit_route_icon"
+			size = { 30 30 }
+			texture = "gfx/interface/icons/trade/icon_trade_route.dds"
+		}
+
+		text_single = {
+			name = "profit_route_count"
+			max_width = 50
+			text = "CHARACTER_VIEW_PROFIT_ROUTES"
+			align = nobaseline
+			default_format = "#high"
+		}
+	}
+
 
 	type icon_row_header_background = icon
 	{
@@ -4873,35 +5369,25 @@ types CharacterWindow
 					}
 
 					item = {
-						coa_title_tiny_crown = {
+						coa_title_tiny_crown_with_status_icons = {
 							datacontext = "[TitleItem.GetTitle]"
 							parentanchor = left|vcenter
-							using = tooltip_ne
 
-							icon_title_has_laws_status = {}
+							blockoverride "extra_icons" {
+								icon = {
+									name = "is_leased_out"
+									visible = "[Title.IsLeasedOut]"
+									parentanchor = bottom|right
+									size = { 20 20 }
+									position = { 4 1 }
 
-							icon = {
-								name = "is_nomad"
-								visible = "[TitleItem.GetTitle.IsNomad]"
-								parentanchor = bottom|right
-								size = { 25 25 }
-								position = { 5 0 }
-								texture = "gfx/interface/icons/title_status/icon_title_nomad.dds"
-							}
+									texture = "gfx/interface/icons/icon_title_leased.dds"
 
-							icon = {
-								name = "is_leased_out"
-								visible = "[TitleItem.GetTitle.IsLeasedOut]"
-								parentanchor = bottom|right
-								size = { 20 20 }
-								position = { 4 1 }
-
-								texture = "gfx/interface/icons/icon_title_leased.dds"
-
-								glow = {
-									color = { 0 0 0 1 }
-									glow_radius = 1
-									using = Glow_Standard
+									glow = {
+										color = { 0 0 0 1 }
+										glow_radius = 1
+										using = Glow_Standard
+									}
 								}
 							}
 						}
@@ -5103,12 +5589,13 @@ types CharacterWindow
 							visible = "[And(Not(DiplomacyItem.IsStruggle), Not(And(DiplomacyItem.IsConfederation, DiplomacyItem.GetConfederation.GetType.IsHouseBasedConfederation)))]"
 							parentanchor = top|hcenter
 							alwaystransparent = yes
-							position = { 0 -28 }
-							size = { 54 54 }
+							position = { 0 -22 }
+							size = { 44 22 }
 							texture = "gfx/interface/icons/diplomatic_icons.dds"
 							# A new icon in diplomatic_icons.dds requires code support for mapping the DiplomacyItem type to that icon via the function below
+							# TODO TIT-76009 Add code support for mapping the DiplomacyItem type (frame 6, trade leagues) to that icon via the function below
 							frame = "[DiplomacyItem.GetDiplomacyFrame]"
-							framesize = { 120 120 }
+							framesize = { 120 60 }
 
 							tooltip_visible = no
 						}
@@ -5141,11 +5628,20 @@ types CharacterWindow
 								onclick = "[DiplomacyItem.OnClick]"
 								button_ignore = none
 							}
+
+							blockoverride "hat" {
+								visible = no
+							}
+
+							blockoverride "crown" {
+								visible = no
+							}
 						}
 
 						coa_confederation_small = {
 							visible = "[And(Not(Confederation.GetType.IsHouseBasedConfederation), DiplomacyItem.IsConfederation)]"
 							parentanchor = hcenter
+							position = { 0 -6 }
 
 							tooltip = "[DiplomacyItem.GetTooltip]"
 							using = tooltip_es
@@ -5532,7 +6028,7 @@ types CharacterWindow
 				icon = {
 					name = "icon_piety"
 					size = { 30 30 }
-					texture = "[Character.GetPietyLevelTexture]"
+					texture = "[Concatenate( Concatenate( 'gfx/interface/icons/modifiers/icon_piety_', Character.Custom('LR_piety_icon_group') ), Concatenate( Concatenate( '_', Character.Custom('LR_piety_icon_level') ), '.dds' ) )]"
 				}
 
 				text_single = {

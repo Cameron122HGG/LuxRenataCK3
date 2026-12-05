@@ -1,0 +1,167 @@
+﻿# Restore the Roman Empire (restore_roman_empire_decision), reworked 2026-11-06.
+# A Roman diocese counts toward the restoration if its kingdom title is held in your realm,
+# or if you completely control its lands (dioceses are often unheld, e.g. the East under the Themes).
+
+# Character scope. DIOCESE = the diocese key without k_diocese_ (its region is custom_roman_<DIOCESE>)
+LR_roman_restoration_diocese_trigger = {
+	OR = {
+		title:k_diocese_$DIOCESE$ = {
+			exists = holder
+			holder = {
+				OR = {
+					this = root
+					target_is_liege_or_above = root
+				}
+			}
+		}
+		completely_controls_region = custom_roman_$DIOCESE$
+	}
+}
+
+# Character scope: at least 6 of the 8 dioceses of the West (the ones Restore the Hegemony of the West checks)
+LR_roman_restoration_western_dioceses_trigger = {
+	calc_true_if = {
+		amount >= 6
+		LR_roman_restoration_diocese_trigger = { DIOCESE = italia_annonaria }
+		LR_roman_restoration_diocese_trigger = { DIOCESE = italia_suburbicaria }
+		LR_roman_restoration_diocese_trigger = { DIOCESE = illyricum }
+		LR_roman_restoration_diocese_trigger = { DIOCESE = africa }
+		LR_roman_restoration_diocese_trigger = { DIOCESE = mauretania }
+		LR_roman_restoration_diocese_trigger = { DIOCESE = hispania }
+		LR_roman_restoration_diocese_trigger = { DIOCESE = viennensis }
+		LR_roman_restoration_diocese_trigger = { DIOCESE = lugdunensis }
+	}
+}
+
+# Character scope: at least 6 of the 8 dioceses of the East
+LR_roman_restoration_eastern_dioceses_trigger = {
+	calc_true_if = {
+		amount >= 6
+		LR_roman_restoration_diocese_trigger = { DIOCESE = thracia }
+		LR_roman_restoration_diocese_trigger = { DIOCESE = macedonia }
+		LR_roman_restoration_diocese_trigger = { DIOCESE = dardania }
+		LR_roman_restoration_diocese_trigger = { DIOCESE = asia }
+		LR_roman_restoration_diocese_trigger = { DIOCESE = pontus }
+		LR_roman_restoration_diocese_trigger = { DIOCESE = syria }
+		LR_roman_restoration_diocese_trigger = { DIOCESE = palestine }
+		LR_roman_restoration_diocese_trigger = { DIOCESE = aegyptus }
+	}
+}
+
+# Character scope: the county is held by you or inside your realm
+LR_roman_restoration_county_in_realm_trigger = {
+	exists = title:$COUNTY$.holder
+	title:$COUNTY$.holder = {
+		OR = {
+			this = root
+			target_is_liege_or_above = root
+		}
+	}
+}
+
+
+# Cleave the Empire (split_roman_empire_decision), 2026-11-06. Character scope: your capital lies in the Theodosian East
+LR_cleave_keeps_east_trigger = {
+	capital_province = { geographical_region = custom_theodosian_ere }
+}
+
+# Character scope: your capital lies in either half of the Theodosian Empire
+LR_cleave_capital_in_empire_trigger = {
+	capital_province = {
+		OR = {
+			geographical_region = custom_theodosian_ere
+			geographical_region = custom_theodosian_wre
+		}
+	}
+}
+
+# Character scope: the other half's empire title can go to a junior Caesar (unheld, yours, or already theirs)
+LR_cleave_caesar_title_free_trigger = {
+	OR = {
+		NOT = { exists = title:$TITLE$.holder }
+		title:$TITLE$.holder = root
+		title:$TITLE$.holder = scope:new_holder
+	}
+}
+
+
+# Restore the Hegemony of the West / East (2026-11-06): the half's core prefecture plus one bordering prefecture.
+# A prefecture counts when every one of its dioceses (as Appoint a Prefect defines them) is held in your realm.
+# Borders: Gallia - Italia - Illyricum - Macedonia - Oriens. Illyricum is contested and counts for either half.
+
+# Character scope: the diocese title is held by you or inside your realm
+LR_roman_restoration_diocese_held_trigger = {
+	exists = title:k_diocese_$DIOCESE$.holder
+	title:k_diocese_$DIOCESE$.holder.top_liege = root
+}
+
+LR_roman_restoration_prefecture_italia_trigger = {
+	LR_roman_restoration_diocese_held_trigger = { DIOCESE = italia_annonaria }
+	LR_roman_restoration_diocese_held_trigger = { DIOCESE = italia_suburbicaria }
+	LR_roman_restoration_diocese_held_trigger = { DIOCESE = africa }
+	LR_roman_restoration_diocese_held_trigger = { DIOCESE = mauretania }
+}
+
+LR_roman_restoration_prefecture_gallia_trigger = {
+	LR_roman_restoration_diocese_held_trigger = { DIOCESE = lugdunensis }
+	LR_roman_restoration_diocese_held_trigger = { DIOCESE = viennensis }
+	LR_roman_restoration_diocese_held_trigger = { DIOCESE = hispania }
+	LR_roman_restoration_diocese_held_trigger = { DIOCESE = britannia }
+}
+
+LR_roman_restoration_prefecture_illyricum_trigger = {
+	LR_roman_restoration_diocese_held_trigger = { DIOCESE = pannonia }
+	LR_roman_restoration_diocese_held_trigger = { DIOCESE = illyricum }
+	LR_roman_restoration_diocese_held_trigger = { DIOCESE = dardania }
+}
+
+LR_roman_restoration_prefecture_macedonia_trigger = {
+	LR_roman_restoration_diocese_held_trigger = { DIOCESE = thracia }
+	LR_roman_restoration_diocese_held_trigger = { DIOCESE = macedonia }
+	LR_roman_restoration_diocese_held_trigger = { DIOCESE = pontus }
+	LR_roman_restoration_diocese_held_trigger = { DIOCESE = asia }
+	LR_roman_restoration_diocese_held_trigger = { DIOCESE = armenia }
+}
+
+LR_roman_restoration_prefecture_oriens_trigger = {
+	LR_roman_restoration_diocese_held_trigger = { DIOCESE = syria }
+	LR_roman_restoration_diocese_held_trigger = { DIOCESE = palestine }
+	LR_roman_restoration_diocese_held_trigger = { DIOCESE = aegyptus }
+}
+
+# Title scope: a Roman praetorian prefecture or exarchate (kept when a hegemony is restored)
+LR_is_roman_prefecture_or_exarchate_title_trigger = {
+	OR = {
+		this = title:e_praetorian_prefecture_italia
+		this = title:e_praetorian_prefecture_gallia
+		this = title:e_praetorian_prefecture_illyricum
+		this = title:e_praetorian_prefecture_hispania
+		this = title:e_praetorian_prefecture_africa
+		this = title:e_praetorian_prefecture_germania
+		this = title:e_praetorian_prefecture_britannia # LR 2026-11-25: the fictional Prefecture of the Britains
+		this = title:e_praetorian_prefecture_macedonia
+		this = title:e_praetorian_prefecture_pontica
+		this = title:e_praetorian_prefecture_oriens
+		this = title:e_praetorian_prefecture_aegyptus
+		this = title:e_medieval_exarchate_africa
+		this = title:e_medieval_exarchate_alexandria
+		this = title:e_medieval_exarchate_anatolia
+		this = title:e_medieval_exarchate_europa
+		this = title:e_medieval_exarchate_palaestina
+		this = title:e_medieval_exarchate_ravenna
+	}
+}
+
+# LR 2026-11-06: the fictional Prefecture of Germania (Noricum and Germania); it borders Italia
+LR_roman_restoration_prefecture_germania_trigger = {
+	LR_roman_restoration_diocese_held_trigger = { DIOCESE = noricum }
+	LR_roman_restoration_diocese_held_trigger = { DIOCESE = germania }
+}
+
+# Title scope: a landed kingdom whose capital county is now de jure inside the diocese DIOCESE (k_diocese_*)
+LR_kingdom_absorbed_by_diocese_trigger = {
+	tier = tier_kingdom
+	is_landless_type_title = no
+	NOT = { this = title:$DIOCESE$ }
+	title_capital_county ?= { kingdom ?= title:$DIOCESE$ }
+}

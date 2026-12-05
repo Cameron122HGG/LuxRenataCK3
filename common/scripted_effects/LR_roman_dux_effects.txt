@@ -62,7 +62,15 @@ LR_appoint_roman_command_effect = {
 		resolve_title_and_vassal_change = scope:dux_change
 		# The commander takes the emperor's government: Roman Imperial, or Roman Autocratic in a regional empire
 		scope:new_dux = {
-			if = {
+			if = { # LR 2026-11-19: a Princeps' legate serves on the Principate, with a patrician seat (LR_principate_effects.txt)
+				limit = { root = { has_government = roman_principate_government } }
+				if = {
+					limit = { NOT = { has_government = roman_principate_government } }
+					change_government = roman_principate_government
+				}
+				LR_principate_patrician_seat_effect = yes
+			}
+			else_if = {
 				limit = { root = { government_has_flag = government_is_roman_imperial } }
 				if = {
 					limit = { NOT = { government_has_flag = government_is_roman_imperial } }
@@ -70,8 +78,8 @@ LR_appoint_roman_command_effect = {
 				}
 			}
 			else_if = {
-				limit = { NOT = { government_has_flag = government_is_roman_autocratic } }
-				change_government = roman_autocratic_government
+				limit = { NOT = { government_has_flag = government_is_roman_imperial_rank } }
+				change_government = roman_imperial_government
 			}
 		}
 		title:$TITLE$ = {
@@ -98,6 +106,15 @@ LR_roman_dux_setup_effect = {
 		}
 	}
 	else_if = {
+		# LR magister BEGIN (tools/magister_militum_offices.py)
+		limit = { scope:title = { LR_is_roman_magister_title_trigger = yes } }
+		if = {
+			limit = { NOT = { has_character_modifier = LR_roman_magister_militum_modifier } }
+			add_character_modifier = LR_roman_magister_militum_modifier
+		}
+		}
+		else_if = {
+		# LR magister END
 		limit = { scope:title = { LR_is_roman_comes_title_trigger = yes } }
 		if = {
 			limit = { NOT = { has_character_modifier = LR_roman_comes_modifier } }
@@ -116,6 +133,9 @@ LR_roman_dux_setup_effect = {
 		limit = {
 			scope:title = {
 				OR = {
+					# LR magister BEGIN (tools/magister_militum_offices.py)
+					LR_is_roman_magister_title_trigger = yes # the magister commands field troops
+					# LR magister END
 					LR_is_roman_legion_title_trigger = yes
 					AND = {
 						LR_is_roman_comes_title_trigger = yes

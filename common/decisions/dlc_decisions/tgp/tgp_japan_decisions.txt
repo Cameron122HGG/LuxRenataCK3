@@ -351,19 +351,19 @@ tgp_japan_establish_house_fief_decision = {
 			}
 		}
 		modifier = {
-			current_date <= 900.1.1
+			current_date <= 5900.1.1
 			add = -75
 		}
 		modifier = {
-			current_date <= 1000.1.1
+			current_date <= 6000.1.1
 			add = -75
 		}
 		modifier = {
-			current_date >= 1100.1.1
+			current_date >= 6100.1.1
 			add = 75
 		}
 		modifier = {
-			current_date >= 1200.1.1
+			current_date >= 6200.1.1
 			add = 75
 		}
 		modifier = {
@@ -858,7 +858,7 @@ tgp_japan_imperial_branch_decision = {
 		# Must be within Japan
 		top_liege ?= { has_title = title:e_japan }
 		has_tgp_dlc_trigger = yes
-		top_liege.primary_title.var:administrative_ui_special_title.holder ?= { government_is_japanese_trigger = yes }
+		ceremonial_liege ?= { government_is_japanese_trigger = yes }
 	}
 
 	is_valid = {
@@ -869,7 +869,7 @@ tgp_japan_imperial_branch_decision = {
 		# Descended from an Emperor
 		custom_tooltip = {
 			text = tgp_japan_imperial_branch_decision_emperor_ancestor_trigger
-			top_liege.primary_title.var:administrative_ui_special_title ?= {
+			ceremonial_liege_title ?= {
 				any_past_holder = {
 					OR = {
 						is_parent_of = root
@@ -882,7 +882,7 @@ tgp_japan_imperial_branch_decision = {
 		# Emperor and heirs cannot take this
 		custom_tooltip = {
 			text = tgp_japan_imperial_branch_decision_imperial_heir_trigger
-			top_liege.primary_title.var:administrative_ui_special_title ?= {
+			ceremonial_liege_title ?= {
 				NOR = {
 					holder ?= root
 					any_title_heir = { this = root }
@@ -893,7 +893,7 @@ tgp_japan_imperial_branch_decision = {
 
 	is_valid_showing_failures_only = {
 		is_available_adult = yes
-		top_liege.primary_title.var:administrative_ui_special_title.holder ?= { is_available = yes }
+		ceremonial_liege ?= { is_available = yes }
 		# No direct descendant is currently Governor
 		custom_tooltip = {
 			text = tgp_japan_establish_house_fief_direct_descendent_position_trigger
@@ -910,7 +910,7 @@ tgp_japan_imperial_branch_decision = {
 
 	effect = {
 		# Find nearest Emperor
-		top_liege.primary_title.var:administrative_ui_special_title ?= {
+		ceremonial_liege_title ?= {
 			random_past_holder = {
 				limit = { is_parent_of = root }
 				alternative_limit = { is_grandparent_of = root }
@@ -931,7 +931,7 @@ tgp_japan_imperial_branch_decision = {
 						# Filter out dynasties of Emperors further away from you
 						target_shares_nearest_related_title_holder_trigger = {
 							COMPARE = scope:nearest_emperor
-							TITLE = root.top_liege.primary_title.var:administrative_ui_special_title
+							TITLE = root.ceremonial_liege_title
 						}
 						house.house_head.top_liege ?= root.top_liege
 					}
@@ -955,7 +955,7 @@ tgp_japan_imperial_branch_decision = {
 						# Filter out dynasties of Emperors further away from you
 						target_shares_nearest_related_title_holder_trigger = {
 							COMPARE = scope:nearest_emperor
-							TITLE = root.top_liege.primary_title.var:administrative_ui_special_title
+							TITLE = root.ceremonial_liege_title
 						}
 						house.house_head.top_liege ?= root.top_liege
 					}
@@ -1046,13 +1046,17 @@ tgp_japan_imperial_branch_decision = {
 			add = 25
 		}
 		modifier = {
-			top_liege.primary_title.var:administrative_ui_special_title = {
+			has_trait = adopted_no_inheritance
+			add = 25
+		}
+		modifier = {
+			ceremonial_liege_title = {
 				any_past_holder = { is_parent_of = root }
 			}
 			add = -50
 		}
 		modifier = {
-			top_liege.primary_title.var:administrative_ui_special_title = {
+			ceremonial_liege_title = {
 				any_past_holder = { is_grandparent_of = root }
 			}
 			add = -25
@@ -1348,8 +1352,11 @@ tgp_japan_become_a_monk_decision = {
 	}
 
 	ai_potential = {
+		religion ?= religion:buddhism_religion
+		NOT = { government_has_flag = government_is_mandala }
 		is_adult = yes
 		is_at_war = no
+		tgp_is_above_retirement_age_trigger = { REALM_OWNER = root }
 		# Don't step down freely if you don't have any other house members holding a noble_family_title or inherit any held noble_family_title
 		OR = {
 			house ?= {
@@ -1364,7 +1371,6 @@ tgp_japan_become_a_monk_decision = {
 				current_heir.house = root.house
 			}
 		}
-		tgp_is_above_retirement_age_trigger = { REALM_OWNER = root }
 	}
 
 	ai_will_do = {
@@ -1730,7 +1736,7 @@ move_shogunate_court_decision = {
 		set_realm_capital = scope:barony.county
 		title:e_japan = { set_capital_county = scope:barony.county }
 		scope:barony.county = {
-			change_development_level = medium_development_level_gain
+			change_prosperity_level = medium_prosperity_level_gain
 			add_county_modifier = {
 				modifier = tgp_moved_shogun_court_modifier
 				years = 25

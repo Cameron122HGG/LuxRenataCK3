@@ -326,15 +326,15 @@ add_random_external_sacral_manor_building = {
 			}
 			10 = {
 				trigger = {
-					NOT = { has_domicile_building_or_higher = sacral_tea_plantation_01 }
+					NOT = { has_domicile_building_or_higher = sacral_vineyard_01 }
 				}
-				add_domicile_building = sacral_tea_plantation_01
+				add_domicile_building = sacral_vineyard_01
 				if = {
 					limit = {
-						has_domicile_building_or_higher = sacral_tea_plantation_01
+						has_domicile_building_or_higher = sacral_vineyard_01
 						has_domicile_building_or_higher = sacral_manor_main_03
 					}
-					add_domicile_building = sacral_tea_plantation_02
+					add_domicile_building = sacral_vineyard_02
 				}
 			}
 			10 = {
@@ -365,16 +365,16 @@ add_random_external_sacral_manor_building = {
 			}
 			10 = {
 				trigger = {
-					NOT = { has_domicile_building_or_higher = sacral_tea_house_01 }
+					NOT = { has_domicile_building_or_higher = sacral_feast_hall_01 }
 					owner.house = { has_house_aspiration_parameter = unlocks_sacral_manor_tea_house }
 				}
-				add_domicile_building = sacral_tea_house_01
+				add_domicile_building = sacral_feast_hall_01
 				if = {
 					limit = {
-						has_domicile_building_or_higher = sacral_tea_house_01
+						has_domicile_building_or_higher = sacral_feast_hall_01
 						has_domicile_building_or_higher = sacral_manor_main_03
 					}
-					add_domicile_building = sacral_tea_house_02
+					add_domicile_building = sacral_feast_hall_02
 				}
 			}
 			10 = {
@@ -453,13 +453,13 @@ add_random_internal_sacral_manor_building = {
 		}
 		10 = {
 			trigger = {
-				NOT = { has_domicile_building_or_higher = sacral_manor_library_confucian_01 }
+				NOT = { has_domicile_building_or_higher = sacral_manor_library_patristic_01 }
 				domicile_building_has_free_internal_slot = sacral_manor_main_01
 			}
-			add_domicile_building = sacral_manor_library_confucian_01
+			add_domicile_building = sacral_manor_library_patristic_01
 			if = {
 				limit = { has_domicile_building = sacral_manor_main_03 }
-				add_domicile_building = sacral_manor_library_confucian_02
+				add_domicile_building = sacral_manor_library_patristic_02
 			}
 		}
 	}
@@ -467,7 +467,8 @@ add_random_internal_sacral_manor_building = {
 
 sacral_clear_flavour_flags_effect = {
 	remove_global_variable = sacral_dictatorship_established
-	remove_global_variable = sacral_king_sacral_restored
+	remove_global_variable = sacral_king_gaul_restored
+	remove_global_variable = sacral_king_sacral_restored # old name, kept for older saves
 	remove_character_flag = sacral_dictator_flag
 	remove_character_flag = ceremonial_liege_flag
 	remove_character_flag = low_king_flag
@@ -538,10 +539,10 @@ sacral_restore_ceremonial_liege_faction_combined_effect = {
 	# GLOBAL VAR
 	sacral_clear_flavour_flags_effect = yes
 	set_global_variable = {
-		name = sacral_king_sacral_restored
+		name = sacral_king_gaul_restored
 		value = yes
 	}
-	show_as_tooltip = { restore_ceremonial_liege_faction_reward_effect = yes }
+	show_as_tooltip = { sacral_restore_ceremonial_liege_faction_reward_effect = yes }
 	# Event for Ceremonial Liege
 	scope:ceremonial_liege_temp = { trigger_event = LR_tgp_sacral_gaul_decision.9301 }
 }
@@ -721,6 +722,11 @@ LR_tgp_restore_sacral_monarchy_merovingian_decision_effect = {
 		}
 	}
 	else = { custom_tooltip = LR_tgp_restore_sacral_monarchy_merovingian_decision_hook_tt }
+	# LR 2026-11-22: Frankish title sets (LR_frankish_title_sets_proposal.md): West Francia's regna, Merovingian set
+	custom_tooltip = LR_frankish_west_layout_merovingian_tt
+	hidden_effect = {
+		LR_frankish_west_layout_effect = { SET = merovingian REALM = title:e_sacral_kingdom_gaul GRANT = no }
+	}
 }
 
 LR_tgp_restore_sacral_monarchy_merovingian_scion_effect = {
@@ -1295,6 +1301,7 @@ LR_tgp_restore_palatine_civil_war_effect = {
 
 LR_tgp_sacral_gaul_assert_regional_dominion_government_decision_effect = {
 	save_scope_as = super_manorial
+	remove_variable = LR_dominion_willing_vassals # LR 2026-11-22: set below when some vassals accept (was the potential_vassals list)
 	scope:super_manorial.primary_title.duchy ?= { save_scope_as = title_scope }
 	# Crime to sacral_regent_admin
 	if = {
@@ -1419,7 +1426,14 @@ LR_tgp_sacral_gaul_assert_regional_dominion_government_decision_effect = {
 						add_to_list = war_targets
 					}
 					else = {
-						add_to_list = potential_vassals 
+						add_to_list = potential_vassals
+						scope:super_manorial = {
+							set_variable = {
+								name = LR_dominion_willing_vassals
+								value = yes
+								days = 1
+							}
+						}
 					}
 					
 				}
@@ -1670,4 +1684,123 @@ LR_tgp_sacral_policy_event_effect = {
 	}
 }
 
+################################################################################################
+# LR 2026-11-22: sacral Gaul rework (LR_sacral_gaul_rework_proposal.md). The regent's three exits:
+#   the Mayor's Crown (Frankish Mayor -> e_frankish_empire), the Gallic Empire (Gallo-Roman Mayor -> e_gallic_empire),
+#   and Military Rule (LR_tgp_sacral_gaul_become_sacral_dictator_decision, the king is kept).
+################################################################################################
 
+# The Merovingian is deposed and sent to a monastery; the Sacral Throne is destroyed.
+# Character scope (the Mayor who deposes him). Saves scope:LR_deposed_sacral_king when there is one.
+LR_tgp_sacral_gaul_depose_sacral_king_effect = {
+	if = {
+		limit = { exists = title:k_sacral_king_gaul_throne.holder }
+		title:k_sacral_king_gaul_throne.holder = {
+			save_scope_as = LR_deposed_sacral_king
+		}
+		custom_tooltip = LR_tgp_sacral_gaul_depose_sacral_king_tt
+		hidden_effect = {
+			title:e_sacral_kingdom_gaul = { remove_variable = administrative_ui_special_title }
+			title:k_sacral_king_gaul_throne = { remove_variable = ceremonial_title }
+			destroy_title = title:k_sacral_king_gaul_throne
+			scope:LR_deposed_sacral_king = {
+				remove_character_flag = ceremonial_liege_flag
+				if = {
+					limit = { NOT = { has_trait = former_sacral_king } }
+					add_trait = former_sacral_king
+				}
+				if = {
+					limit = { NOT = { has_trait = devoted } }
+					add_trait = devoted # tonsured, as Childeric III was in 751
+				}
+				add_opinion = {
+					target = root
+					modifier = usurped_title
+				}
+			}
+		}
+	}
+	sacral_clear_flavour_flags_effect = yes
+	if = {
+		limit = { has_realm_law = sacral_regency_succession_law }
+		remove_realm_law = sacral_regency_succession_law
+	}
+}
+
+# The Mayor's Crown: the Mayor's house takes the crown and e_sacral_kingdom_gaul becomes e_frankish_empire.
+# Character scope (the Mayor).
+LR_tgp_sacral_gaul_mayors_crown_effect = {
+	save_scope_as = LR_frankish_crown_founder
+	LR_tgp_sacral_gaul_depose_sacral_king_effect = yes
+	create_title_and_vassal_change = {
+		type = created
+		save_scope_as = title_change
+		add_claim_on_loss = no
+	}
+	title:e_frankish_empire = {
+		change_title_holder = {
+			holder = root
+			change = scope:title_change
+		}
+	}
+	resolve_title_and_vassal_change = scope:title_change
+	title:e_frankish_empire = {
+		copy_title_history = title:e_sacral_kingdom_gaul
+	}
+	custom_tooltip = LR_tgp_sacral_gaul_mayors_crown_dejure_tt
+	hidden_effect = {
+		# The Sacral Kingdom's kingdoms (and its place under the HRE) pass to the new realm
+		title:e_sacral_kingdom_gaul = {
+			every_in_de_jure_hierarchy = {
+				continue = { tier >= tier_empire }
+				limit = { tier = tier_kingdom }
+				set_de_jure_liege_title = title:e_frankish_empire
+			}
+			if = {
+				limit = { exists = de_jure_liege }
+				de_jure_liege = { save_scope_as = LR_sacral_gaul_old_liege }
+				title:e_frankish_empire = { set_de_jure_liege_title = scope:LR_sacral_gaul_old_liege }
+			}
+		}
+		set_primary_title_to = title:e_frankish_empire
+	}
+	destroy_title = title:e_sacral_kingdom_gaul
+	# Carolingian administration (Roads to Power); without it, ordinary feudal rule
+	LR_tgp_sacral_gaul_carolingian_government_effect = yes
+	every_vassal_or_below = {
+		limit = { government_has_flag = government_is_sacral_administrative }
+		LR_tgp_sacral_gaul_carolingian_government_effect = yes
+	}
+	# LR 2026-11-22: Frankish title sets (LR_frankish_title_sets_proposal.md): West Francia's regna, missatica set
+	custom_tooltip = LR_frankish_west_layout_missatica_tt
+	hidden_effect = {
+		LR_frankish_west_layout_effect = { SET = missatica REALM = title:e_frankish_empire GRANT = yes }
+	}
+	add_prestige = 2000
+	dynasty ?= { add_dynasty_prestige = major_dynasty_prestige_gain }
+}
+
+# Character scope: the Carolingian administration, or feudal rule without Roads to Power
+LR_tgp_sacral_gaul_carolingian_government_effect = {
+	if = { # LR 2026-11-25 Unctio (tools/sacral_unctio/build_sacral_unctio.py): an anointed (Unctio) ruler keeps the imperial tier
+		limit = {
+			has_government = sacral_imperial_government
+			LR_gradus_has_rtp_trigger = yes
+			LR_gradus_has_auh_trigger = yes
+		}
+		change_government = western_imperial_government
+	}
+	else_if = {
+		limit = { LR_gradus_has_rtp_trigger = yes }
+		change_government = western_administrative_government
+	}
+	else = {
+		change_government = feudal_government
+	}
+}
+
+# The Gallic Empire, the Gallo-Roman Mayor's route. Character scope (the Mayor).
+LR_tgp_sacral_gaul_gallic_empire_effect = {
+	LR_tgp_sacral_gaul_depose_sacral_king_effect = yes
+	LR_restore_gallic_empire_effect = yes
+}

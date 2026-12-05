@@ -59,7 +59,7 @@ fp3_house_modifier_sunder_caliphate_duration = 100
 
 fp3_concession_death_countdown = {
 	value = current_year
-	subtract = 866
+	subtract = 5866
 	multiply = 1
 }
 
@@ -79,10 +79,10 @@ fp3_persia_supporter_rulers_max_value = {
 				is_landed = yes
 				highest_held_title_tier >= tier_county
 				OR = {
-					NOT = { has_title = title:d_sunni }
+					NOT = { has_title = title:e_persia }
 					OR = {
 						top_liege = this
-						is_vassal_of = title:d_sunni.holder
+						is_vassal_of = title:e_persia.holder
 					}
 				}
 			}
@@ -105,10 +105,10 @@ fp3_persia_supporter_rulers_count_value = {
 				is_landed = yes
 				highest_held_title_tier >= tier_county
 				OR = {
-					NOT = { has_title = title:d_sunni }
+					NOT = { has_title = title:e_persia }
 					OR = {
 						top_liege = this
-						is_vassal_of = title:d_sunni.holder
+						is_vassal_of = title:e_persia.holder
 					}
 				}
 				# Trigger
@@ -449,44 +449,6 @@ base_tax_collector_aptitude_score = {
 			desc = fp3_inspired_tax_collector
 		}
 	}
-	# Opinion of liege
-	add = {
-		desc = opinion_of_liege
-		value = {
-			if = {
-				limit = {
-					save_temporary_opinion_value_as = { name = target_opinion target = liege }
-				}
-			}
-			if = {
-				limit = {
-					scope:target_opinion >= very_high_positive_opinion
-				}
-				add = 20
-			}
-			else_if = {
-				limit = {
-					scope:target_opinion >= high_positive_opinion
-				}
-				add = 15
-			}
-			else_if = {
-				limit = {
-					scope:target_opinion >= medium_positive_opinion
-				}
-				add = 10
-			}
-			else_if = {
-				limit = {
-					scope:target_opinion >= low_positive_opinion
-				}
-				add = 5
-			}
-			else = {
-				add = 0
-			}
-		}
-	}
 
 	# Cultural Tradition
 	if = {
@@ -521,6 +483,46 @@ base_tax_collector_aptitude_score = {
 
 tax_collector_aptitude_score = {
 	value = base_tax_collector_aptitude_score
+
+	# Bureaucratic District
+	if = {
+		limit = {
+			liege.capital_province ?= {
+				has_building_or_higher = diwan_al_zimam_1
+			}
+		}
+		add = {
+			value = 0
+			if = {
+				limit = {
+					liege.capital_province = { has_building_or_higher = diwan_al_zimam_5 }
+				}
+				add = bureaucratic_tax_collector_aptitude_tier_5
+			}
+			else_if = {
+				limit = {
+					liege.capital_province = { has_building_or_higher = diwan_al_zimam_4 }
+				}
+				add = bureaucratic_tax_collector_aptitude_tier_4
+			}
+			else_if = {
+				limit = {
+					liege.capital_province = { has_building_or_higher = diwan_al_zimam_3 }
+				}
+				add = bureaucratic_tax_collector_aptitude_tier_3
+			}
+			else_if = {
+				limit = {
+					liege.capital_province = { has_building_or_higher = diwan_al_zimam_2 }
+				}
+				add = bureaucratic_tax_collector_aptitude_tier_2
+			}
+			else = {
+				add = bureaucratic_tax_collector_aptitude_tier_1
+			}
+			desc = diwan_al_zimam_tax_collector_aptitude_desc
+		}
+	}
 
 	# Viziers
 	if = {
@@ -689,26 +691,26 @@ favour_skilled_outsiders_decision_skill_threshold_value = high_skill_rating
 
 favour_skilled_outsiders_decision_tally_offended_courtlies_value = {
 	value = 0
-	every_vassal = {
+	every_vassal = { # LR: vanilla had add = 1 outside the loop, so this always gave 1
 		limit = { favour_skilled_outsiders_decision_grab_courtlies_trigger = yes }
+		add = 1
 	}
-	add = 1
 }
 
 favour_skilled_outsiders_decision_tally_offended_landless_councillors_value = {
 	value = 0
-	every_councillor = {
+	every_councillor = { # LR: vanilla had add = 1 outside the loop
 		limit = { favour_skilled_outsiders_decision_grab_landless_councillors_trigger = yes }
+		add = 1
 	}
-	add = 1
 }
 
 favour_skilled_outsiders_decision_tally_offended_non_courtlies_value = {
 	value = 0
-	every_vassal = {
+	every_vassal = { # LR: vanilla had add = 1 outside the loop
 		limit = { favour_skilled_outsiders_decision_non_courtlies_trigger = yes }
+		add = 1
 	}
-	add = 1
 }
 
 fp3_skilled_outsider_template_diplomacy_min_value = {
@@ -1113,16 +1115,16 @@ fp3_struggle_switch_sides_value = {
 		limit = {
 			has_trait = fp3_struggle_supporter
 			NAND = {
-				rite = { rite_has_doctrine = muhammad_succession_sunni_doctrine }
+				faith ?= title:e_persia.holder.faith # Lux Renata: the shah's faith (was: Sunni)
 				has_trait = zealous
 			}
-			exists = title:d_sunni.holder
+			exists = title:e_persia.holder
 			NOR = {
-				this = title:d_sunni.holder
-				has_relation_friend = title:d_sunni.holder
-				has_relation_lover = title:d_sunni.holder
+				this = title:e_persia.holder
+				has_relation_friend = title:e_persia.holder
+				has_relation_lover = title:e_persia.holder
 				opinion = {
-					target = title:d_sunni.holder
+					target = title:e_persia.holder
 					value >= 50
 				}
 			}
@@ -1178,7 +1180,7 @@ fp3_struggle_switch_sides_value = {
 		if = {
 			limit = {
 				NOT = {
-					rite = { rite_has_doctrine = muhammad_succession_sunni_doctrine }
+					faith ?= title:e_persia.holder.faith # Lux Renata: the shah's faith (was: Sunni)
 				}
 			}
 			add = 200
@@ -1195,16 +1197,16 @@ fp3_struggle_switch_sides_value = {
 		}
 		if = {
 			limit = {
-				exists = title:d_sunni.holder
-				has_relation_rival = title:d_sunni.holder
+				exists = title:e_persia.holder
+				has_relation_rival = title:e_persia.holder
 			}
 			add = 200
 		}
 		if = {
 			limit = {
-				exists = title:d_sunni.holder
+				exists = title:e_persia.holder
 				opinion = {
-					target = title:d_sunni.holder
+					target = title:e_persia.holder
 					value <= -75
 				}
 			}
@@ -1212,9 +1214,9 @@ fp3_struggle_switch_sides_value = {
 		}
 		else_if = {
 			limit = {
-				exists = title:d_sunni.holder
+				exists = title:e_persia.holder
 				opinion = {
-					target = title:d_sunni.holder
+					target = title:e_persia.holder
 					value <= -50
 				}
 			}
@@ -1222,9 +1224,9 @@ fp3_struggle_switch_sides_value = {
 		}
 		else_if = {
 			limit = {
-				exists = title:d_sunni.holder
+				exists = title:e_persia.holder
 				opinion = {
-					target = title:d_sunni.holder
+					target = title:e_persia.holder
 					value <= -30
 				}
 			}
@@ -1232,9 +1234,9 @@ fp3_struggle_switch_sides_value = {
 		}
 		else_if = {
 			limit = {
-				exists = title:d_sunni.holder
+				exists = title:e_persia.holder
 				opinion = {
-					target = title:d_sunni.holder
+					target = title:e_persia.holder
 					value <= -10
 				}
 			}
@@ -1242,9 +1244,9 @@ fp3_struggle_switch_sides_value = {
 		}
 		else_if = {
 			limit = {
-				exists = title:d_sunni.holder
+				exists = title:e_persia.holder
 				opinion = {
-					target = title:d_sunni.holder
+					target = title:e_persia.holder
 					value <= 0
 				}
 			}
@@ -1252,9 +1254,9 @@ fp3_struggle_switch_sides_value = {
 		}
 		else_if = {
 			limit = {
-				exists = title:d_sunni.holder
+				exists = title:e_persia.holder
 				opinion = {
-					target = title:d_sunni.holder
+					target = title:e_persia.holder
 					value >= 40
 				}
 			}
@@ -1262,9 +1264,9 @@ fp3_struggle_switch_sides_value = {
 		}
 		else_if = {
 			limit = {
-				exists = title:d_sunni.holder
+				exists = title:e_persia.holder
 				opinion = {
-					target = title:d_sunni.holder
+					target = title:e_persia.holder
 					value >= 30
 				}
 			}
@@ -1272,9 +1274,9 @@ fp3_struggle_switch_sides_value = {
 		}
 		else_if = {
 			limit = {
-				exists = title:d_sunni.holder
+				exists = title:e_persia.holder
 				opinion = {
-					target = title:d_sunni.holder
+					target = title:e_persia.holder
 					value >= 20
 				}
 			}
@@ -1282,9 +1284,9 @@ fp3_struggle_switch_sides_value = {
 		}
 		else_if = {
 			limit = {
-				exists = title:d_sunni.holder
+				exists = title:e_persia.holder
 				opinion = {
-					target = title:d_sunni.holder
+					target = title:e_persia.holder
 					value >= 10
 				}
 			}
@@ -1294,11 +1296,11 @@ fp3_struggle_switch_sides_value = {
 	else_if = {
 		limit = {
 			has_trait = fp3_struggle_detractor
-			exists = title:d_sunni.holder
+			exists = title:e_persia.holder
 			NOR = {
-				has_relation_rival = title:d_sunni.holder
+				has_relation_rival = title:e_persia.holder
 				opinion = {
-					target = title:d_sunni.holder
+					target = title:e_persia.holder
 					value <= -50
 				}
 			}
@@ -1348,7 +1350,7 @@ fp3_struggle_switch_sides_value = {
 		if = {
 			limit = {
 				NOT = {
-					rite = { rite_has_doctrine = muhammad_succession_sunni_doctrine }
+					faith ?= title:e_persia.holder.faith # Lux Renata: the shah's faith (was: Sunni)
 				}
 			}
 			add = -200
@@ -1356,7 +1358,7 @@ fp3_struggle_switch_sides_value = {
 		if = {
 			limit = {
 				ai_zeal > 0
-				rite = { rite_has_doctrine = muhammad_succession_sunni_doctrine }
+				faith ?= title:e_persia.holder.faith # Lux Renata: the shah's faith (was: Sunni)
 			}
 			add = {
 				value = ai_zeal
@@ -1366,19 +1368,19 @@ fp3_struggle_switch_sides_value = {
 		}
 		if = {
 			limit = {
-				exists = title:d_sunni.holder
+				exists = title:e_persia.holder
 				OR = {
-					has_relation_friend = title:d_sunni.holder
-					has_relation_lover = title:d_sunni.holder
+					has_relation_friend = title:e_persia.holder
+					has_relation_lover = title:e_persia.holder
 				}
 			}
 			add = 200
 		}
 		if = {
 			limit = {
-				exists = title:d_sunni.holder
+				exists = title:e_persia.holder
 				opinion = {
-					target = title:d_sunni.holder
+					target = title:e_persia.holder
 					value >= 75
 				}
 			}
@@ -1386,9 +1388,9 @@ fp3_struggle_switch_sides_value = {
 		}
 		else_if = {
 			limit = {
-				exists = title:d_sunni.holder
+				exists = title:e_persia.holder
 				opinion = {
-					target = title:d_sunni.holder
+					target = title:e_persia.holder
 					value >= 50
 				}
 			}
@@ -1396,9 +1398,9 @@ fp3_struggle_switch_sides_value = {
 		}
 		else_if = {
 			limit = {
-				exists = title:d_sunni.holder
+				exists = title:e_persia.holder
 				opinion = {
-					target = title:d_sunni.holder
+					target = title:e_persia.holder
 					value >= 30
 				}
 			}
@@ -1406,9 +1408,9 @@ fp3_struggle_switch_sides_value = {
 		}
 		else_if = {
 			limit = {
-				exists = title:d_sunni.holder
+				exists = title:e_persia.holder
 				opinion = {
-					target = title:d_sunni.holder
+					target = title:e_persia.holder
 					value >= 10
 				}
 			}
@@ -1416,9 +1418,9 @@ fp3_struggle_switch_sides_value = {
 		}
 		else_if = {
 			limit = {
-				exists = title:d_sunni.holder
+				exists = title:e_persia.holder
 				opinion = {
-					target = title:d_sunni.holder
+					target = title:e_persia.holder
 					value <= -40
 				}
 			}
@@ -1426,9 +1428,9 @@ fp3_struggle_switch_sides_value = {
 		}
 		else_if = {
 			limit = {
-				exists = title:d_sunni.holder
+				exists = title:e_persia.holder
 				opinion = {
-					target = title:d_sunni.holder
+					target = title:e_persia.holder
 					value <= -30
 				}
 			}
@@ -1436,9 +1438,9 @@ fp3_struggle_switch_sides_value = {
 		}
 		else_if = {
 			limit = {
-				exists = title:d_sunni.holder
+				exists = title:e_persia.holder
 				opinion = {
-					target = title:d_sunni.holder
+					target = title:e_persia.holder
 					value <= -20
 				}
 			}
@@ -1446,9 +1448,9 @@ fp3_struggle_switch_sides_value = {
 		}
 		else_if = {
 			limit = {
-				exists = title:d_sunni.holder
+				exists = title:e_persia.holder
 				opinion = {
-					target = title:d_sunni.holder
+					target = title:e_persia.holder
 					value <= 0
 				}
 			}

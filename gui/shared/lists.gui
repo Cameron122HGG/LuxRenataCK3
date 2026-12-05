@@ -1513,7 +1513,7 @@ types Lists
 						name = "name"
 						layoutpolicy_horizontal = expanding
 						autoresize = no
-						text = "[Character.GetUINameNoTooltip]"
+						text = "[Character.GetUINameNoTooltip|U]"
 						using = Font_Size_Medium
 						align = nobaseline
 						fontsize_min = 14
@@ -1892,7 +1892,7 @@ types Lists
 										spacing = 10
 
 										text_single = {
-											visible = "[NotEqualTo_int32(Character.GetPrimaryTitle.GetTierFrame, '(int32)2')]" #nonbaron
+											visible = "[And(NotEqualTo_int32(Character.GetPrimaryTitle.GetTierFrame, '(int32)2'), Character.IsLandedRuler)]" #nonbaron
 											layoutpolicy_horizontal = expanding
 
 											text = "REALM_WINDOW_SIZE"
@@ -1983,7 +1983,7 @@ types Lists
 					}
 
 					hbox_tributary_information = {
-						visible = "[And(Character.HasSuzerain,GreaterThanOrEqualTo_CFixedPoint(Character.GetSubjectContract.GetSubjectStanding,'(CFixedPoint)0'))]"
+						visible = "[And( And( Character.HasSuzerain, Not( Character.GetGovernment.HasGovernmentFlag( 'government_is_merchant' ) ) ), GreaterThanOrEqualTo_CFixedPoint( Character.GetSubjectContract.GetSubjectStanding,'(CFixedPoint)0' ) )]"
 						blockoverride "tooltip"
 						{
 							tooltip = "MY_REALM_WINDOW_SUBJECT_STANDING_TT"
@@ -2000,7 +2000,11 @@ types Lists
 					}
 
 					hbox_tributary_information = {
-						visible = "[And(Character.HasSuzerain,Not(GreaterThanOrEqualTo_CFixedPoint(Character.GetSubjectContract.GetSubjectStanding,'(CFixedPoint)0')))]"
+						visible = "[And( And( Character.HasSuzerain, Not( Character.GetGovernment.HasGovernmentFlag( 'government_is_merchant' ) ) ), Not( GreaterThanOrEqualTo_CFixedPoint( Character.GetSubjectContract.GetSubjectStanding,'(CFixedPoint)0') ) )]"
+					}
+
+					hbox_beneficiary_information = {
+						visible = "[And( Character.HasSuzerain, Character.GetGovernment.HasGovernmentFlag( 'government_is_merchant' ) )]"
 					}
 				}
 			}
@@ -2062,6 +2066,16 @@ types Lists
 		portrait_head_small = {
 			parentanchor = hcenter
 		}
+	}
+
+	type hbox_beneficiary_information = hbox {
+		visible = "[Character.HasSuzerain]"
+
+		layoutpolicy_horizontal = expanding
+		datacontext = "[Character.GetSubjectContract]"
+		spacing = 5
+
+		expand = {}
 	}
 
 	type hbox_tributary_information = hbox {
@@ -2149,7 +2163,7 @@ types Lists
 					parentanchor = center
 					size = { 30 30 }
 
-					texture = "gfx/interface/skinned/hud_maintab/maintab_tax_jurisdictions.dds"
+					texture = "gfx/interface/icons/hud_maintab/maintab_tax_jurisdictions.dds"
 				}
 			}
 
@@ -2163,7 +2177,8 @@ types Lists
 		}
 
 		widget = {
-			visible = "[And( SubjectContractGroup.IsType('admin_vassal'), Character.IsPlayerInteractionValid('admin_liege_modify_vassal_contract_interaction') ) ]"
+			# LR: also every LR admin contract group (modify_contract_layout = admin), not only admin_vassal
+			visible = "[And( Or( SubjectContractGroup.IsType('admin_vassal'), SubjectContract.HasModifyContractLayout( 'admin' ) ), Character.IsPlayerInteractionValid('admin_liege_modify_vassal_contract_interaction') ) ]"
 			size = { 40 40 }
 
 			button_round = {
@@ -2269,7 +2284,8 @@ types Lists
 		}
 
 		button_round = {
-			visible = "[Or( Or( SubjectContractGroup.IsType('celestial_vassal'), SubjectContractGroup.IsType('meritocratic_vassal') ), SubjectContractGroup.IsType('japan_administrative_vassal') )]"
+			# LR: also every LR eastern-style admin contract group (modify_contract_layout = eastern_admin)
+			visible = "[Or( Or( Or( SubjectContractGroup.IsType('celestial_vassal'), SubjectContractGroup.IsType('meritocratic_vassal') ), SubjectContractGroup.IsType('japan_administrative_vassal') ), SubjectContract.HasModifyContractLayout( 'eastern_admin' ) )]"
 			enabled = "[Character.IsPlayerInteractionValid('admin_liege_modify_vassal_contract_interaction')]"
 			onclick = "[Character.OpenPlayerInteraction('admin_liege_modify_vassal_contract_interaction')]"
 			tooltip = "[Character.GetPlayerInteractionTooltip('admin_liege_modify_vassal_contract_interaction')]"
@@ -2295,6 +2311,44 @@ types Lists
 				max_width = 130
 			}
 		}
+	}
+
+	type hbox_vassal_gold_tax = hbox {
+		# Treasury Vassals don't pay in gold
+		visible = "[GreaterThan_CFixedPoint( SubjectContract.GetTaxRatioForLiege, '(CFixedPoint)0' )]"
+
+		icon = {
+			size = { 25 25 }
+			texture = "gfx/interface/icons/icon_gold.dds"
+			visible = "[Not( SubjectContract.GetLiege.GetGovernment.HasGovernmentFlag( 'government_has_treasury' ) )]"
+		}
+		icon = {
+			size = { 25 25 }
+			texture = "gfx/interface/icons/icon_imperial_treasury.dds"
+			visible = "[SubjectContract.GetLiege.GetGovernment.HasGovernmentFlag( 'government_has_treasury' )]"
+		}
+
+		text_single = {
+			block "tax_value"
+			{
+				text = "[MyRealmWindowVassalItem.GetCachedTax|=1]"
+			}
+			align = nobaseline
+		}
+
+		tooltipwidget = {
+			container_my_realm_window_contribution_tooltip = {
+				block "tax_breakdown"
+				{
+					datacontext = "[MyRealmWindowVassalItem.GetTaxBreakdown]"
+				}
+				blockoverride "contribution_tooltip_header"
+				{
+					text = "MRW_TT_TAXES_TO_ME"
+				}
+			}
+		}
+		using = tooltip_sw
 	}
 
 	type hbox_vassal_taxes = hbox {
@@ -2384,40 +2438,7 @@ types Lists
 			spacing = 15
 
 			### VASSAL GOLD
-			hbox = {
-				# Treasury Vassals don't pay in gold
-				visible = "[GreaterThan_CFixedPoint( MyRealmWindowVassalItem.GetContract.GetTaxRatioForLiege, '(CFixedPoint)0' )]"
-
-				icon = {
-					size = { 25 25 }
-					texture = "gfx/interface/icons/icon_gold.dds"
-					visible = "[Not( SubjectContract.GetLiege.GetGovernment.HasGovernmentFlag( 'government_has_treasury' ) )]"
-				}
-				icon = {
-					size = { 25 25 }
-					texture = "gfx/interface/icons/icon_imperial_treasury.dds"
-					visible = "[SubjectContract.GetLiege.GetGovernment.HasGovernmentFlag( 'government_has_treasury' )]"
-				}
-
-				text_single = {
-					text = "[MyRealmWindowVassalItem.GetCachedTax|=1]"
-					align = nobaseline
-				}
-
-				tooltipwidget = {
-					container_my_realm_window_contribution_tooltip = {
-						block "tax_breakdown"
-						{
-							datacontext = "[MyRealmWindowVassalItem.GetTaxBreakdown]"
-						}
-						blockoverride "contribution_tooltip_header"
-						{
-							text = "MRW_TT_TAXES_TO_ME"
-						}
-					}
-				}
-				using = tooltip_sw
-			}
+			hbox_vassal_gold_tax = {}
 
 			### VASSAL LEVIES
 			hbox = {
@@ -2455,7 +2476,7 @@ types Lists
 
 				icon = {
 					size = { 30 30 }
-					texture = "[GetPlayer.GetPietyLevelTexture]"
+					texture = "[Concatenate( Concatenate( 'gfx/interface/icons/modifiers/icon_piety_', GetPlayer.Custom('LR_piety_icon_group') ), Concatenate( Concatenate( '_', GetPlayer.Custom('LR_piety_icon_level') ), '.dds' ) )]"
 				}
 
 				text_single = {

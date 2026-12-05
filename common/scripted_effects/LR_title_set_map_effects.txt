@@ -1,0 +1,274 @@
+﻿# Title Set Map (common/situation/situations/LR_title_set_map.txt). The title tags and the per-region moves are in
+# LR_title_set_map_generated_effects.txt (gen_title_set_map.py).
+
+# Performance (2026-11-22): the map repaints only when it is opened and stale (LR_tsm_open_effect), each county
+# caches its sub-region (LR_tsm_in) and preview colour (LR_tsm_pal) so unchanged counties are skipped, and a set
+# title changing hands only makes the rule view stale (the land view depends on de jure land only).
+
+# Starts the Title Set Map situation once (new games, and saves started before it existed).
+# A situation from an older layout (LR_tsm_layout below 2: no county caches) is ended first; the next call starts the new one.
+LR_tsm_ensure_situation_effect = {
+	situation:LR_title_set_map ?= {
+		if = {
+			limit = {
+				NOT = {
+					has_variable = LR_tsm_layout
+					var:LR_tsm_layout >= 2
+				}
+			}
+			end_situation = yes
+		}
+	}
+	if = {
+		limit = {
+			NOT = { exists = situation:LR_title_set_map }
+		}
+		start_situation = {
+			type = LR_title_set_map
+			start_phase = LR_tsm_watch
+		}
+	}
+}
+
+# Switches the view ($VIEW$ = land or rule) and repaints at once. Leaving a preview clears its palette first.
+LR_tsm_set_view_effect = {
+	LR_tsm_ensure_situation_effect = yes
+	situation:LR_title_set_map ?= {
+		if = {
+			limit = { LR_tsm_view_is_preview_trigger = yes }
+			LR_tsm_clear_all_effect = yes
+			clear_variable_list = LR_tsm_preview_list
+		}
+		set_variable = { name = LR_tsm_view value = flag:$VIEW$ }
+		LR_tsm_refresh_effect = yes
+	}
+}
+
+# Previews title set $SET$ (hellenistic, roman, themes, persian, hebrew, brythonic, galatian, punic or warlord) at the current preview tier
+# (kingdoms at first). The layouts are in LR_title_set_map_preview_effects.txt (tools/gen_title_set_preview.py).
+LR_tsm_set_preview_effect = {
+	LR_tsm_ensure_situation_effect = yes
+	situation:LR_title_set_map ?= {
+		set_variable = { name = LR_tsm_view value = flag:preview }
+		set_variable = { name = LR_tsm_preview_set value = flag:$SET$ }
+		if = {
+			limit = { NOT = { has_variable = LR_tsm_preview_tier } }
+			set_variable = { name = LR_tsm_preview_tier value = flag:kingdom }
+		}
+		LR_tsm_show_preview_effect = yes
+	}
+}
+
+# Changes the preview tier ($TIER$ = duchy, kingdom, empire or hegemony) and repaints
+LR_tsm_set_preview_tier_effect = {
+	situation:LR_title_set_map ?= {
+		set_variable = { name = LR_tsm_preview_tier value = flag:$TIER$ }
+		LR_tsm_show_preview_effect = yes
+	}
+}
+
+# Situation scope: clears every sub-region and paints the chosen preview
+LR_tsm_show_preview_effect = {
+	save_scope_as = situation
+	LR_tsm_clear_all_effect = yes
+	LR_tsm_reset_counts_effect = yes
+	LR_tsm_paint_preview_effect = yes
+}
+
+# Situation scope: takes every painted county out of its sub-region (set regions and the preview palette), by the
+# county caches: only painted counties do any work
+LR_tsm_clear_all_effect = {
+	save_scope_as = situation
+	every_county = {
+		limit = {
+			OR = {
+				has_variable = LR_tsm_in
+				has_variable = LR_tsm_pal
+			}
+		}
+		save_temporary_scope_as = LR_tsm_county
+		LR_tsm_uncache_effect = yes
+		LR_tsm_unpalette_effect = yes
+	}
+}
+
+# Any scope: forgets every county cache (a new situation starts with empty sub-regions)
+LR_tsm_reset_caches_effect = {
+	every_county = {
+		limit = {
+			OR = {
+				has_variable = LR_tsm_in
+				has_variable = LR_tsm_pal
+			}
+		}
+		remove_variable = LR_tsm_in
+		remove_variable = LR_tsm_pal
+	}
+}
+
+# Needs scope:situation. Puts county $COUNTY$ in palette sub-region $TO$ (the sub-regions were cleared just before).
+LR_tsm_preview_put_effect = {
+	title:$COUNTY$ = { save_temporary_scope_as = LR_tsm_county }
+	scope:situation.situation_sub_region:$TO$ = {
+		add_dejure_title_to_sub_region = scope:LR_tsm_county
+	}
+	scope:LR_tsm_county = { set_variable = { name = LR_tsm_pal value = flag:$TO$ } }
+}
+
+# Any scope: a set title changed hands. Only the rule view depends on who holds titles, so only it goes stale.
+LR_tsm_mark_dirty_effect = {
+	situation:LR_title_set_map ?= { set_variable = LR_tsm_rule_stale }
+}
+
+# Any scope: de jure land moved between sets (layout and reorganise decisions): both views go stale
+LR_tsm_mark_stale_effect = {
+	situation:LR_title_set_map ?= { set_variable = LR_tsm_stale }
+}
+
+# Character scope (the player opening the map): repaints the current view if it is stale. Previews are fixed
+# layouts and repaint on their own buttons. Run by the map mode button (scripted GUI LR_tsm_open).
+LR_tsm_open_effect = {
+	situation:LR_title_set_map ?= {
+		if = {
+			limit = {
+				NOT = { LR_tsm_view_is_preview_trigger = yes }
+				OR = {
+					has_variable = LR_tsm_stale
+					AND = {
+						LR_tsm_view_is_rule_trigger = yes
+						has_variable = LR_tsm_rule_stale
+					}
+				}
+			}
+			if = {
+				limit = { has_variable = LR_tsm_stale }
+				LR_tsm_tag_set_titles_effect = yes
+			}
+			LR_tsm_refresh_effect = yes
+		}
+	}
+}
+
+# Situation scope: repaints the sub-regions for the current view and counts the counties for the legend.
+# Only counties that change sub-region are moved (county cache LR_tsm_in).
+LR_tsm_refresh_effect = {
+	save_scope_as = situation
+	remove_variable = LR_tsm_dirty
+	remove_variable = LR_tsm_stale
+	remove_variable = LR_tsm_rule_stale
+	set_variable = { name = LR_tsm_months value = 0 }
+	if = {
+		limit = { NOT = { has_variable = LR_tsm_view } }
+		set_variable = { name = LR_tsm_view value = flag:land }
+	}
+	LR_tsm_reset_counts_effect = yes
+	every_county = {
+		save_temporary_scope_as = LR_tsm_county
+		scope:situation = {
+			remove_variable = LR_tsm_pick
+			remove_variable = LR_tsm_foreign_seen
+		}
+		if = {
+			limit = { scope:situation = { var:LR_tsm_view = flag:rule } }
+			LR_tsm_check_rule_tier_effect = { TIER = duchy }
+			LR_tsm_check_rule_tier_effect = { TIER = kingdom }
+			LR_tsm_check_rule_tier_effect = { TIER = empire }
+			if = {
+				limit = { scope:situation = { has_variable = LR_tsm_foreign_seen } }
+				LR_tsm_move_to_foreign_effect = yes
+			}
+			else_if = {
+				limit = { scope:situation = { has_variable = LR_tsm_pick } }
+				LR_tsm_move_to_picked_set_effect = yes
+			}
+			else = {
+				LR_tsm_remove_from_all_effect = yes
+			}
+		}
+		else = {
+			LR_tsm_pick_land_tier_effect = { TIER = duchy }
+			LR_tsm_pick_land_tier_effect = { TIER = kingdom }
+			LR_tsm_pick_land_tier_effect = { TIER = empire }
+			if = {
+				limit = { scope:situation = { has_variable = LR_tsm_pick } }
+				LR_tsm_move_to_picked_set_effect = yes
+			}
+			else = {
+				LR_tsm_remove_from_all_effect = yes
+			}
+		}
+	}
+	remove_variable = LR_tsm_pick
+	remove_variable = LR_tsm_foreign_seen
+}
+
+# Land view. Needs scope:situation and scope:LR_tsm_county. The lowest de jure tier ($TIER$ = duchy, kingdom or empire)
+# that is a set title becomes the county's pick.
+LR_tsm_pick_land_tier_effect = {
+	if = {
+		limit = {
+			NOT = { scope:situation = { has_variable = LR_tsm_pick } }
+			scope:LR_tsm_county.$TIER$ ?= { has_variable = LR_tsm_set }
+		}
+		scope:situation = {
+			set_variable = { name = LR_tsm_pick value = scope:LR_tsm_county.$TIER$ }
+		}
+	}
+}
+
+# Rule view. Needs scope:situation and scope:LR_tsm_county. If the county's de jure $TIER$ is a held set title and its
+# holder is the county holder or one of its lieges, the county is ruled under that title: a native holder makes it the
+# pick (lowest tier first), an outsider marks the county as under Foreign Administration.
+LR_tsm_check_rule_tier_effect = {
+	scope:LR_tsm_county.$TIER$ ?= {
+		if = {
+			limit = {
+				has_variable = LR_tsm_set
+				exists = holder
+			}
+			save_temporary_scope_as = LR_tsm_tier_title
+			holder = { save_temporary_scope_as = LR_tsm_tier_holder }
+			if = {
+				limit = {
+					scope:LR_tsm_county.holder ?= {
+						OR = {
+							this = scope:LR_tsm_tier_holder
+							any_liege_or_above = { this = scope:LR_tsm_tier_holder }
+						}
+					}
+				}
+				if = {
+					limit = {
+						scope:LR_tsm_tier_holder = { LR_tsm_is_native_of_tier_title_trigger = yes }
+					}
+					if = {
+						limit = { NOT = { scope:situation = { has_variable = LR_tsm_pick } } }
+						scope:situation = {
+							set_variable = { name = LR_tsm_pick value = scope:LR_tsm_tier_title }
+						}
+					}
+				}
+				else = {
+					scope:situation = { set_variable = LR_tsm_foreign_seen }
+				}
+			}
+		}
+	}
+}
+
+# Needs scope:situation and scope:LR_tsm_county
+LR_tsm_remove_from_effect = {
+	scope:situation.situation_sub_region:$FROM$ = {
+		if = {
+			limit = { situation_sub_region_has_county = scope:LR_tsm_county }
+			remove_dejure_title_from_sub_region = scope:LR_tsm_county
+		}
+	}
+}
+
+# Situation scope. Adds title $TITLE$ to the window's title list, tagged with its map colour $COLOUR$ (1-8, the
+# palette sub-region LR_tsm_p<COLOUR>) for the list's swatch.
+LR_tsm_preview_list_add_effect = {
+	title:$TITLE$ = { set_variable = { name = LR_tsm_pcol value = $COLOUR$ } }
+	add_to_variable_list = { name = LR_tsm_preview_list target = title:$TITLE$ }
+}

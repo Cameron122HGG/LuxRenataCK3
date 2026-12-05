@@ -53,16 +53,6 @@ change_to_administrative_effect = {
 	else = {
 		top_liege = { save_scope_as = governor_liege }
 	}
-	# exactly 0 treasury,  i.e. newly get this feature
-	if = {
-		limit = {
-			OR = {
-				has_treasury = no
-				treasury = 0
-			}
-		}
-		save_scope_as = new_treasury
-	}
 	# Set the correct government
 	if = {
 		limit = {
@@ -100,7 +90,16 @@ change_to_administrative_effect = {
 		# Change government
 		# We first check if you have a selected government, then if you are independent, then what your liege has
 		### LR: the dynastic tier becomes its administrative twin, unless another administrative government was chosen
-		if = { # Roman Dynastic becomes roman_administrative_government (they share the classical_group_estate)
+		if = { # LR 2026-11-25 (user): with Roads to Power alone every conversion goes to Autocratic (vanilla's estate and admin contract)
+			limit = { LR_has_rtp_governments_dlc_trigger = yes }
+			change_to_administrative_holding_effect = yes
+			tgp_domicile_conversion_when_changing_government_type = {
+				NEW_DOMICILE_TYPE = estate
+				NEW_GOVERNMENT_TYPE = rtp_autocratic_government
+			}
+			change_government = rtp_autocratic_government
+		}
+		else_if = { # Roman Dynastic becomes roman_administrative_government (they share the classical_group_estate)
 			limit = { government_has_flag = government_is_roman_dynastic NOT = { exists = scope:has_selected_a_government } }
 			change_to_administrative_holding_effect = yes
 			change_government = roman_administrative_government
@@ -120,10 +119,30 @@ change_to_administrative_effect = {
 			change_to_administrative_holding_effect = yes
 			change_government = persianate_administrative_government
 		}
+		else_if = { # LR 2026-11-19: Mamlakah Dynastic becomes mamlakah_administrative_government (they share the despotic_group_estate)
+			limit = { government_has_flag = government_is_mamlakah_dynastic NOT = { exists = scope:has_selected_a_government } }
+			change_to_administrative_holding_effect = yes
+			change_government = mamlakah_administrative_government
+		}
+		else_if = { # LR 2026-11-19: Sudanic Dynastic becomes sudanic_administrative_government (they share the despotic_group_estate)
+			limit = { government_has_flag = government_is_sudanic_dynastic NOT = { exists = scope:has_selected_a_government } }
+			change_to_administrative_holding_effect = yes
+			change_government = sudanic_administrative_government
+		}
+		else_if = { # LR 2026-11-19: Nilotic Dynastic becomes nilotic_administrative_government (they share the despotic_group_estate)
+			limit = { government_has_flag = government_is_nilotic_dynastic NOT = { exists = scope:has_selected_a_government } }
+			change_to_administrative_holding_effect = yes
+			change_government = nilotic_administrative_government
+		}
 		else_if = { # Gupta Dynastic becomes gupta_administrative_government (they share the indic_group_estate)
 			limit = { government_has_flag = government_is_gupta_dynastic NOT = { exists = scope:has_selected_a_government } }
 			change_to_administrative_holding_effect = yes
 			change_government = gupta_administrative_government
+		}
+		else_if = { # LR 2026-11-25 Sinic twins: Fengjian becomes Junxian (they share the east_asian_estate)
+			limit = { government_has_flag = government_is_sinic_dynastic NOT = { exists = scope:has_selected_a_government } }
+			change_to_administrative_holding_effect = yes
+			change_government = sinic_administrative_government
 		}
 		else_if = { # Ritsuryo
 			limit = {
@@ -176,6 +195,29 @@ change_to_administrative_effect = {
 				NEW_GOVERNMENT_TYPE = sacral_administrative_government
 			}
 			change_government = sacral_administrative_government
+		}
+		else_if = { # LR 2026-11-25 Sinic twins: Junxian (chosen, a Sinic independent, or a vassal of Junxian)
+			limit = {
+				trigger_if = {
+					limit = { exists = scope:has_selected_a_government }
+					scope:has_selected_a_government = flag:sinic_administrative
+				}
+				trigger_else_if = {
+					limit = { scope:governor_liege ?= this }
+					has_tgp_dlc_trigger = yes
+					LR_in_sinic_group_trigger = yes
+					NOT = { has_title = title:h_china } # the Chinese hegemon takes Celestial below
+				}
+				trigger_else = {
+					scope:governor_liege ?= { government_has_flag = government_is_sinic_administrative }
+				}
+			}
+			change_to_administrative_holding_effect = yes
+			tgp_domicile_conversion_when_changing_government_type = {
+				NEW_DOMICILE_TYPE = east_asian_estate
+				NEW_GOVERNMENT_TYPE = sinic_administrative_government
+			}
+			change_government = sinic_administrative_government
 		}
 		else_if = { # Celestial
 			limit = {
@@ -278,7 +320,7 @@ change_to_administrative_effect = {
 			}
 			change_to_administrative_holding_effect = yes
 			tgp_domicile_conversion_when_changing_government_type = {
-				NEW_DOMICILE_TYPE = classical_group_estate
+				NEW_DOMICILE_TYPE = roman_villa # LR 2026-11-25 Roman villa (tools/roman_villa/build_roman_villa.py)
 				NEW_GOVERNMENT_TYPE = roman_administrative_government
 			}
 			change_government = roman_administrative_government
@@ -354,6 +396,63 @@ change_to_administrative_effect = {
 			}
 			change_government = persianate_administrative_government
 		}
+		else_if = { ##Mamlakah Admin (LR 2026-11-19)
+			limit = {
+				trigger_if = {
+					limit = {
+						exists = scope:has_selected_a_government
+					}
+					scope:has_selected_a_government = flag:mamlakah_administrative
+				}
+				trigger_else = {
+					scope:governor_liege ?= { government_has_flag = government_is_mamlakah_administrative }
+				}
+			}
+			change_to_administrative_holding_effect = yes
+			tgp_domicile_conversion_when_changing_government_type = {
+				NEW_DOMICILE_TYPE = despotic_group_estate
+				NEW_GOVERNMENT_TYPE = mamlakah_administrative_government
+			}
+			change_government = mamlakah_administrative_government
+		}
+		else_if = { ##Sudanic Admin (LR 2026-11-19)
+			limit = {
+				trigger_if = {
+					limit = {
+						exists = scope:has_selected_a_government
+					}
+					scope:has_selected_a_government = flag:sudanic_administrative
+				}
+				trigger_else = {
+					scope:governor_liege ?= { government_has_flag = government_is_sudanic_administrative }
+				}
+			}
+			change_to_administrative_holding_effect = yes
+			tgp_domicile_conversion_when_changing_government_type = {
+				NEW_DOMICILE_TYPE = despotic_group_estate
+				NEW_GOVERNMENT_TYPE = sudanic_administrative_government
+			}
+			change_government = sudanic_administrative_government
+		}
+		else_if = { ##Nilotic Admin (LR 2026-11-19)
+			limit = {
+				trigger_if = {
+					limit = {
+						exists = scope:has_selected_a_government
+					}
+					scope:has_selected_a_government = flag:nilotic_administrative
+				}
+				trigger_else = {
+					scope:governor_liege ?= { government_has_flag = government_is_nilotic_administrative }
+				}
+			}
+			change_to_administrative_holding_effect = yes
+			tgp_domicile_conversion_when_changing_government_type = {
+				NEW_DOMICILE_TYPE = despotic_group_estate
+				NEW_GOVERNMENT_TYPE = nilotic_administrative_government
+			}
+			change_government = nilotic_administrative_government
+		}
 		else_if = { ##Gupta Admin (Indic group)
 			limit = {
 				trigger_if = {
@@ -393,14 +492,12 @@ change_to_administrative_effect = {
 			change_government = iqta_administrative_government
 		}
 		else = { # Administrative
-			add_character_flag = new_government_is_byz_admin
 			change_to_administrative_holding_effect = yes
 			tgp_domicile_conversion_when_changing_government_type = {
 				NEW_DOMICILE_TYPE = estate
 				NEW_GOVERNMENT_TYPE = administrative_government
 			}
 			change_government = administrative_government
-			remove_character_flag = new_government_is_byz_admin
 		}
 	}
 	# Set up a noble family title
@@ -438,16 +535,6 @@ change_to_administrative_effect = {
 		}
 		domicile ?= {
 			set_up_domicile_estate_effect = yes
-		}
-	}
-	if = {
-		limit = {
-			has_treasury = yes
-			exists = scope:new_treasury  # do not give it mutiple times
-		}
-		add_treasury = {
-			value = gold
-			min = 100
 		}
 	}
 }
@@ -560,17 +647,21 @@ change_to_administrative_interaction_effect = {
 give_new_noble_family_title_effect = {
 	if = {
 		limit = {
-			is_house_head = yes
 			government_allows = noble_families
 			trigger_if = {
-				limit = {
-					government_has_flag = government_has_county_tier_noble_families
-				}
-				highest_held_title_tier >= tier_county
+				limit = { government_has_mechanic = administrative } # excludes republic/soryo
+				is_house_head = yes
+				highest_held_title_tier >= min_appointment_tier
+				liege = { government_allows = noble_families }
 			}
-			trigger_else = { highest_held_title_tier >= tier_duchy }
-			liege = {
-				government_allows = noble_families
+			# Republic house members in the same republic as their house head must not found a cadet branch
+			trigger_if = {
+				limit = {
+					government_has_flag = government_is_republic
+					is_house_head = no
+					exists = house.house_head.highest_liege_matching_mechanic:republic
+				}
+				NOT = { highest_liege_matching_mechanic:republic = house.house_head.highest_liege_matching_mechanic:republic }
 			}
 			trigger_if = {
 				limit = { any_held_title = { is_noble_family_title = yes } }
@@ -706,6 +797,22 @@ noble_family_title_realm_setup_effect = {
 			set_color_from_title = scope:nf_holder.capital_county
 			# Ensure Noble Family CoA match House
 			set_coa = scope:nf_house
+		}
+	}
+}
+
+empty_treasury_effect = {
+	if = {
+		limit = { treasury > 0 }
+		remove_treasury = treasury
+	}
+	else_if = {
+		limit = { treasury < 0 }
+		hidden_effect = {
+			add_treasury = {
+				value = treasury
+				multiply = -1
+			}
 		}
 	}
 }

@@ -7,6 +7,7 @@ form_switzerland_kingdom_decision = {
 	desc = form_switzerland_kingdom_decision_desc
 	selection_tooltip = form_switzerland_kingdom_decision_tooltip
 	decision_group_type = major
+	sort_order = 110
 
 	ai_check_interval_by_tier = {
 		barony = 0
@@ -119,6 +120,7 @@ form_austria_kingdom_decision = {
 	desc = form_austria_kingdom_decision_desc
 	selection_tooltip = form_austria_kingdom_decision_tooltip
 	decision_group_type = major
+	sort_order = 110
 	ai_goal = yes
 
 	is_shown = {
@@ -133,7 +135,7 @@ form_austria_kingdom_decision = {
 		highest_held_title_tier <= tier_duchy
 		top_liege != this
 		#Must be within the HRE, else the bid & flavour make no sense.
-		top_liege ?= { has_title = title:e_hre }
+		top_liege ?= { LR_is_holy_roman_emperor_trigger = yes }
 		#Must hold land within the relevant areas directly.
 		any_held_title = {
 			title_tier = county
@@ -146,7 +148,7 @@ form_austria_kingdom_decision = {
 
 	is_valid = {
 		#Must enjoy imperial immediacy.
-		liege = title:e_hre.holder
+		liege ?= { LR_is_holy_roman_emperor_trigger = yes }
 		#Must be suitably prestigious.
 		prestige_level >= high_prestige_level
 		#Must control core Austria
@@ -154,10 +156,10 @@ form_austria_kingdom_decision = {
 		#Must not be of the ruling dynasty
 		custom_description = {
 			text = "form_austria_hre_dynasty_trigger"
-			NOT = { dynasty = title:e_hre.holder.dynasty }
+			NOT = { dynasty = liege.dynasty } # LR: the emperor is the liege (imperial immediacy)
 		}
 		#Must have a hook on the emperor
-		has_strong_usable_hook = title:e_hre.holder
+		has_strong_usable_hook = liege # LR: the emperor (see above)
 		#Must not be too early
 		OR = { 
 			has_realm_law = crown_authority_2
@@ -241,6 +243,7 @@ unify_burgundy_kingdom_decision = {
 	desc = unify_burgundy_kingdom_decision_desc
 	selection_tooltip = unify_burgundy_kingdom_decision_tooltip
 	decision_group_type = major
+	sort_order = 110
 	ai_goal = yes
 
 	is_shown = {
@@ -261,7 +264,7 @@ unify_burgundy_kingdom_decision = {
 			OR = {
 				has_title = title:k_france
 				has_title = title:e_sacral_kingdom_gaul
-				has_title = title:e_hre
+				LR_is_holy_roman_emperor_trigger = yes
 			}
 		}
 		capital_province = { geographical_region = custom_burgundy }
@@ -329,7 +332,8 @@ unify_burgundy_kingdom_decision = {
 	}
 	
 	ai_potential = {
-		always = yes
+		NOT = { exists = title:k_burgundy.holder }
+		capital_province ?= { geographical_region = custom_burgundy }
 	}
 
 	ai_will_do = {
@@ -348,6 +352,7 @@ empower_sicilian_parliament_decision = {
 	desc = empower_sicilian_parliament_decision_desc
 	selection_tooltip = empower_sicilian_parliament_decision_tooltip
 	decision_group_type = major
+	sort_order = 100
 	ai_goal = yes
 
 	is_shown = {
@@ -378,13 +383,13 @@ empower_sicilian_parliament_decision = {
 			AND = {
 				completely_controls = title:d_sicily # The Island
 				title:c_palermo = {
-					title_province = { has_special_building = no }
+					title_province = { has_special_district = no }
 				}
 			}
 			AND = {
 				completely_controls = title:d_capua # The Boot
 				title:c_napoli = {
-					title_province = { has_special_building = no }
+					title_province = { has_special_district = no }
 				}
 			}
 		}
@@ -467,6 +472,7 @@ promote_gothic_innovations_decision = { #12th century Renaissance
 	desc = promote_gothic_innovations_decision_desc
 	selection_tooltip = promote_gothic_innovations_decision_tooltip
 	decision_group_type = major
+	sort_order = 100
 	ai_goal = yes
 
 	is_shown = {
@@ -506,12 +512,12 @@ promote_gothic_innovations_decision = { #12th century Renaissance
 		#Must control core provinces either in the North or the South:
 		OR = {
 			AND = {
-				completely_controls = title:d_valois
-				completely_controls = title:d_orleans
+				completely_controls_region = LR_area_d_valois
+				completely_controls_region = LR_area_d_orleans
 			}
 			AND = {
-				completely_controls = title:d_provence
-				completely_controls = title:d_toulouse
+				completely_controls_region = LR_area_d_provence
+				completely_controls_region = LR_area_d_toulouse
 			}
 		}
 		#Must have basic innovations:
@@ -584,6 +590,7 @@ establish_norman_culture_decision = {
 		reference = "gfx/interface/illustrations/decisions/decision_realm.dds"
 	}
 	decision_group_type = major
+	sort_order = 100
 
 	ai_check_interval_by_tier = {
 		barony = 0
@@ -613,7 +620,7 @@ establish_norman_culture_decision = {
 
 	is_valid = {
 		culture = culture:norse
-		completely_controls = title:d_normandy
+		completely_controls_region = LR_area_d_normandy
 	}
 
 	is_valid_showing_failures_only = {

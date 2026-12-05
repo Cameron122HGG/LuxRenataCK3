@@ -34,7 +34,7 @@ ach_coronation.0001 = {
 					first_valid = {
 						triggered_desc = {
 							trigger = {
-								scope:host = { primary_title = title:e_hre }
+								scope:host = { primary_title ?= { LR_is_holy_roman_title_trigger = yes } }
 								this = scope:host
 							}
 							desc = ach_coronation.0001.intro.hre_host
@@ -64,7 +64,7 @@ ach_coronation.0001 = {
 					first_valid = {
 						triggered_desc = {
 							trigger = {
-								scope:host = { primary_title = title:e_hre }
+								scope:host = { primary_title ?= { LR_is_holy_roman_title_trigger = yes } }
 							}
 							desc = ach_coronation.0001.intro.hre
 						}
@@ -1600,7 +1600,7 @@ scripted_effect get_random_coronation_object = {
 			}
 		}
 		10 = {
-			trigger = { has_title = title:e_hre }
+			trigger = { LR_is_holy_roman_emperor_trigger = yes }
 			set_variable = {
 				name = random_coronation_object
 				value = flag:coronation_cloak
@@ -1997,9 +1997,9 @@ ach_coronation.0012 = {
 							is_ai = yes
 							scope:second = { is_ai = yes }
 						}
-						set_relation_rival = {
-							target = scope:second
-							reason = rival_ruined_coronation_role
+						set_relation_rival_effect = {
+							TARGET = scope:second
+							REASON = rival_ruined_coronation_role
 						}
 					}
 				}
@@ -2393,7 +2393,7 @@ ach_coronation.0013 = {
 	trigger = {
 		OR = {
 			involved_activity.var:activity_special_type_progression < 25
-			location.county = { county_control < 25 }
+			location.county = { county_control < county_control_relative_25 }
 		}
 		#V Serious roots
 		NOR = {
@@ -2559,7 +2559,6 @@ ach_coronation.0013 = {
 
 		remove_short_term_gold = minor_gold_value
 
-		highlight_portrait = scope:peasant
 		highlight_portrait = scope:peasant_2
 
 		coronation_weaken_detractors_opinion_effect = yes
@@ -2779,7 +2778,6 @@ ach_coronation.0013 = {
 
 		add_prestige = minor_prestige_loss
 
-		highlight_portrait = scope:peasant
 		highlight_portrait = scope:peasant_2
 
 		stress_and_fulfillment_impact = {
@@ -3440,7 +3438,7 @@ ach_coronation.0015 = {
 				government_has_flag = government_is_tribal
 			}
 		}
-		reference = market_tribal
+		reference = market
 	}
 	override_background = { reference = alley_day }
 
@@ -3988,7 +3986,7 @@ ach_coronation.0015 = {
 				years = 5
 			}
 			county = {
-				change_development_progress = medium_development_progress_loss
+				change_prosperity_progress = medium_prosperity_progress_loss
 			}
 		}
 
@@ -4652,7 +4650,6 @@ ach_coronation.0016 = {
 				}
 			}
 		}
-		reason = prestige_level
 		reason = host_activity_intent
 
 		liege_reward_effect = yes
@@ -4716,7 +4713,7 @@ ach_coronation.0016 = {
 			}
 			set_variable = {
 				name = gifted_artifact
-				value = yes
+				value = root
 				days = 1825
 			}
 			set_owner = {
@@ -5379,7 +5376,7 @@ scripted_effect ach_coronation_0018_choose_title_effect = {
 				# Prefer worse titles
 				modifier = {
 					add = {
-						value = development_level
+						value = prosperity_level
 						multiply = -1
 					}
 				}
@@ -5574,7 +5571,10 @@ ach_coronation.0018 = {
 					save_scope_as = host
 					if = { # If the Seneschal exists and isn't AI then they're the Servant Boss
 						limit = {
-							court_position:seneschal_court_position ?= { is_ai = yes }
+							court_position:seneschal_court_position ?= {
+								is_ai = yes
+								this != root
+							}
 						}
 						court_position:seneschal_court_position = { save_scope_as = servant_boss }
 					}
@@ -6032,7 +6032,6 @@ ach_coronation.0018 = {
 		skill = stewardship
 		reason = lifestyle
 
-		highlight_portrait = scope:servant
 		highlight_portrait = scope:servant_boss
 
 		add_stewardship_lifestyle_xp = minor_lifestyle_xp
@@ -6667,7 +6666,7 @@ ach_coronation.0022 = {
 				desc = ach_coronation.0022.desc.whisper.byzantine
 			}
 			triggered_desc = {
-				trigger = { scope:host = { primary_title = title:e_hre } }
+				trigger = { scope:host = { primary_title ?= { LR_is_holy_roman_title_trigger = yes } } }
 				desc = ach_coronation.0022.desc.whisper.hre
 			}
 			triggered_desc = {
@@ -7932,9 +7931,7 @@ ach_coronation.0025 = {
 					add_prestige = medium_prestige_gain
 					if = {
 						limit = {
-							OR = {
-								root = { is_ai = no }
-							}
+							root = { is_ai = no }
 							scope:activity = {
 								is_target_in_variable_list = {
 									name = major_supporter
@@ -8453,7 +8450,7 @@ ach_coronation.0027 = {
 							title:e_byzantium ?= { has_variable = founded_varangian_guard }
 							OR = {
 								culture = { has_cultural_pillar = heritage_north_germanic }
-								dynasty = { has_dynasty_perk = fp1_adventure_legacy_1 }
+								dynasty ?= { has_dynasty_perk = fp1_adventure_legacy_1 }
 							}
 						}
 						create_character = {

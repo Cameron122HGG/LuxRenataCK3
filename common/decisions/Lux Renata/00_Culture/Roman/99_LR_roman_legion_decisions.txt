@@ -4,7 +4,7 @@ LR_appoint_roman_legion_decision = {
 		reference = "gfx/interface/illustrations/loading_screens/load_31.dds"
 	}
 	ai_check_interval = 60
-	decision_group_type = roman
+	decision_group_type = roman_offices # LR 2026-11-06: own group for the Roman offices
 
 	desc = LR_appoint_roman_legion_decision_desc
 	selection_tooltip = LR_appoint_roman_legion_decision_tooltip
@@ -12,8 +12,14 @@ LR_appoint_roman_legion_decision = {
 	is_shown = {
 		is_ruler = yes
 		is_independent_ruler = yes
-		government_has_flag = government_is_roman_autocratic # LR: Roman Imperial and the regional Roman Autocratic empires
-		is_restored_roman_emperor_trigger = yes
+		OR = { # LR 2026-11-19 (user): the Principate raises the legions; Roman Imperial a few (LR_roman_imperial_office_cap_trigger)
+			has_government = roman_principate_government
+			has_government = roman_imperial_government
+		}
+		OR = {
+			is_restored_roman_emperor_trigger = yes
+			LR_is_roman_republic_consul_trigger = yes # a Princeps of a Roman Republic title
+		}
 	}
 
 	cost = {
@@ -23,6 +29,7 @@ LR_appoint_roman_legion_decision = {
 				limit = { has_treasury = yes }
 				add = 250
 			}
+			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.75 } # LR 2026-11-06: the Roman World's Restoration phase
 		}
 		gold = {
 			value = 0
@@ -30,11 +37,16 @@ LR_appoint_roman_legion_decision = {
 				limit = { has_treasury = no }
 				add = 250
 			}
+			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.75 } # LR 2026-11-06: the Roman World's Restoration phase
 		}
-		prestige = 300
+		prestige = {
+			value = 300
+			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.75 } # LR 2026-11-06: the Roman World's Restoration phase
+		}
 	}
 
 	is_valid = {
+		LR_roman_imperial_office_cap_trigger = { OFFICE = legion } # LR 2026-11-19: Roman Imperial holds up to 3 legions
 		custom_tooltip = {
 			text = LR_appoint_roman_legion_decision_trigger_1
 			OR = {

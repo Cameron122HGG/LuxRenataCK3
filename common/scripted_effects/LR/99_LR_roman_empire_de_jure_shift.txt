@@ -37,112 +37,14 @@
 	hidden_effect = { 
 		legend_seed_great_deed_dynasty_effect = yes 
 		
-		# Creating the Hegemony of Western Roman Empire
-		create_title_and_vassal_change = {
-			type = created
-			save_scope_as = change
-			add_claim_on_loss = no
-		}
-		title:h_western_roman_empire = {
-			change_title_holder = {
-				holder = root
-				change = scope:change
-			}
-			copy_title_history = title:e_western_roman_empire
-		}
-		resolve_title_and_vassal_change = scope:change
-
-		every_held_title = { #Should destroy all other Empires owned at the time.
-			title_tier = empire
-			root = { destroy_title = prev }
-		}
-
-		# Creating the Praetorian Prefectures
-
-		# Illyricum
-		# Shift the Kingdoms
-		every_county_in_region = {
-			region = custom_roman_prefecture_illyricum
-			kingdom = { add_to_list = custom_roman_prefecture_illyricum_list }
-		}	
-		every_in_list = {
-			list = custom_roman_prefecture_illyricum_list
-			limit = {
-				NOT = { de_jure_liege = title:e_praetorian_prefecture_illyricum }
-			}
-			set_de_jure_liege_title = title:e_praetorian_prefecture_illyricum
-		}
-		title:e_praetorian_prefecture_illyricum = { set_de_jure_liege_title = title:h_western_roman_empire }
-
-		#Italia
-		# Shift the Kingdoms
-		title:e_praetorian_prefecture_italia = { set_de_jure_liege_title = title:h_western_roman_empire }
-		every_county_in_region = {
-			region = custom_western_roman_imperial_core
-			kingdom = { add_to_list = custom_western_roman_imperial_core }
-		}	
-		every_in_list = {
-			list = custom_western_roman_imperial_core
-			limit = {
-				NOT = { de_jure_liege = title:e_praetorian_prefecture_italia }
-			}
-			set_de_jure_liege_title = title:e_praetorian_prefecture_italia
-		}
-		title:e_praetorian_prefecture_italia = { set_de_jure_liege_title = title:h_western_roman_empire }
-
-		#Gallia
-		# Shift the Kingdoms
-		every_county_in_region = { #Galliarum
-			region = custom_roman_lugdunensis
-			kingdom = { add_to_list = custom_roman_lugdunensis_list }
-		}	
-		every_county_in_region = { #Viennensis
-			region = custom_roman_viennensis
-			kingdom = { add_to_list = custom_roman_lugdunensis_list }
-		}
-		every_in_list = {
-			list = custom_roman_lugdunensis_list
-			limit = {
-				NOT = { de_jure_liege = title:e_praetorian_prefecture_gallia }
-			}
-			set_de_jure_liege_title = title:e_praetorian_prefecture_gallia
-		}
-		title:e_praetorian_prefecture_gallia = { set_de_jure_liege_title = title:h_western_roman_empire }
-
-		#Hispania
-		# Shift the Kingdoms
-		every_county_in_region = {
-			region = custom_roman_hispania
-			kingdom = { add_to_list = custom_roman_hispania_list }
-		}	
-		every_in_list = {
-			list = custom_roman_hispania_list
-			limit = {
-				NOT = { de_jure_liege = title:e_praetorian_prefecture_hispania }
-			}
-			set_de_jure_liege_title = title:e_praetorian_prefecture_hispania
-		}
-		title:e_praetorian_prefecture_hispania = { set_de_jure_liege_title = title:h_western_roman_empire }
-
-		#Africa
-		# Shift the Kingdoms
-		every_county_in_region = { #Africa
-			region = custom_roman_africa
-			kingdom = { add_to_list = custom_roman_africa_list }
-		}	
-		every_county_in_region = { #Mauretania
-			region = custom_roman_mauretania
-			kingdom = { add_to_list = custom_roman_africa_list }
-		}
-		every_in_list = {
-			list = custom_roman_africa_list
-			limit = {
-				NOT = { de_jure_liege = title:e_praetorian_prefecture_africa }
-			}
-			set_de_jure_liege_title = title:e_praetorian_prefecture_africa
-		}
-		title:e_praetorian_prefecture_africa = { set_de_jure_liege_title = title:h_western_roman_empire }
+		# LR 2026-11-25 (user): Reorganize our Imperium. The hegemony now comes with Restore the Roman Administration;
+		# this step keeps e_western_roman_empire (no longer destroyed) and makes it the Imperial Court. A ruler without
+		# the half or the hegemony (e.g. a Republic) gets them here. Old code: backups/imperial_court_20261125.
+		LR_roman_court_claim_shadow_effect = { HALF = western }
+		LR_found_roman_hegemony_with_shadow_effect = { HALF = western COUNT = wre }
+		LR_sort_existing_western_dioceses_effect = yes
 	}
+	LR_roman_court_establish_effect = { HALF = western }
 
 	every_vassal = {
 		custom = custom.every_admin_vassal
@@ -153,23 +55,20 @@
 			opinion = 20
 		}
 	}
+	# LR 2026-11-19: a Princeps gets the Republic twin of the new hegemony (LR_roman_title_twins_effects.txt)
+	LR_schedule_roman_title_twins_effect = yes # LR 2026-11-19: a day later (see LR_roman_title_twins_effects.txt)
 }
 
 restore_western_roman_provinces_system_decision_effect = {
 	#Sort the diocese
 	if = {
-		limit = { has_title = title:h_western_roman_empire }
-		title:k_diocese_illyricum = { set_de_jure_liege_title = title:e_praetorian_prefecture_illyricum }
-		title:k_diocese_dardania = { set_de_jure_liege_title = title:e_praetorian_prefecture_illyricum }
-		title:k_diocese_italia_annonaria = { set_de_jure_liege_title = title:e_praetorian_prefecture_italia }
-		title:k_diocese_italia_suburbicaria = { set_de_jure_liege_title = title:e_praetorian_prefecture_italia }
-		title:k_diocese_noricum = { set_de_jure_liege_title = title:e_praetorian_prefecture_illyricum }
-		title:k_diocese_pannonia = { set_de_jure_liege_title = title:e_praetorian_prefecture_illyricum }
-		title:k_diocese_hispania = { set_de_jure_liege_title = title:e_praetorian_prefecture_hispania }
-
-		title:e_praetorian_prefecture_italia = { set_de_jure_liege_title = title:h_western_roman_empire }
-		title:e_praetorian_prefecture_illyricum = { set_de_jure_liege_title = title:h_western_roman_empire }	
-		title:e_praetorian_prefecture_hispania = { set_de_jure_liege_title = title:h_western_roman_empire }
+		limit = {
+			OR = {
+				has_title = title:h_western_roman_empire
+				has_title = title:h_roman_empire
+			}
+		}
+		LR_sort_existing_western_dioceses_effect = yes # LR 2026-11-06: the three Theodosian prefectures
 	}
 	else_if = { 
 		limit = { has_title = title:e_spqr }
@@ -191,21 +90,6 @@ restore_western_roman_provinces_system_decision_effect = {
 }
 
 restore_roman_italia_suburbicaria_effect = {
-	title:k_sicily = {
-		holder = {
-			destroy_title = title:k_sicily 
-		}
-	}
-	title:k_urbs = {
-		holder = {
-			destroy_title = title:k_urbs 
-		}
-	}
-	title:k_sardinia = {
-		holder = {
-			destroy_title = title:k_sardinia 
-		}
-	}
 
 	# Shift the provinces
 	LR_move_region_duchies_to_diocese_effect = { REGION = custom_roman_italia_suburbicaria DIOCESE = k_diocese_italia_suburbicaria }
@@ -214,8 +98,13 @@ restore_roman_italia_suburbicaria_effect = {
 		limit = {
 			title:k_italy = { is_titular = yes }
 		}
-		title:k_italy = { holder = { destroy_title = title:k_italy } }
 	}
+
+	# LR 2026-11-06: once a hegemony or Rome exists, the diocese goes to its prefecture under it
+	LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_italia_suburbicaria PREFECTURE = e_praetorian_prefecture_italia HALF = h_western_roman_empire }
+	# LR 2026-11-06 (user): one rule replaces the old kingdom lists. A landed kingdom held in the restorer's realm
+	# whose capital is now de jure in the diocese is destroyed; independent rivals keep their crowns.
+	LR_destroy_kingdoms_in_restored_diocese_effect = { DIOCESE = k_diocese_italia_suburbicaria }
 }
 
 restore_roman_provinces_italia_annonaria_effect = {
@@ -226,14 +115,18 @@ restore_roman_provinces_italia_annonaria_effect = {
 		limit = {
 			title:k_italy = { is_titular = yes }
 		}
-		title:k_italy = { holder = { destroy_title = title:k_italy } }
 	}
 	if = {
 		limit = {
 			title:k_bavaria = { is_titular = yes }
 		}
-		title:k_bavaria = { holder = { destroy_title = title:k_bavaria } }
 	}
+
+	# LR 2026-11-06: once a hegemony or Rome exists, the diocese goes to its prefecture under it
+	LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_italia_annonaria PREFECTURE = e_praetorian_prefecture_italia HALF = h_western_roman_empire }
+	# LR 2026-11-06 (user): one rule replaces the old kingdom lists. A landed kingdom held in the restorer's realm
+	# whose capital is now de jure in the diocese is destroyed; independent rivals keep their crowns.
+	LR_destroy_kingdoms_in_restored_diocese_effect = { DIOCESE = k_diocese_italia_annonaria }
 }
 
 restore_eastern_roman_provinces_system_decision_effect = {
@@ -294,8 +187,7 @@ restore_roman_provinces_viennensis_decision_effect = {
 	}
 
 	#Sort the Dioceses
-		#title:k_diocese_lugdunensis = { set_de_jure_liege_title = title:e_praetorian_prefecture_gallia }
-		title:k_diocese_viennensis = { set_de_jure_liege_title = title:e_praetorian_prefecture_gallia }
+	# LR 2026-11-24: default folded into the else branch (was a move that the branches overrode)
 	if = {
 		limit = { has_title = title:h_roman_empire }
 		#title:k_diocese_lugdunensis = { set_de_jure_liege_title = title:e_praetorian_prefecture_gallia }
@@ -308,46 +200,9 @@ restore_roman_provinces_viennensis_decision_effect = {
 		#title:k_diocese_lugdunensis = { set_de_jure_liege_title = title:e_western_roman_empire }
 		title:k_diocese_viennensis = { set_de_jure_liege_title = title:e_western_roman_empire }
 	}
-	# Destroy useless kingdoms
-	if = {
-		limit = { exists = title:k_aquitaine.holder }
-		destroy_title = title:k_aquitaine
-	}
-	if = {
-		limit = { exists = title:k_burgundy.holder }
-		destroy_title = title:k_burgundy
-	}
-	if = {
-		limit = { exists = title:k_france.holder }
-		destroy_title = title:k_france
-	}
-	if = {
-		limit = { exists = title:k_brittany.holder }
-		destroy_title = title:k_brittany
-	}
-	if = {
-		limit = { exists = title:k_lotharingia.holder }
-		destroy_title = title:k_lotharingia
-	}
-	if = {
-		limit = { exists = title:k_neustria.holder }
-		destroy_title = title:k_neustria
-	}
-	if = {
-		limit = { exists = title:k_savoie.holder }
-		destroy_title = title:k_savoie
-	}
-	if = {
-		limit = { exists = title:k_septimania.holder }
-		destroy_title = title:k_septimania
-	}
-	if = {
-		limit = { exists = title:k_arles.holder }
-		destroy_title = title:k_arles
-	}
-	if = {
-		limit = { exists = title:k_sacral_king_gaul_throne.holder }
-		destroy_title = title:k_sacral_king_gaul_throne
+	else = {
+		#title:k_diocese_lugdunensis = { set_de_jure_liege_title = title:e_praetorian_prefecture_gallia }
+		title:k_diocese_viennensis = { set_de_jure_liege_title = title:e_praetorian_prefecture_gallia }
 	}
 
 	hidden_effect = {
@@ -371,7 +226,9 @@ restore_roman_provinces_viennensis_decision_effect = {
 			title:c_velay = { set_de_jure_liege_title = title:d_dauphine }
 			#To Savoie
 			title:c_viennois = { set_de_jure_liege_title = title:d_savoie }
+			title:c_graisivaudan = { set_de_jure_liege_title = title:d_savoie } # Lux Renata 1.21: new county carved from c_viennois
 			title:c_valentinois = { set_de_jure_liege_title = title:d_savoie }
+			title:c_diois = { set_de_jure_liege_title = title:d_savoie } # Lux Renata 1.21: new county carved from c_valentinois
 			title:c_viviers = { set_de_jure_liege_title = title:d_savoie }
 			#To Flanders
 			title:c_zeeland = { set_de_jure_liege_title = title:d_flanders }
@@ -425,6 +282,15 @@ restore_roman_provinces_viennensis_decision_effect = {
 		limit = { NOT = { is_restored_western_roman_emperor_trigger = yes } }
 		title:k_diocese_viennensis = { set_de_jure_liege_title = root.primary_title }
 	}
+
+	# LR 2026-11-06: once a hegemony or Rome exists, the diocese goes to its prefecture under it
+	LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_viennensis PREFECTURE = e_praetorian_prefecture_gallia HALF = h_western_roman_empire }
+	# LR 2026-11-06 (user): one rule replaces the old kingdom lists. A landed kingdom held in the restorer's realm
+	# whose capital is now de jure in the diocese is destroyed; independent rivals keep their crowns.
+	# LR regional courts BEGIN (tools/imperial_court/gen_imperial_court.py)
+	LR_sort_diocese_into_regional_hegemony_effect = { DIOCESE = viennensis }
+	# LR regional courts END
+	LR_destroy_kingdoms_in_restored_diocese_effect = { DIOCESE = k_diocese_viennensis }
 }
 
 restore_roman_provinces_lugdunensis_decision_effect = {
@@ -447,8 +313,7 @@ restore_roman_provinces_lugdunensis_decision_effect = {
 	}
 
 	#Sort the Dioceses
-		title:k_diocese_lugdunensis = { set_de_jure_liege_title = title:e_praetorian_prefecture_gallia }
-		#title:k_diocese_viennensis = { set_de_jure_liege_title = title:e_praetorian_prefecture_gallia }
+	# LR 2026-11-24: default folded into the else branch (was a move that the branches overrode)
 	if = {
 		limit = { has_title = title:h_roman_empire }
 		title:k_diocese_lugdunensis = { set_de_jure_liege_title = title:e_praetorian_prefecture_gallia }
@@ -461,46 +326,9 @@ restore_roman_provinces_lugdunensis_decision_effect = {
 		title:k_diocese_lugdunensis = { set_de_jure_liege_title = title:e_western_roman_empire }
 		#title:k_diocese_viennensis = { set_de_jure_liege_title = title:e_western_roman_empire }
 	}
-	# Destroy useless kingdoms
-	if = {
-		limit = { exists = title:k_aquitaine.holder }
-		destroy_title = title:k_aquitaine
-	}
-	if = {
-		limit = { exists = title:k_burgundy.holder }
-		destroy_title = title:k_burgundy
-	}
-	if = {
-		limit = { exists = title:k_france.holder }
-		destroy_title = title:k_france
-	}
-	if = {
-		limit = { exists = title:k_brittany.holder }
-		destroy_title = title:k_brittany
-	}
-	if = {
-		limit = { exists = title:k_lotharingia.holder }
-		destroy_title = title:k_lotharingia
-	}
-	if = {
-		limit = { exists = title:k_neustria.holder }
-		destroy_title = title:k_neustria
-	}
-	if = {
-		limit = { exists = title:k_savoie.holder }
-		destroy_title = title:k_savoie
-	}
-	if = {
-		limit = { exists = title:k_septimania.holder }
-		destroy_title = title:k_septimania
-	}
-	if = {
-		limit = { exists = title:k_arles.holder }
-		destroy_title = title:k_arles
-	}
-	if = {
-		limit = { exists = title:k_sacral_king_gaul_throne.holder }
-		destroy_title = title:k_sacral_king_gaul_throne
+	else = {
+		title:k_diocese_lugdunensis = { set_de_jure_liege_title = title:e_praetorian_prefecture_gallia }
+		#title:k_diocese_viennensis = { set_de_jure_liege_title = title:e_praetorian_prefecture_gallia }
 	}
 
 	hidden_effect = {
@@ -524,7 +352,9 @@ restore_roman_provinces_lugdunensis_decision_effect = {
 			title:c_velay = { set_de_jure_liege_title = title:d_dauphine }
 			#To Savoie
 			title:c_viennois = { set_de_jure_liege_title = title:d_savoie }
+			title:c_graisivaudan = { set_de_jure_liege_title = title:d_savoie } # Lux Renata 1.21: new county carved from c_viennois
 			title:c_valentinois = { set_de_jure_liege_title = title:d_savoie }
+			title:c_diois = { set_de_jure_liege_title = title:d_savoie } # Lux Renata 1.21: new county carved from c_valentinois
 			title:c_viviers = { set_de_jure_liege_title = title:d_savoie }
 			#To Flanders
 			title:c_zeeland = { set_de_jure_liege_title = title:d_flanders }
@@ -576,6 +406,15 @@ restore_roman_provinces_lugdunensis_decision_effect = {
 		limit = { NOT = { is_restored_western_roman_emperor_trigger = yes } }
 		title:k_diocese_lugdunensis = { set_de_jure_liege_title = root.primary_title }
 	}
+
+	# LR 2026-11-06: once a hegemony or Rome exists, the diocese goes to its prefecture under it
+	LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_lugdunensis PREFECTURE = e_praetorian_prefecture_gallia HALF = h_western_roman_empire }
+	# LR 2026-11-06 (user): one rule replaces the old kingdom lists. A landed kingdom held in the restorer's realm
+	# whose capital is now de jure in the diocese is destroyed; independent rivals keep their crowns.
+	# LR regional courts BEGIN (tools/imperial_court/gen_imperial_court.py)
+	LR_sort_diocese_into_regional_hegemony_effect = { DIOCESE = lugdunensis }
+	# LR regional courts END
+	LR_destroy_kingdoms_in_restored_diocese_effect = { DIOCESE = k_diocese_lugdunensis }
 }
 
 restore_roman_provinces_africa_mauretania_decision_effect = {
@@ -608,34 +447,24 @@ restore_roman_provinces_africa_mauretania_decision_effect = {
 	resolve_title_and_vassal_change = scope:change
 
 	#Sort the Dioceses
-		title:k_diocese_africa = { set_de_jure_liege_title = title:e_praetorian_prefecture_africa }
-		title:k_diocese_mauretania = { set_de_jure_liege_title = title:e_praetorian_prefecture_africa }
+	# LR 2026-11-24: default folded into the else branch (was a move that the branches overrode)
 	if = {
 		limit = { has_title = title:h_roman_empire }
-		title:k_diocese_africa = { set_de_jure_liege_title = title:e_praetorian_prefecture_africa }
-		title:k_diocese_mauretania = { set_de_jure_liege_title = title:e_praetorian_prefecture_africa }
+		title:k_diocese_africa = { set_de_jure_liege_title = title:e_praetorian_prefecture_italia }
+		title:k_diocese_mauretania = { set_de_jure_liege_title = title:e_praetorian_prefecture_italia }
 
-		title:e_praetorian_prefecture_africa = { set_de_jure_liege_title = title:h_roman_empire }
+		title:e_praetorian_prefecture_italia = { set_de_jure_liege_title = title:h_roman_empire }
 	}
 	else_if = {
 		limit = { has_title = title:e_western_roman_empire }
 		title:k_diocese_africa = { set_de_jure_liege_title = title:e_western_roman_empire }
 		title:k_diocese_mauretania = { set_de_jure_liege_title = title:e_western_roman_empire }
 	}
+	else = {
+		title:k_diocese_africa = { set_de_jure_liege_title = title:e_praetorian_prefecture_italia }
+		title:k_diocese_mauretania = { set_de_jure_liege_title = title:e_praetorian_prefecture_italia }
+	}
 
-	# Destroy useless kingdoms
-	if = {
-		limit = { exists = title:k_africa.holder }
-		destroy_title = title:k_africa
-	}
-	if = {
-		limit = { exists = title:k_kartaga.holder }
-		destroy_title = title:k_kartaga
-	}
-	if = {
-		limit = { exists = title:k_tahert.holder }
-		destroy_title = title:k_tahert
-	}
 
 	hidden_effect = {
 		if = {
@@ -688,6 +517,20 @@ restore_roman_provinces_africa_mauretania_decision_effect = {
 		title:k_diocese_africa = { set_de_jure_liege_title = root.primary_title }
 		title:k_diocese_mauretania = { set_de_jure_liege_title = root.primary_title }
 	}
+
+	# LR 2026-11-06: once a hegemony or Rome exists, the diocese goes to its prefecture under it
+	LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_africa PREFECTURE = e_praetorian_prefecture_italia HALF = h_western_roman_empire }
+	LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_mauretania PREFECTURE = e_praetorian_prefecture_italia HALF = h_western_roman_empire }
+	# LR 2026-11-06 (user): one rule replaces the old kingdom lists. A landed kingdom held in the restorer's realm
+	# whose capital is now de jure in the diocese is destroyed; independent rivals keep their crowns.
+	# LR regional courts BEGIN (tools/imperial_court/gen_imperial_court.py)
+	LR_sort_diocese_into_regional_hegemony_effect = { DIOCESE = africa }
+	# LR regional courts END
+	LR_destroy_kingdoms_in_restored_diocese_effect = { DIOCESE = k_diocese_africa }
+	# LR regional courts BEGIN (tools/imperial_court/gen_imperial_court.py)
+	LR_sort_diocese_into_regional_hegemony_effect = { DIOCESE = mauretania }
+	# LR regional courts END
+	LR_destroy_kingdoms_in_restored_diocese_effect = { DIOCESE = k_diocese_mauretania }
 }
 
 restore_roman_provinces_syria_decision_effect  = {
@@ -706,29 +549,15 @@ restore_roman_provinces_syria_decision_effect  = {
 	resolve_title_and_vassal_change = scope:change
 
 	#Sort the Diocese
-	title:k_diocese_syria = { set_de_jure_liege_title = title:e_praetorian_prefecture_oriens }
+	# LR 2026-11-24: default folded into the else branch (was a move that the branches overrode)
 	if = {
 		limit = { has_title = title:e_eastern_roman_empire }
 		title:k_diocese_syria = { set_de_jure_liege_title = title:e_eastern_roman_empire }
 	}
-	# Destroy useless kingdoms
-	if = {
-		limit = { exists = title:k_israel.holder }
-		destroy_title = title:k_israel
+	else = {
+		title:k_diocese_syria = { set_de_jure_liege_title = title:e_praetorian_prefecture_oriens }
 	}
 
-	if = {
-		limit = { exists = title:k_syria.holder }
-		destroy_title = title:k_syria
-	}
-	if = {
-		limit = { exists = title:k_jerusalem.holder }
-		destroy_title = title:k_jerusalem
-	}
-	if = {
-		limit = { exists = title:k_judah.holder }
-		destroy_title = title:k_judah
-		}
 
 	hidden_effect = {
 		#Shift counties
@@ -761,6 +590,15 @@ restore_roman_provinces_syria_decision_effect  = {
 		limit = { NOT = { is_restored_eastern_roman_emperor_trigger = yes } }
 		title:k_diocese_syria = { set_de_jure_liege_title = root.primary_title }
 	}
+
+	# LR 2026-11-06: once a hegemony or Rome exists, the diocese goes to its prefecture under it
+	LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_syria PREFECTURE = e_praetorian_prefecture_oriens HALF = h_eastern_roman_empire }
+	# LR 2026-11-06 (user): one rule replaces the old kingdom lists. A landed kingdom held in the restorer's realm
+	# whose capital is now de jure in the diocese is destroyed; independent rivals keep their crowns.
+	# LR regional courts BEGIN (tools/imperial_court/gen_imperial_court.py)
+	LR_sort_diocese_into_regional_hegemony_effect = { DIOCESE = syria }
+	# LR regional courts END
+	LR_destroy_kingdoms_in_restored_diocese_effect = { DIOCESE = k_diocese_syria }
 }
 
 restore_roman_provinces_palestine_decision_effect  = {
@@ -779,24 +617,14 @@ restore_roman_provinces_palestine_decision_effect  = {
 	resolve_title_and_vassal_change = scope:change
 
 	#Sort the Diocese
-	title:k_diocese_palestine = { set_de_jure_liege_title = title:e_praetorian_prefecture_oriens }
+	# LR 2026-11-24: default folded into the else branch (was a move that the branches overrode)
 	if = {
 		limit = { has_title = title:e_eastern_roman_empire }
 		title:k_diocese_palestine = { set_de_jure_liege_title = title:e_eastern_roman_empire }
 	}
-	# Destroy useless kingdoms
-	if = {
-		limit = { exists = title:k_israel.holder }
-		destroy_title = title:k_israel
+	else = {
+		title:k_diocese_palestine = { set_de_jure_liege_title = title:e_praetorian_prefecture_oriens }
 	}
-	if = {
-		limit = { exists = title:k_jerusalem.holder }
-		destroy_title = title:k_jerusalem
-	}
-	if = {
-		limit = { exists = title:k_judah.holder }
-		destroy_title = title:k_judah
-		}
 
 	hidden_effect = {
 		#Shift counties
@@ -832,6 +660,15 @@ restore_roman_provinces_palestine_decision_effect  = {
 		limit = { NOT = { is_restored_eastern_roman_emperor_trigger = yes } }
 		title:k_diocese_palestine = { set_de_jure_liege_title = root.primary_title }
 	}
+
+	# LR 2026-11-06: once a hegemony or Rome exists, the diocese goes to its prefecture under it
+	LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_palestine PREFECTURE = e_praetorian_prefecture_oriens HALF = h_eastern_roman_empire }
+	# LR 2026-11-06 (user): one rule replaces the old kingdom lists. A landed kingdom held in the restorer's realm
+	# whose capital is now de jure in the diocese is destroyed; independent rivals keep their crowns.
+	# LR regional courts BEGIN (tools/imperial_court/gen_imperial_court.py)
+	LR_sort_diocese_into_regional_hegemony_effect = { DIOCESE = palestine }
+	# LR regional courts END
+	LR_destroy_kingdoms_in_restored_diocese_effect = { DIOCESE = k_diocese_palestine }
 }
 
 restore_roman_provinces_aegyptus_decision_effect  = {
@@ -850,10 +687,13 @@ restore_roman_provinces_aegyptus_decision_effect  = {
 	resolve_title_and_vassal_change = scope:change
 
 	#Sort the Dioceses
-	title:k_diocese_aegyptus = { set_de_jure_liege_title = title:e_praetorian_prefecture_oriens }
+	# LR 2026-11-24: default folded into the else branch (was a move that the branches overrode)
 	if = {
 		limit = { has_title = title:e_eastern_roman_empire }
 		title:k_diocese_aegyptus = { set_de_jure_liege_title = title:e_eastern_roman_empire }
+	}
+	else = {
+		title:k_diocese_aegyptus = { set_de_jure_liege_title = title:e_praetorian_prefecture_oriens }
 	}
 		hidden_effect = {	
 		#To Fezzan
@@ -885,6 +725,15 @@ restore_roman_provinces_aegyptus_decision_effect  = {
 		limit = { NOT = { is_restored_eastern_roman_emperor_trigger = yes } }
 		title:k_diocese_aegyptus = { set_de_jure_liege_title = root.primary_title }
 	}
+
+	# LR 2026-11-06: once a hegemony or Rome exists, the diocese goes to its prefecture under it
+	LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_aegyptus PREFECTURE = e_praetorian_prefecture_oriens HALF = h_eastern_roman_empire }
+	# LR 2026-11-06 (user): one rule replaces the old kingdom lists. A landed kingdom held in the restorer's realm
+	# whose capital is now de jure in the diocese is destroyed; independent rivals keep their crowns.
+	# LR regional courts BEGIN (tools/imperial_court/gen_imperial_court.py)
+	LR_sort_diocese_into_regional_hegemony_effect = { DIOCESE = aegyptus }
+	# LR regional courts END
+	LR_destroy_kingdoms_in_restored_diocese_effect = { DIOCESE = k_diocese_aegyptus }
 }
 
 restore_roman_provinces_hispania_decision_effect = {
@@ -903,59 +752,32 @@ restore_roman_provinces_hispania_decision_effect = {
 	resolve_title_and_vassal_change = scope:change
 
 	#Sort the Dioceses
-	title:k_diocese_hispania = { set_de_jure_liege_title = title:e_spain }
+	# LR 2026-11-24: one chain (was e_spain, then WRE, then own realm, then hegemony prefecture, each overriding the last)
 	if = {
+		limit = { has_title = title:h_western_roman_empire }
+		title:k_diocese_hispania = { set_de_jure_liege_title = title:e_praetorian_prefecture_gallia }
+		title:e_praetorian_prefecture_gallia = { set_de_jure_liege_title = title:h_western_roman_empire }
+	}
+	else_if = {
+		limit = { has_title = title:h_roman_empire }
+		title:k_diocese_hispania = { set_de_jure_liege_title = title:e_praetorian_prefecture_gallia }
+		title:e_praetorian_prefecture_gallia = { set_de_jure_liege_title = title:h_roman_empire }
+	}
+	else_if = {
+		limit = { NOT = { is_restored_western_roman_emperor_trigger = yes } }
+		# Restored by an emperor outside the Western Roman line (e.g. a regional empire): keep it in their own realm
+		title:k_diocese_hispania = { set_de_jure_liege_title = root.primary_title }
+	}
+	else_if = {
 		limit = { has_title = title:e_western_roman_empire }
 		title:k_diocese_hispania = { set_de_jure_liege_title = title:e_western_roman_empire }
+	}
+	else = {
+		title:k_diocese_hispania = { set_de_jure_liege_title = title:e_spain }
 	}
 		
 	title:e_spain = { set_coa = e_spain }
 			
-	# Destroy useless kingdoms
-	if = {
-		limit = { exists = title:k_castille.holder }
-		destroy_title = title:k_castille
-	}
-	if = {
-		limit = { exists = title:k_leon.holder }
-		destroy_title = title:k_leon
-	}
-	if = {
-		limit = { exists = title:k_navarra.holder }
-		destroy_title = title:k_navarra
-	}
-	if = {
-		limit = { exists = title:k_visigoths.holder }
-		destroy_title = title:k_visigoths
-	}
-	if = {
-		limit = { exists = title:k_toledo.holder }
-		destroy_title = title:k_toledo
-	}
-	if = {
-		limit = { exists = title:k_spanish_galicia.holder }
-		destroy_title = title:k_spanish_galicia
-	}
-	if = {
-		limit = { exists = title:k_asturias.holder }
-		destroy_title = title:k_asturias
-	}
-	if = {
-		limit = { exists = title:k_valencia.holder }
-		destroy_title = title:k_valencia
-	}
-	if = {
-		limit = { exists = title:k_andalusia.holder }
-		destroy_title = title:k_andalusia
-	}
-	if = {
-		limit = { exists = title:k_badajoz.holder }
-		destroy_title = title:k_badajoz
-	}
-	if = {
-		limit = { exists = title:k_portugal.holder }
-		destroy_title = title:k_portugal
-	}
 
 	hidden_effect = {	
 		# Shift the provinces
@@ -975,22 +797,16 @@ restore_roman_provinces_hispania_decision_effect = {
 		title:k_portugal = { set_de_jure_liege_title = title:e_spain }
 	}	
 
-	# Restored by an emperor outside the Western Roman line (e.g. a regional empire): keep it in their own realm
-	if = {
-		limit = { NOT = { is_restored_western_roman_emperor_trigger = yes } }
-		title:k_diocese_hispania = { set_de_jure_liege_title = root.primary_title }
-	}
-	# Under a Roman hegemony the diocese sits in its prefecture
-	if = {
-		limit = { has_title = title:h_western_roman_empire }
-		title:k_diocese_hispania = { set_de_jure_liege_title = title:e_praetorian_prefecture_hispania }
-		title:e_praetorian_prefecture_hispania = { set_de_jure_liege_title = title:h_western_roman_empire }
-	}
-	else_if = {
-		limit = { has_title = title:h_roman_empire }
-		title:k_diocese_hispania = { set_de_jure_liege_title = title:e_praetorian_prefecture_hispania }
-		title:e_praetorian_prefecture_hispania = { set_de_jure_liege_title = title:h_roman_empire }
-	}
+	# (own-realm and hegemony placement folded into the chain at "Sort the Dioceses", 2026-11-24)
+
+	# LR 2026-11-06: once a hegemony or Rome exists, the diocese goes to its prefecture under it
+	LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_hispania PREFECTURE = e_praetorian_prefecture_gallia HALF = h_western_roman_empire }
+	# LR 2026-11-06 (user): one rule replaces the old kingdom lists. A landed kingdom held in the restorer's realm
+	# whose capital is now de jure in the diocese is destroyed; independent rivals keep their crowns.
+	# LR regional courts BEGIN (tools/imperial_court/gen_imperial_court.py)
+	LR_sort_diocese_into_regional_hegemony_effect = { DIOCESE = hispania }
+	# LR regional courts END
+	LR_destroy_kingdoms_in_restored_diocese_effect = { DIOCESE = k_diocese_hispania }
 }
 
 restore_roman_provinces_britannia_decision_effect = {
@@ -1009,32 +825,20 @@ restore_roman_provinces_britannia_decision_effect = {
 	resolve_title_and_vassal_change = scope:change
 
 	#Sort the Dioceses
-	title:k_diocese_britannia = { set_de_jure_liege_title = title:e_praetorian_prefecture_gallia }
+	# LR 2026-11-24: default folded into the else branch (was a move that the branches overrode)
 	if = {
 		limit = { has_title = title:e_western_roman_empire }
 		title:k_diocese_britannia = { set_de_jure_liege_title = title:e_western_roman_empire }
 	}
-	#Fix Northumberland
-	title:c_northumberland = { set_de_jure_liege_title = title:d_lothian }
-	title:c_cumberland = { set_de_jure_liege_title = title:d_lothian }
+	else = {
+		title:k_diocese_britannia = { set_de_jure_liege_title = title:e_praetorian_prefecture_gallia }
+	}
 		
-	# Destroy useless kingdoms
-	if = {
-		limit = { exists = title:k_england.holder }
-		destroy_title = title:k_england
-	}
-	if = {
-		limit = { exists = title:k_wales.holder }
-		destroy_title = title:k_wales
-	}
 
 	hidden_effect = {	
 		# Shift the provinces
 		LR_move_region_duchies_to_diocese_effect = { REGION = custom_roman_britannia DIOCESE = k_diocese_britannia }
 
-		# Then shift all Kingdoms back.
-		title:k_england = { set_de_jure_liege_title = title:e_britannia }
-		title:k_wales = { set_de_jure_liege_title = title:e_britannia }
 	}	
 
 	# Restored by an emperor outside the Western Roman line (e.g. a regional empire): keep it in their own realm
@@ -1042,6 +846,95 @@ restore_roman_provinces_britannia_decision_effect = {
 		limit = { NOT = { is_restored_western_roman_emperor_trigger = yes } }
 		title:k_diocese_britannia = { set_de_jure_liege_title = root.primary_title }
 	}
+
+	# LR 2026-11-06: once a hegemony or Rome exists, the diocese goes to its prefecture under it
+	LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_britannia PREFECTURE = e_praetorian_prefecture_gallia HALF = h_western_roman_empire }
+	# LR 2026-11-06 (user): one rule replaces the old kingdom lists. A landed kingdom held in the restorer's realm
+	# whose capital is now de jure in the diocese is destroyed; independent rivals keep their crowns.
+	# LR regional courts BEGIN (tools/imperial_court/gen_imperial_court.py)
+	LR_sort_diocese_into_regional_hegemony_effect = { DIOCESE = britannia }
+	# LR regional courts END
+	LR_destroy_kingdoms_in_restored_diocese_effect = { DIOCESE = k_diocese_britannia }
+}
+
+# LR 2026-11-16: Hibernia was never Roman; the Western emperor (or a regional empire) extends the empire from a
+# restored Britannia. Same steps as restore_roman_provinces_britannia_decision_effect.
+restore_roman_provinces_hibernia_decision_effect = {
+	create_title_and_vassal_change = {
+		type = created
+		save_scope_as = change
+		add_claim_on_loss = no
+	}
+	title:k_diocese_hibernia = {
+		change_title_holder = {
+			holder = root
+			change = scope:change
+		}
+	}
+	resolve_title_and_vassal_change = scope:change
+
+	# LR 2026-11-24: default folded into the else branch (was a move that the branches overrode)
+	if = {
+		limit = { has_title = title:e_western_roman_empire }
+		title:k_diocese_hibernia = { set_de_jure_liege_title = title:e_western_roman_empire }
+	}
+	else = {
+		title:k_diocese_hibernia = { set_de_jure_liege_title = title:e_praetorian_prefecture_gallia }
+	}
+	if = {
+		limit = { NOT = { is_restored_western_roman_emperor_trigger = yes } }
+		title:k_diocese_hibernia = { set_de_jure_liege_title = root.primary_title }
+	}
+
+	hidden_effect = {
+		LR_move_region_duchies_to_diocese_effect = { REGION = custom_roman_hibernia DIOCESE = k_diocese_hibernia }
+	}
+
+	LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_hibernia PREFECTURE = e_praetorian_prefecture_gallia HALF = h_western_roman_empire }
+	# LR regional courts BEGIN (tools/imperial_court/gen_imperial_court.py)
+	LR_sort_diocese_into_regional_hegemony_effect = { DIOCESE = hibernia }
+	# LR regional courts END
+	LR_destroy_kingdoms_in_restored_diocese_effect = { DIOCESE = k_diocese_hibernia }
+}
+
+# LR 2026-11-16: Caledonia was never Roman; the Western emperor (or a regional empire) extends the empire from a
+# restored Britannia. Same steps as restore_roman_provinces_britannia_decision_effect.
+restore_roman_provinces_caledonia_decision_effect = {
+	create_title_and_vassal_change = {
+		type = created
+		save_scope_as = change
+		add_claim_on_loss = no
+	}
+	title:k_diocese_caledonia = {
+		change_title_holder = {
+			holder = root
+			change = scope:change
+		}
+	}
+	resolve_title_and_vassal_change = scope:change
+
+	# LR 2026-11-24: default folded into the else branch (was a move that the branches overrode)
+	if = {
+		limit = { has_title = title:e_western_roman_empire }
+		title:k_diocese_caledonia = { set_de_jure_liege_title = title:e_western_roman_empire }
+	}
+	else = {
+		title:k_diocese_caledonia = { set_de_jure_liege_title = title:e_praetorian_prefecture_gallia }
+	}
+	if = {
+		limit = { NOT = { is_restored_western_roman_emperor_trigger = yes } }
+		title:k_diocese_caledonia = { set_de_jure_liege_title = root.primary_title }
+	}
+
+	hidden_effect = {
+		LR_move_region_duchies_to_diocese_effect = { REGION = custom_roman_caledonia DIOCESE = k_diocese_caledonia }
+	}
+
+	LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_caledonia PREFECTURE = e_praetorian_prefecture_gallia HALF = h_western_roman_empire }
+	# LR regional courts BEGIN (tools/imperial_court/gen_imperial_court.py)
+	LR_sort_diocese_into_regional_hegemony_effect = { DIOCESE = caledonia }
+	# LR regional courts END
+	LR_destroy_kingdoms_in_restored_diocese_effect = { DIOCESE = k_diocese_caledonia }
 }
 
 
@@ -1082,79 +975,14 @@ LR_restore_eastern_hegemony_decision_effect = {
 
 
 
-		# Creating the Hegemony of the Eastern Roman Empire
-		# Create Eastern Roman Empire, shift dejure/history/laws, destroy e_byzantium.
-		# Capital must be in Constantinople
-		create_title_and_vassal_change = {
-			type = created
-			save_scope_as = change
-			add_claim_on_loss = no
-		}
-		title:h_eastern_roman_empire = {
-			change_title_holder = {
-				holder = root
-				change = scope:change
-			}
-			copy_title_history = title:e_eastern_roman_empire
-		}
-		resolve_title_and_vassal_change = scope:change
-
-		every_held_title = { #Should destroy all other Empires owned at the time.
-			title_tier = empire
-			root = { destroy_title = prev }
-		}
-
-		# Creating the Praetorian Prefectures
-		
-		# Illyricum
-		# Shift the Kingdoms
-		#every_county_in_region = {
-		#	region = custom_roman_prefecture_illyricum
-		#	kingdom = { add_to_list = custom_roman_prefecture_illyricum_list }
-		#}	
-		#every_in_list = {
-		#	list = custom_roman_prefecture_illyricum_list
-		#	limit = {
-		#		NOT = { de_jure_liege = title:e_praetorian_prefecture_illyricum }
-		#	}
-		#	set_de_jure_liege_title = title:e_praetorian_prefecture_illyricum
-		#}#
-		#title:e_praetorian_prefecture_illyricum = { set_de_jure_liege_title = title:h_eastern_roman_empire }
-		
-		# Oriens
-		# Shift the Kingdoms
-		every_county_in_region = {
-			region = custom_roman_prefecture_oriens
-			kingdom = { add_to_list = custom_roman_prefecture_oriens_list }
-		}	
-		every_in_list = {
-			list = custom_roman_prefecture_oriens_list
-			limit = {
-				NOT = { de_jure_liege = title:e_praetorian_prefecture_oriens }
-			}
-			set_de_jure_liege_title = title:e_praetorian_prefecture_oriens
-		}
-		title:e_praetorian_prefecture_oriens = { set_de_jure_liege_title = title:h_eastern_roman_empire }
-
-		# Macedonian Prefecture
-		# Shift the Kingdoms
-		every_county_in_region = {
-			region = custom_roman_prefecture_macedonia
-			kingdom = { add_to_list = custom_roman_prefecture_macedonia_list }
-		}	
-		every_in_list = {
-			list = custom_roman_prefecture_macedonia_list
-			limit = {
-				NOT = { de_jure_liege = title:e_praetorian_prefecture_macedonia }
-			}
-			set_de_jure_liege_title = title:e_praetorian_prefecture_macedonia
-		}
-		title:e_praetorian_prefecture_macedonia = { set_de_jure_liege_title = title:h_eastern_roman_empire }
-
-		#Byzantium Imperial Court
-		#Shift the kingdoms
-
+		# LR 2026-11-25 (user): Reorganize our Imperium. The hegemony now comes with Restore the Roman Administration;
+		# this step keeps e_eastern_roman_empire (no longer destroyed) and makes it the Imperial Court. A ruler without
+		# the half or the hegemony (e.g. the 936 hegemon, or a Republic) gets them here. Old code: backups/imperial_court_20261125.
+		LR_roman_court_claim_shadow_effect = { HALF = eastern }
+		LR_found_roman_hegemony_with_shadow_effect = { HALF = eastern COUNT = ere }
+		LR_sort_existing_eastern_dioceses_effect = yes
 	}
+	LR_roman_court_establish_effect = { HALF = eastern }
 	
 	every_vassal = {
 		custom = custom.every_admin_vassal
@@ -1165,6 +993,8 @@ LR_restore_eastern_hegemony_decision_effect = {
 			opinion = 20
 		}
 	}
+	# LR 2026-11-19: a Princeps gets the Republic twin of the new hegemony (LR_roman_title_twins_effects.txt)
+	LR_schedule_roman_title_twins_effect = yes # LR 2026-11-19: a day later (see LR_roman_title_twins_effects.txt)
 }
 
 
@@ -1172,32 +1002,32 @@ LR_restore_eastern_hegemony_decision_effect = {
 dejure_shift_create_caledonia_effect = { #Create Caledonia
 	#Destroy barbaric titles
 	title:d_western_isles = {
-		holder = {
+		holder ?= {
 			destroy_title = title:d_western_isles 
 		}
 	}
 	title:d_the_isles = {
-		holder = {
+		holder ?= {
 			destroy_title = title:d_the_isles 
 		}
 	}
 	title:d_moray = {
-		holder = {
+		holder ?= {
 			destroy_title = title:d_moray 
 		}
 	}
 	title:d_galloway = {
-		holder = {
+		holder ?= {
 			destroy_title = title:d_galloway 
 		}
 	}
 	title:d_lothian = {
-		holder = {
+		holder ?= {
 			destroy_title = title:d_lothian 
 		}
 	}
 	title:d_albany = {
-		holder = {
+		holder ?= {
 			destroy_title = title:d_albany 
 		}
 	}
@@ -1287,27 +1117,27 @@ dejure_shift_create_caledonia_effect = { #Create Caledonia
 dejure_shift_create_hibernia_effect = { #Create Hibernia
 	#Destory barbaric duchy titles
 	title:d_connacht = {
-		holder = {
+		holder ?= {
 			destroy_title = title:d_connacht 
 		}
 	}
 	title:d_ulster = {
-		holder = {
+		holder ?= {
 			destroy_title = title:d_ulster 
 		}
 	}
 	title:d_munster = {
-		holder = {
+		holder ?= {
 			destroy_title = title:d_munster 
 		}
 	}
 	title:d_leinster = {
-		holder = {
+		holder ?= {
 			destroy_title = title:d_leinster 
 		}
 	}
 	title:d_meath = {
-		holder = {
+		holder ?= {
 			destroy_title = title:d_meath 
 		}
 	}
@@ -1395,41 +1225,73 @@ LR_move_region_duchies_to_diocese_effect = {
 
 restore_roman_provinces_macedonia_effect = {
 	LR_move_region_duchies_to_diocese_effect = { REGION = custom_roman_macedonia DIOCESE = k_diocese_macedonia }
+	# LR 2026-11-06 (user): one rule replaces the old kingdom lists. A landed kingdom held in the restorer's realm
+	# whose capital is now de jure in the diocese is destroyed; independent rivals keep their crowns.
+	LR_destroy_kingdoms_in_restored_diocese_effect = { DIOCESE = k_diocese_macedonia }
 }
 
 restore_roman_provinces_thracia_effect = {
 	LR_move_region_duchies_to_diocese_effect = { REGION = custom_roman_thracia DIOCESE = k_diocese_thracia }
+	# LR 2026-11-06 (user): one rule replaces the old kingdom lists. A landed kingdom held in the restorer's realm
+	# whose capital is now de jure in the diocese is destroyed; independent rivals keep their crowns.
+	LR_destroy_kingdoms_in_restored_diocese_effect = { DIOCESE = k_diocese_thracia }
 }
 
 restore_roman_provinces_dardania_effect = {
 	LR_move_region_duchies_to_diocese_effect = { REGION = custom_roman_dardania DIOCESE = k_diocese_dardania }
+
+	# LR 2026-11-06: once a hegemony or Rome exists, the diocese goes to its prefecture under it
+	LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_dardania PREFECTURE = e_praetorian_prefecture_illyricum HALF = h_western_roman_empire }
+	# LR 2026-11-06 (user): one rule replaces the old kingdom lists. A landed kingdom held in the restorer's realm
+	# whose capital is now de jure in the diocese is destroyed; independent rivals keep their crowns.
+	LR_destroy_kingdoms_in_restored_diocese_effect = { DIOCESE = k_diocese_dardania }
 }
 
 restore_roman_provinces_pontus_decision_effect = {
 	LR_move_region_duchies_to_diocese_effect = { REGION = custom_roman_pontus DIOCESE = k_diocese_pontus }
+	# LR 2026-11-06 (user): one rule replaces the old kingdom lists. A landed kingdom held in the restorer's realm
+	# whose capital is now de jure in the diocese is destroyed; independent rivals keep their crowns.
+	LR_destroy_kingdoms_in_restored_diocese_effect = { DIOCESE = k_diocese_pontus }
 }
 
 restore_roman_provinces_asia_decision_effect = {
 	LR_move_region_duchies_to_diocese_effect = { REGION = custom_roman_asia DIOCESE = k_diocese_asia }
+	# LR 2026-11-06 (user): one rule replaces the old kingdom lists. A landed kingdom held in the restorer's realm
+	# whose capital is now de jure in the diocese is destroyed; independent rivals keep their crowns.
+	LR_destroy_kingdoms_in_restored_diocese_effect = { DIOCESE = k_diocese_asia }
 }
 
 restore_roman_provinces_illyricum_decision_effect = {
 	LR_move_region_duchies_to_diocese_effect = { REGION = custom_roman_illyricum DIOCESE = k_diocese_illyricum }
+
+	# LR 2026-11-06: once a hegemony or Rome exists, the diocese goes to its prefecture under it
+	LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_illyricum PREFECTURE = e_praetorian_prefecture_illyricum HALF = h_western_roman_empire }
+	# LR 2026-11-06 (user): one rule replaces the old kingdom lists. A landed kingdom held in the restorer's realm
+	# whose capital is now de jure in the diocese is destroyed; independent rivals keep their crowns.
+	LR_destroy_kingdoms_in_restored_diocese_effect = { DIOCESE = k_diocese_illyricum }
 }
 
 restore_roman_provinces_noricum_decision_effect = {
 	LR_move_region_duchies_to_diocese_effect = { REGION = custom_roman_noricum DIOCESE = k_diocese_noricum }
-	# Under a Roman hegemony the diocese sits in its prefecture
+	# LR 2026-11-06: Noricum belongs to the fictional Prefecture of Germania
+	# Literal line so the Title Set Map preview (tools/gen_title_set_preview.py) sees the prefecture
 	if = {
-		limit = { has_title = title:h_western_roman_empire }
-		title:k_diocese_noricum = { set_de_jure_liege_title = title:e_praetorian_prefecture_illyricum }
-		title:e_praetorian_prefecture_illyricum = { set_de_jure_liege_title = title:h_western_roman_empire }
+		limit = {
+			OR = {
+				has_title = title:h_roman_empire
+				has_title = title:h_western_roman_empire
+				has_title = title:h_eastern_roman_empire
+				has_title = title:h_roman_republic # LR 2026-11-19: the Republic twins
+				has_title = title:h_western_roman_republic
+				has_title = title:h_eastern_roman_republic
+			}
+		}
+		title:k_diocese_noricum = { set_de_jure_liege_title = title:e_praetorian_prefecture_germania }
 	}
-	else_if = {
-		limit = { has_title = title:h_roman_empire }
-		title:k_diocese_noricum = { set_de_jure_liege_title = title:e_praetorian_prefecture_illyricum }
-		title:e_praetorian_prefecture_illyricum = { set_de_jure_liege_title = title:h_roman_empire }
-	}
+	LR_sort_germanic_diocese_effect = { DIOCESE = k_diocese_noricum }
+	# LR 2026-11-06 (user): one rule replaces the old kingdom lists. A landed kingdom held in the restorer's realm
+	# whose capital is now de jure in the diocese is destroyed; independent rivals keep their crowns.
+	LR_destroy_kingdoms_in_restored_diocese_effect = { DIOCESE = k_diocese_noricum }
 }
 
 restore_roman_provinces_pannonia_decision_effect = {
@@ -1445,14 +1307,23 @@ restore_roman_provinces_pannonia_decision_effect = {
 		title:k_diocese_pannonia = { set_de_jure_liege_title = title:e_praetorian_prefecture_illyricum }
 		title:e_praetorian_prefecture_illyricum = { set_de_jure_liege_title = title:h_roman_empire }
 	}
+	# LR 2026-11-06 (user): one rule replaces the old kingdom lists. A landed kingdom held in the restorer's realm
+	# whose capital is now de jure in the diocese is destroyed; independent rivals keep their crowns.
+	LR_destroy_kingdoms_in_restored_diocese_effect = { DIOCESE = k_diocese_pannonia }
 }
 
 restore_roman_provinces_armenia_decision_effect = {
 	LR_move_region_duchies_to_diocese_effect = { REGION = custom_roman_armenia DIOCESE = k_diocese_armenia }
+	# LR 2026-11-06 (user): one rule replaces the old kingdom lists. A landed kingdom held in the restorer's realm
+	# whose capital is now de jure in the diocese is destroyed; independent rivals keep their crowns.
+	LR_destroy_kingdoms_in_restored_diocese_effect = { DIOCESE = k_diocese_armenia }
 }
 
 restore_roman_provinces_gothia_decision_effect = {
 	LR_move_region_duchies_to_diocese_effect = { REGION = custom_roman_gothia DIOCESE = k_diocese_gothia }
+	# LR 2026-11-06 (user): one rule replaces the old kingdom lists. A landed kingdom held in the restorer's realm
+	# whose capital is now de jure in the diocese is destroyed; independent rivals keep their crowns.
+	LR_destroy_kingdoms_in_restored_diocese_effect = { DIOCESE = k_diocese_gothia }
 }
 
 # Under a Roman hegemony, puts an eastern diocese in its prefecture: Pontica for Pontus, Armenia and Gothia once
@@ -1500,4 +1371,269 @@ LR_split_pontic_prefecture_effect = {
 	LR_sort_macedonian_diocese_prefecture_effect = { DIOCESE = k_diocese_pontus }
 	LR_sort_macedonian_diocese_prefecture_effect = { DIOCESE = k_diocese_armenia }
 	LR_sort_macedonian_diocese_prefecture_effect = { DIOCESE = k_diocese_gothia }
+}
+
+# LR 2026-11-06: once you hold a Roman hegemony (or Rome itself), a restored diocese goes to its prefecture,
+# and the prefecture under that hegemony. Before that the restoration effects keep it under the Eastern or
+# Western Empire. Character scope. HALF = h_western_roman_empire or h_eastern_roman_empire
+LR_sort_diocese_into_hegemony_effect = {
+	# LR 2026-11-19: the Republic twins too (a Princeps holds h_roman_republic / h_western_roman_republic / h_eastern_roman_republic)
+	if = {
+		limit = {
+			OR = {
+				has_title = title:h_roman_empire
+				has_title = title:h_roman_republic
+				has_title = title:$HALF$
+				AND = {
+					title:$HALF$ = title:h_western_roman_empire
+					has_title = title:h_western_roman_republic
+				}
+				AND = {
+					title:$HALF$ = title:h_eastern_roman_empire
+					has_title = title:h_eastern_roman_republic
+				}
+				AND = {
+					title:$HALF$ = title:h_gallic_empire
+					has_title = title:h_gallic_republic
+				} # regional
+				AND = {
+					title:$HALF$ = title:h_palmyrene_empire
+					has_title = title:h_palmyrene_republic
+				} # regional
+				AND = {
+					title:$HALF$ = title:h_brittanic_empire
+					has_title = title:h_brittanic_republic
+				} # regional
+				AND = {
+					title:$HALF$ = title:h_southern_roman_empire
+					has_title = title:h_southern_roman_republic
+				} # regional
+			}
+		}
+		if = {
+			limit = { has_title = title:h_roman_empire }
+			title:h_roman_empire = { save_scope_as = diocese_hegemony }
+		}
+		else_if = {
+			limit = { has_title = title:h_roman_republic }
+			title:h_roman_republic = { save_scope_as = diocese_hegemony }
+		}
+		else_if = {
+			limit = { has_title = title:$HALF$ }
+			title:$HALF$ = { save_scope_as = diocese_hegemony }
+		}
+		else_if = {
+			limit = { title:$HALF$ = title:h_gallic_empire has_title = title:h_gallic_republic } # regional
+			title:h_gallic_republic = { save_scope_as = diocese_hegemony }
+		}
+		else_if = {
+			limit = { title:$HALF$ = title:h_palmyrene_empire has_title = title:h_palmyrene_republic } # regional
+			title:h_palmyrene_republic = { save_scope_as = diocese_hegemony }
+		}
+		else_if = {
+			limit = { title:$HALF$ = title:h_brittanic_empire has_title = title:h_brittanic_republic } # regional
+			title:h_brittanic_republic = { save_scope_as = diocese_hegemony }
+		}
+		else_if = {
+			limit = { title:$HALF$ = title:h_southern_roman_empire has_title = title:h_southern_roman_republic } # regional
+			title:h_southern_roman_republic = { save_scope_as = diocese_hegemony }
+		}
+		else_if = {
+			limit = { has_title = title:h_western_roman_republic }
+			title:h_western_roman_republic = { save_scope_as = diocese_hegemony }
+		}
+		else = {
+			title:h_eastern_roman_republic = { save_scope_as = diocese_hegemony }
+		}
+		title:$DIOCESE$ = { set_de_jure_liege_title = title:$PREFECTURE$ }
+		title:$PREFECTURE$ = { set_de_jure_liege_title = scope:diocese_hegemony }
+	}
+	# LR additions BEGIN (tools/register_roman_additions.py)
+	LR_magisteria_reroute_effect = { DIOCESE = $DIOCESE$ }
+	# LR additions END
+}
+
+# LR 2026-11-06: sort every existing (restored) Western diocese into the three Theodosian prefectures
+# (Italia, Gallia, Illyricum) under your hegemony or Rome. Character scope.
+LR_sort_existing_western_dioceses_effect = {
+	if = {
+		limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = italia_annonaria } }
+		LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_italia_annonaria PREFECTURE = e_praetorian_prefecture_italia HALF = h_western_roman_empire }
+	}
+	if = {
+		limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = italia_suburbicaria } }
+		LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_italia_suburbicaria PREFECTURE = e_praetorian_prefecture_italia HALF = h_western_roman_empire }
+	}
+	if = {
+		limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = africa } }
+		LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_africa PREFECTURE = e_praetorian_prefecture_italia HALF = h_western_roman_empire }
+	}
+	if = {
+		limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = mauretania } }
+		LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_mauretania PREFECTURE = e_praetorian_prefecture_italia HALF = h_western_roman_empire }
+	}
+	if = {
+		limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = lugdunensis } }
+		LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_lugdunensis PREFECTURE = e_praetorian_prefecture_gallia HALF = h_western_roman_empire }
+	}
+	if = {
+		limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = viennensis } }
+		LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_viennensis PREFECTURE = e_praetorian_prefecture_gallia HALF = h_western_roman_empire }
+	}
+	if = {
+		limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = hispania } }
+		LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_hispania PREFECTURE = e_praetorian_prefecture_gallia HALF = h_western_roman_empire }
+	}
+	if = {
+		limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = britannia } }
+		LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_britannia PREFECTURE = e_praetorian_prefecture_gallia HALF = h_western_roman_empire }
+	}
+	if = {
+		limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = noricum } }
+		LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_noricum PREFECTURE = e_praetorian_prefecture_germania HALF = h_western_roman_empire }
+	}
+	if = {
+		limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = germania } }
+		LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_germania PREFECTURE = e_praetorian_prefecture_germania HALF = h_western_roman_empire }
+	}
+	if = {
+		limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = pannonia } }
+		LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_pannonia PREFECTURE = e_praetorian_prefecture_illyricum HALF = h_western_roman_empire }
+	}
+	if = {
+		limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = illyricum } }
+		LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_illyricum PREFECTURE = e_praetorian_prefecture_illyricum HALF = h_western_roman_empire }
+	}
+	if = {
+		limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = dardania } }
+		LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_dardania PREFECTURE = e_praetorian_prefecture_illyricum HALF = h_western_roman_empire }
+	}
+	# LR additions BEGIN (tools/register_roman_additions.py)
+	if = { limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = dacia_traiana } }
+		LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_dacia_traiana PREFECTURE = e_praetorian_prefecture_illyricum HALF = h_western_roman_empire }
+	}
+	if = { limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = marcomannia } }
+		LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_marcomannia PREFECTURE = e_praetorian_prefecture_illyricum HALF = h_western_roman_empire }
+	}
+	LR_resort_magisteria_effect = yes
+	# LR additions END
+}
+
+# LR 2026-11-06: the same for the East: Macedonia (or Pontica after the split) and Oriens. Character scope.
+LR_sort_existing_eastern_dioceses_effect = {
+	if = {
+		limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = thracia } }
+		LR_sort_macedonian_diocese_prefecture_effect = { DIOCESE = k_diocese_thracia }
+	}
+	if = {
+		limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = macedonia } }
+		LR_sort_macedonian_diocese_prefecture_effect = { DIOCESE = k_diocese_macedonia }
+	}
+	if = {
+		limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = asia } }
+		LR_sort_macedonian_diocese_prefecture_effect = { DIOCESE = k_diocese_asia }
+	}
+	if = {
+		limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = pontus } }
+		LR_sort_macedonian_diocese_prefecture_effect = { DIOCESE = k_diocese_pontus }
+	}
+	if = {
+		limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = armenia } }
+		LR_sort_macedonian_diocese_prefecture_effect = { DIOCESE = k_diocese_armenia }
+	}
+	if = {
+		limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = gothia } }
+		LR_sort_macedonian_diocese_prefecture_effect = { DIOCESE = k_diocese_gothia }
+	}
+	if = {
+		limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = syria } }
+		LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_syria PREFECTURE = e_praetorian_prefecture_oriens HALF = h_eastern_roman_empire }
+	}
+	if = {
+		limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = palestine } }
+		LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_palestine PREFECTURE = e_praetorian_prefecture_oriens HALF = h_eastern_roman_empire }
+	}
+	if = {
+		limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = aegyptus } }
+		LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_aegyptus PREFECTURE = e_praetorian_prefecture_oriens HALF = h_eastern_roman_empire }
+	}
+	# LR 2026-11-06: German dioceses an Eastern emperor restored
+	if = {
+		limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = noricum } }
+		LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_noricum PREFECTURE = e_praetorian_prefecture_germania HALF = h_eastern_roman_empire }
+	}
+	if = {
+		limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = germania } }
+		LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_germania PREFECTURE = e_praetorian_prefecture_germania HALF = h_eastern_roman_empire }
+	}
+	# LR additions BEGIN (tools/register_roman_additions.py)
+	if = { limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = assyria } }
+		LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_assyria PREFECTURE = e_praetorian_prefecture_oriens HALF = h_eastern_roman_empire }
+	}
+	if = { limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = arabia_felix } }
+		LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_arabia_felix PREFECTURE = e_praetorian_prefecture_oriens HALF = h_eastern_roman_empire }
+	}
+	if = { limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = aethiopia } }
+		LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_aethiopia PREFECTURE = e_praetorian_prefecture_oriens HALF = h_eastern_roman_empire }
+	}
+	# LR additions END
+}
+
+# LR 2026-11-06: the fictional Diocese of Germania (Rhine provinces and the lands beyond)
+restore_roman_provinces_germania_decision_effect = {
+	LR_move_region_duchies_to_diocese_effect = { REGION = custom_roman_germania DIOCESE = k_diocese_germania }
+	# Literal line so the Title Set Map preview (tools/gen_title_set_preview.py) sees the prefecture
+	if = {
+		limit = {
+			OR = {
+				has_title = title:h_roman_empire
+				has_title = title:h_western_roman_empire
+				has_title = title:h_eastern_roman_empire
+				has_title = title:h_roman_republic # LR 2026-11-19: the Republic twins
+				has_title = title:h_western_roman_republic
+				has_title = title:h_eastern_roman_republic
+			}
+		}
+		title:k_diocese_germania = { set_de_jure_liege_title = title:e_praetorian_prefecture_germania }
+	}
+	LR_sort_germanic_diocese_effect = { DIOCESE = k_diocese_germania }
+	# LR 2026-11-06 (user): one rule replaces the old kingdom lists. A landed kingdom held in the restorer's realm
+	# whose capital is now de jure in the diocese is destroyed; independent rivals keep their crowns.
+	LR_destroy_kingdoms_in_restored_diocese_effect = { DIOCESE = k_diocese_germania }
+}
+
+# LR 2026-11-06: a German diocese goes to the Prefecture of Germania under your hegemony or Rome
+# (either half may restore it). Character scope.
+LR_sort_germanic_diocese_effect = {
+	if = {
+		limit = {
+			OR = {
+				has_title = title:h_eastern_roman_empire
+				has_title = title:h_eastern_roman_republic # LR 2026-11-19
+			}
+		}
+		LR_sort_diocese_into_hegemony_effect = { DIOCESE = $DIOCESE$ PREFECTURE = e_praetorian_prefecture_germania HALF = h_eastern_roman_empire }
+	}
+	else = {
+		LR_sort_diocese_into_hegemony_effect = { DIOCESE = $DIOCESE$ PREFECTURE = e_praetorian_prefecture_germania HALF = h_western_roman_empire }
+	}
+}
+
+# LR 2026-11-06 (user): after a diocese is restored, destroy every landed kingdom held by the restorer or anyone in
+# his realm whose capital county is now de jure in that diocese (its heartland became Roman). Independent rulers keep
+# their kingdoms; landless titles are spared. Character scope (the restorer). DIOCESE = k_diocese_*
+LR_destroy_kingdoms_in_restored_diocese_effect = {
+	every_held_title = {
+		limit = { LR_kingdom_absorbed_by_diocese_trigger = { DIOCESE = $DIOCESE$ } }
+		add_to_temporary_list = LR_absorbed_kingdoms
+	}
+	every_sub_realm_title = {
+		limit = { LR_kingdom_absorbed_by_diocese_trigger = { DIOCESE = $DIOCESE$ } }
+		add_to_temporary_list = LR_absorbed_kingdoms
+	}
+	every_in_list = {
+		list = LR_absorbed_kingdoms
+		save_temporary_scope_as = absorbed_kingdom
+		holder ?= { destroy_title = scope:absorbed_kingdom }
+	}
 }

@@ -1,0 +1,196 @@
+﻿# Dynastic realm names (game rule lr_dynastic_realm_names)
+# Realms of kingdom tier and above are named "<House> <Tier>" on the map, e.g. "Abbasid Caliphate".
+# In the "all realms" mode, realms whose culture doesn't name realms after houses get "<Tier> of <Title>"
+# on the map instead, e.g. "Kingdom of France".
+# See common/scripted_effects/LR_dynastic_realm_names_effects.txt.
+
+# The culture uses one of the name lists that have house_based_map_names = yes
+# (the vanilla dynastic cultures: Arabic, Berber, Iranian, Turkic, Indo-Aryan, Dravidian, Mongolic...).
+# Keep in step with house_based_map_names in common/culture/name_lists.
+LR_dynastic_realm_name_culture_trigger = {
+	culture = {
+		OR = {
+			has_name_list = name_list_afghan
+			has_name_list = name_list_akan
+			has_name_list = name_list_andalusian
+			has_name_list = name_list_assamese
+			has_name_list = name_list_avar
+			has_name_list = name_list_baloch
+			has_name_list = name_list_bashkir
+			has_name_list = name_list_bedouin
+			has_name_list = name_list_bengali
+			has_name_list = name_list_bolghar
+			has_name_list = name_list_buryat
+			has_name_list = name_list_chuvash
+			has_name_list = name_list_cuman
+			has_name_list = name_list_daylamite
+			has_name_list = name_list_egyptian
+			has_name_list = name_list_emishi
+			has_name_list = name_list_gond
+			has_name_list = name_list_guan
+			has_name_list = name_list_gujarati
+			has_name_list = name_list_hindustani
+			has_name_list = name_list_jurchen
+			has_name_list = name_list_kannada
+			has_name_list = name_list_karluk
+			has_name_list = name_list_kerait
+			has_name_list = name_list_khazar
+			has_name_list = name_list_khitan
+			has_name_list = name_list_khwarezmian
+			has_name_list = name_list_kimek
+			has_name_list = name_list_kipchak
+			has_name_list = name_list_kirghiz
+			has_name_list = name_list_kru
+			has_name_list = name_list_kurdish
+			has_name_list = name_list_laktan
+			has_name_list = name_list_levantine
+			has_name_list = name_list_maghrebi
+			has_name_list = name_list_malvi
+			has_name_list = name_list_mohe
+			has_name_list = name_list_mongol
+			has_name_list = name_list_naiman
+			has_name_list = name_list_oirat
+			has_name_list = name_list_ongud
+			has_name_list = name_list_oriya
+			has_name_list = name_list_pecheneg
+			has_name_list = name_list_persian
+			has_name_list = name_list_punjabi
+			has_name_list = name_list_rajput
+			has_name_list = name_list_saka
+			has_name_list = name_list_samoyed
+			has_name_list = name_list_sarmatian
+			has_name_list = name_list_shatuo
+			has_name_list = name_list_sindhi
+			has_name_list = name_list_sogdian
+			has_name_list = name_list_tajik
+			has_name_list = name_list_tamil
+			has_name_list = name_list_telugu
+			has_name_list = name_list_tocharian
+			has_name_list = name_list_turkish
+			has_name_list = name_list_tuyuhun
+			has_name_list = name_list_uriankhai
+			has_name_list = name_list_vietnamese
+			has_name_list = name_list_yamato
+			has_name_list = name_list_yemeni
+			has_name_list = name_list_zaghawa
+		}
+	}
+}
+
+# Republics, theocracies and holy orders are named "<Tier> of <Title>" in every mode, from duchy tier up,
+# and never after a house, e.g. "Republic of Venice", "Duke-Bishopric of Salzburg", "Order of Knights Templar"
+# (the tier word is the government's flavor: Republic / Most Serene Republic / Grand Republic,
+# Duke-Bishopric / Anointed Kingdom..., Order / Sacred Order / Most Sacred Order). User, 11-19.
+LR_dynastic_realm_name_republic_trigger = {
+	OR = {
+		government_has_flag = government_is_republic
+		government_has_flag = government_is_theocracy
+		government_has_flag = government_is_holy_order
+	}
+}
+
+# Governments that never get a realm name (theocracies and holy orders moved to the trigger above, user 11-19)
+
+LR_dynastic_realm_name_excluded_government_trigger = {
+	OR = {
+		government_has_flag = government_is_landless_adventurer
+		government_has_flag = government_is_nomadic
+		government_has_flag = government_is_herder
+		government_has_flag = government_is_mercenary
+	}
+}
+
+# root = a ruler. Are they the head of their own faith (a temporal head like the caliph)?
+# Their realm is then named after the head of faith title's word ("Abbasid Caliphate"), even though
+# the head of faith title (e.g. d_sunni) is usually lower tier than their secular primary title.
+LR_dynastic_realm_name_temporal_head_trigger = {
+	faith = {
+		exists = religious_head
+		religious_head = root
+	}
+}
+
+# root = a ruler. Does the realm name follow the house ("Abbasid Caliphate")?
+# Otherwise (only in the "all realms" mode) it is "<Tier> of <Title>" ("Kingdom of France").
+LR_dynastic_realm_name_house_form_trigger = {
+	government_allows = dynasty_named_realms
+	LR_dynastic_realm_name_culture_trigger = yes
+	# LR 2026-11-22: administrative title sets never take the house form; their title type says
+	# can_be_named_after_dynasty = no (tools/title_types_from_registry.py ADMIN)
+	NOT = { primary_title ?= { LR_title_in_administrative_set_trigger = yes } }
+}
+
+# root = a ruler. Should their primary title get a dynastic or tiered realm name?
+LR_dynastic_realm_name_valid_trigger = {
+	NOT = { has_game_rule = lr_dynastic_realm_names_vanilla }
+	is_alive = yes
+	exists = house
+	exists = primary_title
+	primary_title = {
+		tier >= tier_duchy
+		# landed realms only (not patrician families, noble families, adventurer camps);
+		# holy order titles are landless too but are named (user, 11-19)
+		OR = {
+			is_landless_type_title = no
+			root = { government_has_flag = government_is_holy_order }
+		}
+		# Roman titles are named by LR_roman_title_names_effects.txt
+		NOT = { LR_roman_named_title_trigger = yes }
+		# LR 2026-11-22: a title with definite_form already has its whole name ("Satrapy of Lydia", "Hellenic League");
+		# wrapping it doubled the tier ("Kingdom of Satrapy of Lydia"). It keeps its own name.
+		# List generated by tools/dynastic_realm_names/gen_own_name_triggers.py
+		NOT = { LR_title_has_definite_name_trigger = yes }
+	}
+	OR = {
+		# republics, theocracies and holy orders, every mode, duchy+
+		LR_dynastic_realm_name_republic_trigger = yes
+		# house names only; duchies too (user, 11-19)
+		AND = {
+			has_game_rule = lr_dynastic_realm_names_dynastic
+			LR_dynastic_realm_name_house_form_trigger = yes
+		}
+		# house names where the culture uses them (duchies too), "<Tier> of <Title>" for other kingdoms+
+		AND = {
+			has_game_rule = lr_dynastic_realm_names_all
+			OR = {
+				primary_title = { tier >= tier_kingdom }
+				LR_dynastic_realm_name_house_form_trigger = yes
+			}
+			NOT = { LR_dynastic_realm_name_excluded_government_trigger = yes }
+		}
+		# "<Tier> of <Title>" for every kingdom+, no house names (user, 11-19)
+		AND = {
+			has_game_rule = lr_dynastic_realm_names_tiered
+			primary_title = { tier >= tier_kingdom }
+			NOT = { LR_dynastic_realm_name_excluded_government_trigger = yes }
+		}
+	}
+}
+
+# root = a ruler. Does the realm name use the house in the current mode? (never in Tier Names Only)
+LR_dynastic_realm_name_use_house_form_trigger = {
+	NOT = { has_game_rule = lr_dynastic_realm_names_tiered }
+	NOT = { LR_dynastic_realm_name_republic_trigger = yes }
+	LR_dynastic_realm_name_house_form_trigger = yes
+}
+
+# scope = a title we named, root = its ruler. Is the stored name still right?
+LR_dynastic_realm_name_up_to_date_trigger = {
+	has_variable = LR_dynastic_realm_name
+	has_variable = LR_dynastic_realm_name_culture
+	has_variable = LR_dynastic_realm_name_faith
+	var:LR_dynastic_realm_name = root.house
+	var:LR_dynastic_realm_name_culture = root.culture
+	var:LR_dynastic_realm_name_faith = root.faith
+	# named as head of faith <=> still head of faith
+	OR = {
+		AND = {
+			has_variable = LR_dynastic_realm_name_hof
+			root = { LR_dynastic_realm_name_temporal_head_trigger = yes }
+		}
+		AND = {
+			NOT = { has_variable = LR_dynastic_realm_name_hof }
+			root = { NOT = { LR_dynastic_realm_name_temporal_head_trigger = yes } }
+		}
+	}
+}

@@ -70,7 +70,7 @@ lux_tradition_diadochi_phalanx = {
 								tier = tier_county
 								count >= 8
 								any_county_province = {
-									has_building_or_higher = stables_01
+									has_building_or_higher = cavalry_stables_1 # 1.21: was stables_01, as vanilla's own traditions
 								}
 							}
 						}
@@ -152,7 +152,7 @@ lux_tradition_diadochi_kingship = {
 		#byzantine_faction_prefered_claimants = yes
 	}
 	county_modifier = {
-		county_opinion_add = -10
+		popular_opinion_add = -10
 	}
 	
 	cost = {
@@ -243,9 +243,7 @@ lux_tradition_western_roman = {
 		}
 	}
 	can_pick = {
-		OR = {
-			has_cultural_pillar = heritage_latin
-		}
+		has_cultural_pillar = heritage_latin
 	}
 
 	parameters = {
@@ -519,9 +517,9 @@ lux_tradition_nile = {
 	category = realm
 
 	layers = {
-		0 = diplo
+		0 = steward
 		1 = indian
-		4 = farmland.dds
+		4 = ship.dds
 	}
 
 	is_shown = {
@@ -531,46 +529,45 @@ lux_tradition_nile = {
 	}
 	
 	can_pick = {
+		#custom_tooltip = {
+		#	text = culture_in_farmlands_or_floodplains_terrain_desc
+		#	any_culture_county = {
+		#		county_has_province_with_terrain = {
+		#			terrain = farmlands
+		#			terrain = floodplains
+		#		}
+		#	}
+		#}
 		custom_tooltip = {
-			text = culture_in_farmlands_or_floodplains_terrain_desc
+			text = culture_is_in_egypt_desc
 			any_culture_county = {
-				county_has_province_with_terrain = {
-					terrain = farmlands
-					terrain = floodplains
+				percent >= 0.4
+				any_county_province = {
+					geographical_region = custom_nile_empire ##Egypt and Nubia
 				}
 			}
-		}
-		custom_tooltip = {
-			text = cultrad_not_nomadic_government_type
-			scope:character = {
-				NOT = {
-					government_has_flag = government_is_nomadic
-				}
-			}
-		}
+		}		
 	}
 	
 	parameters = {
 		can_travel_along_rivers = yes
 		hard_working_traits_more_valued = yes
-		unlocks_waterworks_buildings = yes
-		waterworks_additional_bonuses = yes		
+		agrarian_villages_building_slot = yes
+		agrarian_villages_maa_maintenance = yes
 	}
 	character_modifier = {
 		men_at_arms_recruitment_cost = 0.25
 		prowess = -2
 		floodplains_travel_danger = floodplains_medium_danger_reduction
+		trade_category_cereals_xp_gain_mult = 0.1
+		trade_category_cereals_buy_price_mult = -0.01
 	}
 	county_modifier = {
-		#farmlands_development_growth_factor = 0.3
-		#farmlands_construction_gold_cost = -0.1
-		floodplains_development_growth_factor = 0.3
-		floodplains_construction_gold_cost = -0.1
-		oasis_development_growth_factor = 0.3
-		oasis_construction_gold_cost = -0.1		
-		#farmlands_levy_size = 0.1
-		floodplains_levy_size = 0.1
-		oasis_levy_size = 0.1
+		agricultural_tax_mult = 0.15
+		villages_district_district_build_gold_cost = -0.10
+		religious_community_district_district_build_gold_cost = -0.10
+		bureaucratic_district_district_build_gold_cost = -0.10
+		#urban_housing_district_district_build_gold_cost = 0.1
 	}
 	
 	cost = {
@@ -647,6 +644,169 @@ lux_tradition_nile = {
 				}
 			}
 			multiply = 0
+		}
+	}
+}
+
+tradition_river_lords = {
+	category = realm
+
+	layers = {
+		0 = learning
+		1 = western
+		4 = ship.dds
+	}
+	
+	can_pick = {
+		custom_description = {
+			text = percentage_of_culture_on_river_desc
+			any_culture_county = {
+				percent >= 0.5
+				is_riverside_county = yes
+			}
+		}
+		# Shouldn't be combined with the following traditions:
+		custom_tooltip = {
+			text = cannot_have_tradition_fp1_coastal_warriors
+			NOT = { culture_tradition:tradition_fp1_coastal_warriors = { is_in_list = traits } }
+		}
+		custom_tooltip = {
+			text = cannot_have_tradition_maritime_way_of_life
+			NOT = { culture_tradition:tradition_maritime_way_of_life = { is_in_list = traits } }
+		}
+		custom_tooltip = {
+			text = cultrad_not_nomadic_government_type
+			scope:character = {
+				NOT = {
+					government_has_flag = government_is_nomadic
+				}
+			}
+		}
+		custom_tooltip = {
+			text = cultrad_not_nomadic_government_type
+			scope:character = {
+				NOT = {
+					government_has_flag = government_is_nomadic
+				}
+			}
+		}
+	}
+	
+	parameters = {
+		can_travel_along_rivers = yes
+		seafarers_port_building_slot = yes
+		seafarers_port_maa_control = yes
+		port_district_enabled_for_tribals = yes
+	}
+	character_modifier = {
+		embarkation_cost_mult = -0.85
+		trade_good_fish_buy_price_mult = -0.01
+		trade_good_wood_buy_price_mult = -0.02
+		maritime_tax_mult = 0.05
+		commerce_tax_mult = 0.10
+		trade_route_length_add = 2
+		trade_capacity_mult = 0.10		
+	}
+	county_modifier = {
+		trade_good_fish_production_mult = 0.05
+		trade_good_wood_production_mult = 0.1
+	}
+	
+	cost = {
+		prestige = {
+			add = {
+				value = tradition_base_cost
+				desc = BASE
+				format = "BASE_VALUE_FORMAT"
+			}
+			if = {
+				limit = {
+					NOR = {
+						culture_pillar:ethos_bellicose = { is_in_list = traits }
+						culture_pillar:ethos_bureaucratic = { is_in_list = traits }
+						culture_pillar:ethos_spiritual = { is_in_list = traits }
+					}
+				}
+				add = {
+					value = tradition_incompatible_ethos_penalty
+					desc = not_bellicose_bureaucratic_or_spiritual_desc
+				}
+			}
+			if = {
+				limit = {
+					NOT = {
+						any_culture_county = {
+							percent >= 0.7
+							is_riverside_county = yes
+						}
+					}
+				}
+				add = {
+					value = tradition_unfulfilled_criteria_penalty
+					desc = high_coastal_percentage_desc
+				}
+			}
+
+			if = {
+				limit = {
+					scope:character = {
+						has_variable = tradition_seafaring_travel_discount
+					}
+					
+				}
+
+				add = {
+					value = tradition_travel_discount
+					desc = tradition_travel_discount_desc
+				}
+			}
+
+			if = {
+				limit = {
+					culture_tradition_reduction_trigger = { TRADITION = tradition_seafaring }
+				}
+				multiply = {
+					value = 0.5
+					desc = inspired_by_culture_desc
+				}
+			}
+			
+			multiply = tradition_replacement_cost_if_relevant
+		}
+	}
+	
+	ai_will_do = {
+		value = 200
+		if = { # Make stacking more less common
+			limit = {
+				OR = {
+					culture_tradition:tradition_maritime_mercantilism = { is_in_list = traits }
+					culture_tradition:tradition_fishermen = { is_in_list = traits }
+				}
+			}
+			multiply = 2
+		}
+		if = {
+			limit = {
+				NOT = {
+					scope:character = {
+						any_sub_realm_county = {
+							percent >= 0.3
+							has_coastal_province = yes
+						}
+					}
+				}
+			}
+			multiply = 0
+		}
+		else_if = {
+			limit = {
+				any_culture_county = {
+					percent >= 0.6
+					has_coastal_province = yes
+				}
+			}
+			multiply = 8
 		}
 	}
 }

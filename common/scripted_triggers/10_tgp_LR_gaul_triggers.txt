@@ -1,6 +1,6 @@
 ﻿is_valid_for_gaul_events_trigger = {
 	OR = {
-		government_has_flag = government_is_sacral_group
+		LR_in_sacral_group_trigger = yes
 		any_realm_county = {
 			title_province = { geographical_region = LR_world_europe_gaul }
 		}
@@ -29,7 +29,7 @@ LR_tgp_is_sacral_governor_trigger = {
 	}
 }
 LR_tgp_can_have_sacral_regency_succession_law_trigger = {
-	has_tgp_dlc_trigger = yes
+	LR_gradus_has_auh_trigger = yes
 	is_independent_ruler = yes
 	government_has_flag = government_is_sacral_administrative
 	OR = {
@@ -42,7 +42,7 @@ LR_tgp_can_have_sacral_regency_succession_law_trigger = {
 }
 
 LR_can_keep_sacral_regency_succession_law_trigger = {
-	has_tgp_dlc_trigger = yes
+	LR_gradus_has_auh_trigger = yes
 	trigger_if = {
 		limit = {
 			has_realm_law = sacral_regency_succession_law
@@ -185,9 +185,7 @@ LR_tgp_sacral_gaul_ceremonial_candidacy_restriction_trigger = {
 			limit = {
 				exists = scope:target.var:administrative_ui_special_title
 				scope:target.holder = {
-					OR = {
-						has_realm_law = sacral_regency_succession_law
-					}
+					has_realm_law = sacral_regency_succession_law
 				}
 			}
 			trigger_if = {
@@ -253,14 +251,14 @@ LR_tgp_sacral_gaul_ceremonial_title_revoke_restriction_trigger = {
 
 
 can_have_sacral_appointment_succession_law_trigger = {
-	has_tgp_dlc_trigger = yes
+	LR_gradus_has_auh_trigger = yes
 	government_has_flag = government_is_sacral_administrative
 	is_independent_ruler = no
 	NOT = { has_title = title:k_sacral_king_gaul_throne }
 }
 
 can_keep_sacral_appointment_succession_law_trigger = {
-	has_tgp_dlc_trigger = yes
+	LR_gradus_has_auh_trigger = yes
 	trigger_if = {
 		limit = { has_realm_law = sacral_appointment_succession_law }
 		can_have_sacral_appointment_succession_law_trigger = yes
@@ -268,7 +266,7 @@ can_keep_sacral_appointment_succession_law_trigger = {
 }
 
 can_change_sacral_appointment_succession_law_trigger = {
-	has_tgp_dlc_trigger = yes
+	LR_gradus_has_auh_trigger = yes
 }
 
 LR_tgp_sacral_gaul_single_heir_succession_override_trigger = {
@@ -314,7 +312,7 @@ LR_tgp_sacral_gaul_internal_manorial_war_is_crime_trigger = {
 
 sacral_gaul_expansion_cb_allowed_for_character_trigger = {
 	# DLC check
-	has_tgp_dlc_trigger = yes
+	LR_gradus_has_auh_trigger = yes
 	# Must have a Japanese government form with policies
 	realm_law_use_sacral_policy_trigger = yes
 	# Must be part of Japan with functional sacral family
@@ -333,18 +331,16 @@ sacral_gaul_expansion_cb_allowed_against_character_trigger = {
 	NOT = { top_liege ?= scope:attacker.top_liege }
 	# Must own Japanese non-de-jure land
 	any_sub_realm_county = {
-		NOT = { empire = title:e_sacral_kingdom_gaul }
+		NOT = { title_province = { geographical_region = LR_area_e_sacral_kingdom_gaul } }
 		title_province = {
-			OR = {
-				geographical_region = LR_world_europe_gaul
-			}
+			geographical_region = LR_world_europe_gaul
 		}
 	}
 }
 
 sacral_gaul_reconquest_cb_allowed_for_character_trigger = {
 	# DLC check
-	has_tgp_dlc_trigger = yes
+	LR_gradus_has_auh_trigger = yes
 	# Must have a Japanese government form with policies
 	realm_law_use_sacral_policy_trigger = yes
 	# Must be part of Japan with functional sacral family
@@ -355,7 +351,7 @@ sacral_gaul_reconquest_cb_allowed_against_character_trigger = {
 	# Cannot also be part of Japan
 	scope:defender.top_liege != scope:attacker.top_liege
 	# Must own Japanese de-jure land
-	any_sub_realm_county = { empire = title:e_sacral_kingdom_gaul }
+	any_sub_realm_county = { title_province = { geographical_region = LR_area_e_sacral_kingdom_gaul } }
 }
 
 realm_law_use_sacral_policy_trigger = {
@@ -427,7 +423,7 @@ LR_tgp_sacral_gaul_install_regent_faction_target_valid_trigger = {
 }
 
 LR_tgp_sacral_gaul_install_regent_faction_can_create_trigger = {
-	has_tgp_dlc_trigger = yes
+	LR_gradus_has_auh_trigger = yes
 	scope:target ?= { LR_tgp_sacral_gaul_install_regent_faction_target_valid_trigger = yes }
 	custom_tooltip = {
 		text = replace_ceremonial_regent_faction_admin_trigger
@@ -582,12 +578,12 @@ LR_tgp_sacral_gaul_cadet_creates_dynasty_trigger = {
 		this = dynasty.dynast
 		this = house.house_head
 	}
-	dynasty.dynast ?= { government_has_flag = government_is_sacral_group }
+	dynasty.dynast ?= { LR_in_sacral_group_trigger = yes }
 }
 
 LR_tgp_roman_or_frank_trigger = {
 	custom_tooltip = {
-		text = soryo_or_bushido_trigger
+		text = LR_tgp_roman_or_frank_trigger_tt # LR 2026-11-25: own key (was vanilla soryo_or_bushido_trigger: Japanese feudal government or Bushido)
 		OR = {
 			government_has_flag = government_is_sacral_feudal
 			culture = { has_cultural_tradition = lux_tradition_LR_tgp_sacred_chivalry }
@@ -738,4 +734,34 @@ LR_uses_frankish_house_names_trigger = {
 			has_cultural_pillar = heritage_west_germanic
 		}
 	}
+}
+
+# LR 2026-11-22: sacral Gaul rework. The Mayor of the Palace: holds the Sacral Kingdom under a sacral government
+# without being the Sacral King himself.
+LR_tgp_sacral_gaul_is_mayor_trigger = {
+	has_title = title:e_sacral_kingdom_gaul
+	government_is_sacral_trigger = yes
+	NOT = { has_title = title:k_sacral_king_gaul_throne }
+}
+
+LR_tgp_sacral_gaul_frankish_regent_trigger = {
+	LR_tgp_sacral_gaul_is_mayor_trigger = yes
+	culture ?= { has_cultural_pillar = heritage_frankish }
+}
+
+LR_tgp_sacral_gaul_gallo_roman_regent_trigger = {
+	LR_tgp_sacral_gaul_is_mayor_trigger = yes
+	culture ?= {
+		OR = {
+			this = culture:gallo_roman
+			any_parent_culture_or_above = { this = culture:gallo_roman }
+		}
+	}
+}
+
+# LR 2026-11-22: the High Kingdom of the Franks stands in for the Sacral Kingdom: it is held and the Sacral Kingdom is
+# not (after the Mayor's Crown; false again once a Merovingian restores the Sacral Kingdom). Any scope.
+LR_tgp_sacral_gaul_frankish_crown_rules_gaul_trigger = {
+	exists = title:e_frankish_empire.holder
+	NOT = { exists = title:e_sacral_kingdom_gaul.holder }
 }

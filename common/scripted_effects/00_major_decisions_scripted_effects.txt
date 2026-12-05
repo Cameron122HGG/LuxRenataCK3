@@ -614,14 +614,14 @@ destroy_papacy_scripted_effect = {
 
 form_switzerland_scripted_effect = {
 	save_scope_as = scoped_ruler
-	title:e_hre.holder = { save_scope_as = scoped_emperor }
+	LR_save_holy_roman_emperor_effect = { NAME = scoped_emperor }
 	title:d_savoie = { save_scope_as = savoy }
 	title:k_switzerland = { save_scope_as = switzerland }
 	#De jure shifts.
 	title:d_currezia = { set_de_jure_liege_title = title:k_switzerland }
 	title:d_transjurania = { set_de_jure_liege_title = title:k_switzerland }
 	if = {
-		limit = { completely_controls = title:d_savoie }
+		limit = { completely_controls_region = LR_area_d_savoie }
 		title:d_savoie = { set_de_jure_liege_title = title:k_switzerland }
 	}
 	else = { custom_tooltip = form_switzerland_kingdom_decision_effect_tooltip }
@@ -655,7 +655,7 @@ form_switzerland_scripted_effect = {
 form_austria_scripted_effect = {
 	#Grab scopes for loc and such.
 	save_scope_as = scoped_ruler
-	title:e_hre.holder = { save_scope_as = scoped_emperor }
+	LR_save_holy_roman_emperor_effect = { NAME = scoped_emperor }
 	title:d_carinthia = { save_scope_as = carinthia }
 	title:d_krain = {save_scope_as = krain }
 	title:d_istria = { save_scope_as = istria }
@@ -795,9 +795,9 @@ form_austria_scripted_effect = {
 	#Check to see if we're using that strong hook!
 	if = {
 		limit = {
-			NOT = { dynasty = title:e_hre.holder.dynasty }
+			NOT = { dynasty = liege.dynasty }
 		}
-		use_hook = title:e_hre.holder
+		use_hook = liege # LR: the emperor (imperial immediacy)
 	}
 }
 
@@ -892,7 +892,7 @@ decision_restore_carantania_effect = {
 
 form_carolingian_empire_scripted_effect = {
 	save_scope_as = scoped_ruler
-	title:e_hre.holder ?= { save_scope_as = scoped_emperor }
+	title:e_hre.holder ?= { save_scope_as = scoped_emperor } # LR: only the Carolingian-successor e_hre is undone here, never the h_hre hegemony
 	#De jure shifts.
 	hidden_effect = {
 		title:k_france = { set_de_jure_liege_title = title:e_france }
@@ -1439,11 +1439,11 @@ sicilian_parliament_building_scripted_effect = {
 		}
 		if = {
 			limit = {
-				has_special_building_slot = no
+				has_special_district_slot = no
 			}
-			add_special_building_slot = special_sicilian_parliament_01
+			add_special_district_slot = special_sicilian_parliament_01_district
 		}
-		add_special_building = special_sicilian_parliament_01
+		add_special_district = special_sicilian_parliament_01_district
 	}
 }
 sicilian_parliament_kingdom_split_scripted_effect = { #If the decision is taken when the ruler doesn't hold the entirety of k_sicily, it results in the Naples/Trinacria split. (this is the ruler)
@@ -1594,7 +1594,7 @@ promote_gothic_innovations_decision_scripted_effect = {
 	}
 	if = {
 		limit = {
-			this = { completely_controls = title:d_valois }
+			this = { completely_controls_region = LR_area_d_valois }
 		}
 		title:c_ile_de_france = {
 			title_province = {
@@ -1607,7 +1607,7 @@ promote_gothic_innovations_decision_scripted_effect = {
 	}
 	if = {
 		limit = {
-			this = { completely_controls = title:d_orleans }
+			this = { completely_controls_region = LR_area_d_orleans }
 		}
 		title:c_orleans = {
 			title_province = {
@@ -1620,7 +1620,7 @@ promote_gothic_innovations_decision_scripted_effect = {
 	}
 	if = {
 		limit = {
-			this = { completely_controls = title:d_provence }
+			this = { completely_controls_region = LR_area_d_provence }
 		}
 		title:c_nice = {
 			title_province = {
@@ -1633,7 +1633,7 @@ promote_gothic_innovations_decision_scripted_effect = {
 	}
 	if = {
 		limit = {
-			this = { completely_controls = title:d_toulouse }
+			this = { completely_controls_region = LR_area_d_toulouse }
 		}
 		title:c_toulouse = {
 			title_province = {
@@ -1709,14 +1709,14 @@ promote_hungarian_settlement_decision_scripted_effect = {
 				modifier = hungarian_resettlement_modifier
 				years = 100
 			}
-			custom_tooltip = promote_hungarian_settlement_decision_increased_development
+			custom_tooltip = promote_hungarian_settlement_decision_increased_prosperity
 			custom_tooltip = promote_hungarian_settlement_decision_convert_county
 			hidden_effect = {
 				if = {
 					limit = {
-						development_level < 5
+						prosperity_level < 5
 					}
-					change_development_level = 1
+					change_prosperity_level = 1
 				}
 				random_list = {
 					30 = {
@@ -2545,8 +2545,6 @@ form_siam_kingdom_decision_scripted_effect = {
 
 	hidden_effect = {
 		title:k_siam = { save_scope_as = siam_kingdom }
-		title:d_sukhothai = { save_scope_as = sukhotai_duchy }
-		title:d_lop_buri = { save_scope_as = lop_buri }
 		title:d_sukhothai = { set_de_jure_liege_title = title:k_siam }
 		title:d_lop_buri = { set_de_jure_liege_title = title:k_siam }
 		every_held_title = { # add other duchies if I hold any in the region
@@ -2641,23 +2639,11 @@ form_brunei_empire_decision_scripted_effect = {
 	custom_tooltip = form_brunei_empire_decision_effects_de_jure_tt_c
 }
 
+# LR 2026-11-06 (user): the HRE as a hegemony of translatio imperii, after the Lux Invicta / Lux Renata lore
+# Run by middle_europe_decisions.0015 for both routes; the old e_hre creation and its vanilla de jure merges are gone.
 restore_holy_roman_empire_decision_scripted_effect = {
 	save_scope_as = founder
-	create_title_and_vassal_change = {
-		type = created
-		save_scope_as = title_change
-		add_claim_on_loss = no
-	}
-	title:e_hre = {
-		change_title_holder = {
-			holder = root
-			change = scope:title_change
-		}
-	}
-	resolve_title_and_vassal_change = scope:title_change
-	set_primary_title_to = title:e_hre
-
-	# Consume a hook only when it supplied the authority's blessing.
+	# Consume a hook only when it supplied the authority's blessing (papal route).
 	if = {
 		limit = {
 			exists = scope:hre_blessing_authority
@@ -2674,21 +2660,8 @@ restore_holy_roman_empire_decision_scripted_effect = {
 		}
 		use_hook = scope:hre_blessing_authority
 	}
-
-	#Make Germany inalienable.
-	if = {
-		limit = {
-			any_vassal = { has_title = title:k_east_francia }
-		}
-		destroy_title = title:k_east_francia
-	}
-	else_if = {
-		limit = { has_title = title:k_east_francia }
-		hidden_effect = { destroy_title = title:k_east_francia } # hidden as included in other tooltips
-	}
-	#Sort title laws.
-	title:e_hre = {
-		add_title_law = princely_elective_succession_law
+	LR_found_holy_roman_hegemony_effect = yes
+	title:h_hre = {
 		if = {	#Add Salic law.
 			limit = {
 				root = {
@@ -2700,13 +2673,11 @@ restore_holy_roman_empire_decision_scripted_effect = {
 			}
 			add_title_law = male_only_law
 		}
-		if = {	#Ignore Salic law.
-			limit = {
-				root = { has_realm_law = equal_law }
-			}
+		if = {
+			limit = { root = { has_realm_law = equal_law } }
 			add_title_law = equal_law
 		}
-		if = {	#Invert Salic law. Take that, Clovis, y'big nerd.
+		if = {
 			limit = {
 				root = {
 					OR = {
@@ -2718,139 +2689,6 @@ restore_holy_roman_empire_decision_scripted_effect = {
 			add_title_law = female_only_law
 		}
 	}
-
-	#Add de jures.
-	hidden_effect = {
-		if = {	#If Germania is nae a thing, merge it into the HRE.
-			limit = {
-				OR = {
-					has_title = title:k_east_francia
-					has_title = title:k_bavaria
-					has_title = title:k_lotharingia
-					has_title = title:k_frisia
-					any_vassal = {
-						OR = {
-							has_title = title:k_east_francia
-							has_title = title:k_bavaria
-							has_title = title:k_lotharingia
-							has_title = title:k_frisia
-						}
-					}
-				}
-				OR = {
-					NOT = { exists = title:e_germany.holder }
-					title:e_germany.holder ?= root
-				}
-			}
-			title:e_germany = {
-				every_in_de_jure_hierarchy = {
-					limit = { tier = tier_kingdom }
-					set_de_jure_liege_title = title:e_hre
-				}
-			}
-		}
-		every_held_title = {
-			title_tier = kingdom
-			limit = {
-				NOT = {	#The Pope retains vague dibs on Italy.
-					any_this_title_or_de_jure_above = { this = title:e_italy }
-				}
-				save_temporary_scope_as = this_title
-				#root = { completely_controls = scope:this_title }
-			}
-			set_de_jure_liege_title = title:e_hre
-		}
-		every_vassal = {
-			every_held_title = {
-				title_tier = kingdom
-				limit = {
-					NOT = {	#The Pope retains vague dibs on Italy.
-						any_this_title_or_de_jure_above = { this = title:e_italy }
-					}
-					save_temporary_scope_as = this_title
-					#prev = { completely_controls = scope:this_title }
-				}
-				set_de_jure_liege_title = title:e_hre
-			}
-		}
-		if = { # Merge Francia into the HRE under certain conditions
-			limit = {
-				OR = {
-					NOT = { exists = title:e_france.holder }
-					title:e_france.holder ?= root
-				}
-				OR = {
-					title:k_france = { # If core West Francia is part of the HRE
-						target_is_de_jure_liege_or_above = title:e_hre
-					}
-					calc_true_if = { # Or 2+ of the other francian Kingdoms
-						amount >= 2
-						title:k_burgundy = {
-							target_is_de_jure_liege_or_above = title:e_hre
-						}
-						title:k_aquitaine = {
-							target_is_de_jure_liege_or_above = title:e_hre
-						}
-						title:k_brittany = {
-							target_is_de_jure_liege_or_above = title:e_hre
-						}
-					}
-				}
-			}
-			title:e_france = {
-				every_in_de_jure_hierarchy = {
-					limit = { tier = tier_kingdom }
-					set_de_jure_liege_title = title:e_hre
-				}
-			}
-		}
-		# Destroy vassals' kingdoms
-		every_vassal = {
-			limit = { is_ai = yes }
-			every_held_title = {
-				title_tier = kingdom
-				root = {
-					destroy_title = prev
-					add_character_flag = {
-						flag = hre_kingdom_destroyed
-						weeks = 1
-					}
-				}
-			}
-		}
-		# Destroy ruler's other kingdoms and empires
-		every_held_title = {
-			title_tier >= kingdom
-			limit = {
-				NOT = { this = title:e_hre }
-				save_temporary_scope_as = this_title
-			}
-			root = { destroy_title = prev }
-		}
-	}
-	if = {
-		limit = {
-			any_vassal = {
-				is_ai = yes
-				highest_held_title_tier = tier_kingdom
-			}
-		}
-		custom_tooltip = restore_holy_roman_empire_decision_effects_kingdoms_dissolve.tt
-	}
-	if = {
-		limit = {
-			title:e_italy ?= {
-				any_in_de_jure_hierarchy = {
-					NOT = { this = title:e_italy }
-				}
-			}
-		}
-		custom_tooltip = restore_holy_roman_empire_decision_effects_de_jure.tt
-	}
-	else = { custom_tooltip = restore_holy_roman_empire_decision_effects_de_jure_no_italia.tt }
-	custom_tooltip = restore_holy_roman_empire_decision_effects_destroy_other_kingdom_plus_titles.tt
-	#And add a bit of prestige for the trouble.
-	add_prestige = massive_prestige_value
 }
 
 found_kingdom_of_bosnia_decision_scripted_effect = {
@@ -2982,7 +2820,8 @@ hre_elector_list_save_effect = {
 		check_range_bounds = yes
 		order_by = tier
 		save_temporary_scope_as = hre_elector_title
-		title:e_hre = {
+		LR_save_holy_roman_crown_effect = yes
+		scope:LR_hre_crown = {
 			if = {
 				limit = { NOT = { has_variable = hre_elector_1 } }
 				set_variable = { name = hre_elector_1 value = scope:hre_elector_title }
@@ -3617,7 +3456,13 @@ create_kingdom_of_saxony_effect = {
 		}
 	}
 	title:k_saxony = { set_coa = k_saxon_electorate }
-	title:k_saxony = { set_de_jure_liege_title = title:e_hre }
+	if = {
+		limit = { exists = title:h_hre.holder }
+		title:k_saxony = { set_de_jure_liege_title = title:e_germany }
+	}
+	else = {
+		title:k_saxony = { set_de_jure_liege_title = title:e_hre }
+	}
 	create_title_and_vassal_change = {
 		type = created
 		save_scope_as = title_change
@@ -3625,7 +3470,7 @@ create_kingdom_of_saxony_effect = {
 	}
 	if = {
 		limit = {
-			has_title = title:e_hre
+			LR_is_holy_roman_emperor_trigger = yes
 		}
 		hidden_effect = {
 			title:k_saxony = {
@@ -3683,12 +3528,13 @@ create_kingdom_of_saxony_effect = {
 			limit = {
 				this != prev
 				or = {
-					is_vassal_or_below_of = title:e_hre.holder
+					top_liege ?= { LR_is_holy_roman_emperor_trigger = yes }
 					AND = {
 						exists = title:e_west_slavia
 						is_vassal_or_below_of = title:e_west_slavia.holder
 					}
 					title:e_hre = { is_neighbor_to_realm = prev }
+				title:h_hre = { is_neighbor_to_realm = prev }
 					primary_title = {
 						title:e_west_slavia = { is_de_jure_liege_or_above_target = prev }
 					}
@@ -3859,7 +3705,7 @@ found_empire_of_hindustan_scripted_effect = {
 	}
 	if = {
 		limit = {
-			completely_controls = title:k_punjab #This will always be true but it keeps the decision text easier to read before you fulfill the criteria
+			completely_controls_region = LR_area_k_punjab #This will always be true but it keeps the decision text easier to read before you fulfill the criteria
 			NOT = { has_title = title:k_punjab }
 		}
 		title:k_punjab = {
@@ -3871,7 +3717,7 @@ found_empire_of_hindustan_scripted_effect = {
 	}
 	if = {
 		limit = {
-			completely_controls = title:k_delhi #This will always be true but it keeps the decision text easier to read before you fulfill the criteria
+			completely_controls_region = LR_area_k_delhi #This will always be true but it keeps the decision text easier to read before you fulfill the criteria
 			NOT = { has_title = title:k_delhi }
 		}
 		title:k_delhi = {

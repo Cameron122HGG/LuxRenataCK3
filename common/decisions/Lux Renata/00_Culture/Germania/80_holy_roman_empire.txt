@@ -1,6 +1,8 @@
 ﻿
 #Reform Carolingian Empire
 ### Restore Carolingian Borders ###
+# LR 2026-11-22: RETIRED. h_carolingian is retired for h_hre (sacral Gaul rework Q1); reform_carolingian_empire_decision
+# is hidden, so nothing reaches this any more. Gaul's road to the empire is LR_tgp_sacral_gaul_claim_imperial_crown_decision.
 reform_carolingian_empire_decision = {
 	picture = {
 		reference = "gfx/interface/illustrations/decisions/decision_dynasty_house.dds"
@@ -8,35 +10,106 @@ reform_carolingian_empire_decision = {
 	desc = reform_carolingian_empire_decision_desc
 	selection_tooltip = reform_carolingian_empire_decision_tooltip
 	decision_group_type = major
+	sort_order = 130
 
 	ai_check_interval_by_tier = {
 		barony = 0
 		county = 0
 		duchy = 0
-		kingdom = 120
+		kingdom = 0
 		empire = 120
 		hegemony = 0
 	}
 
 	is_shown = {
-		faith.religion = faith:catholic.religion #Christian
+		always = no # LR 2026-11-22: h_carolingian retired for h_hre (sacral Gaul rework Q1)
+		faith.religion ?= faith:catholic.religion #Christian
 		is_ruler = yes
 		is_playable_character = yes
+		NOT = { government_has_flag = government_is_theocracy }
 		NOT = {  #Can only do it once.
 			is_target_in_global_variable_list = {
 				name = unavailable_unique_decisions
 				target = flag:flag_reformed_carolingian_empire
 			}
 		}
-		top_liege = this
-		culture = { has_cultural_pillar = heritage_frankish }
-		capital_province = { geographical_region = world_europe_west }
-		NOT = { has_title = title:e_hre } #HRE title holders can't Restore Carolingian Borders as the decision requires the HRE to serve as an "antagonist"
+		top_liege ?= this
+		culture = {
+			OR = {
+				has_cultural_pillar = heritage_frankish
+				has_cultural_pillar = heritage_central_germanic
+			}
+		}
+		capital_province ?= { geographical_region = world_europe_west }
+		NOT = { LR_is_holy_roman_emperor_trigger = yes } #HRE title holders can't Restore Carolingian Borders as the decision requires the HRE to serve as an "antagonist"
 	}
 
 	is_valid = {
-		prestige_level >= high_prestige_level
+		OR = {
+			prestige_level >= 5
+			trigger_if = {
+				limit = {
+					has_legitimacy = yes
+				}
+				legitimacy_level >= 5
+			}
+		}
 		has_title = title:e_sacral_kingdom_gaul
+		# No competing Carolingian emperor may exist — hold them or leave them without a claimant (LR: no e_hre check, the HRE stays the antagonist)
+		trigger_if = {
+			limit = {
+				title:e_france ?= {
+					is_titular = no
+					exists = holder
+				}
+			}
+			title:e_france = {
+				save_temporary_scope_as = current_title_check
+			}
+			custom_tooltip = {
+				text = carolingian_border_other_empires_check
+				OR = {
+					has_title = title:e_france
+					NOT = { exists = title:e_france.holder }
+				}
+			}
+		}
+		trigger_if = {
+			limit = {
+				title:e_germany ?= {
+					is_titular = no
+					exists = holder
+				}
+			}
+			title:e_germany = {
+				save_temporary_scope_as = current_title_check
+			}
+			custom_tooltip = {
+				text = carolingian_border_other_empires_check
+				OR = {
+					has_title = title:e_germany
+					NOT = { exists = title:e_germany.holder }
+				}
+			}
+		}
+		trigger_if = {
+			limit = {
+				title:e_italy ?= {
+					is_titular = no
+					exists = holder
+				}
+			}
+			title:e_italy = {
+				save_temporary_scope_as = current_title_check
+			}
+			custom_tooltip = {
+				text = carolingian_border_other_empires_check
+				OR = {
+					has_title = title:e_italy
+					NOT = { exists = title:e_italy.holder }
+				}
+			}
+		}
 		#All of starting e_france
 		completely_controls_region = custom_carolingian_francia
 		#Frisia
@@ -60,11 +133,16 @@ reform_carolingian_empire_decision = {
 		is_at_war = no
 	}
 
+	cost = {
+		gold = {
+			value = 1000
+		}
+	}
+
 	effect = {
-		gain_heroic_legend_seed_tooltip_effect = yes
 		custom_tooltip = reform_carolingian_empire_decision_effect_tooltip
 		show_as_tooltip = {
-			form_carolingian_empire_scripted_effect = yes
+			form_carolingian_hegemony_gdp_scripted_effect = yes
 		}
 		trigger_event = {
 			id = middle_europe_decisions.0005
@@ -79,6 +157,7 @@ reform_carolingian_empire_decision = {
 				value = root
 			}
 		}
+		gain_heroic_legend_seed_tooltip_effect = yes
 	}
 	
 	ai_potential = {
@@ -104,6 +183,7 @@ restore_holy_roman_empire_decision = {
 		reference = "gfx/interface/illustrations/decisions/decision_dynasty_house.dds"
 	}
 	decision_group_type = major
+	sort_order = 120
 
 	ai_check_interval_by_tier = {
 		barony = 0
@@ -121,10 +201,9 @@ restore_holy_roman_empire_decision = {
 		is_landed_or_landless_administrative = yes
 		exists = dynasty # Everyone should have a dynasty, but in case they don't...
 		NOT = { has_global_variable = flag_restored_roman_empire } # Not if Rome already exists (prevent Rome from restoring HRE)
-		NOR = {	#Title existence cnditions.
-			exists = title:e_hre.holder	#Well, that'd be redundant.
-			#highest_held_title_tier = tier_empire	#Existing emperors likewise should not be giving up their empire.
-		}
+		# LR 2026-11-06 (user): the papal route to the Holy Roman hegemony, for the holder of e_hre
+		has_title = title:e_hre
+		NOT = { exists = title:h_hre.holder }
 		NOR = { #It doesn't make sense for these competing empires.
 			is_roman_emperor_trigger = yes
 			mpo_has_gok_mongol_empire_trigger = yes
@@ -149,6 +228,7 @@ restore_holy_roman_empire_decision = {
 	}
 
 	is_valid = {
+		LR_no_rival_frankish_crown_trigger = yes # LR 2026-11-22: one crown at a time
 		#Standard requirements.
 		top_liege = this
 		trigger_if = {
@@ -158,35 +238,13 @@ restore_holy_roman_empire_decision = {
 			prestige_level >= high_prestige_level
 		}
 		#Title ownership conditions.
-		OR = { #Gotta be King of a core Carolingian Kingdom.
-			has_title = title:k_east_francia
-			has_title = title:k_bavaria
-			has_title = title:k_france
-			has_title = title:k_lombardy
-			has_title = title:k_lotharingia
-			any_vassal = {
-				OR = {
-					has_title = title:k_east_francia
-					has_title = title:k_bavaria
-					has_title = title:k_france
-					has_title = title:k_lombardy
-					has_title = title:k_lotharingia
-				}
-			}
-		}
-		trigger_if = {
-			limit = {
-				is_ai = no
-			}
-			custom_description = {	#And have some additional royal dignity for good measure.
-				text = decision_refound_hre_own_three_kingdoms.tt
-				any_held_title = {
-					title_tier = kingdom
-					count >= 3
-				}
-			}
-		}
-		sub_realm_size >= 120	#Plus your various kingdoms should be ruling something.
+		# LR 2026-11-06 (user): the Carolingian lands
+		completely_controls_region = custom_carolingian_francia
+		completely_controls_region = custom_frisia
+		completely_controls_region = custom_lotharingia
+		completely_controls_region = custom_bavaria
+		completely_controls_region = custom_carolingian_germany
+		completely_controls_region = custom_northern_italy
 		#HoF preference conditions.
 		trigger_if = {
 			limit = {
@@ -221,6 +279,7 @@ restore_holy_roman_empire_decision = {
 		gain_heroic_legend_seed_tooltip_effect = yes
 		save_scope_as = founder
 		faith.religious_head = { save_scope_as = founder_hof }
+		faith.religious_head = { save_scope_as = hre_blessing_authority } # LR 2026-11-06: the 'blessed' coronation text and hook use this; nothing set it before
 		if = {
 			limit = {
 				faith.religious_head = { is_playable_character = yes }
@@ -261,7 +320,7 @@ restore_holy_roman_empire_decision = {
 				count = 7
 				random_vassal = {
 					limit = {
-						capital_province.empire = title:e_hre # must be de-jure vassal of empire
+						capital_province ?= { LR_de_jure_holy_roman_trigger = yes } # must be de-jure vassal of empire
 						OR = { # prince-bishopric or duchy
 							AND = {
 								government_has_flag = government_is_theocracy
@@ -397,6 +456,7 @@ establish_the_electorate_of_saxony_decision = {
 		reference = "gfx/interface/illustrations/decisions/decision_found_kingdom.dds"
 	}
 	decision_group_type = major
+	sort_order = 100
 
 	ai_check_interval = 0
 
@@ -415,18 +475,18 @@ establish_the_electorate_of_saxony_decision = {
 		}
 		# Is in the HRE or is the Emperor
 		OR = {
-			liege = title:e_hre.holder
-			has_primary_title = title:e_hre
+			liege ?= { LR_is_holy_roman_emperor_trigger = yes }
+			primary_title ?= { LR_is_holy_roman_title_trigger = yes }
 		}
 	}
 
 	is_valid = {
 		OR = {
-			has_primary_title = title:e_hre
+			primary_title ?= { LR_is_holy_roman_title_trigger = yes }
 			# Avoid some funky tooltips.
 			AND = {
 				highest_held_title_tier <= tier_kingdom
-				top_liege = { has_title = title:e_hre }
+				top_liege = { LR_is_holy_roman_emperor_trigger = yes }
 			}
 		}
 		custom_tooltip = {
@@ -449,7 +509,7 @@ establish_the_electorate_of_saxony_decision = {
 				count >= 12
 				OR = {
 					culture = root.culture
-					culture = title:e_hre.holder.culture
+					culture = root.top_liege.culture
 				}
 			}
 		}
@@ -462,14 +522,14 @@ establish_the_electorate_of_saxony_decision = {
 				target = flag:flag_formed_saxony
 			}
 			save_scope_as = founder
-			title:e_hre.holder = { save_scope_as = hre_emperor_scope }
+			LR_save_holy_roman_emperor_effect = { NAME = hre_emperor_scope }
 			trigger_event =  middle_europe_decisions.0017
 		}
 		show_as_tooltip = {
 			create_kingdom_of_saxony_effect = { CHARACTER = root }
 		}
 		if = {
-			limit = { has_title = title:e_hre }
+			limit = { LR_is_holy_roman_emperor_trigger = yes }
 			custom_tooltip = middle_europe_decision.0017.tt
 		}
 	}
@@ -499,6 +559,118 @@ establish_the_electorate_of_saxony_decision = {
 		always = yes
 	}
 
+	ai_will_do = {
+		base = 100
+	}
+}
+
+
+# LR 2026-11-06 (user): the HRE as a hegemony of translatio imperii, after the Lux Invicta / Lux Renata lore
+# Step 1: the Carolingian Empire becomes the Holy Roman Empire with the core alone (Aachen, Lotharingia, Germany).
+LR_proclaim_holy_roman_empire_decision = {
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/decision_dynasty_house.dds"
+	}
+	decision_group_type = major
+	ai_check_interval_by_tier = {
+		barony = 0
+		county = 0
+		duchy = 0
+		kingdom = 0
+		empire = 60
+		hegemony = 0
+	}
+	desc = LR_proclaim_holy_roman_empire_decision_desc
+	selection_tooltip = LR_proclaim_holy_roman_empire_decision_tooltip
+	is_shown = {
+		is_ruler = yes
+		is_playable_character = yes
+		has_title = title:e_carolingian_empire
+		NOT = { exists = title:e_hre.holder }
+		NOT = { exists = title:h_hre.holder }
+	}
+	is_valid = {
+		top_liege = this
+		prestige_level >= high_prestige_level
+		completely_controls_region = custom_lotharingia # with Aachen
+		completely_controls_region = custom_carolingian_germany
+	}
+	is_valid_showing_failures_only = {
+		is_available_adult = yes
+		is_at_war = no
+	}
+	effect = {
+		show_as_tooltip = { LR_proclaim_holy_roman_empire_effect = yes }
+		hidden_effect = {
+			LR_proclaim_holy_roman_empire_effect = yes
+			add_prestige = 1000
+		}
+	}
+	ai_potential = {
+		always = yes
+	}
+	ai_will_do = {
+		base = 100
+	}
+}
+
+# Step 2, the Karling route: the holder of the Royal Throne of Aachen restores the empire by the right of Karolus's
+# blood, with no coronation by the head of faith (user 2026-11-06). The papal route is restore_holy_roman_empire_decision.
+LR_karling_restoration_decision = {
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/decision_dynasty_house.dds"
+	}
+	decision_group_type = major
+	ai_check_interval_by_tier = {
+		barony = 0
+		county = 120
+		duchy = 120
+		kingdom = 120
+		empire = 120
+		hegemony = 0
+	}
+	desc = LR_karling_restoration_decision_desc
+	selection_tooltip = LR_karling_restoration_decision_tooltip
+	is_shown = {
+		is_ruler = yes
+		is_playable_character = yes
+		has_title = title:k_karls_throne
+		NOT = { exists = title:h_hre.holder }
+	}
+	is_valid = {
+		LR_no_rival_frankish_crown_trigger = yes # LR 2026-11-22: one crown at a time
+		top_liege = this
+		prestige_level >= high_prestige_level
+		completely_controls_region = custom_carolingian_francia
+		completely_controls_region = custom_frisia
+		completely_controls_region = custom_lotharingia
+		completely_controls_region = custom_bavaria
+		completely_controls_region = custom_carolingian_germany
+		completely_controls_region = custom_northern_italy
+	}
+	is_valid_showing_failures_only = {
+		is_available_adult = yes
+		is_at_war = no
+	}
+	effect = {
+		show_as_tooltip = { LR_found_holy_roman_hegemony_effect = yes }
+		gain_heroic_legend_seed_tooltip_effect = yes
+		save_scope_as = founder
+		capital_province = { save_scope_as = ceremony_locale }
+		trigger_event = {
+			id = middle_europe_decisions.0015 # the coronation, unblessed: no head of faith is involved
+		}
+		every_player = {
+			limit = {
+				this != root
+				is_within_diplo_range = { CHARACTER = root }
+			}
+			trigger_event = middle_europe_decisions.0016
+		}
+	}
+	ai_potential = {
+		always = yes
+	}
 	ai_will_do = {
 		base = 100
 	}
