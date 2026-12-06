@@ -9,8 +9,7 @@ celestial_siphon_treasury_interaction = {
 
 	interface_priority = 60
 	target_type = title
-	target_filter = domain_titles
-	target_source = recipient
+	target_filter = recipient_domain_titles
 
 	filter_tags = { dynastic_cycle }
 
@@ -3851,7 +3850,7 @@ transfer_small_gold_amount_to_treasury_interaction = {
 	common_interaction = yes
 	category = interaction_category_friendly
 	desc = transfer_gold_amount_to_treasury_interaction_desc
-	icon = icon_imperial_treasury
+	icon = treasury
 	hidden = yes
 
 	ai_targets = {
@@ -3938,7 +3937,7 @@ transfer_large_gold_amount_to_treasury_interaction = {
 	common_interaction = yes
 	category = interaction_category_friendly
 	desc = transfer_gold_amount_to_treasury_interaction_desc
-	icon = icon_imperial_treasury
+	icon = treasury
 	hidden = yes
 
 	ai_targets = {
@@ -4034,7 +4033,7 @@ transfer_huge_gold_amount_to_treasury_interaction = {
 	common_interaction = yes
 	category = interaction_category_friendly
 	desc = transfer_gold_amount_to_treasury_interaction_desc
-	icon = icon_imperial_treasury
+	icon = treasury
 	hidden = yes
 
 	ai_targets = {
@@ -4825,7 +4824,7 @@ celestial_request_military_aid_interaction = {
 	}
 
 	is_available = {
-		government_allows = merit
+		#government_allows = merit
 		trigger_if = {
 			limit = { is_ai = yes }
 			is_at_war = yes
@@ -4834,8 +4833,15 @@ celestial_request_military_aid_interaction = {
 			is_governor = yes
 			has_title = title:e_minister_grand_marshal
 		}
-		top_liege != this
-		government_has_mechanic = administrative
+		###MOD
+		AND = {
+			government_has_mechanic = administrative
+			is_landed = yes
+			top_liege != this
+			highest_held_title_tier >= tier_county
+			tgp_is_ceremonial_liege_trigger = no
+		}
+		###
 	}
 
 	is_shown = {
@@ -4864,6 +4870,7 @@ celestial_request_military_aid_interaction = {
 					OR = {
 						vassal_contract_has_flag = celestial_military_appointment
 						vassal_contract_has_flag = meritocratic_military_appointment
+						vassal_contract_has_flag = province_military ##MOD
 					}
 				}
 			}
@@ -6586,6 +6593,17 @@ celestial_send_military_aid_interaction = {
 					desc = "[minister_of_war|E]"
 				}
 			}
+			if = {
+				limit = {
+					scope:actor = { 
+						NOT = { government_has_flag = government_is_celestial } 
+					}
+				}
+				multiply = {
+					value = 4
+					desc = "[administrative|E]"
+				}
+			}			
 		}
 	}
 
@@ -6593,7 +6611,7 @@ celestial_send_military_aid_interaction = {
 		OR = {
 			# Or if you are an independent admin ruler with military governors
 			AND = {
-				government_allows = merit
+				#government_allows = merit
 				top_liege ?= this
 				government_has_mechanic = administrative
 			}
@@ -6605,7 +6623,7 @@ celestial_send_military_aid_interaction = {
 			OR = {
 				# Or if you are an independent admin ruler with military governors
 				AND = {
-					government_allows = merit
+					#government_allows = merit
 					top_liege ?= this
 					# But don't bother if you have the minister of war, he'll do it for you
 					tgp_has_access_to_ministry_trigger = no
@@ -6635,6 +6653,7 @@ celestial_send_military_aid_interaction = {
 					OR = {
 						vassal_contract_has_flag = celestial_military_appointment
 						vassal_contract_has_flag = meritocratic_military_appointment
+						vassal_contract_has_flag =  province_military
 					}
 				}
 			}
@@ -9753,8 +9772,7 @@ force_abdication_interaction = {
 	cooldown = { years = 5 }
 
 	target_type = title
-	target_filter = domain_titles
-	target_source = recipient
+	target_filter = recipient_domain_titles
 	can_be_picked_title = {
 		scope:target = scope:recipient.ceremonial_liege_title
 	}
