@@ -15,6 +15,51 @@ To stop the editor, close that window. Use the **Folders** button if the editor 
 folder. Only the title-set generators (Create/regenerate) need Python and the LR workspace `tools/` folder.
 The exe is rebuilt and copied in with `python tools/sync_editor_to_mod.py --write` (needs `pip install pyinstaller`).
 
+## First-run screen and search (2026-12-08)
+- **First-run screen:** shown the first time the editor is opened in a browser, and whenever the game or mod folder is missing; the **Help** button brings it back. It shows:
+  - the game folder, mod folder and profile in use, and how each was found;
+  - the map's build progress;
+  - a few tips.
+
+  **Change folders** opens the Folders dialog.
+- **Search** (header box, **Ctrl+K**): titles, characters, cultures, faiths, name lists and geographical regions, grouped by type. Arrow keys and Enter pick a result; `/api/search?q=` is `core.search_all`. What a pick does:
+  - a title or character opens it;
+  - a culture or faith switches to that map mode and selects its counties on the current map (Escape clears);
+  - a name list opens in the Names tab;
+  - a region loads as the map region.
+
+  It replaces the old separate title and character boxes.
+
+## Mod profiles (2026-12-08)
+The editor's code is general CK3; what it assumes about one mod lives in a profile, `profiles/<id>.json`:
+- the date shift and date label;
+- the default and Checks dates;
+- the bookmarks and the de jure eras (each `[date, name, short name]`);
+- the tier names;
+- the focus regions and world situations for the Region list;
+- the files it writes new characters, dynasties, houses, filler lords and provinces into;
+- `features`: `title_sets` (the Title sets workspace), `generators` (the title-set generators) and `frankish_regions`.
+
+**Profiles:**
+- `lux_renata.json` holds everything Lux Renata had before the split (1066 = 6066, 936/1020/1066, eras, Great kingdom/Empire, LR_editor_* files).
+- `vanilla.json` is plain CK3:
+  - no date shift;
+  - bookmarks 867/1066/1178;
+  - no eras and no title sets;
+  - zz_editor_* files.
+
+Any field a profile leaves out keeps the plain CK3 value (`title_set_app/profiles.py` DEFAULTS).
+
+**Which profile is used:** the first of these that gives one:
+1. the LR_PROFILE environment variable;
+2. the profile chosen in **Folders**;
+3. the first profile whose `match` words are in the mod's name (Lux Renata: "lux renata");
+4. otherwise `vanilla`.
+
+Tier names are saved per profile (Lux Renata keeps `tier_names.json`). To make a profile for another mod, copy `vanilla.json` to `profiles/<id>.json` beside the editor (or beside the exe) and change what differs.
+
+**Limits:** the editor still reads landed titles, title history and the map only from the mod folder. It works with total conversions like Lux Renata; it doesn't yet work with mods that use the base game's titles and map.
+
 ## Main menu
 Two workspaces over the same map, picked under the title (remembered, and kept in the address as `ws=`):
 - **Title history**: colour by realms/lieges/rulers/holders/de jure/notes; tabs Title, Changes, Legend, Notes.
