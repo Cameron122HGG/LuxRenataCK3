@@ -9,6 +9,16 @@ Start it from the Claude app's browser pane (`.claude/launch.json` → `title-hi
 and open http://localhost:8772. The first start builds a province raster cache (about 85 MB in `cache/`).
 
 **In the mod** (`Stuff/Title History Editor`): double-click `Title History Editor.exe`. No Python is needed.
+
+**New window: the Mod Workbench (2026-12-08).** The exe now opens a native window instead of the web page. A bar on the
+left switches between workspaces: Title history, Title sets, Characters, Cultures, Faiths, Governments, Name lists,
+Localization and Tiger. Every edit waits in **Changes** (button on the bar) until you press **Write to the mod** and
+confirm; files are backed up first and **Undo** is there too. **Ctrl+K** searches everything. **Cultures**, **Faiths**
+and **Governments** are new: pick an entry, change its fields, queue the change (only entries the mod itself defines can
+be edited). The window keeps its settings in `qt_state.json` and its queued changes in `qt_queue.json` beside the exe.
+The previous editor is still inside for now: the **Old editor** button opens it, or start the exe with `--browser`
+(browser tab) or `--old-editor --window`. The rest of this README describes the previous editor; the workbench has the
+same features. No console window opens any more.
 Since 2026-12-08 the editor opens in **its own window**, not a browser tab. It shows "Loading the mod..." for a few
 seconds, then the editor. A small console window also opens and shows progress and errors. Close the editor window to
 stop the editor. The window uses Microsoft Edge WebView2, which comes with Windows 10 and 11. If it's missing, or you
