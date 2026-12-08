@@ -60,6 +60,41 @@ Tier names are saved per profile (Lux Renata keeps `tier_names.json`). To make a
 
 **Limits:** the editor still reads landed titles, title history and the map only from the mod folder. It works with total conversions like Lux Renata; it doesn't yet work with mods that use the base game's titles and map.
 
+## Tiger tab (2026-12-08)
+
+The **Tiger** tab (beside Changes) shows the last ck3-tiger report as a list you can filter by:
+
+- severity: errors, warnings or tips;
+- kind of report;
+- folder;
+- text.
+
+**Only new** shows just the reports that weren't in the run before. Each report has an ↗ button that opens the file at that line.
+
+**Run tiger** asks you to click a second time before it starts. It won't start when:
+
+- a run is already going;
+- another ck3-tiger is running anywhere on the PC;
+- the tiger exe can't be found;
+- less than 8 GB of memory is free.
+
+A run uses low priority and the normal stack size. Each run is saved to `reports/tiger_last.json`, and the run before it moves to `tiger_prev.json`. Run tiger once per change, never back to back.
+
+## Loc tab (2026-12-08)
+
+The **Loc** tab reads the mod's `localization/<language>/`, `localization/replace/<language>/` and `localization/<language>/replace/` in all nine languages, and checks them against the base game. The first read takes about half a minute. Base-game files that a mod file replaces by using the same path are left out.
+
+- **Checks**:
+  - files the game may skip (no BOM, wrong first line, or a bad file name);
+  - keys defined more than once in the mod;
+  - landed titles with no English name;
+  - lines that aren't loc entries.
+- **Languages**: for each language, the files, the mod's keys, how much of the English is covered, and how many mod keys also exist in the base game outside replace/. The game accepts those keys without errors, so they are only counted.
+- **Find a key**: search by key or text. Open a key to see its value in every language. You can edit a value and click **Queue** to add the edit to Changes, where it gets the usual preview, backup and Undo:
+  - a key the mod already has is changed in place, in its own file;
+  - a key only the base game has goes to `localization/replace/<language>/zz_editor_overrides_l_<language>.yml`;
+  - a new key goes to `localization/<language>/zz_editor_l_<language>.yml`, which is created with a BOM.
+
 ## Main menu
 Two workspaces over the same map, picked under the title (remembered, and kept in the address as `ws=`):
 - **Title history**: colour by realms/lieges/rulers/holders/de jure/notes; tabs Title, Changes, Legend, Notes.
