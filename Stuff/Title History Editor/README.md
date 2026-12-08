@@ -84,12 +84,15 @@ A run uses low priority and the normal stack size. Each run is saved to `reports
 
 The **Loc** tab reads the mod's `localization/<language>/`, `localization/replace/<language>/` and `localization/<language>/replace/` in all nine languages, and checks them against the base game. The first read takes about half a minute. Base-game files that a mod file replaces by using the same path are left out.
 
-- **Checks**:
-  - files the game may skip (no BOM, wrong first line, or a bad file name);
-  - keys defined more than once in the mod;
+- **Checks** (matched against the game's error.log "Duplicate localization key" lines):
+  - files the game may skip (no BOM, wrong first line, or a bad file name). Empty files and comments above `l_english:` are fine;
+  - **Keys defined twice in the mod** (error): a key outside replace/ that is in two files, or twice in one file;
+  - **Mod keys that repeat a base-game key outside replace/** (error): the game logs these even when a replace/ copy also exists. Fix: delete the mod line if the text is the same, or move it into replace/;
+  - **Keys defined twice inside replace/** (tip only): the game doesn't log these, but only one copy is used;
   - landed titles with no English name;
   - lines that aren't loc entries.
-- **Languages**: for each language, the files, the mod's keys, how much of the English is covered, and how many mod keys also exist in the base game outside replace/. The game accepts those keys without errors, so they are only counted.
+  - When two copies differ, the game shows the first one it reads, so check which text you mean to keep before deleting.
+- **Languages**: for each language, the files, the mod's keys, how much of the English is covered, and how many mod keys also exist in the base game outside replace/.
 - **Find a key**: search by key or text. Open a key to see its value in every language. You can edit a value and click **Queue** to add the edit to Changes, where it gets the usual preview, backup and Undo:
   - a key the mod already has is changed in place, in its own file;
   - a key only the base game has goes to `localization/replace/<language>/zz_editor_overrides_l_<language>.yml`;
