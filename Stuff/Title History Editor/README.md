@@ -8,12 +8,17 @@ Start it from the Claude app's browser pane (`.claude/launch.json` → `title-hi
 
 and open http://localhost:8772. The first start builds a province raster cache (about 85 MB in `cache/`).
 
-**In the mod** (`Stuff/Title History Editor`): double-click `Title History Editor.exe`. No Python is needed. A
-console window opens; leave it open while you use the editor, which opens in your browser at http://localhost:8773
-(its own port, so it can run beside a workspace editor on 8772).
-To stop the editor, close that window. Use the **Folders** button if the editor can't find your CK3 game or mod
+**In the mod** (`Stuff/Title History Editor`): double-click `Title History Editor.exe`. No Python is needed.
+Since 2026-12-08 the editor opens in **its own window**, not a browser tab. It shows "Loading the mod..." for a few
+seconds, then the editor. A small console window also opens and shows progress and errors. Close the editor window to
+stop the editor. The window uses Microsoft Edge WebView2, which comes with Windows 10 and 11. If it's missing, or you
+start the exe with `--browser`, the editor opens in your browser at http://localhost:8773 as before, and closing the
+console window stops it. Port 8773 is the exe's own, so it can run beside a workspace editor on 8772. The window keeps
+its settings (welcome screen seen, tracked characters, remembered menus) in `window_data/` beside the exe.
+Use the **Folders** button if the editor can't find your CK3 game or mod
 folder. Only the title-set generators (Create/regenerate) need Python and the LR workspace `tools/` folder.
-The exe is rebuilt and copied in with `python tools/sync_editor_to_mod.py --write` (needs `pip install pyinstaller`).
+The exe is rebuilt and copied in with `python tools/sync_editor_to_mod.py --write` (needs `pip install pyinstaller pywebview`).
+From the workspace, `python title_history_editor/server.py --window` opens the same window.
 
 ## First-run screen and search (2026-12-08)
 - **First-run screen:** shown the first time the editor is opened in a browser, and whenever the game or mod folder is missing; the **Help** button brings it back. It shows:
