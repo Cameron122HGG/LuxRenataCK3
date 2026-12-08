@@ -8,6 +8,12 @@ Start it from the Claude app's browser pane (`.claude/launch.json` → `title-hi
 
 and open http://localhost:8772. The first start builds a province raster cache (about 85 MB in `cache/`).
 
+**In the mod** (`Stuff/Title History Editor`): double-click `Title History Editor.exe`. No Python is needed. A
+console window opens; leave it open while you use the editor, which opens in your browser at http://localhost:8772.
+To stop the editor, close that window. Use the **Folders** button if the editor can't find your CK3 game or mod
+folder. Only the title-set generators (Create/regenerate) need Python and the LR workspace `tools/` folder.
+The exe is rebuilt and copied in with `python tools/sync_editor_to_mod.py --write` (needs `pip install pyinstaller`).
+
 ## Main menu
 Two workspaces over the same map, picked under the title (remembered, and kept in the address as `ws=`):
 - **Title history**: colour by realms/lieges/rulers/holders/de jure/notes; tabs Title, Changes, Legend, Notes.
