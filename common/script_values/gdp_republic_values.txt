@@ -26,6 +26,54 @@ gdp_league_focused_category_xp_gain_mult = 0.25
 gdp_league_focused_category_sell_price_mult = 0.01
 gdp_league_focused_category_production_mult = 0.20
 
+gdp_league_commune_bound_years_value = 15
+
+# Inviter's capital culture closeness to scope:recipient's capital minus that of the recipient's current trade league leader
+gdp_trade_league_invite_cultural_preference_value = {
+	value = 0
+	if = {
+		limit = {
+			scope:recipient = { gdp_is_trade_league_member_led_by_other_trigger = yes }
+		}
+		if = {
+			limit = {
+				gdp_capitals_share_culture_trigger = {
+					FIRST = scope:actor
+					SECOND = scope:recipient
+				}
+			}
+			add = 40
+		}
+		else_if = {
+			limit = {
+				gdp_capitals_share_heritage_trigger = {
+					FIRST = scope:actor
+					SECOND = scope:recipient
+				}
+			}
+			add = 20
+		}
+		if = {
+			limit = {
+				gdp_capitals_share_culture_trigger = {
+					FIRST = scope:recipient.confederation.leading_title.holder
+					SECOND = scope:recipient
+				}
+			}
+			subtract = 40
+		}
+		else_if = {
+			limit = {
+				gdp_capitals_share_heritage_trigger = {
+					FIRST = scope:recipient.confederation.leading_title.holder
+					SECOND = scope:recipient
+				}
+			}
+			subtract = 20
+		}
+	}
+}
+
 gdp_trade_league_monthly_change_base_value = {
 	value = 0
 	# Base value per league member
@@ -170,18 +218,31 @@ gdp_trade_league_monthly_change_per_title_value = {
 		}
 	}
 
-	# Size of capital
-	add = {
-		value = scope:title.holder.capital_province.province_size_level
-		multiply = 0.015
-		desc = capital_province_size_level_desc
+	# Landless merchant families have no capital, so use where their merchant company is
+	if = {
+		limit = { exists = scope:title.holder.capital_province }
+		scope:title.holder.capital_province = { save_temporary_scope_as = league_member_seat }
+	}
+	else_if = {
+		limit = { exists = scope:title.holder.domicile.domicile_location }
+		scope:title.holder.domicile.domicile_location = { save_temporary_scope_as = league_member_seat }
 	}
 
-	# Prosperity of capital
-	add = {
-		value = scope:title.holder.capital_province.county.prosperity_level
-		multiply = 0.001
-		desc = "[prosperity|E]"
+	# Size of capital
+	if = {
+		limit = { exists = scope:league_member_seat }
+		add = {
+			value = scope:league_member_seat.province_size_level
+			multiply = 0.015
+			desc = capital_province_size_level_desc
+		}
+
+		# Prosperity of capital
+		add = {
+			value = scope:league_member_seat.county.prosperity_level
+			multiply = 0.001
+			desc = "[prosperity|E]"
+		}
 	}
 
 	# Owned trade posts
@@ -244,6 +305,17 @@ gdp_trade_league_monthly_change_per_title_value = {
 				}
 			}
 			desc = gdp_league_opinion_of_leader_desc
+		}
+	}
+
+	# Venetian Supremacy modifier
+	if = {
+		limit = {
+			scope:title.holder.capital_county ?= { has_county_modifier = gdp_venetian_supremacy_modifier }
+		}
+		add = {
+			value = gdp_venetian_supremacy_cohesion_bonus_value
+			desc = gdp_venetian_supremacy_modifier_tt
 		}
 	}
 }
@@ -529,72 +601,86 @@ republic_caucus_room_approval_value = {
 	if = {
 		limit = {
 			exists = scope:proposer
+			scope:proposer = { domicile ?= { has_domicile_parameter = republic_caucus_t6 } }
+		}
+		add = { value = gdp_company_republic_caucus_t6_value desc = REPUBLIC_CAUCUS_ROOM_APPROVAL_DESC }
+	}
+	else_if = {
+		limit = {
+			exists = scope:proposer
 			scope:proposer = { domicile ?= { has_domicile_parameter = republic_caucus_t5 } }
 		}
-		add = { value = 20 desc = REPUBLIC_CAUCUS_ROOM_APPROVAL_DESC }
+		add = { value = gdp_company_republic_caucus_t5_value desc = REPUBLIC_CAUCUS_ROOM_APPROVAL_DESC }
 	}
 	else_if = {
 		limit = {
 			exists = scope:proposer
 			scope:proposer = { domicile ?= { has_domicile_parameter = republic_caucus_t4 } }
 		}
-		add = { value = 16 desc = REPUBLIC_CAUCUS_ROOM_APPROVAL_DESC }
+		add = { value = gdp_company_republic_caucus_t4_value desc = REPUBLIC_CAUCUS_ROOM_APPROVAL_DESC }
 	}
 	else_if = {
 		limit = {
 			exists = scope:proposer
 			scope:proposer = { domicile ?= { has_domicile_parameter = republic_caucus_t3 } }
 		}
-		add = { value = 12 desc = REPUBLIC_CAUCUS_ROOM_APPROVAL_DESC }
+		add = { value = gdp_company_republic_caucus_t3_value desc = REPUBLIC_CAUCUS_ROOM_APPROVAL_DESC }
 	}
 	else_if = {
 		limit = {
 			exists = scope:proposer
 			scope:proposer = { domicile ?= { has_domicile_parameter = republic_caucus_t2 } }
 		}
-		add = { value = 8 desc = REPUBLIC_CAUCUS_ROOM_APPROVAL_DESC }
+		add = { value = gdp_company_republic_caucus_t2_value desc = REPUBLIC_CAUCUS_ROOM_APPROVAL_DESC }
 	}
 	else_if = {
 		limit = {
 			exists = scope:proposer
 			scope:proposer = { domicile ?= { has_domicile_parameter = republic_caucus_t1 } }
 		}
-		add = { value = 4 desc = REPUBLIC_CAUCUS_ROOM_APPROVAL_DESC }
+		add = { value = gdp_company_republic_caucus_t1_value desc = REPUBLIC_CAUCUS_ROOM_APPROVAL_DESC }
+	}
+	else_if = {
+		limit = {
+			NOT = { exists = scope:proposer }
+			scope:enactor ?= { domicile ?= { has_domicile_parameter = republic_caucus_t6 } }
+		}
+		add = { value = gdp_company_republic_caucus_t6_value desc = REPUBLIC_CAUCUS_ROOM_APPROVAL_DESC }
 	}
 	else_if = {
 		limit = {
 			NOT = { exists = scope:proposer }
 			scope:enactor ?= { domicile ?= { has_domicile_parameter = republic_caucus_t5 } }
 		}
-		add = { value = 20 desc = REPUBLIC_CAUCUS_ROOM_APPROVAL_DESC }
+		add = { value = gdp_company_republic_caucus_t5_value desc = REPUBLIC_CAUCUS_ROOM_APPROVAL_DESC }
 	}
 	else_if = {
 		limit = {
 			NOT = { exists = scope:proposer }
 			scope:enactor ?= { domicile ?= { has_domicile_parameter = republic_caucus_t4 } }
 		}
-		add = { value = 16 desc = REPUBLIC_CAUCUS_ROOM_APPROVAL_DESC }
+		add = { value = gdp_company_republic_caucus_t4_value desc = REPUBLIC_CAUCUS_ROOM_APPROVAL_DESC }
 	}
 	else_if = {
 		limit = {
 			NOT = { exists = scope:proposer }
 			scope:enactor ?= { domicile ?= { has_domicile_parameter = republic_caucus_t3 } }
 		}
-		add = { value = 12 desc = REPUBLIC_CAUCUS_ROOM_APPROVAL_DESC }
+		add = { value = gdp_company_republic_caucus_t3_value desc = REPUBLIC_CAUCUS_ROOM_APPROVAL_DESC }
 	}
 	else_if = {
 		limit = {
 			NOT = { exists = scope:proposer }
 			scope:enactor ?= { domicile ?= { has_domicile_parameter = republic_caucus_t2 } }
 		}
-		add = { value = 8 desc = REPUBLIC_CAUCUS_ROOM_APPROVAL_DESC }
+		add = { value = gdp_company_republic_caucus_t2_value desc = REPUBLIC_CAUCUS_ROOM_APPROVAL_DESC }
 	}
 	else_if = {
 		limit = {
 			NOT = { exists = scope:proposer }
 			scope:enactor ?= { domicile ?= { has_domicile_parameter = republic_caucus_t1 } }
 		}
-		add = { value = 4 desc = REPUBLIC_CAUCUS_ROOM_APPROVAL_DESC }
+		add = { value = gdp_company_republic_caucus_t1_value desc = REPUBLIC_CAUCUS_ROOM_APPROVAL_DESC }
 	}
 }
 
@@ -639,6 +725,7 @@ ai_law_approval_house_relation_value = {
 		limit = {
 			exists = scope:proposer.house
 			this != scope:proposer
+			house != scope:proposer.house
 			house ?= {
 				any_house_relation = {
 					any_relation_house = { this = scope:proposer.house }
@@ -2874,6 +2961,11 @@ ai_law_approval_republic_end_term_law_3_value = {
 				# Ruler is not the primary heir, otherwise this can just be a tactical re-election
 				primary_heir ?= { this != root }
 			}
+			# A base penalty for wanting to stay in office
+			add = {
+				value = -25
+				desc = LAW_STAY_IN_OFFICE_DESC
+			}
 			# The ruler wants to stay in office
 			if = {
 				limit = { has_trait = ambitious }
@@ -2908,7 +3000,7 @@ ai_law_approval_republic_end_term_law_3_value = {
 			if = {
 				limit = { has_trait = humble }
 				add = {
-					value = 20
+					value = 25
 					desc = LAW_TRAIT_HUMBLE_DESC
 				}
 			}
@@ -2970,6 +3062,7 @@ ai_decree_approval_house_relation_value = {
 			exists = scope:enactor.house
 			this != scope:enactor
 			house ?= {
+				this != scope:enactor.house
 				any_house_relation = {
 					any_relation_house = { this = scope:enactor.house }
 					OR = {
@@ -3781,7 +3874,7 @@ base_republic_decree_gold_cost = {
 		limit = {
 			has_treasury = yes
 		}
-		value = major_treasury_value
+		value = medium_treasury_value
 	}
 	else = {
 		value = major_gold_value
@@ -3792,7 +3885,7 @@ total_republic_decree_gold_cost = {
 }
 total_republic_decree_prestige_cost = {
 	# Base value
-	value = major_prestige_value
+	value = 250
 }
 total_republic_proscription_decree_prestige_cost = {
 	value = total_republic_decree_prestige_cost
@@ -4116,6 +4209,7 @@ patrician_house_score_value = {
 				desc = house_head_dynasty_prestige_level_desc
 			}
 
+			# Excommunicated
 			if = {
 				limit = {
 					house_head = {
@@ -4128,6 +4222,7 @@ patrician_house_score_value = {
 				}
 			}
 
+			# Criminal
 			if = {
 				limit = {
 					OR = {
@@ -4151,6 +4246,7 @@ patrician_house_score_value = {
 				}
 			}
 
+			# Papal impact
 			if = {
 				limit = {
 					house_head = {
@@ -4162,7 +4258,6 @@ patrician_house_score_value = {
 					desc = house_head_favored_by_pope_desc
 				}
 			}
-
 			if = {
 				limit = {
 					house_head = {
@@ -4202,6 +4297,7 @@ patrician_house_score_value = {
 				desc = number_of_house_members_on_assembly_desc
 			}
 
+			# Clerical members
 			add = {
 				value = 0
 				every_house_member = {
@@ -4228,12 +4324,8 @@ patrician_house_score_value = {
 						# But is not the liege
 						gdp_is_assembly_head_trigger = no
 						# But within the same realm
-						any_liege_or_above = {
-							OR = {
-								this = house.house_head
-								this = house.house_head.liege
-							}
-						}
+						exists = scope:patrician_house.house_head.highest_liege_matching_rule:uses_assembly
+						highest_liege_matching_rule:uses_assembly = scope:patrician_house.house_head.highest_liege_matching_rule:uses_assembly
 					}
 				}
 				add = {
@@ -4246,14 +4338,13 @@ patrician_house_score_value = {
 							# But is not the liege
 							gdp_is_assembly_head_trigger = no
 							# But within the same realm
-							any_liege_or_above = {
-								OR = {
-									this = house.house_head
-									this = house.house_head.liege
-								}
-							}
+							exists = scope:patrician_house.house_head.highest_liege_matching_rule:uses_assembly
+							highest_liege_matching_rule:uses_assembly = scope:patrician_house.house_head.highest_liege_matching_rule:uses_assembly
 						}
-						add = 5
+						add = {
+							value = 3
+							multiply = highest_held_title_tier
+						}
 					}
 					desc = number_of_governor_house_members_desc
 				}
@@ -4332,6 +4423,13 @@ patrician_house_score_value = {
 							has_domicile_parameter = company_patrician_rating_bonus_3
 							has_domicile_parameter = company_patrician_rating_bonus_4
 							has_domicile_parameter = company_patrician_rating_bonus_5
+							has_domicile_parameter = company_patrician_rating_bonus_6
+							has_domicile_parameter = company_plaza_patrician_rating_bonus_1
+							has_domicile_parameter = company_plaza_patrician_rating_bonus_2
+							has_domicile_parameter = company_plaza_patrician_rating_bonus_3
+							has_domicile_parameter = company_plaza_patrician_rating_bonus_4
+							has_domicile_parameter = company_plaza_patrician_rating_bonus_5
+							has_domicile_parameter = company_plaza_patrician_rating_bonus_6
 						}
 					}
 				}
@@ -4339,6 +4437,10 @@ patrician_house_score_value = {
 					value = 0
 					house_head.domicile = {
 						if = {
+							limit = { has_domicile_parameter = company_patrician_rating_bonus_6 }
+							add = gdp_company_patrician_rating_bonus_6_value
+						}
+						else_if = {
 							limit = { has_domicile_parameter = company_patrician_rating_bonus_5 }
 							add = gdp_company_patrician_rating_bonus_5_value
 						}
@@ -4354,8 +4456,33 @@ patrician_house_score_value = {
 							limit = { has_domicile_parameter = company_patrician_rating_bonus_2 }
 							add = gdp_company_patrician_rating_bonus_2_value
 						}
-						else = {
+						else_if = {
+							limit = { has_domicile_parameter = company_patrician_rating_bonus_1 }
 							add = gdp_company_patrician_rating_bonus_1_value
+						}
+						if = {
+							limit = { has_domicile_parameter = company_plaza_patrician_rating_bonus_6 }
+							add = gdp_company_plaza_patrician_rating_bonus_6_value
+						}
+						else_if = {
+							limit = { has_domicile_parameter = company_plaza_patrician_rating_bonus_5 }
+							add = gdp_company_plaza_patrician_rating_bonus_5_value
+						}
+						else_if = {
+							limit = { has_domicile_parameter = company_plaza_patrician_rating_bonus_4 }
+							add = gdp_company_plaza_patrician_rating_bonus_4_value
+						}
+						else_if = {
+							limit = { has_domicile_parameter = company_plaza_patrician_rating_bonus_3 }
+							add = gdp_company_plaza_patrician_rating_bonus_3_value
+						}
+						else_if = {
+							limit = { has_domicile_parameter = company_plaza_patrician_rating_bonus_2 }
+							add = gdp_company_plaza_patrician_rating_bonus_2_value
+						}
+						else_if = {
+							limit = { has_domicile_parameter = company_plaza_patrician_rating_bonus_1 }
+							add = gdp_company_plaza_patrician_rating_bonus_1_value
 						}
 					}
 					desc = DOMICILE_RESOURCE_FROM_DOMICILE
@@ -4613,6 +4740,17 @@ patrician_house_score_value = {
 			}
 		}
 
+		# Patrician Privileges modifier
+		if = {
+			limit = { 
+				house_head ?= { has_character_modifier = gdp_patrician_privileges_modifier }
+			}
+			add = {
+				value = gdp_patrician_privileges_patrician_rating_bonus_value
+				desc = gdp_patrician_privileges_modifier_tt_desc
+			}
+		}
+
 		# Legacy decision bonus
 		if = {
 			limit = {
@@ -4770,10 +4908,27 @@ gdp_company_patrician_rating_bonus_2_value = 8
 gdp_company_patrician_rating_bonus_3_value = 12
 gdp_company_patrician_rating_bonus_4_value = 16
 gdp_company_patrician_rating_bonus_5_value = 20
+gdp_company_patrician_rating_bonus_6_value = 24
+
+gdp_company_plaza_patrician_rating_bonus_1_value = 2
+gdp_company_plaza_patrician_rating_bonus_2_value = 4
+gdp_company_plaza_patrician_rating_bonus_3_value = 6
+gdp_company_plaza_patrician_rating_bonus_4_value = 8
+gdp_company_plaza_patrician_rating_bonus_5_value = 10
+gdp_company_plaza_patrician_rating_bonus_6_value = 12
 
 gdp_company_candidate_score_bonus_1_value = 10
 gdp_company_candidate_score_bonus_2_value = 20
 gdp_company_candidate_score_bonus_3_value = 30
+
+gdp_company_republic_caucus_t1_value = 5
+gdp_company_republic_caucus_t2_value = 8
+gdp_company_republic_caucus_t3_value = 11
+gdp_company_republic_caucus_t4_value = 14
+gdp_company_republic_caucus_t5_value = 17
+gdp_company_republic_caucus_t6_value = 20
+
+gdp_patrician_privileges_patrician_rating_bonus_value = 15
 
 gdp_new_term_grace_period = 2
 
@@ -4791,7 +4946,72 @@ steal_trade_post_local_ruler_success_value = 10
 
 republic_trade_pricing_value = 0.01
 
-gdp_republic_government_war_aids_enforced_value = 10
+gdp_republic_government_war_aids_enforced_value = 0.5
+gdp_republic_government_war_aids_peace_value = -0.5
+gdp_republic_dedicated_contributors_tax_value = 0.05
+
+great_plaza_project_base_starting_cost = {
+	value = 0
+	if = {
+		limit = {
+			has_treasury = yes
+		}
+		add = major_treasury_value
+	}
+	else = {
+		add = major_gold_value
+	}
+	min = 300
+
+	if = {
+		limit = {
+			has_realm_law = republic_type_civic
+		}
+		multiply = {
+			value = 0.8
+			desc = republic_type_civic_name_desc
+		}
+	}
+}
+great_plaza_project_base_contribution_cost = {
+	value = 0
+	# Base cost
+	add = {
+		if = {
+			limit = {
+				has_treasury = yes
+			}
+			add = medium_treasury_value
+			min = 200
+		}
+		else = {
+			add = medium_gold_value
+			min = 100
+		}
+		desc = great_project_base_contribution_cost_desc
+	}
+
+	if = {
+		limit = {
+			has_realm_law = republic_type_civic
+		}
+		multiply = {
+			value = 0.8
+			desc = republic_type_civic_name_desc
+		}
+	}
+
+	if = {
+		limit = {
+			dynasty ?= { has_dynasty_perk = gdp_republic_legacy_5 }
+		}
+		multiply = {
+			value = 1
+			subtract = gdp_republic_legacy_cheaper_great_plaza_contributions_value
+			desc = gdp_republic_legacy_5_perk_desc
+		}
+	}
+}
 
 great_plaza_building_base_starting_cost = {
 	value = 0
@@ -4805,6 +5025,16 @@ great_plaza_building_base_starting_cost = {
 		add = major_gold_value
 	}
 	min = 250
+
+	if = {
+		limit = {
+			has_realm_law = republic_type_civic
+		}
+		multiply = {
+			value = 0.8
+			desc = republic_type_civic_name_desc
+		}
+	}
 }
 great_plaza_building_base_contribution_cost = {
 	value = 0
@@ -4822,6 +5052,16 @@ great_plaza_building_base_contribution_cost = {
 		desc = great_project_base_contribution_cost_desc
 	}
 	min = 75
+
+	if = {
+		limit = {
+			has_realm_law = republic_type_civic
+		}
+		multiply = {
+			value = 0.8
+			desc = republic_type_civic_name_desc
+		}
+	}
 
 	if = {
 		limit = {
@@ -4993,3 +5233,5 @@ gdp_realm_trade_post_count_value = {
 republic_slander_election_value = {
 	value = -10
 }
+
+gdp_venetian_supremacy_cohesion_bonus_value = 0.06
