@@ -1,0 +1,71 @@
+﻿# LR 2026-12-09: hooks for LR events that nothing fired (error.log "Event X is orphaned").
+# Each block below adds to an existing on_action; nothing here replaces vanilla lists.
+
+######################################################
+# Fervor scandals (events/religion_events/fervor_events.txt)
+# Vanilla dropped these events and their pulse; LR kept the events, and the 1.21 copy of
+# religion_on_actions.txt lost the pulse. Restored as LR had it before the port.
+######################################################
+on_faith_monthly = {
+	on_actions = {
+		delay = { days = { 15 20 } }
+		faith_fervor_events_pulse
+	}
+}
+
+faith_fervor_events_pulse = {
+	trigger = {
+		NOR = {
+			has_doctrine_parameter = unreformed
+			has_variable = recent_fervor_event
+		}
+	}
+
+	random_events = {
+		chance_to_happen = 6 # ~53% chance within a year, 90% within 3 years
+		100 = fervor.1001
+		100 = fervor.2001
+	}
+}
+
+######################################################
+# Sacral Gaul intro (LR_tgp_sacral_gaul_career.0001), as vanilla does for Japan:
+# the Sacral Kingdom's holder, their vassals, and the Merovingian throne holder at game start.
+######################################################
+on_game_start = {
+	on_actions = { LR_sacral_gaul_intro_on_action }
+}
+
+LR_sacral_gaul_intro_on_action = {
+	effect = {
+		title:e_sacral_kingdom_gaul.holder ?= {
+			add_to_list = LR_sacral_gaul_intro
+			every_vassal = { add_to_list = LR_sacral_gaul_intro }
+		}
+		title:k_sacral_king_gaul_throne.holder ?= {
+			if = {
+				limit = { NOT = { is_in_list = LR_sacral_gaul_intro } }
+				add_to_list = LR_sacral_gaul_intro
+			}
+		}
+		every_in_list = {
+			list = LR_sacral_gaul_intro
+			trigger_event = LR_tgp_sacral_gaul_career.0001
+		}
+	}
+}
+
+######################################################
+# Sacral Gaul wedding scroll (LR_tgp_sacral_gaul_yearly_events.1250), the Gaulish copy of
+# tgp_japan_yearly_events.1250 that vanilla rolls in the wedding ceremony pulse.
+######################################################
+wedding_ceremony_ongoing_event_pulse = {
+	on_actions = { LR_sacral_gaul_wedding_scroll_pulse }
+}
+
+LR_sacral_gaul_wedding_scroll_pulse = {
+	random_events = {
+		chance_to_happen = 10
+		100 = LR_tgp_sacral_gaul_yearly_events.1250
+	}
+}

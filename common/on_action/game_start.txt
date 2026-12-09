@@ -4,6 +4,7 @@ on_game_start = {
 	on_actions = {
 		LR_initial_effect
 		LR_assign_blank_syncretism
+		LR_declared_script_names # LR 2026-12-09: never runs; declares names for the load-time variable check (tools/patch_day/script_name_declarations.py)
 		lux_bloodline_initialize_on_start
 	}
 
@@ -3389,7 +3390,10 @@ on_game_start_after_lobby = {
 				random_courtier = {
 					limit = {
 						is_adult = yes
-						prev = { NOT = { any_court_position_holder = { type = court_astrologer_court_position } } } # LR 2026-11-26: already has one (error.log: "Employee has already hired max amount")
+						prev = {
+							NOT = { any_court_position_holder = { type = court_astrologer_court_position } } # LR 2026-11-26: already has one (error.log: "Employee has already hired max amount")
+							can_employ_court_position_type = court_astrologer_court_position # LR 2026-12-09: the error came back 4 times; also no free slot
+						}
 					}
 					save_scope_as = astrologer_character
 					prev = {
@@ -3707,6 +3711,7 @@ on_game_start_after_lobby = {
 								is_noble_family_title = yes
 							}
 						}
+						OR = { NOT = { exists = house } is_house_head = yes } # LR 2026-12-09: a family title needs the house head (error.log: Phokas Ptolemaios of c_chania)
 					}
 					save_scope_as = republican_founder
 					create_dynamic_title = {
