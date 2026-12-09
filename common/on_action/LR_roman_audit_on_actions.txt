@@ -1,0 +1,141 @@
+﻿# LR 2026-12-09 (Roman audit, LR_roman_tier_audit_2026-12-09.md): fixes that hook existing on_actions.
+
+on_title_gain = {
+	on_actions = {
+		LR_restored_east_clears_byz_collapse
+		LR_roman_hegemony_brings_halves
+		LR_roman_hegemony_copies_guard_flags
+		LR_roman_half_returns_delayed
+	}
+}
+
+LR_roman_half_returns_delayed = {
+	on_actions = {
+		delay = { days = 1 }
+		LR_roman_half_returns_to_hegemon
+	}
+}
+
+# A2: the base game clears the Frankokratia anarchy timer only when e_byzantium is gained again.
+# A restored Eastern or Roman emperor ends it too.
+LR_restored_east_clears_byz_collapse = {
+	trigger = {
+		exists = global_var:byz_collapse_counter
+		OR = {
+			scope:title = title:h_eastern_roman_empire
+			scope:title = title:e_eastern_roman_empire
+			scope:title = title:h_roman_empire
+			scope:title = title:h_eastern_roman_republic
+			scope:title = title:e_eastern_roman_republic
+			scope:title = title:h_roman_republic
+		}
+	}
+	effect = {
+		remove_global_variable = byz_collapse_counter
+	}
+}
+
+# A3: whoever gains h_roman_empire (or h_roman_republic) also takes both halves and their Courts,
+# as LR_court_on_title_gain does for the half hegemonies.
+LR_roman_hegemony_brings_halves = {
+	trigger = {
+		OR = {
+			scope:title = title:h_roman_empire
+			scope:title = title:h_roman_republic
+		}
+	}
+	effect = {
+		LR_roman_court_follow_one_effect = { TITLE = e_western_roman_empire }
+		LR_roman_court_follow_one_effect = { TITLE = e_western_roman_republic }
+		LR_roman_court_follow_one_effect = { TITLE = e_eastern_roman_empire }
+		LR_roman_court_follow_one_effect = { TITLE = e_eastern_roman_republic }
+		LR_roman_court_update_effect = yes
+	}
+}
+
+# B: the guard flags pass to the restored e_ title (LR_transfer_empire_title_effect), but the emperor's primary title
+# is the hegemony, which the Varangian / Praetorian decisions check. Copy them up when the hegemony is gained.
+
+LR_roman_hegemony_copies_guard_flags = {
+	trigger = {
+		scope:title = { tier = tier_hegemony }
+		OR = {
+			scope:title = title:h_eastern_roman_empire
+			scope:title = title:h_eastern_roman_republic
+			scope:title = title:h_western_roman_empire
+			scope:title = title:h_western_roman_republic
+			scope:title = title:h_roman_empire
+			scope:title = title:h_roman_republic
+		}
+	}
+	effect = {
+		if = {
+			limit = {
+				scope:title = { NOT = { has_variable = founded_varangian_guard } }
+				OR = {
+					title:e_byzantium = { has_variable = founded_varangian_guard }
+					title:e_eastern_roman_empire = { has_variable = founded_varangian_guard }
+					title:e_eastern_roman_republic = { has_variable = founded_varangian_guard }
+				}
+				NOT = { scope:title = { OR = { this = title:h_western_roman_empire this = title:h_western_roman_republic } } }
+			}
+			scope:title = { set_variable = founded_varangian_guard }
+		}
+		if = {
+			limit = {
+				scope:title = { NOT = { has_variable = refounded_praetorian_guard } }
+				OR = {
+					title:e_spqr = { has_variable = refounded_praetorian_guard }
+					title:e_western_roman_empire = { has_variable = refounded_praetorian_guard }
+					title:e_western_roman_republic = { has_variable = refounded_praetorian_guard }
+				}
+				NOT = { scope:title = { OR = { this = title:h_eastern_roman_empire this = title:h_eastern_roman_republic } } }
+			}
+			scope:title = { set_variable = refounded_praetorian_guard }
+		}
+	}
+}
+
+# C14: the other direction of the follow rule. A line's title gained without its hegemony (by war, faction or grant)
+# goes back to whoever holds the hegemony above it, a day later so a war that takes both settles first.
+LR_roman_half_returns_to_hegemon = {
+	trigger = {
+		OR = {
+			scope:title = title:e_western_roman_empire
+			scope:title = title:e_western_roman_republic
+			scope:title = title:e_eastern_roman_empire
+			scope:title = title:e_eastern_roman_republic
+			scope:title = title:e_gallic_empire
+			scope:title = title:e_gallic_republic
+			scope:title = title:e_palmyrene_empire
+			scope:title = title:e_palmyrene_republic
+			scope:title = title:e_brittanic_empire
+			scope:title = title:e_brittanic_republic
+			scope:title = title:e_southern_roman_empire
+			scope:title = title:e_southern_roman_republic
+		}
+		scope:title.holder ?= root
+		scope:title = {
+			de_jure_liege ?= {
+				tier = tier_hegemony
+				exists = holder
+				NOT = { holder = root }
+			}
+		}
+	}
+	effect = {
+		scope:title.de_jure_liege.holder = { save_scope_as = lr_hegemon }
+		create_title_and_vassal_change = {
+			type = usurped
+			save_scope_as = change
+			add_claim_on_loss = no
+		}
+		scope:title = {
+			change_title_holder = {
+				holder = scope:lr_hegemon
+				change = scope:change
+			}
+		}
+		resolve_title_and_vassal_change = scope:change
+	}
+}

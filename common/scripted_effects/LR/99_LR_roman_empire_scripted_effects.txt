@@ -61,6 +61,7 @@
 	every_held_title = { #Should destroy all kingdoms owned at the time.
 		limit = {
 			tier = tier_kingdom
+			NOT = { LR_roman_line_title_trigger = yes } # LR 2026-12-09 (Roman audit D16)
 		}
 		root = { destroy_title = prev }
 	}
@@ -68,6 +69,7 @@
 	every_held_title = { #Should destroy all other Empires owned at the time.
 		limit = {
 			tier = tier_empire
+			NOT = { LR_roman_line_title_trigger = yes } # LR 2026-12-09 (Roman audit D16)
 			NOT = { this = title:e_spqr }
 		}
 		root = { destroy_title = prev }
@@ -138,7 +140,10 @@ create_roman_empire_spqr_scripted_effect = {
 	}
 	hidden_effect = { set_primary_title_to = title:h_roman_empire }
 	every_held_title = { #Should destroy all other Empires owned at the time.
-		title_tier = empire
+		limit = {
+			tier = tier_empire
+			NOT = { LR_roman_line_title_trigger = yes } # LR 2026-12-09 (Roman audit D16)
+		}
 
 		root = { destroy_title = prev }
 	}
@@ -271,7 +276,10 @@ create_roman_empire_holy_scripted_effect = {
 	}
 	hidden_effect = { set_primary_title_to = title:h_roman_empire }
 	every_held_title = { #Should destroy all other Empires owned at the time.
-		title_tier = empire
+		limit = {
+			tier = tier_empire
+			NOT = { LR_roman_line_title_trigger = yes } # LR 2026-12-09 (Roman audit D16)
+		}
 
 		root = { destroy_title = prev }
 	}
@@ -809,64 +817,73 @@ restore_gallic_empire_provinces_viennensis_decision_effect = {
 # de jure kingdoms, title MaA and guard bonuses, then destroys OLD.
 # Usage: LR_transfer_empire_title_effect = { OLD = e_byzantium NEW = e_eastern_roman_empire }
 LR_transfer_empire_title_effect = {
-	create_title_and_vassal_change = {
-		type = created
-		save_scope_as = change
-		add_claim_on_loss = no
-	}
-	title:$NEW$ = {
-		change_title_holder = {
-			holder = root
-			change = scope:change
-		}
-		hidden_effect = { copy_title_history = title:$OLD$ }
-	}
-	resolve_title_and_vassal_change = scope:change
-
-	hidden_effect = {
-		if = {
-			limit = { exists = title:$OLD$.title_capital_county }
-			title:$NEW$ = { set_capital_county = title:$OLD$.title_capital_county }
-		}
-		if = { # Move your Title MaAs to the new title
-			limit = {
-				government_has_mechanic = administrative
-				title:$OLD$ = {
-					any_title_maa_regiment = { count >= 1 }
-				}
+	# LR 2026-12-09 (Roman audit C15): never take NEW from someone else, or destroy OLD for a title root did not get
+	if = {
+		limit = {
+			OR = {
+				NOT = { exists = title:$NEW$.holder }
+				title:$NEW$.holder = root
 			}
-			title:$OLD$ = { transfer_title_maa_ownership = title:$NEW$ }
 		}
-		if = {
-			limit = { title:$OLD$ = { has_variable = founded_varangian_guard } }
-			title:$NEW$ = { set_variable = founded_varangian_guard }
+		create_title_and_vassal_change = {
+			type = created
+			save_scope_as = change
+			add_claim_on_loss = no
 		}
-		if = {
-			limit = { title:$OLD$ = { has_variable = refounded_praetorian_guard } }
-			title:$NEW$ = { set_variable = refounded_praetorian_guard }
+		title:$NEW$ = {
+			change_title_holder = {
+				holder = root
+				change = scope:change
+			}
+			hidden_effect = { copy_title_history = title:$OLD$ }
 		}
+		resolve_title_and_vassal_change = scope:change
 
-		# Move OLD's de jure kingdoms under NEW
-		title:$OLD$ = {
-			every_in_de_jure_hierarchy = {
-				continue = {
-					tier >= tier_kingdom
-				}
+		hidden_effect = {
+			if = {
+				limit = { exists = title:$OLD$.title_capital_county }
+				title:$NEW$ = { set_capital_county = title:$OLD$.title_capital_county }
+			}
+			if = { # Move your Title MaAs to the new title
 				limit = {
-					tier = tier_kingdom
+					government_has_mechanic = administrative
+					title:$OLD$ = {
+						any_title_maa_regiment = { count >= 1 }
+					}
 				}
-				add_to_temporary_list = $OLD$_de_jure_kingdoms
+				title:$OLD$ = { transfer_title_maa_ownership = title:$NEW$ }
 			}
-		}
-		every_in_list = {
-			list = $OLD$_de_jure_kingdoms
-			set_de_jure_liege_title = title:$NEW$
+			if = {
+				limit = { title:$OLD$ = { has_variable = founded_varangian_guard } }
+				title:$NEW$ = { set_variable = founded_varangian_guard }
+			}
+			if = {
+				limit = { title:$OLD$ = { has_variable = refounded_praetorian_guard } }
+				title:$NEW$ = { set_variable = refounded_praetorian_guard }
+			}
+
+			# Move OLD's de jure kingdoms under NEW
+			title:$OLD$ = {
+				every_in_de_jure_hierarchy = {
+					continue = {
+						tier >= tier_kingdom
+					}
+					limit = {
+						tier = tier_kingdom
+					}
+					add_to_temporary_list = $OLD$_de_jure_kingdoms
+				}
+			}
+			every_in_list = {
+				list = $OLD$_de_jure_kingdoms
+				set_de_jure_liege_title = title:$NEW$
+			}
+
+			set_primary_title_to = title:$NEW$
 		}
 
-		set_primary_title_to = title:$NEW$
+		destroy_title = title:$OLD$
 	}
-
-	destroy_title = title:$OLD$
 }
 
 # LR 2026-11-22: restore_gallic_empire_decision's effect, shared with the Gallo-Roman Mayor's route

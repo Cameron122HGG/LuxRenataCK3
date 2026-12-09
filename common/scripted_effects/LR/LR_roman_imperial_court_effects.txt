@@ -136,6 +136,14 @@ LR_found_regional_hegemony_with_shadow_effect = {
 				set_primary_title_to = title:$HEGEMONY$
 			}
 		}
+		# 2026-12-09 (Roman audit A5): a Western/Eastern/Roman emperor keeps the regional shadow under his own hegemony
+		else_if = {
+			limit = {
+				LR_holds_roman_hegemony_trigger = yes
+				primary_title = { tier = tier_hegemony }
+			}
+			hidden_effect = { scope:lr_shadow = { set_de_jure_liege_title = root.primary_title } }
+		}
 		hidden_effect = {
 			LR_sort_existing_$SORT$_dioceses_effect = yes
 			LR_roman_shadow_gather_kingdoms_effect = { REGION = $REGION$ }
@@ -183,9 +191,11 @@ LR_regional_reorganize_effect = {
 		change_influence = major_influence_gain
 	}
 	dynasty ?= { add_dynasty_prestige = 1000 }
+	# 2026-12-09 (Roman audit A5): a Court needs its own hegemony; a Western/Eastern/Roman emperor's regional title stays a shadow
 	every_held_title = {
 		limit = {
 			this = title:$SHADOW$
+			root = { has_title = title:$HEGEMONY$ }
 			NOT = { has_variable = LR_imperial_court }
 		}
 		set_variable = LR_imperial_court
@@ -400,13 +410,12 @@ LR_roman_court_update_effect = {
 }
 
 # Root: a new holder of a line's hegemony (on_title_gain, scope:title). The line's title stays with its hegemony:
-# it is taken from anyone else who holds it under scope:title, except a Caesar (the title as his command).
+# it is taken from anyone else who holds it under scope:title (2026-12-09: no Caesar exception; Caesars hold dynamic titles).
 LR_roman_court_follow_one_effect = {
 	if = {
 		limit = {
 			exists = title:$TITLE$.holder
 			NOT = { title:$TITLE$.holder = root }
-			NOT = { title:$TITLE$.holder = { has_trait = caesar } }
 			title:$TITLE$ = { de_jure_liege ?= scope:title }
 		}
 		create_title_and_vassal_change = {

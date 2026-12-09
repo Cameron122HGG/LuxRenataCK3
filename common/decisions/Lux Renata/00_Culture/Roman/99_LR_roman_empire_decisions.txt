@@ -24,7 +24,7 @@ LR_restore_western_empire_decision = {
 		highest_held_title_tier > 2 #Dukes and above
 		capital_province = { geographical_region = ghw_region_italy }
 		NOT = { exists = title:e_spqr.holder }
-		NOT = { exists = title:e_western_roman_empire }
+		NOT = { exists = title:e_western_roman_empire.holder } # LR 2026-12-09 (Roman audit D17): a static title always exists
 		NOT = { exists = title:h_western_roman_empire.holder }
 		NOT = { exists = title:h_roman_empire.holder }
 
@@ -33,10 +33,10 @@ LR_restore_western_empire_decision = {
 	}
 
 	is_valid = {
-		NOT = { exists = title:e_western_roman_empire }
-		NOT = { exists = title:e_spqr }
-		NOT = { exists = title:h_western_roman_empire }
-		NOT = { exists = title:h_roman_empire }
+		title:e_western_roman_empire = { is_title_created = no } # LR 2026-12-09 (Roman audit D17): a static title always exists
+		title:e_spqr = { is_title_created = no } # LR 2026-12-09 (Roman audit D17): a static title always exists
+		title:h_western_roman_empire = { is_title_created = no } # LR 2026-12-09 (Roman audit D17): a static title always exists
+		title:h_roman_empire = { is_title_created = no } # LR 2026-12-09 (Roman audit D17): a static title always exists
 		prestige_level >= very_high_prestige_level
 		has_title = title:k_urbs
 		completely_controls_region = custom_western_roman_imperial_core
@@ -242,19 +242,26 @@ merge_pontus_decision = {
 		}
 		# Holds Pontus and an Eastern Roman empire (these were in an OR, which showed the decision to every top liege)
 		has_title = title:e_pontus
-		OR = { has_title = title:e_byzantium has_title = title:e_eastern_roman_empire }
+		# LR 2026-12-09 (Roman audit C13): any Eastern line; a hegemony's halves may be titular Courts
+		is_eastern_roman_emperor_trigger = yes
 		NOR = {
 			title:e_pontus = { is_titular = yes }
 			AND = {
 				title:e_byzantium = { is_titular = yes }
 				title:e_eastern_roman_empire = { is_titular = yes }
+				NOR = {
+					has_title = title:h_eastern_roman_empire
+					has_title = title:h_roman_empire
+					has_title = title:h_eastern_roman_republic
+					has_title = title:h_roman_republic
+				}
 			}
 		}
 	}
 
 	is_valid = {
 		has_title = title:e_pontus
-		OR = { has_title = title:e_byzantium has_title = title:e_eastern_roman_empire }
+		is_eastern_roman_emperor_trigger = yes # LR 2026-12-09 (Roman audit C13)
 		top_liege = this
 		prestige_level >= 3
 	}
@@ -270,41 +277,69 @@ merge_pontus_decision = {
 		add_legitimacy_effect = { LEGITIMACY = massive_legitimacy_gain }
 		dynasty ?= { add_dynasty_prestige = massive_dynasty_prestige_value }
 
+		# LR 2026-12-09 (Roman audit C13): a hegemony emperor takes Pontus into his hegemony (nothing destroyed);
+		# e_eastern_roman_empire is never the destroyed title, and never receives kingdoms while it is an Imperial Court
 		if = {
 			limit = {
-				primary_title = { this = title:e_pontus}
+				OR = {
+					has_title = title:h_eastern_roman_empire
+					has_title = title:h_roman_empire
+					has_title = title:h_eastern_roman_republic
+					has_title = title:h_roman_republic
+				}
 			}
 			if = {
-				limit = { has_title = title:e_eastern_roman_empire }
-				merge_pontus_effect = {
-					PRIMARY = e_pontus
-					SECONDARY = e_eastern_roman_empire
-					TEXT = alt
-				}
+				limit = { has_title = title:h_eastern_roman_empire }
+				title:h_eastern_roman_empire = { save_scope_as = lr_merge_hegemony }
+			}
+			else_if = {
+				limit = { has_title = title:h_eastern_roman_republic }
+				title:h_eastern_roman_republic = { save_scope_as = lr_merge_hegemony }
+			}
+			else_if = {
+				limit = { has_title = title:h_roman_empire }
+				title:h_roman_empire = { save_scope_as = lr_merge_hegemony }
 			}
 			else = {
-				merge_pontus_effect = {
-					PRIMARY = e_pontus
-					SECONDARY = e_byzantium
-					TEXT = alt
-				}
+				title:h_roman_republic = { save_scope_as = lr_merge_hegemony }
+			}
+			custom_tooltip = {
+				text = LR_merge_pontus_into_hegemony_tt
+				title:e_pontus = { set_de_jure_liege_title = scope:lr_merge_hegemony }
+			}
+			if = {
+				limit = { primary_title = title:e_pontus }
+				set_primary_title_to = scope:lr_merge_hegemony
 			}
 		}
-		else = {
-			if = {
-				limit = { has_title = title:e_eastern_roman_empire }
-				merge_pontus_effect = {
-					PRIMARY = e_eastern_roman_empire
-					SECONDARY = e_pontus
-					TEXT = original
-				}
+		else_if = {
+			limit = {
+				has_title = title:e_eastern_roman_empire
+				title:e_eastern_roman_empire = { NOT = { has_variable = LR_imperial_court } }
 			}
-			else = {
-				merge_pontus_effect = {
-					PRIMARY = e_byzantium
-					SECONDARY = e_pontus
-					TEXT = original
-				}
+			merge_pontus_effect = {
+				PRIMARY = e_eastern_roman_empire
+				SECONDARY = e_pontus
+				TEXT = original
+			}
+		}
+		else_if = {
+			limit = {
+				has_title = title:e_byzantium
+				primary_title = { this = title:e_pontus }
+			}
+			merge_pontus_effect = {
+				PRIMARY = e_pontus
+				SECONDARY = e_byzantium
+				TEXT = alt
+			}
+		}
+		else_if = {
+			limit = { has_title = title:e_byzantium }
+			merge_pontus_effect = {
+				PRIMARY = e_byzantium
+				SECONDARY = e_pontus
+				TEXT = original
 			}
 		}
 
@@ -376,6 +411,13 @@ restore_gallic_empire_decision = {
 				name = unavailable_unique_decisions
 				target = flag:restore_gallic_empire_decision
 			}
+		}
+		# LR 2026-12-09 (Roman audit A4): never take the Gallic line from a sitting Gallic emperor or his shadow
+		NOR = {
+			exists = title:e_gallic_empire.holder
+			exists = title:h_gallic_empire.holder
+			exists = title:e_gallic_republic.holder
+			exists = title:h_gallic_republic.holder
 		}
 		highest_held_title_tier <= tier_empire
 	}
