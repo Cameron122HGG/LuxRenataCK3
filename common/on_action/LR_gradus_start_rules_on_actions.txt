@@ -1,0 +1,58 @@
+﻿# LR 2026-12-09: GRADUS start rules (common/game_rules/01_LR_gradus_rules.txt). After the lobby, so picked characters count.
+
+on_game_start_after_lobby = {
+	on_actions = { LR_gradus_start_rules_on_action }
+}
+
+LR_gradus_start_rules_on_action = {
+	effect = {
+		# Administrative realms at start
+		if = {
+			limit = {
+				OR = {
+					has_game_rule = lr_start_administrations_great_kingdoms
+					has_game_rule = lr_start_administrations_kingdoms
+				}
+			}
+			every_independent_ruler = {
+				limit = {
+					LR_gradus_start_admin_candidate_trigger = yes
+					trigger_if = {
+						limit = { has_game_rule = lr_start_administrations_great_kingdoms }
+						primary_title.tier >= tier_empire
+					}
+					trigger_else = {
+						primary_title.tier >= tier_kingdom
+					}
+				}
+				LR_gradus_start_convert_to_admin_effect = yes
+			}
+		}
+		else_if = {
+			limit = { has_game_rule = lr_start_administrations_age_of_lords }
+			every_independent_ruler = {
+				limit = {
+					government_has_mechanic = administrative
+					LR_has_dynastic_twin_trigger = yes
+				}
+				convert_to_feudalism_from_administrative_effect = yes
+			}
+		}
+		# Player administration
+		if = {
+			limit = { NOT = { has_game_rule = lr_player_administration_off } }
+			every_player = {
+				limit = {
+					is_independent_ruler = yes
+					primary_title.tier >= tier_kingdom
+					LR_gradus_start_admin_candidate_trigger = yes
+					trigger_if = {
+						limit = { has_game_rule = lr_player_administration_august }
+						has_trait = august
+					}
+				}
+				LR_gradus_start_convert_to_admin_effect = yes
+			}
+		}
+	}
+}
