@@ -379,27 +379,54 @@ LR_generate_maa_on_start = {
 }
 
 LR_fix_duchy_buildings = {
+	# LR 2026-12-08: moves each duchy's capital to another de jure county and back, so the duchy-capital slot lands on the
+	# proper capital. Was random_county with NOT = { title_capital_county = this }, which never matches (a county is its own
+	# capital), so every later step ran on an empty scope (~6,000 errors at game start).
 	every_duchy = {
-		limit = { 
-			is_titular = no 
+		limit = {
+			is_titular = no
 			is_landless_type_title = no
+			exists = title_capital_county
+			any_de_jure_county = { count >= 2 }
 		}
 		save_temporary_scope_as = the_duchy
-		scope:the_duchy.title_capital_county = {
-			save_temporary_scope_as = proper_capital
+		title_capital_county = { save_temporary_scope_as = proper_capital }
+		random_de_jure_county = {
+			limit = { NOT = { this = scope:proper_capital } }
+			save_temporary_scope_as = random_capital
 		}
-		scope:the_duchy = {
-			random_county = {
-				limit = { 
-					is_landless_type_title = no
-					NOT = { title_capital_county = this }
+		if = {
+			limit = { exists = scope:random_capital }
+			set_capital_county = scope:random_capital
+			scope:random_capital = { set_as_duchy_capital = yes }
+			set_capital_county = scope:proper_capital
+			scope:proper_capital = { set_as_duchy_capital = yes }
+		}
+	}
+}
+
+LR_testing_effect = {
+	every_religion_global = {
+		every_faith = {
+			every_faith_rite = {
+				limit = {
+					NOR = {							
+						rite_has_doctrine = lux_doctrine_christian_ascendant
+						rite_has_doctrine = lux_doctrine_islamic_ascendant
+						rite_has_doctrine = lux_doctrine_persian_ascendant
+						rite_has_doctrine = lux_doctrine_jewish_ascendant
+						rite_has_doctrine = lux_doctrine_graeco_roman_ascendant
+						rite_has_doctrine = lux_doctrine_eastern_ascendant
+						rite_has_doctrine = lux_doctrine_dualist_ascendant
+						rite_has_doctrine = lux_doctrine_archaic_ascendant
+						rite_has_doctrine = lux_doctrine_subsaharan_ascendant
+						rite_has_doctrine = lux_doctrine_folk_ascendant
+						rite_has_doctrine = lux_doctrine_sinitic_ascendant
+						rite_has_doctrine = lux_doctrine_ascendant_pure
+					}				
 				}
-				save_temporary_scope_as = random_capital
-			}	
-		}		
-		scope:the_duchy = { set_capital_county = scope:random_capital }
-		scope:random_capital = { set_as_duchy_capital = yes }
-		scope:the_duchy = { set_capital_county = scope:proper_capital }
-		scope:proper_capital = { set_as_duchy_capital = yes }
+				add_rite_doctrine = lux_doctrine_ascendant_pure
+			}
+		}
 	}
 }
