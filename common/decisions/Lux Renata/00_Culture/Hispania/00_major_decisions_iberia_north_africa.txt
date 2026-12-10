@@ -1,150 +1,6 @@
 ﻿### Form Portugal ###
-form_portugal_decision = {
-	picture = {
-		reference = "gfx/interface/illustrations/decisions/decision_found_kingdom.dds"
-	}
-	decision_group_type = major
-	sort_order = 110
-	ai_check_interval_by_tier = {
-		barony = 0
-		county = 0
-		duchy = 60
-		kingdom = 0
-		empire = 0
-		hegemony = 0
-	}
-	desc = form_portugal_decision_desc
-
-	is_shown = {
-		culture ?= { has_cultural_pillar = heritage_iberian }
-		NOT = {
-			is_target_in_global_variable_list = {
-				name = unavailable_unique_decisions
-				target = flag:form_portugal_decision
-			}
-		}
-		title:k_portugal = {
-			is_title_created = no
-		}
-		OR = {
-			has_title = title:d_porto
-			has_title = title:d_coimbra
-			has_title = title:d_beja
-			has_title = title:d_algarve
-		}
-	}
-
-	is_valid = {
-		culture = { has_cultural_pillar = heritage_iberian }
-
-		trigger_if = {
-			limit = {
-				has_fp2_dlc_trigger = yes
-				exists = struggle:iberian_struggle
-			}
-			OR = {
-				custom_tooltip = {
-					text = struggle_iberia_form_portugal_decision_correct_phase_tt
-					any_character_struggle = {
-						involvement = involved
-						is_struggle_type = iberian_struggle
-						is_struggle_phase = struggle_iberia_phase_opportunity
-					}
-				}
-				top_liege = this
-			}
-
-		}
-		trigger_else = {
-			top_liege = this
-		}
-
-		highest_held_title_tier < tier_kingdom
-		
-		any_held_title = {
-			count >= 2
-			tier = tier_duchy
-		}
-
-		completely_controls = title:d_porto
-		completely_controls = title:d_coimbra
-		completely_controls = title:d_beja
-		completely_controls = title:d_algarve
-	}
-	
-	is_valid_showing_failures_only = {
-		is_landed = yes
-	}
-
-	effect = {
-		save_scope_as = portugal_former
-		gain_heroic_legend_seed_tooltip_effect = yes
-		show_as_tooltip = { form_portugal_decision_effects = yes } #Actually applied in iberia_north_africa.0001 - title changes, prestige, culture swap etc.
-
-		#Events
-		trigger_event = iberia_north_africa.0001
-		every_player = {
-			limit = {
-				this != scope:portugal_former
-				is_within_diplo_range = { CHARACTER = scope:portugal_former }
-			}
-			trigger_event = iberia_north_africa.0002
-		}
-		every_vassal_or_below = {
-			limit = {
-				is_ai = yes
-				capital_province ?= {
-					county = {
-						any_this_title_or_de_jure_above = {
-							this = title:k_portugal
-						}
-					}
-				}
-			}
-			trigger_event = iberia_north_africa.0002 #So they can convert
-		}
-
-		#Can only happen once
-		add_to_global_variable_list = {
-			name = unavailable_unique_decisions
-			target = flag:form_portugal_decision
-		}
-		set_global_variable = {
-			name = form_portugal_decision
-			value = scope:portugal_former
-		}
-	}
-
-	cost = {
-		gold = {
-			value = 0
-			if = {
-				limit = {
-					has_treasury = no
-				}
-				add = 300
-			}
-		}
-		treasury = {
-			value = 0
-			if = {
-				limit = {
-					has_treasury = yes
-				}
-				add = 300
-			}
-		}
-	}
-
-	ai_potential = {
-		# Only for the AI if independent ruler
-		top_liege = this
-	}
-
-	ai_will_do = {
-		base = 100
-	}
-}
+# LR 2026-12-09: form_portugal_decision removed (user: "remove the overlap decisions"); Portugal's lands are raised by
+# LR_restore_lusitania_decision (LR_lusitania_decisions.txt). Backup in tools/backups_remove_overlap_decisions_*
 
 ### Unite the Spanish Thrones ###
 unite_the_spanish_thrones_decision = {
@@ -185,17 +41,17 @@ unite_the_spanish_thrones_decision = {
 		culture = { has_cultural_pillar = heritage_iberian }
 		trigger_if = {
 			limit = { title:k_castille = { any_in_de_jure_hierarchy = { tier = tier_county } } } #Has de jure land
-			completely_controls = title:k_castille
+			completely_controls_region = LR_area_k_castille # LR 12-09: was title:k_castille
 			has_title = title:k_castille
 		}
 		trigger_if = {
 			limit = { title:k_leon = { any_in_de_jure_hierarchy = { tier = tier_county } } } #Has de jure land
-			completely_controls = title:k_leon
+			completely_controls_region = LR_area_k_leon # LR 12-09: was title:k_leon
 			has_title = title:k_leon
 		}
 		trigger_if = {
 			limit = { title:k_spanish_galicia = { any_in_de_jure_hierarchy = { tier = tier_county } } } #Has de jure land
-			completely_controls = title:k_spanish_galicia
+			completely_controls_region = LR_area_k_spanish_galicia # LR 12-09: was title:k_spanish_galicia
 			has_title = title:k_spanish_galicia
 		}
 		custom_description = {
@@ -525,7 +381,7 @@ declare_canarias_decision = {
 			faith = faith:north_african_acham_pagan
 			has_primary_title = title:d_canarias
 		}
-		completely_controls = title:d_canarias
+		completely_controls_region = LR_area_d_canarias # LR 12-09: was title:d_canarias
 		has_title = title:d_canarias
 		custom_tooltip = {
 			text = government_is_feudal_tt
@@ -663,11 +519,11 @@ form_the_kingdom_of_aragon_decision = {
 
 	is_valid = {
 		top_liege = this
-		completely_controls = title:d_aragon
+		completely_controls_region = LR_area_d_aragon # LR 12-09: was title:d_aragon
 		OR = {
-			completely_controls = title:d_barcelona
-			completely_controls = title:d_valencia
-			completely_controls = title:d_navarra
+			completely_controls_region = LR_area_d_barcelona # LR 12-09: was title:d_barcelona
+			completely_controls_region = LR_area_d_valencia # LR 12-09: was title:d_valencia
+			completely_controls_region = LR_area_d_navarra # LR 12-09: was title:d_navarra
 		}
 	}
 	
@@ -716,19 +572,19 @@ form_the_kingdom_of_aragon_decision = {
 		## Various neighbouring duchies can be preemptively integrated.
 		### From Valencia.
 		if = {
-			limit = { completely_controls = title:d_valencia }
+			limit = { completely_controls_region = LR_area_d_valencia } # LR 12-09: was title:d_valencia
 			title:d_valencia = { set_de_jure_liege_title = title:k_visigoths }
 		}
 		else = { custom_tooltip = form_the_kingdom_of_aragon_decision.tt.drift.d_valencia }
 		### From Aquitaine.
 		if = {
-			limit = { completely_controls = title:d_barcelona }
+			limit = { completely_controls_region = LR_area_d_barcelona } # LR 12-09: was title:d_barcelona
 			title:d_barcelona = { set_de_jure_liege_title = title:k_visigoths }
 		}
 		else = { custom_tooltip = form_the_kingdom_of_aragon_decision.tt.drift.d_barcelona }
 		### From Navarre.
 		if = {
-			limit = { completely_controls = title:d_navarra }
+			limit = { completely_controls_region = LR_area_d_navarra } # LR 12-09: was title:d_navarra
 			title:d_navarra = { set_de_jure_liege_title = title:k_visigoths }
 		}
 		else = { custom_tooltip = form_the_kingdom_of_aragon_decision.tt.drift.d_navarra }
@@ -1123,13 +979,13 @@ restore_old_vasconia_decision = {
 		}
 		calc_true_if = {
 			amount >= 4
-			completely_controls = title:d_navarra
+			completely_controls_region = LR_area_d_navarra # LR 12-09: was title:d_navarra
 			completely_controls_region = LR_area_d_gascogne
 			completely_controls_region = LR_area_d_armagnac
 			completely_controls_region = LR_area_d_languedoc
-			completely_controls = title:d_aragon
-			completely_controls = title:d_barcelona
-			completely_controls = title:d_cantabria
+			completely_controls_region = LR_area_d_aragon # LR 12-09: was title:d_aragon
+			completely_controls_region = LR_area_d_barcelona # LR 12-09: was title:d_barcelona
+			completely_controls_region = LR_area_d_cantabria # LR 12-09: was title:d_cantabria
 		}
 		
 	}
