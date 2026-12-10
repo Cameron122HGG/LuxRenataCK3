@@ -182,6 +182,7 @@ A link with `mode=set` opens Title sets; switching back to Title history returns
 - **Region** (default: the whole map): the Frankish world, the Roman World and the Hellenistic World (whole, or one sub-region; read from the sub_regions of the LR_roman_world and LR_hellenistic_world situations, see `WORLD_SITUATIONS` in core.py), the whole map (at reduced detail), or any empire (h_) or great kingdom (e_) de jure in 1066. Neighbours of the region are shown dimmed. A title outside the region offers "open a region around it". The **Geographical region** box picks any of the mod's geographical regions (map_data/geographical_regions, about 1080 with counties): click it for the list grouped by file, or type to filter by name or file; Enter takes the first match. Several can be joined in the address bar: `#region=geo:a+b`.
 - **Date**: slider, year/month/day, era and bookmark chips; the arrow keys step a year (Shift: ten). LR years: 1066 = 6066.
 - **Colour by**: realms (top liege), lieges, rulers (holder's highest title), holders (dead/unborn/unknown holders hatched red), de jure duchy/kingdom/great kingdom/empire.
+- **Selecting on the map**: click a county to select it (the rest of the map is greyed out), shift-click to pick several, and **right-click** anywhere on the map to clear the selection so nothing is greyed (12-09). Esc clears a shift-selection.
 - **Title panel**: holder, other titles, de facto and de jure chains, province culture/faith, the history block's file and line, and the full dated history. Click a date to jump to it.
 
 ## Tier names
