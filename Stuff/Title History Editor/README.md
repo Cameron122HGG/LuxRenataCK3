@@ -30,6 +30,46 @@ folder. Only the title-set generators (Create/regenerate) need Python and the LR
 The exe is rebuilt and copied in with `python tools/sync_editor_to_mod.py --write` (needs `pip install pyinstaller pywebview`).
 From the workspace, `python title_history_editor/server.py --window` opens the same window.
 
+## Guided edits (2026-12-10)
+
+The **Guided edits** workspace (second button on the left) has step-by-step helpers. Each one ends with the same
+page: a plain-words summary, the exact lines that change, then **Write to the mod** (asks once more; every file is
+backed up first) and **Undo this write**. "Add to the Changes list instead" keeps the old route. The map in the middle
+is for picking; its date is the date bar above it.
+
+- **Change who holds a county**: click the county (Shift+click for several), pick the date, then a person (search) or
+  a new lord (made for you from the county's culture), optionally their liege.
+- **Copy, move or swap history**: pick FROM and TO (click a county, then choose it or the duchy/kingdom over it, or
+  search), tick what goes across (holders, lieges, government and laws, de jure liege, everything else), an optional
+  date range, then Copy / Move / Swap. Each title keeps its one history block, and a county never gets `holder = 0`
+  (such lines are left out). To move a realm to a new place, Swap each old county with the new one.
+- **Make a new title**: rank, set (or none), name and colour, the title above it and its land (click on the map).
+  Outside a set it goes to `common/landed_titles/zz_LR_editor_titles.txt` with loc in
+  `localization/english/titles/zz_LR_editor_titles_l_english.yml` and `de_jure_liege` lines from the chosen date.
+- **Make a new title set**: title group (age) → set name → who may use it → top title → kingdoms and duchies (pick a
+  duchy, click counties; "whole duchy" mode adds a duchy at once) → optional rank words → preview. It writes what
+  tools/register_lore_sets.py writes for a set (titles, triggers, Establish decisions and effects, loc, debug
+  decisions, shared hooks, Title Set Map entries, registry). The answers are kept in `set_wizard_specs/<id>.json`;
+  open the set again from step 1 to change it (its own files are rewritten).
+- **Title family tree**: links "A became B" in `<mod>/Stuff/title_lineage.json`, drawn as a tree; "Suggest from
+  history" finds titles whose first holder held the picked title. Links found in the mod are drawn dashed
+  (`guided.lineage_auto`, cached until decisions/effects/history change): formation decisions (titles in
+  `has_title` / `destroy_title` → titles the decision creates by `get_title`, an "is_title_created = no" or
+  "no holder" check; one level of scripted effects followed; debug ones skipped; more than 8 sources skipped),
+  `OLD = x NEW = y` effect parameters (decayed → successor empires, Republic twins), and rulers who left one
+  big title and began another the same year. The caption lists "Came from" / "Led to" with end/begin dates
+  from history. Removing a found link saves a `kind: hide` entry; hand links win over found ones.
+- **Compare titles (layers)** (read-only): click a county → every title that ever covers it, grouped by collection,
+  with years (`guided.land_ever`: chains at every de jure change date + static set_de_jure_liege_title effect branches
+  marked "by a decision", ~1 s, cached). "Land shown: at the map date" uses `guided.layer_index` (`core.set_scout`
+  for every collection, ~6 s, one chain per county per set, cached per region+date) instead. Layers
+  (bottom → top) each have show, colour (distinct palette), opacity and order; the map blends them over a faded base,
+  outlines each, labels each, and borders follow layer combinations. Uses the new optional `map_paint(h, col, dim, gid)`
+  workspace hook in `qt_ws_history.render` (edit colours in place; may return labels / outline / outline_cols).
+  A set title's land is its set-scout land; other titles use de jure (or realm) at the map date.
+
+Code: qt_ws_guided.py (UI), guided.py (ops hist_import, title_new, guided_edit), guided_sets.py (op set_wizard).
+
 ## First-run screen and search (2026-12-08)
 - **First-run screen:** shown the first time the editor is opened in a browser, and whenever the game or mod folder is missing; the **Help** button brings it back. It shows:
   - the game folder, mod folder and profile in use, and how each was found;
