@@ -12,7 +12,7 @@ and open http://localhost:8772. The first start builds a province raster cache (
 
 **New window: the Mod Workbench (2026-12-08).** The exe now opens a native window instead of the web page. A bar on the
 left switches between workspaces: Title history, Title sets, Characters, Cultures, Faiths, Governments, Name lists,
-Localization and Tiger. Every edit waits in **Changes** (button on the bar) until you press **Write to the mod** and
+Localization, Tiger, Events and Lore Timeline. Every edit waits in **Changes** (button on the bar) until you press **Write to the mod** and
 confirm; files are backed up first and **Undo** is there too. **Ctrl+K** searches everything. **Cultures**, **Faiths**
 and **Governments** are new: pick an entry, change its fields, queue the change (only entries the mod itself defines can
 be edited). The window keeps its settings in `qt_state.json` and its queued changes in `qt_queue.json` beside the exe.
@@ -112,6 +112,65 @@ The **Loc** tab reads the mod's `localization/<language>/`, `localization/replac
   - a key the mod already has is changed in place, in its own file;
   - a key only the base game has goes to `localization/replace/<language>/zz_editor_overrides_l_<language>.yml`;
   - a new key goes to `localization/<language>/zz_editor_l_<language>.yml`, which is created with a BOM.
+
+## Events workspace (2026-12-08)
+
+The **Events** workspace edits the mod's events and their English localization. Only events the mod itself defines are
+listed (base-game events aren't).
+
+- **List**: every event under `events/`, grouped by file, with its title (the English text of its title key), its id,
+  how many of its loc keys are missing, and its file. The filter matches the title, the id or the file name. **Missing
+  loc** shows only events naming loc keys that exist nowhere, in the mod or the base game. The line under the list
+  counts the events shown and those with missing loc.
+- **Localization**: every loc key the picked event names, in order: title, desc (including its `first_valid`,
+  `random_valid` and `triggered_desc` branches), option names and custom tooltips. Each row shows the English text,
+  which you can edit, and where the key lives (a link to it in Localization), or that it's in the base game or missing.
+  - a key the mod already has is changed in its own file;
+  - a missing key is added to the loc file the event's other keys use most, else the one the other events in its file
+    use, else `localization/english/<event file>_l_english.yml`. The form names that file;
+  - **Add row** adds a key the event doesn't name yet, for example a new option's name.
+- **Script**: the event's whole block, editable. It can be queued only while it stays one block, `<id> = { … }`, with
+  balanced braces; a message under it says why when it can't.
+- **Queue all changes** queues every changed row and the script at once; **Reset all** drops the unqueued edits. Queued
+  changes get the usual preview, backup and Undo in **Changes**.
+- **New** and **Copy** make an event (id `namespace.0001`). A new event gets a working skeleton (a character event with
+  a title, a desc and one option), and its keys show as missing until you fill them in; the English title you type goes
+  in as its `.t` key. **Copy** copies the picked event under the new id. If the file doesn't declare the namespace yet,
+  `namespace = <name>` is added to it.
+
+## Lore Timeline (2026-12-09)
+
+The **Lore Timeline** workspace shows where the written lore (the Katabasis and the Anabasis) lives in the game. It is
+read-only. Its data, `lore_timeline.json`, is written by `python tools/lore_timeline/build_lore_timeline.py` (about 20
+seconds), which also writes the page `LR_lore_timeline.html`. Both are copied beside the exe when it is shipped. The tab
+reads the newest copy it finds, so after rerunning the generator press **Reload**. The format is in
+`tools/lore_timeline/SCHEMA.md`.
+
+- **Header**: counts (entries, told in game, untold, tags, off timeline), **Reload**, **Open JSON**, **Open HTML page**
+  and **Off timeline**.
+- **Filters**:
+  - search across titles, summaries, tag keys and the names that linked a tag (all words must match);
+  - Region, Era and Source (Katabasis / Anabasis);
+  - told and untold: entries with an in-game home, or none yet;
+  - one coloured chip per tag type, with **All** and **None**. An entry shows if it has a tag of a chip that is on.
+    Bloodlines (trait tags with a `bloodline_*` key) have their own **Bloodline** chip. **Legend** tags are legend
+    seeds (`common/legends/`) whose legend text matches the entry; the key is the seed's name, such as `yazdagird_iii`.
+- **Timeline strip**: era bands with a dot per entry, coloured by its first tag. The mouse wheel zooms, dragging pans,
+  a double-click fits everything, and clicking a dot selects the entry.
+- **List and details**: the list sorts by real year (BCE first). The details show the summary (marked when it is only an
+  excerpt from the document), the source and section, links between an Anabasis entry and the Katabasis entry it changes,
+  and each tag with how it was linked (shared names, title holder that year, born or died that year, or set by hand) and
+  its loc keys.
+- **Clicking a tag**:
+  - events, loc keys, titles, characters, faiths and religions open in their own workspaces;
+  - decisions, bloodlines and other traits, buildings, artifacts and great projects open their file at the definition;
+  - battlefields open the points-of-interest file at the line naming the battle;
+  - legends open their seed in `common/legends/legend_seeds/` at its definition;
+  - a tag with no file opens its loc key (for example bookmark texts).
+- **Off timeline**: in-game lore texts that name a battle, a year or a dynasty but match no timeline entry. Pick one to
+  read it, or open it in Localization.
+
+Back and forward work across selected entries.
 
 ## Main menu
 Two workspaces over the same map, picked under the title (remembered, and kept in the address as `ws=`):
