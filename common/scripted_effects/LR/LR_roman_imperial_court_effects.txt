@@ -275,6 +275,14 @@ LR_sort_existing_southern_dioceses_effect = {
 	}
 }
 
+# Character: every restored diocese of the Hispanic Empire held in the realm goes under e_hispanic_empire (the shadow) under h_hispanic_empire
+LR_sort_existing_hispanic_dioceses_effect = {
+	if = {
+		limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = hispania } }
+		LR_sort_diocese_into_regional_shadow_effect = { DIOCESE = k_diocese_hispania SHADOW = e_hispanic_empire HEGEMONY = h_hispanic_empire SHADOW_R = e_hispanic_republic HEGEMONY_R = h_hispanic_republic }
+	}
+}
+
 # Character: the restorer of DIOCESE (k_diocese_<DIOCESE>). A regional emperor who holds no Roman hegemony puts it
 # into the prefecture of their line under their hegemony (called from the diocese restore effects).
 LR_sort_diocese_into_regional_hegemony_effect = {
@@ -348,6 +356,13 @@ LR_sort_diocese_into_regional_hegemony_effect = {
 				LR_sort_diocese_into_regional_shadow_effect = { DIOCESE = k_diocese_mauretania SHADOW = e_southern_roman_empire HEGEMONY = h_southern_roman_empire SHADOW_R = e_southern_roman_republic HEGEMONY_R = h_southern_roman_republic }
 			}
 		}
+		else_if = {
+			limit = { has_title = title:h_hispanic_empire }
+			if = {
+				limit = { title:k_diocese_$DIOCESE$ = { this = title:k_diocese_hispania } }
+				LR_sort_diocese_into_regional_shadow_effect = { DIOCESE = k_diocese_hispania SHADOW = e_hispanic_empire HEGEMONY = h_hispanic_empire SHADOW_R = e_hispanic_republic HEGEMONY_R = h_hispanic_republic }
+			}
+		}
 	}
 }
 
@@ -358,11 +373,13 @@ LR_sort_diocese_into_regional_shadow_effect = {
 		limit = { has_title = title:$HEGEMONY$ }
 		title:$SHADOW$ = { set_de_jure_liege_title = title:$HEGEMONY$ }
 		title:$DIOCESE$ = { set_de_jure_liege_title = title:$SHADOW$ }
+		title:$SHADOW$ = { LR_roman_title_names_refresh_effect = yes } # 2026-12-09: named as the line's administration
 	}
 	else_if = {
 		limit = { has_title = title:$HEGEMONY_R$ }
 		title:$SHADOW_R$ = { set_de_jure_liege_title = title:$HEGEMONY_R$ }
 		title:$DIOCESE$ = { set_de_jure_liege_title = title:$SHADOW_R$ }
+		title:$SHADOW_R$ = { LR_roman_title_names_refresh_effect = yes }
 	}
 }
 
@@ -603,6 +620,28 @@ LR_roman_court_name_effect = {
 		}
 	}
 	else_if = {
+		limit = { OR = { this = title:e_hispanic_empire this = title:e_hispanic_republic } }
+		if = {
+			limit = { holder.capital_county ?= title:c_toledo }
+			LR_roman_court_set_name_effect = { KEY = LR_court_h_toletum }
+		}
+		else_if = {
+			limit = { holder.capital_county ?= title:c_merida }
+			LR_roman_court_set_name_effect = { KEY = LR_court_h_emerita }
+		}
+		else_if = {
+			limit = { holder.capital_county ?= title:c_cordoba }
+			LR_roman_court_set_name_effect = { KEY = LR_court_h_corduba }
+		}
+		else_if = {
+			limit = { holder.capital_county ?= title:c_tarragona }
+			LR_roman_court_set_name_effect = { KEY = LR_court_h_tarraco }
+		}
+		else = {
+			LR_roman_court_set_name_effect = { KEY = LR_court_hispanic_court }
+		}
+	}
+	else_if = {
 		limit = { has_variable = LR_caesar_court_title }
 		if = {
 			limit = { holder.capital_county ?= title:c_roma_urbs }
@@ -691,6 +730,22 @@ LR_roman_court_name_effect = {
 		else_if = {
 			limit = { holder.capital_county ?= title:c_constantine }
 			LR_roman_court_set_name_effect = { KEY = LR_court_s_cirta }
+		}
+		else_if = {
+			limit = { holder.capital_county ?= title:c_toledo }
+			LR_roman_court_set_name_effect = { KEY = LR_court_h_toletum }
+		}
+		else_if = {
+			limit = { holder.capital_county ?= title:c_merida }
+			LR_roman_court_set_name_effect = { KEY = LR_court_h_emerita }
+		}
+		else_if = {
+			limit = { holder.capital_county ?= title:c_cordoba }
+			LR_roman_court_set_name_effect = { KEY = LR_court_h_corduba }
+		}
+		else_if = {
+			limit = { holder.capital_county ?= title:c_tarragona }
+			LR_roman_court_set_name_effect = { KEY = LR_court_h_tarraco }
 		}
 		else = {
 			LR_caesar_court_fallback_name_effect = yes # tools/cleave_caesars.py

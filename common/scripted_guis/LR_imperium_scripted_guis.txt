@@ -274,6 +274,90 @@ LR_imp_reach_viennensis = {
 	}
 }
 
+# 2026-12-09: prefecture reorganisation (tools/prefecture_reorg). root = the player, scope:target / scope:second = titles
+LR_imp_pref_unfounded = {
+	scope = landed_title
+	is_shown = { NOT = { any_de_jure_county = { count >= 1 } } }
+}
+LR_imp_dio_in = {
+	scope = character
+	is_shown = { scope:target.de_jure_liege ?= scope:second }
+}
+LR_imp_dio_unsorted = {
+	scope = character
+	is_shown = {
+		NOT = {
+			scope:target.de_jure_liege ?= {
+				OR = {
+					this = title:e_praetorian_prefecture_italia
+					this = title:e_praetorian_prefecture_gallia
+					this = title:e_praetorian_prefecture_hispania
+					this = title:e_praetorian_prefecture_britannia
+					this = title:e_praetorian_prefecture_germania
+					this = title:e_praetorian_prefecture_illyricum
+					this = title:e_praetorian_prefecture_africa
+					this = title:e_praetorian_prefecture_macedonia
+					this = title:e_praetorian_prefecture_pontica
+					this = title:e_praetorian_prefecture_oriens
+					this = title:e_praetorian_prefecture_aegyptus
+				}
+			}
+		}
+	}
+}
+LR_imp_reorg_move = {
+	scope = character
+	is_shown = {
+		LR_holds_roman_hegemony_trigger = yes
+		scope:second = { LR_prefecture_reorg_mine_trigger = yes }
+		scope:target.de_jure_liege ?= {
+			LR_prefecture_reorg_mine_trigger = yes
+			NOT = { this = scope:second }
+		}
+	}
+	is_valid = {
+		LR_prefecture_reorg_available_trigger = yes
+		scope:target.holder ?= { OR = { this = root top_liege = root } }
+	}
+	effect = {
+		scope:target = { save_scope_as = LR_reorg_diocese }
+		scope:second = { save_scope_as = LR_reorg_target }
+		LR_prefecture_reorg_move_effect = yes
+	}
+}
+LR_imp_reorg_pickable = {
+	scope = character
+	is_shown = {
+		LR_holds_roman_hegemony_trigger = yes
+		scope:target.de_jure_liege ?= { LR_prefecture_reorg_mine_trigger = yes }
+		scope:target.holder ?= { OR = { this = root top_liege = root } }
+	}
+}
+LR_imp_reorg_merge = {
+	scope = character
+	is_shown = {
+		LR_holds_roman_hegemony_trigger = yes
+		scope:target = { LR_prefecture_reorg_mine_trigger = yes }
+		scope:second = { LR_prefecture_reorg_mine_trigger = yes }
+		NOT = { scope:target = scope:second }
+	}
+	is_valid = { LR_prefecture_reorg_available_trigger = yes }
+	effect = {
+		scope:target = { save_scope_as = LR_reorg_source }
+		scope:second = { save_scope_as = LR_reorg_target }
+		LR_prefecture_reorg_merge_effect = yes
+	}
+}
+LR_imp_reorg_abolish = {
+	scope = character
+	is_shown = { LR_holds_roman_hegemony_trigger = yes scope:target = { LR_prefecture_reorg_mine_trigger = yes } }
+	is_valid = { LR_prefecture_reorg_available_trigger = yes }
+	effect = {
+		scope:target = { save_scope_as = LR_reorg_source }
+		LR_prefecture_reorg_abolish_effect = yes
+	}
+}
+
 # Roman World phase of the player's capital
 LR_imp_phase_rw_imperium = {
 	scope = character
@@ -304,12 +388,12 @@ LR_imp_step_w_admin = {
 }
 LR_imp_step_w_italia = {
 	scope = character
-	is_shown = { OR = { has_title = title:e_western_roman_empire has_title = title:h_western_roman_empire } LR_roman_court_holds_western_trigger = no }
+	is_shown = { OR = { has_title = title:e_western_roman_empire has_title = title:h_western_roman_empire has_title = title:e_western_roman_republic has_title = title:h_western_roman_republic } LR_roman_court_holds_western_trigger = no }
 	is_valid = { LR_roman_restoration_prefecture_italia_trigger = yes }
 }
 LR_imp_step_w_border = {
 	scope = character
-	is_shown = { OR = { has_title = title:e_western_roman_empire has_title = title:h_western_roman_empire } LR_roman_court_holds_western_trigger = no }
+	is_shown = { OR = { has_title = title:e_western_roman_empire has_title = title:h_western_roman_empire has_title = title:e_western_roman_republic has_title = title:h_western_roman_republic } LR_roman_court_holds_western_trigger = no }
 	is_valid = { OR = { LR_roman_restoration_prefecture_gallia_trigger = yes LR_roman_restoration_prefecture_illyricum_trigger = yes LR_roman_restoration_prefecture_germania_trigger = yes } }
 }
 LR_imp_step_e_admin = {
@@ -319,12 +403,12 @@ LR_imp_step_e_admin = {
 }
 LR_imp_step_e_macedonia = {
 	scope = character
-	is_shown = { OR = { has_title = title:e_eastern_roman_empire has_title = title:h_eastern_roman_empire } LR_roman_court_holds_eastern_trigger = no }
+	is_shown = { OR = { has_title = title:e_eastern_roman_empire has_title = title:h_eastern_roman_empire has_title = title:e_eastern_roman_republic has_title = title:h_eastern_roman_republic } LR_roman_court_holds_eastern_trigger = no }
 	is_valid = { LR_roman_restoration_prefecture_macedonia_trigger = yes }
 }
 LR_imp_step_e_border = {
 	scope = character
-	is_shown = { OR = { has_title = title:e_eastern_roman_empire has_title = title:h_eastern_roman_empire } LR_roman_court_holds_eastern_trigger = no }
+	is_shown = { OR = { has_title = title:e_eastern_roman_empire has_title = title:h_eastern_roman_empire has_title = title:e_eastern_roman_republic has_title = title:h_eastern_roman_republic } LR_roman_court_holds_eastern_trigger = no }
 	is_valid = { OR = { LR_roman_restoration_prefecture_oriens_trigger = yes LR_roman_restoration_prefecture_illyricum_trigger = yes } }
 }
 LR_imp_step_g_evolve = {
@@ -372,6 +456,21 @@ LR_imp_step_s_reorg = {
 	is_shown = { OR = { has_title = title:e_southern_roman_empire has_title = title:h_southern_roman_empire } LR_roman_court_holds_southern_trigger = no }
 	is_valid = { LR_roman_restoration_prefecture_africa_trigger = yes }
 }
+LR_imp_step_h_evolve = {
+	scope = character
+	is_shown = { has_title = title:e_emerita }
+	is_valid = { completely_controls_region = custom_roman_hispania prestige_level >= high_prestige_level }
+}
+LR_imp_step_h_dioceses = {
+	scope = character
+	is_shown = { OR = { has_title = title:e_hispanic_empire has_title = title:h_hispanic_empire } NOT = { exists = title:k_diocese_hispania.holder } }
+	is_valid = { completely_controls_region = custom_roman_hispania }
+}
+LR_imp_step_h_reorg = {
+	scope = character
+	is_shown = { OR = { has_title = title:e_hispanic_empire has_title = title:h_hispanic_empire } LR_roman_court_holds_hispanic_trigger = no }
+	is_valid = { LR_roman_restoration_prefecture_hispania_trigger = yes }
+}
 LR_imp_step_court = {
 	scope = character
 	is_shown = { any_held_title = { has_variable = LR_imperial_court } }
@@ -382,11 +481,11 @@ LR_imp_any_line = {
 	is_shown = {
 		OR = {
 			has_title = title:e_spqr
-			AND = { OR = { has_title = title:e_western_roman_empire has_title = title:h_western_roman_empire } LR_roman_court_holds_western_trigger = no }
-			AND = { OR = { has_title = title:e_western_roman_empire has_title = title:h_western_roman_empire } LR_roman_court_holds_western_trigger = no }
+			AND = { OR = { has_title = title:e_western_roman_empire has_title = title:h_western_roman_empire has_title = title:e_western_roman_republic has_title = title:h_western_roman_republic } LR_roman_court_holds_western_trigger = no }
+			AND = { OR = { has_title = title:e_western_roman_empire has_title = title:h_western_roman_empire has_title = title:e_western_roman_republic has_title = title:h_western_roman_republic } LR_roman_court_holds_western_trigger = no }
 			has_title = title:e_byzantium
-			AND = { OR = { has_title = title:e_eastern_roman_empire has_title = title:h_eastern_roman_empire } LR_roman_court_holds_eastern_trigger = no }
-			AND = { OR = { has_title = title:e_eastern_roman_empire has_title = title:h_eastern_roman_empire } LR_roman_court_holds_eastern_trigger = no }
+			AND = { OR = { has_title = title:e_eastern_roman_empire has_title = title:h_eastern_roman_empire has_title = title:e_eastern_roman_republic has_title = title:h_eastern_roman_republic } LR_roman_court_holds_eastern_trigger = no }
+			AND = { OR = { has_title = title:e_eastern_roman_empire has_title = title:h_eastern_roman_empire has_title = title:e_eastern_roman_republic has_title = title:h_eastern_roman_republic } LR_roman_court_holds_eastern_trigger = no }
 			has_title = title:e_syagria
 			AND = { OR = { has_title = title:e_gallic_empire has_title = title:h_gallic_empire } LR_roman_court_holds_gallic_trigger = no }
 			has_title = title:e_tadmor
@@ -396,6 +495,9 @@ LR_imp_any_line = {
 			has_title = title:e_lepcis
 			AND = { OR = { has_title = title:e_southern_roman_empire has_title = title:h_southern_roman_empire } NOT = { exists = title:k_diocese_africa.holder } }
 			AND = { OR = { has_title = title:e_southern_roman_empire has_title = title:h_southern_roman_empire } LR_roman_court_holds_southern_trigger = no }
+			has_title = title:e_emerita
+			AND = { OR = { has_title = title:e_hispanic_empire has_title = title:h_hispanic_empire } NOT = { exists = title:k_diocese_hispania.holder } }
+			AND = { OR = { has_title = title:e_hispanic_empire has_title = title:h_hispanic_empire } LR_roman_court_holds_hispanic_trigger = no }
 			any_held_title = { has_variable = LR_imperial_court }
 			is_restored_roman_emperor_trigger = yes
 		}
@@ -714,4 +816,60 @@ LR_imp_move_s_cirta = {
 		is_at_war = no
 	}
 	effect = { LR_imp_move_residence_effect = { COUNTY = c_constantine } }
+}
+LR_imp_move_h_toletum = {
+	scope = character
+	is_shown = {
+		has_title = title:c_toledo
+		NOT = { capital_county ?= title:c_toledo }
+		title:c_toledo = { LR_roman_court_residence_for_root_trigger = yes }
+	}
+	is_valid = {
+		NOT = { has_variable = LR_imp_moved_residence }
+		gold >= 150
+		is_at_war = no
+	}
+	effect = { LR_imp_move_residence_effect = { COUNTY = c_toledo } }
+}
+LR_imp_move_h_emerita = {
+	scope = character
+	is_shown = {
+		has_title = title:c_merida
+		NOT = { capital_county ?= title:c_merida }
+		title:c_merida = { LR_roman_court_residence_for_root_trigger = yes }
+	}
+	is_valid = {
+		NOT = { has_variable = LR_imp_moved_residence }
+		gold >= 150
+		is_at_war = no
+	}
+	effect = { LR_imp_move_residence_effect = { COUNTY = c_merida } }
+}
+LR_imp_move_h_corduba = {
+	scope = character
+	is_shown = {
+		has_title = title:c_cordoba
+		NOT = { capital_county ?= title:c_cordoba }
+		title:c_cordoba = { LR_roman_court_residence_for_root_trigger = yes }
+	}
+	is_valid = {
+		NOT = { has_variable = LR_imp_moved_residence }
+		gold >= 150
+		is_at_war = no
+	}
+	effect = { LR_imp_move_residence_effect = { COUNTY = c_cordoba } }
+}
+LR_imp_move_h_tarraco = {
+	scope = character
+	is_shown = {
+		has_title = title:c_tarragona
+		NOT = { capital_county ?= title:c_tarragona }
+		title:c_tarragona = { LR_roman_court_residence_for_root_trigger = yes }
+	}
+	is_valid = {
+		NOT = { has_variable = LR_imp_moved_residence }
+		gold >= 150
+		is_at_war = no
+	}
+	effect = { LR_imp_move_residence_effect = { COUNTY = c_tarragona } }
 }

@@ -1,0 +1,212 @@
+﻿# LR prefecture reorganisation (tools/prefecture_reorg/gen_prefecture_reorg.py, 2026-12-09). GENERATED - edit the generator.
+
+# Title (a prefecture): its dioceses (de jure kingdoms directly under it) into temporary list LR_reorg_dioceses
+LR_prefecture_reorg_list_dioceses_effect = {
+	save_temporary_scope_as = LR_reorg_listed
+	every_in_de_jure_hierarchy = {
+		continue = { always = no }
+		limit = { tier = tier_kingdom de_jure_liege ?= scope:LR_reorg_listed }
+		add_to_temporary_list = LR_reorg_dioceses
+	}
+}
+
+# Character (the hegemon): pay, start the 10-year wait, anger the powerful vassals holding land in the dioceses
+# of LR_reorg_dioceses. Call after the list is built.
+LR_prefecture_reorg_pay_effect = {
+	remove_treasury_or_gold = LR_prefecture_reorg_gold_cost_value
+	add_prestige = { value = LR_prefecture_reorg_prestige_cost_value multiply = -1 }
+	set_variable = { name = LR_prefecture_reorg_cooldown years = 10 }
+	every_powerful_vassal = {
+		limit = {
+			any_held_title = {
+				tier = tier_county
+				any_this_title_or_de_jure_above = { is_in_list = LR_reorg_dioceses }
+			}
+		}
+		add_opinion = { target = root modifier = LR_prefecture_reorganised_opinion }
+	}
+}
+
+# Pontica counts as split off by a global variable: keep it in step with its land
+LR_prefecture_reorg_after_effect = {
+	if = {
+		limit = { title:e_praetorian_prefecture_pontica = { NOT = { any_de_jure_county = { count >= 1 } } } }
+		remove_global_variable = LR_pontic_prefecture_split
+	}
+	else = {
+		set_global_variable = { name = LR_pontic_prefecture_split value = yes }
+	}
+}
+
+# Character: move scope:LR_reorg_diocese into prefecture scope:LR_reorg_target
+LR_prefecture_reorg_move_effect = {
+	scope:LR_reorg_diocese = { add_to_temporary_list = LR_reorg_dioceses }
+	LR_prefecture_reorg_pay_effect = yes
+	scope:LR_reorg_diocese = {
+		set_variable = { name = LR_pref_assigned value = scope:LR_reorg_target }
+		set_de_jure_liege_title = scope:LR_reorg_target
+	}
+	LR_prefecture_reorg_after_effect = yes
+}
+
+# Character: every diocese of scope:LR_reorg_source goes into scope:LR_reorg_target
+LR_prefecture_reorg_merge_effect = {
+	scope:LR_reorg_source = { LR_prefecture_reorg_list_dioceses_effect = yes }
+	LR_prefecture_reorg_pay_effect = yes
+	every_in_list = {
+		list = LR_reorg_dioceses
+		set_variable = { name = LR_pref_assigned value = scope:LR_reorg_target }
+		set_de_jure_liege_title = scope:LR_reorg_target
+	}
+	LR_prefecture_reorg_after_effect = yes
+}
+
+# Character: scope:LR_reorg_source is abolished; its dioceses fall back to their usual sort (the parent
+# prefecture, or the shadow). They wait under the hegemony while the prefecture empties.
+LR_prefecture_reorg_abolish_effect = {
+	scope:LR_reorg_source = {
+		LR_prefecture_reorg_list_dioceses_effect = yes
+		de_jure_liege = { save_scope_as = LR_reorg_hegemony }
+	}
+	LR_prefecture_reorg_pay_effect = yes
+	every_in_list = {
+		list = LR_reorg_dioceses
+		remove_variable = LR_pref_assigned
+		set_de_jure_liege_title = scope:LR_reorg_hegemony
+	}
+	LR_prefecture_reorg_after_effect = yes
+	every_in_list = {
+		list = LR_reorg_dioceses
+		save_scope_as = LR_reorg_diocese
+		root = { LR_prefecture_reorg_resort_effect = yes }
+	}
+}
+
+# Character: scope:LR_reorg_diocese goes where its usual sort puts it
+LR_prefecture_reorg_resort_effect = {
+	if = {
+		limit = { scope:LR_reorg_diocese = title:k_diocese_aegyptus }
+		LR_sort_oriental_diocese_effect = { DIOCESE = k_diocese_aegyptus }
+	}
+	else_if = {
+		limit = { scope:LR_reorg_diocese = title:k_diocese_aethiopia }
+		LR_sort_oriental_diocese_effect = { DIOCESE = k_diocese_aethiopia }
+	}
+	else_if = {
+		limit = { scope:LR_reorg_diocese = title:k_diocese_africa }
+		LR_sort_diocese_into_new_prefecture_effect = { DIOCESE = k_diocese_africa NEW = e_praetorian_prefecture_africa OLD = e_praetorian_prefecture_italia HALF = h_western_roman_empire }
+	}
+	else_if = {
+		limit = { scope:LR_reorg_diocese = title:k_diocese_arabia_felix }
+		LR_sort_oriental_diocese_effect = { DIOCESE = k_diocese_arabia_felix }
+	}
+	else_if = {
+		limit = { scope:LR_reorg_diocese = title:k_diocese_armenia }
+		LR_sort_macedonian_diocese_prefecture_effect = { DIOCESE = k_diocese_armenia }
+	}
+	else_if = {
+		limit = { scope:LR_reorg_diocese = title:k_diocese_asia }
+		LR_sort_macedonian_diocese_prefecture_effect = { DIOCESE = k_diocese_asia }
+	}
+	else_if = {
+		limit = { scope:LR_reorg_diocese = title:k_diocese_assyria }
+		LR_sort_oriental_diocese_effect = { DIOCESE = k_diocese_assyria }
+	}
+	else_if = {
+		limit = { scope:LR_reorg_diocese = title:k_diocese_britannia }
+		LR_sort_diocese_into_new_prefecture_effect = { DIOCESE = k_diocese_britannia NEW = e_praetorian_prefecture_britannia OLD = e_praetorian_prefecture_gallia HALF = h_western_roman_empire }
+	}
+	else_if = {
+		limit = { scope:LR_reorg_diocese = title:k_diocese_caledonia }
+		LR_sort_diocese_into_new_prefecture_effect = { DIOCESE = k_diocese_caledonia NEW = e_praetorian_prefecture_britannia OLD = e_praetorian_prefecture_gallia HALF = h_western_roman_empire }
+	}
+	else_if = {
+		limit = { scope:LR_reorg_diocese = title:k_diocese_dacia_traiana }
+		LR_sort_illyrian_diocese_effect = { DIOCESE = k_diocese_dacia_traiana }
+	}
+	else_if = {
+		limit = { scope:LR_reorg_diocese = title:k_diocese_dardania }
+		LR_sort_illyrian_diocese_effect = { DIOCESE = k_diocese_dardania }
+	}
+	else_if = {
+		limit = { scope:LR_reorg_diocese = title:k_diocese_germania }
+		LR_sort_germanic_diocese_effect = { DIOCESE = k_diocese_germania OLD = e_praetorian_prefecture_gallia }
+	}
+	else_if = {
+		limit = { scope:LR_reorg_diocese = title:k_diocese_gothia }
+		LR_sort_macedonian_diocese_prefecture_effect = { DIOCESE = k_diocese_gothia }
+	}
+	else_if = {
+		limit = { scope:LR_reorg_diocese = title:k_diocese_hibernia }
+		LR_sort_diocese_into_new_prefecture_effect = { DIOCESE = k_diocese_hibernia NEW = e_praetorian_prefecture_britannia OLD = e_praetorian_prefecture_gallia HALF = h_western_roman_empire }
+	}
+	else_if = {
+		limit = { scope:LR_reorg_diocese = title:k_diocese_hispania }
+		LR_sort_hispanic_diocese_effect = { DIOCESE = k_diocese_hispania }
+	}
+	else_if = {
+		limit = { scope:LR_reorg_diocese = title:k_diocese_illyricum }
+		LR_sort_illyrian_diocese_effect = { DIOCESE = k_diocese_illyricum }
+	}
+	else_if = {
+		limit = { scope:LR_reorg_diocese = title:k_diocese_italia_annonaria }
+		LR_sort_italian_diocese_effect = { DIOCESE = k_diocese_italia_annonaria }
+	}
+	else_if = {
+		limit = { scope:LR_reorg_diocese = title:k_diocese_italia_suburbicaria }
+		LR_sort_italian_diocese_effect = { DIOCESE = k_diocese_italia_suburbicaria }
+	}
+	else_if = {
+		limit = { scope:LR_reorg_diocese = title:k_diocese_lugdunensis }
+		LR_sort_gallic_diocese_effect = { DIOCESE = k_diocese_lugdunensis }
+	}
+	else_if = {
+		limit = { scope:LR_reorg_diocese = title:k_diocese_macedonia }
+		LR_sort_macedonian_diocese_prefecture_effect = { DIOCESE = k_diocese_macedonia }
+	}
+	else_if = {
+		limit = { scope:LR_reorg_diocese = title:k_diocese_marcomannia }
+		LR_sort_illyrian_diocese_effect = { DIOCESE = k_diocese_marcomannia }
+	}
+	else_if = {
+		limit = { scope:LR_reorg_diocese = title:k_diocese_mauretania }
+		LR_sort_diocese_into_new_prefecture_effect = { DIOCESE = k_diocese_mauretania NEW = e_praetorian_prefecture_africa OLD = e_praetorian_prefecture_italia HALF = h_western_roman_empire }
+	}
+	else_if = {
+		limit = { scope:LR_reorg_diocese = title:k_diocese_moesia }
+		LR_sort_macedonian_fallback_effect = { DIOCESE = k_diocese_moesia }
+	}
+	else_if = {
+		limit = { scope:LR_reorg_diocese = title:k_diocese_noricum }
+		LR_sort_germanic_diocese_effect = { DIOCESE = k_diocese_noricum OLD = e_praetorian_prefecture_illyricum }
+	}
+	else_if = {
+		limit = { scope:LR_reorg_diocese = title:k_diocese_palestine }
+		LR_sort_oriental_diocese_effect = { DIOCESE = k_diocese_palestine }
+	}
+	else_if = {
+		limit = { scope:LR_reorg_diocese = title:k_diocese_pannonia }
+		LR_sort_illyrian_diocese_effect = { DIOCESE = k_diocese_pannonia }
+	}
+	else_if = {
+		limit = { scope:LR_reorg_diocese = title:k_diocese_pontus }
+		LR_sort_macedonian_diocese_prefecture_effect = { DIOCESE = k_diocese_pontus }
+	}
+	else_if = {
+		limit = { scope:LR_reorg_diocese = title:k_diocese_syria }
+		LR_sort_oriental_diocese_effect = { DIOCESE = k_diocese_syria }
+	}
+	else_if = {
+		limit = { scope:LR_reorg_diocese = title:k_diocese_thracia }
+		LR_sort_macedonian_diocese_prefecture_effect = { DIOCESE = k_diocese_thracia }
+	}
+	else_if = {
+		limit = { scope:LR_reorg_diocese = title:k_diocese_viennensis }
+		LR_sort_gallic_diocese_effect = { DIOCESE = k_diocese_viennensis }
+	}
+	else_if = {
+		limit = { scope:LR_reorg_diocese = title:k_quaestura_exercitus }
+		LR_sort_macedonian_fallback_effect = { DIOCESE = k_quaestura_exercitus }
+	}
+}
+

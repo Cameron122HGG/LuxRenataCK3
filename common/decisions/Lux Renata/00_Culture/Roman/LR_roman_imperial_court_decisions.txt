@@ -212,6 +212,49 @@ LR_reorganize_southern_imperium_decision = {
 	ai_will_do = { base = 100 }
 }
 
+# Reorganize our Imperium (the Hispanic Empire): the restored prefecture makes e_hispanic_empire the Imperial Court
+LR_reorganize_hispanic_imperium_decision = {
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/ep3_decision_roman_restoration.dds"
+	}
+	decision_group_type = lr_ts_roman
+	sort_order = 149
+	ai_check_interval = 120
+	desc = LR_reorganize_hispanic_imperium_decision_desc
+	selection_tooltip = LR_reorganize_hispanic_imperium_decision_tooltip
+	confirm_text = LR_reorganize_hispanic_imperium_decision_confirm
+	is_shown = {
+		is_ruler = yes
+		is_playable_character = yes
+		OR = { has_title = title:e_hispanic_empire has_title = title:h_hispanic_empire }
+		LR_roman_court_holds_hispanic_trigger = no
+		NOT = { title:e_hispanic_empire = { has_variable = LR_roman_senate } } # the line chose the Senate
+	}
+	is_valid = {
+		is_independent_ruler = yes
+		custom_tooltip = {
+			text = LR_reorganize_hispanic_shadow_tt
+			OR = { has_title = title:e_hispanic_empire NOT = { exists = title:e_hispanic_empire.holder } }
+		}
+		custom_tooltip = {
+			text = LR_reorganize_hispanic_prefecture_tt
+			LR_roman_restoration_prefecture_hispania_trigger = yes
+		}
+	}
+	is_valid_showing_failures_only = {
+		is_available_adult = yes
+		is_at_war = no
+		is_imprisoned = no
+	}
+	cost = { prestige = 1000 }
+	effect = {
+		custom_tooltip = LR_reorganize_hispanic_imperium_decision_effect_tt
+		LR_regional_reorganize_effect = { SHADOW = e_hispanic_empire HEGEMONY = h_hispanic_empire REGION = custom_roman_prefecture_hispania SORT = hispanic }
+	}
+	ai_potential = { always = yes }
+	ai_will_do = { base = 100 }
+}
+
 # The Southern emperor restores the dioceses of Africa and Mauretania (the Western emperor does it through the
 # Prefecture of Italy decision)
 LR_restore_african_dioceses_decision = {
@@ -294,6 +337,57 @@ LR_evolve_lepcis_decision = {
 	}
 	ai_potential = {
 		has_title = title:e_lepcis
+		is_at_war = no
+	}
+	ai_will_do = { base = 100 }
+}
+
+# Emerita (the decayed Hispano-Roman realm of 1066 Carthaginensis) evolves into the Hispanic Empire
+LR_evolve_emerita_decision = {
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/decision_legitimacy.dds"
+	}
+	ai_check_interval = 120
+	decision_group_type = roman
+	desc = LR_evolve_emerita_decision_desc
+	selection_tooltip = LR_evolve_emerita_decision_tooltip
+	is_shown = {
+		is_ruler = yes
+		is_playable_character = yes
+		has_title = title:e_emerita
+		NOT = { exists = title:e_hispanic_empire.holder }
+		NOT = {
+			is_target_in_global_variable_list = {
+				name = unavailable_unique_decisions
+				target = flag:LR_evolve_emerita_decision
+			}
+		}
+	}
+	is_valid = {
+		is_independent_ruler = yes
+		prestige_level >= high_prestige_level
+		completely_controls_region = custom_roman_hispania
+	}
+	is_valid_showing_failures_only = {
+		is_at_war = no
+		NOT = { exists = involved_activity }
+		is_imprisoned = no
+		has_contagious_deadly_disease_trigger = no
+	}
+	cost = { prestige = { value = 1000 } }
+	effect = {
+		LR_proclaim_regional_roman_empire_effect = { OLD = e_emerita NEW = e_hispanic_empire }
+		custom_tooltip = LR_evolve_regional_hegemony_tt
+		LR_found_regional_hegemony_with_shadow_effect = { SHADOW = e_hispanic_empire HEGEMONY = h_hispanic_empire REGION = custom_roman_prefecture_hispania SORT = hispanic }
+		hidden_effect = {
+			add_to_global_variable_list = {
+				name = unavailable_unique_decisions
+				target = flag:LR_evolve_emerita_decision
+			}
+		}
+	}
+	ai_potential = {
+		has_title = title:e_emerita
 		is_at_war = no
 	}
 	ai_will_do = { base = 100 }

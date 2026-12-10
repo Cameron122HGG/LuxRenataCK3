@@ -1,0 +1,223 @@
+﻿# LR 2026-12-09 (user): new Praetorian Prefectures for the Roman hegemonies.
+#   e_praetorian_prefecture_britannia: Britannia, Caledonia, Hibernia (seat Londinium), split from the Gauls
+#   e_praetorian_prefecture_africa:    Africa, Mauretania (seat Carthage), split from Italy
+# Founded by LR_found_britannian_prefecture_decision / LR_found_african_prefecture_decision.
+
+# Character: sort DIOCESE into prefecture NEW if it is founded, else into OLD, under root's hegemony.
+# HALF = the half the caller would otherwise use; an Eastern hegemon uses the East.
+LR_sort_diocese_into_new_prefecture_effect = {
+	if = {
+		limit = { LR_new_prefecture_founded_trigger = { PREFECTURE = $NEW$ } }
+		if = {
+			limit = { LR_new_prefecture_eastern_half_trigger = yes }
+			LR_sort_diocese_into_hegemony_effect = { DIOCESE = $DIOCESE$ PREFECTURE = $NEW$ HALF = h_eastern_roman_empire }
+		}
+		else = {
+			LR_sort_diocese_into_hegemony_effect = { DIOCESE = $DIOCESE$ PREFECTURE = $NEW$ HALF = $HALF$ }
+		}
+	}
+	else_if = { # LR 2026-12-09: Italy itself may not be founded yet
+		limit = { title:$OLD$ = title:e_praetorian_prefecture_italia }
+		LR_sort_italian_diocese_effect = { DIOCESE = $DIOCESE$ }
+	}
+	else_if = { # LR 2026-12-09: the Gauls may not be founded yet
+		limit = { title:$OLD$ = title:e_praetorian_prefecture_gallia }
+		LR_sort_gallic_diocese_effect = { DIOCESE = $DIOCESE$ }
+	}
+	else = {
+		LR_sort_diocese_into_hegemony_effect = { DIOCESE = $DIOCESE$ PREFECTURE = $OLD$ HALF = $HALF$ }
+	}
+}
+
+# Character (a Roman hegemon): if DIOCESE (short key, e.g. britannia) is held in the realm it goes into prefecture
+# NEW, and NEW under root's hegemony.
+LR_found_new_prefecture_diocese_effect = {
+	if = {
+		limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = $DIOCESE$ } }
+		title:k_diocese_$DIOCESE$ = { remove_variable = LR_pref_assigned } # LR 2026-12-09: founding takes it back from a reorganisation
+		if = {
+			limit = { LR_new_prefecture_eastern_half_trigger = yes }
+			LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_$DIOCESE$ PREFECTURE = $NEW$ HALF = h_eastern_roman_empire }
+		}
+		else = {
+			LR_sort_diocese_into_hegemony_effect = { DIOCESE = k_diocese_$DIOCESE$ PREFECTURE = $NEW$ HALF = h_western_roman_empire }
+		}
+	}
+}
+
+# LR 2026-12-09 (user): "do the same for the prefecture of illyricum". Character: an Illyrian diocese (Illyricum,
+# Pannonia, Dardania, Dacia Traiana, Marcomannia; Noricum until Germania is founded) goes into the Illyrian
+# Prefecture once LR_found_prefecture_illyricum_decision has founded it; before that into the Prefecture of Italy
+# (the old Prefecture of Italy, Illyricum and Africa), or Macedonia for an Eastern-only hegemon.
+LR_sort_illyrian_diocese_effect = {
+	if = {
+		limit = { LR_new_prefecture_founded_trigger = { PREFECTURE = e_praetorian_prefecture_illyricum } }
+		if = {
+			limit = { LR_new_prefecture_eastern_half_trigger = yes }
+			LR_sort_diocese_into_hegemony_effect = { DIOCESE = $DIOCESE$ PREFECTURE = e_praetorian_prefecture_illyricum HALF = h_eastern_roman_empire }
+		}
+		else = {
+			LR_sort_diocese_into_hegemony_effect = { DIOCESE = $DIOCESE$ PREFECTURE = e_praetorian_prefecture_illyricum HALF = h_western_roman_empire }
+		}
+	}
+	else_if = {
+		limit = { LR_new_prefecture_eastern_half_trigger = yes }
+		LR_sort_macedonian_fallback_effect = { DIOCESE = $DIOCESE$ } # LR 2026-12-09: Macedonia if founded, else the shadow
+	}
+	else = {
+		LR_sort_italian_diocese_effect = { DIOCESE = $DIOCESE$ } # LR 2026-12-09: Italy itself may not be founded yet
+	}
+}
+
+# LR 2026-12-09 (user): "do the same for the prefecture of italia". Character: an Italian diocese (and, through
+# the fallbacks above, Africa and Illyricum) goes into the Italian Prefecture once LR_found_prefecture_italia_decision
+# has founded it. Before that it sits under root's restored half (the shadow: e_western_roman_empire, or the Eastern
+# one for an Eastern-only hegemon, or their Republic twins) under root's hegemony.
+LR_sort_italian_diocese_effect = {
+	if = {
+		limit = { LR_new_prefecture_founded_trigger = { PREFECTURE = e_praetorian_prefecture_italia } }
+		if = {
+			limit = { LR_new_prefecture_eastern_half_trigger = yes }
+			LR_sort_diocese_into_hegemony_effect = { DIOCESE = $DIOCESE$ PREFECTURE = e_praetorian_prefecture_italia HALF = h_eastern_roman_empire }
+		}
+		else = {
+			LR_sort_diocese_into_hegemony_effect = { DIOCESE = $DIOCESE$ PREFECTURE = e_praetorian_prefecture_italia HALF = h_western_roman_empire }
+		}
+	}
+	else = {
+		LR_sort_diocese_into_roman_shadow_effect = { DIOCESE = $DIOCESE$ HALF = western }
+	}
+}
+
+# Character (a Roman hegemon): DIOCESE goes de jure under root's half (the shadow), and the shadow under root's
+# hegemony, as the Imperial Court does for land not yet in a restored prefecture. HALF = western / eastern: the
+# half the diocese belongs to, used under Rome (a half's own hegemon always uses its own half).
+LR_sort_diocese_into_roman_shadow_effect = {
+	# LR 2026-12-09: a diocese its hegemon put into another prefecture (LR_prefecture_reorg) stays there
+	if = {
+		limit = { LR_diocese_assignment_live_trigger = { DIOCESE = $DIOCESE$ } }
+		title:$DIOCESE$ = { set_de_jure_liege_title = var:LR_pref_assigned }
+	}
+	else_if = {
+		limit = { LR_holds_roman_hegemony_trigger = yes }
+		if = {
+			limit = { has_title = title:h_roman_empire }
+			title:h_roman_empire = { save_temporary_scope_as = lr_shadow_hegemony }
+		}
+		else_if = {
+			limit = { has_title = title:h_roman_republic }
+			title:h_roman_republic = { save_temporary_scope_as = lr_shadow_hegemony }
+		}
+		else_if = {
+			limit = { has_title = title:h_western_roman_empire }
+			title:h_western_roman_empire = { save_temporary_scope_as = lr_shadow_hegemony }
+		}
+		else_if = {
+			limit = { has_title = title:h_western_roman_republic }
+			title:h_western_roman_republic = { save_temporary_scope_as = lr_shadow_hegemony }
+		}
+		else_if = {
+			limit = { has_title = title:h_eastern_roman_empire }
+			title:h_eastern_roman_empire = { save_temporary_scope_as = lr_shadow_hegemony }
+		}
+		else = {
+			title:h_eastern_roman_republic = { save_temporary_scope_as = lr_shadow_hegemony }
+		}
+		if = {
+			limit = { LR_new_prefecture_eastern_half_trigger = yes }
+			if = {
+				limit = { has_title = title:e_eastern_roman_republic }
+				title:e_eastern_roman_republic = { save_temporary_scope_as = lr_shadow_half }
+			}
+			else = {
+				title:e_eastern_roman_empire = { save_temporary_scope_as = lr_shadow_half }
+			}
+		}
+		else_if = {
+			limit = {
+				OR = { has_title = title:h_western_roman_empire has_title = title:h_western_roman_republic }
+				NOR = { has_title = title:h_roman_empire has_title = title:h_roman_republic }
+			}
+			if = {
+				limit = { has_title = title:e_western_roman_republic }
+				title:e_western_roman_republic = { save_temporary_scope_as = lr_shadow_half }
+			}
+			else = {
+				title:e_western_roman_empire = { save_temporary_scope_as = lr_shadow_half }
+			}
+		}
+		# Rome: the half the diocese belongs to (HALF = western / eastern)
+		else_if = {
+			limit = { OR = { has_title = title:h_roman_republic has_title = title:e_$HALF$_roman_republic } }
+			title:e_$HALF$_roman_republic = { save_temporary_scope_as = lr_shadow_half }
+		}
+		else = {
+			title:e_$HALF$_roman_empire = { save_temporary_scope_as = lr_shadow_half }
+		}
+		scope:lr_shadow_half = { set_de_jure_liege_title = scope:lr_shadow_hegemony }
+		scope:lr_shadow_half = { LR_roman_title_names_refresh_effect = yes } # LR 2026-12-09: named as the half's administration
+		title:$DIOCESE$ = { set_de_jure_liege_title = scope:lr_shadow_half }
+		LR_magisteria_reroute_effect = { DIOCESE = $DIOCESE$ }
+	}
+}
+
+# LR 2026-12-09 (user): "do the same for the prefecture of oriens". Character: a diocese of the East (Syria,
+# Palestine, Aegyptus, Assyria, Arabia Felix, Aethiopia) goes into the Prefecture of the East once
+# LR_found_prefecture_oriens_decision has founded it; before that under the Eastern half (the shadow) under Rome or
+# the East. As before, a Western-only hegemon does not sort them.
+LR_sort_oriental_diocese_effect = {
+	if = {
+		limit = { LR_new_prefecture_founded_trigger = { PREFECTURE = e_praetorian_prefecture_oriens } }
+		LR_sort_diocese_into_hegemony_effect = { DIOCESE = $DIOCESE$ PREFECTURE = e_praetorian_prefecture_oriens HALF = h_eastern_roman_empire }
+	}
+	else_if = {
+		limit = {
+			OR = {
+				has_title = title:h_roman_empire
+				has_title = title:h_roman_republic
+				has_title = title:h_eastern_roman_empire
+				has_title = title:h_eastern_roman_republic
+			}
+		}
+		LR_sort_diocese_into_roman_shadow_effect = { DIOCESE = $DIOCESE$ HALF = eastern }
+	}
+}
+
+# LR 2026-12-09 (user): "do the same for the prefecture of macedonia". Character: a diocese that falls back on
+# Macedonia (the Eastern-only hegemon's Illyrian and German dioceses, the Quaestura exercitus) goes into the
+# Prefecture of Macedonia once LR_found_prefecture_macedonia_decision has founded it, else under the Eastern half.
+LR_sort_macedonian_fallback_effect = {
+	if = {
+		limit = { LR_new_prefecture_founded_trigger = { PREFECTURE = e_praetorian_prefecture_macedonia } }
+		LR_sort_diocese_into_hegemony_effect = { DIOCESE = $DIOCESE$ PREFECTURE = e_praetorian_prefecture_macedonia HALF = h_eastern_roman_empire }
+	}
+	else = {
+		LR_sort_diocese_into_roman_shadow_effect = { DIOCESE = $DIOCESE$ HALF = eastern }
+	}
+}
+
+# LR 2026-12-09 (user): "do the same for the prefecture of gallia, then hispania". Character: Viennensis, Lugdunensis
+# and the dioceses that fall back on the Gauls (Hispania, the islands, Germania) go into the Prefecture of the Gauls
+# once LR_found_prefecture_gallia_decision has founded it, else under the Western half (the shadow; an Eastern-only
+# hegemon's shadow is the East's).
+LR_sort_gallic_diocese_effect = {
+	if = {
+		limit = { LR_new_prefecture_founded_trigger = { PREFECTURE = e_praetorian_prefecture_gallia } }
+		if = {
+			limit = { LR_new_prefecture_eastern_half_trigger = yes }
+			LR_sort_diocese_into_hegemony_effect = { DIOCESE = $DIOCESE$ PREFECTURE = e_praetorian_prefecture_gallia HALF = h_eastern_roman_empire }
+		}
+		else = {
+			LR_sort_diocese_into_hegemony_effect = { DIOCESE = $DIOCESE$ PREFECTURE = e_praetorian_prefecture_gallia HALF = h_western_roman_empire }
+		}
+	}
+	else = {
+		LR_sort_diocese_into_roman_shadow_effect = { DIOCESE = $DIOCESE$ HALF = western }
+	}
+}
+
+# Character: Hispania goes into the Prefecture of Hispania (seat Toledo) once LR_found_prefecture_hispania_decision
+# has founded it, else as a Gallic diocese.
+LR_sort_hispanic_diocese_effect = {
+	LR_sort_diocese_into_new_prefecture_effect = { DIOCESE = $DIOCESE$ NEW = e_praetorian_prefecture_hispania OLD = e_praetorian_prefecture_gallia HALF = h_western_roman_empire }
+}

@@ -411,6 +411,74 @@ LR_convene_southern_senate_decision = {
 	}
 }
 
+# The hispanic line's Senate: the other ending of Reorganize our Imperium (the choice is final)
+LR_convene_hispanic_senate_decision = {
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/ep3_decision_roman_restoration.dds"
+	}
+	desc = LR_convene_hispanic_senate_decision_desc
+	selection_tooltip = LR_convene_hispanic_senate_decision_tooltip
+	confirm_text = LR_convene_hispanic_senate_decision_confirm
+	decision_group_type = lr_ts_roman
+	sort_order = 149
+	ai_check_interval = 120
+
+	is_shown = {
+		is_ruler = yes
+		is_playable_character = yes
+		NOT = { government_has_flag = government_is_republic } # 2026-11-25: Republics take Reconvene the Senate of ... instead
+		OR = { has_title = title:e_hispanic_empire has_title = title:h_hispanic_empire has_title = title:e_hispanic_republic has_title = title:h_hispanic_republic }
+		LR_roman_court_holds_hispanic_trigger = no
+		NOT = { title:e_hispanic_empire = { has_variable = LR_roman_senate } }
+		NOT = { title:e_hispanic_republic = { has_variable = LR_roman_senate } } # 2026-11-25 Republic twin
+	}
+
+	is_valid = {
+		is_independent_ruler = yes
+		custom_tooltip = {
+			text = LR_reorganize_hispanic_shadow_tt
+			OR = {
+				has_title = title:e_hispanic_empire
+				has_title = title:e_hispanic_republic
+				AND = { NOT = { exists = title:e_hispanic_empire.holder } NOT = { exists = title:e_hispanic_republic.holder } }
+			}
+		}
+		custom_tooltip = {
+			text = LR_reorganize_hispanic_prefecture_tt
+			LR_roman_restoration_prefecture_hispania_trigger = yes
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		is_available_adult = yes
+		is_at_war = no
+		is_imprisoned = no
+	}
+
+	cost = {
+		prestige = 1000
+	}
+
+	effect = {
+		custom_tooltip = LR_convene_regional_senate_final_tt
+		if = { # 2026-11-25: a Republic convenes on its Republic twin
+			limit = { OR = { has_title = title:e_hispanic_republic has_title = title:h_hispanic_republic } }
+			LR_regional_senate_establish_effect = { SHADOW = e_hispanic_republic HEGEMONY = h_hispanic_republic REGION = custom_roman_prefecture_hispania SORT = hispanic SEAT = c_merida LINE = hispanic }
+		}
+		else = {
+			LR_regional_senate_establish_effect = { SHADOW = e_hispanic_empire HEGEMONY = h_hispanic_empire REGION = custom_roman_prefecture_hispania SORT = hispanic SEAT = c_merida LINE = hispanic }
+		}
+	}
+
+	ai_potential = {
+		always = yes
+	}
+
+	ai_will_do = {
+		base = 50
+	}
+}
+
 # The gallic Republic's Senate
 LR_reconvene_gallic_senate_decision = {
 	picture = {
@@ -675,6 +743,77 @@ LR_reconvene_southern_senate_decision = {
 
 	effect = {
 		LR_regional_senate_establish_effect = { SHADOW = e_southern_roman_republic HEGEMONY = h_southern_roman_republic REGION = custom_roman_prefecture_africa SORT = southern SEAT = c_tunis LINE = southern }
+		custom_tooltip = LR_roman_senate_provinces_tt
+		if = {
+			limit = { has_realm_law = republic_senate_size_1 }
+			add_realm_law_skip_effects = republic_senate_size_2
+		}
+		else_if = {
+			limit = { has_realm_law = republic_senate_size_2 }
+			add_realm_law_skip_effects = republic_senate_size_3
+		}
+	}
+
+	ai_potential = {
+		always = yes
+	}
+
+	ai_will_do = {
+		base = 100
+	}
+}
+
+# The hispanic Republic's Senate
+LR_reconvene_hispanic_senate_decision = {
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/ep3_decision_roman_restoration.dds"
+	}
+	desc = LR_reconvene_hispanic_senate_decision_desc
+	selection_tooltip = LR_reconvene_hispanic_senate_decision_tooltip
+	confirm_text = LR_reconvene_hispanic_senate_decision_confirm
+	decision_group_type = lr_ts_roman
+	sort_order = 149
+	ai_check_interval = 120
+
+	is_shown = {
+		is_ruler = yes
+		is_playable_character = yes
+		LR_plain_roman_republic_trigger = yes
+		OR = { has_title = title:e_hispanic_republic has_title = title:h_hispanic_republic }
+		NOT = { title:e_hispanic_republic = { has_variable = LR_roman_senate } }
+	}
+
+	is_valid = {
+		is_independent_ruler = yes
+		custom_tooltip = {
+			text = LR_reconvene_regional_senate_twin_tt
+			OR = {
+				has_title = title:e_hispanic_republic
+				AND = { NOT = { exists = title:e_hispanic_republic.holder } NOT = { exists = title:e_hispanic_empire.holder } }
+			}
+		}
+		custom_tooltip = {
+			text = LR_reorganize_hispanic_prefecture_tt
+			LR_roman_restoration_prefecture_hispania_trigger = yes
+		}
+		custom_tooltip = {
+			text = LR_reconvene_senate_authority_tt
+			NOT = { has_realm_law = republic_assembly_authority_ceremonial }
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		is_available_adult = yes
+		is_at_war = no
+		is_imprisoned = no
+	}
+
+	cost = {
+		prestige = 500
+	}
+
+	effect = {
+		LR_regional_senate_establish_effect = { SHADOW = e_hispanic_republic HEGEMONY = h_hispanic_republic REGION = custom_roman_prefecture_hispania SORT = hispanic SEAT = c_merida LINE = hispanic }
 		custom_tooltip = LR_roman_senate_provinces_tt
 		if = {
 			limit = { has_realm_law = republic_senate_size_1 }
