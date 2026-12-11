@@ -1,68 +1,45 @@
 ﻿#Successor Kingdoms Decisions
-LR_diadochi_seleukid_kingdom_decision = {
-    picture = {
-        reference = "gfx/interface/illustrations/decisions/decision_legitimacy.dds"
-    }
-    desc = LR_diadochi_seleukid_kingdom_desc
-    selection_tooltip = LR_diadochi_seleukid_kingdom_tooltip
+LR_diadochi_seleukid_kingdom_decision = { # LR 2026-12-10: reworked to match LR_found_lysimachid_decision (two satrapies, duchy+, no culture or faith gate)
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/decision_legitimacy.dds"
+	}
+	desc = LR_diadochi_seleukid_kingdom_desc
+	selection_tooltip = LR_diadochi_seleukid_kingdom_tooltip
 	confirm_text = LR_diadochi_seleukid_kingdom_confirm
-    decision_group_type = hellenic
-    ai_check_interval = 120
-    is_shown = {
-        is_ruler = yes
-        is_playable_character = yes
+	decision_group_type = hellenic
+	ai_check_interval = 120
+
+	is_shown = {
+		is_ruler = yes
+		is_playable_character = yes
 		OR = { # Free, or the family's titular kingdom
-			NOT = { title:k_seleukid_kingdom = { is_title_created = yes } }
+			NOT = { exists = title:k_seleukid_kingdom.holder }
 			title:k_seleukid_kingdom.holder = root
 		}
-		NOT = { has_primary_title = title:e_byzantium }
+		NOT = {
+			is_target_in_global_variable_list = {
+				name = unavailable_unique_decisions
+				target = flag:flag_lux_seleukid_reborn
+			}
+		}
 		OR = {
 			dynasty = dynasty:dynasty_hellenistic_balasid
 			dynasty = dynasty:dynasty_hellenistic_seleukos
 			has_trait = trait:bloodline_seleukos
 		}
-        NOT = {
-            is_target_in_global_variable_list = {
-                name = unavailable_unique_decisions
-                target = flag:flag_lux_seleukid_reborn
-            }
-        }
-		custom_tooltip = {
-			text = primary_title_is_kingdom_tooltip
-			primary_title.tier = tier_kingdom
-		}		
-    }
-    is_valid = {
-    	trigger_if = { # LR 2026-12-10: bloodline focus (tools/bloodline_focus)
-    		limit = { NOR = { dynasty = dynasty:dynasty_hellenistic_balasid dynasty = dynasty:dynasty_hellenistic_seleukos } }
-    		LR_bloodline_focused_trigger = { BLOODLINE = bloodline_seleukos }
-    	}
+	}
+
+	is_valid = {
+		trigger_if = { # LR 2026-12-10: bloodline focus (tools/bloodline_focus)
+			limit = { NOR = { dynasty = dynasty:dynasty_hellenistic_balasid dynasty = dynasty:dynasty_hellenistic_seleukos } }
+			LR_bloodline_focused_trigger = { BLOODLINE = bloodline_seleukos }
+		}
+		highest_held_title_tier >= tier_duchy
+		prestige_level >= 2
 		custom_tooltip = { # One diadochi line per ruler (gen_diadochi_lines.py)
 			text = LR_not_other_diadochi_line_tt
 			NOT = { LR_holds_other_diadochi_line_seleukid_trigger = yes }
 		}
-        is_landed = yes
-		is_capable_adult = yes
-		is_imprisoned = no
-		is_independent_ruler = yes
-		is_at_war = no
-		culture = { has_cultural_pillar = heritage_hellenistic }
-		OR = {
-		   NOT = { has_title = title:e_byzantium }
-		   NOT = { title:e_byzantium = { is_title_created = yes } }
-		}
-		OR = {
-			dynasty = dynasty:dynasty_hellenistic_balasid
-			dynasty = dynasty:dynasty_hellenistic_seleukos
-			has_trait = trait:bloodline_seleukos
-		}
-		OR = {
-			faith = { religion_tag = solar_religion }
-			faith = { religion_tag = zoroastrianism_religion }
-			faith = { religion_tag = hellenism_religion }
-		}
-		prestige_level >= 3
-
 		completely_controls_region = custom_satrapy_syria
 		custom_tooltip = {
 			text = LR_diadochi_seleukid_second_satrapy_tt
@@ -76,19 +53,29 @@ LR_diadochi_seleukid_kingdom_decision = {
 				completely_controls_region = custom_satrapy_parthia
 			}
 		}
-    }
-    cost = {
+	}
+
+	is_valid_showing_failures_only = {
+		is_landed = yes
+		is_capable_adult = yes
+		is_imprisoned = no
+		is_independent_ruler = yes
+		is_at_war = no
+	}
+
+	cost = {
 		gold = {
-			value = 1000
+			value = 500
 			if = { limit = { LR_hw_in_phase_trigger = { PHASE = hw_revival } } multiply = 0.7 } # LR 2026-11-06: hw_revival
 		}
-    }
-    effect = {
-		custom_tooltip = LR_diadochi_seleukid_kingdom_effect_tooltip
-
-		hidden_effect = {
-			change_government = alexandrian_administrative_government
+		prestige = {
+			value = 500
+			if = { limit = { LR_hw_in_phase_trigger = { PHASE = hw_revival } } multiply = 0.7 } # LR 2026-11-06: hw_revival
 		}
+	}
+
+	effect = {
+		custom_tooltip = LR_diadochi_seleukid_kingdom_effect_tooltip
 		hidden_effect = {
 			add_to_global_variable_list = {
 				name = unavailable_unique_decisions
@@ -98,101 +85,94 @@ LR_diadochi_seleukid_kingdom_decision = {
 				name = flag_lux_seleukid_reborn
 				value = root
 			}
-			custom_tooltip = LR_diadochi_basileia_tt
 			create_seleukid_kingdom_scripted_effect = yes
+			change_government = alexandrian_administrative_government
 		}
 		root = { save_scope_as = scoped_ruler }
 		trigger_event = LR_diadochi_kingdoms_events.0001
-    }
-    ai_potential = {
-        always = yes
-    }
-    ai_will_do = {
-        base = 1000000
-    }
+	}
+
+	ai_potential = {
+		always = yes
+	}
+
+	ai_will_do = {
+		base = 100
+	}
 }
 
-LR_diadochi_ptolemaic_kingdom_decision = {
-    picture = {
-        reference = "gfx/interface/illustrations/decisions/decision_legitimacy.dds"
-    }
-    desc = LR_diadochi_ptolemaic_kingdom_desc
-    selection_tooltip = LR_diadochi_ptolemaic_kingdom_tooltip
+LR_diadochi_ptolemaic_kingdom_decision = { # LR 2026-12-10: reworked to match LR_found_lysimachid_decision (two satrapies, duchy+, no culture or faith gate)
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/decision_legitimacy.dds"
+	}
+	desc = LR_diadochi_ptolemaic_kingdom_desc
+	selection_tooltip = LR_diadochi_ptolemaic_kingdom_tooltip
 	confirm_text = LR_diadochi_ptolemaic_kingdom_confirm
-    decision_group_type = hellenic
-    ai_check_interval = 120
-    is_shown = {
-        is_ruler = yes
-        is_playable_character = yes
+	decision_group_type = hellenic
+	ai_check_interval = 120
+
+	is_shown = {
+		is_ruler = yes
+		is_playable_character = yes
 		OR = { # Free, or the family's titular kingdom
-			NOT = { title:k_ptolemaic_kingdom = { is_title_created = yes } }
+			NOT = { exists = title:k_ptolemaic_kingdom.holder }
 			title:k_ptolemaic_kingdom.holder = root
 		}
-		NOT = { has_primary_title = title:e_byzantium }
+		NOT = {
+			is_target_in_global_variable_list = {
+				name = unavailable_unique_decisions
+				target = flag:flag_lux_ptolemaios_reborn
+			}
+		}
 		OR = {
 			dynasty = dynasty:dynasty_hellenistic_ptolemaios
 			has_trait = trait:bloodline_ptolemaios
 		}
-        NOT = {
-            is_target_in_global_variable_list = {
-                name = unavailable_unique_decisions
-                target = flag:flag_lux_ptolemaios_reborn
-            }
-        }		
-    }
+	}
 
-    is_valid = {
-    	trigger_if = { # LR 2026-12-10: bloodline focus (tools/bloodline_focus)
-    		limit = { NOR = { dynasty = dynasty:dynasty_hellenistic_ptolemaios } }
-    		LR_bloodline_focused_trigger = { BLOODLINE = bloodline_ptolemaios }
-    	}
+	is_valid = {
+		trigger_if = { # LR 2026-12-10: bloodline focus (tools/bloodline_focus)
+			limit = { NOR = { dynasty = dynasty:dynasty_hellenistic_ptolemaios } }
+			LR_bloodline_focused_trigger = { BLOODLINE = bloodline_ptolemaios }
+		}
+		highest_held_title_tier >= tier_duchy
+		prestige_level >= 2
 		custom_tooltip = { # One diadochi line per ruler (gen_diadochi_lines.py)
 			text = LR_not_other_diadochi_line_tt
 			NOT = { LR_holds_other_diadochi_line_ptolemaic_trigger = yes }
 		}
-        is_landed = yes
+		completely_controls_region = custom_satrapy_egypt
+		custom_tooltip = {
+			text = LR_diadochi_ptolemaic_kingdom_second_satrapy_tt
+			OR = { # The Ptolemaic overseas holdings: Cyrenaica, Cyprus, Koile Syria
+				completely_controls_region = custom_satrapy_libya
+				completely_controls_region = custom_satrapy_cyprus
+				completely_controls_region = custom_satrapy_phoenicia
+			}
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		is_landed = yes
 		is_capable_adult = yes
 		is_imprisoned = no
 		is_independent_ruler = yes
 		is_at_war = no
-		culture = { has_cultural_pillar = heritage_hellenistic }
-		OR = {
-		   NOT = { has_title = title:e_byzantium }
-		   NOT = { title:e_byzantium = { is_title_created = yes } }
-		}
-		OR = {
-			dynasty = dynasty:dynasty_hellenistic_ptolemaios
-			has_trait = trait:bloodline_ptolemaios
-		}
-		OR = {
-			faith = { religion_tag = solar_religion }
-			faith = { religion_tag = kemetic_religion }
-			faith = { religion_tag = hellenism_religion }
-		}
-		prestige_level >= 3
-
-		completely_controls_region = custom_satrapy_egypt
-		custom_tooltip = {
-			text = primary_title_is_kingdom_tooltip
-			primary_title.tier = tier_kingdom
-		}		
 	}
-    
 
-    cost = {
+	cost = {
 		gold = {
-			value = 1000
+			value = 500
 			if = { limit = { LR_hw_in_phase_trigger = { PHASE = hw_revival } } multiply = 0.7 } # LR 2026-11-06: hw_revival
 		}
-    }
-
-    effect = {
-		custom_tooltip = LR_diadochi_ptolemaic_kingdom_effect_tooltip
-
-		hidden_effect = {
-		    change_government = alexandrian_administrative_government
+		prestige = {
+			value = 500
+			if = { limit = { LR_hw_in_phase_trigger = { PHASE = hw_revival } } multiply = 0.7 } # LR 2026-11-06: hw_revival
 		}
+	}
 
+	effect = {
+		custom_tooltip = LR_diadochi_ptolemaic_kingdom_effect_tooltip
 		hidden_effect = {
 			add_to_global_variable_list = {
 				name = unavailable_unique_decisions
@@ -202,81 +182,62 @@ LR_diadochi_ptolemaic_kingdom_decision = {
 				name = flag_lux_ptolemaios_reborn
 				value = root
 			}
-			custom_tooltip = LR_diadochi_basileia_tt
 			create_ptolemaic_kingdom_scripted_effect = yes
+			change_government = alexandrian_administrative_government
 		}
 		root = { save_scope_as = scoped_ruler }
 		trigger_event = LR_diadochi_kingdoms_events.0005
-    }
+	}
 
-    ai_potential = {
-        always = yes
-    }
+	ai_potential = {
+		always = yes
+	}
 
-    ai_will_do = {
-        base = 1000000
-    }
+	ai_will_do = {
+		base = 100
+	}
 }
 
-LR_diadochi_antigonid_kingdom_decision = {
-    picture = {
-        reference = "gfx/interface/illustrations/decisions/decision_legitimacy.dds"
-    }
-    desc = LR_diadochi_antigonid_kingdom_desc
-    selection_tooltip = LR_diadochi_antigonid_kingdom_tooltip
+LR_diadochi_antigonid_kingdom_decision = { # LR 2026-12-10: reworked to match LR_found_lysimachid_decision (two satrapies, duchy+, no culture or faith gate)
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/decision_legitimacy.dds"
+	}
+	desc = LR_diadochi_antigonid_kingdom_desc
+	selection_tooltip = LR_diadochi_antigonid_kingdom_tooltip
 	confirm_text = LR_diadochi_antigonid_kingdom_confirm
-    decision_group_type = hellenic
-    ai_check_interval = 120
-    is_shown = {
-        is_ruler = yes
-        is_playable_character = yes
+	decision_group_type = hellenic
+	ai_check_interval = 120
+
+	is_shown = {
+		is_ruler = yes
+		is_playable_character = yes
 		OR = { # Free, or the family's titular kingdom
-			NOT = { title:k_antigonid_kingdom = { is_title_created = yes } }
+			NOT = { exists = title:k_antigonid_kingdom.holder }
 			title:k_antigonid_kingdom.holder = root
 		}
-		NOT = { has_primary_title = title:e_byzantium }
+		NOT = {
+			is_target_in_global_variable_list = {
+				name = unavailable_unique_decisions
+				target = flag:flag_lux_antigonos_reborn
+			}
+		}
 		OR = {
 			dynasty = dynasty:dynasty_hellenistic_antigonid
 			has_trait = trait:bloodline_antigonos
 		}
-        NOT = {
-            is_target_in_global_variable_list = {
-                name = unavailable_unique_decisions
-                target = flag:flag_lux_antigonos_reborn
-            }
-        }		
-    }
+	}
 
-    is_valid = {
-    	trigger_if = { # LR 2026-12-10: bloodline focus (tools/bloodline_focus)
-    		limit = { NOR = { dynasty = dynasty:dynasty_hellenistic_antigonid } }
-    		LR_bloodline_focused_trigger = { BLOODLINE = bloodline_antigonos }
-    	}
+	is_valid = {
+		trigger_if = { # LR 2026-12-10: bloodline focus (tools/bloodline_focus)
+			limit = { NOR = { dynasty = dynasty:dynasty_hellenistic_antigonid } }
+			LR_bloodline_focused_trigger = { BLOODLINE = bloodline_antigonos }
+		}
+		highest_held_title_tier >= tier_duchy
+		prestige_level >= 2
 		custom_tooltip = { # One diadochi line per ruler (gen_diadochi_lines.py)
 			text = LR_not_other_diadochi_line_tt
 			NOT = { LR_holds_other_diadochi_line_antigonid_trigger = yes }
 		}
-        is_landed = yes
-		is_capable_adult = yes
-		is_imprisoned = no
-		is_independent_ruler = yes
-		is_at_war = no
-		culture = { has_cultural_pillar = heritage_hellenistic }
-		OR = {
-		   NOT = { has_title = title:e_byzantium }
-		   NOT = { title:e_byzantium = { is_title_created = yes } }
-		}
-		OR = {
-			dynasty = dynasty:dynasty_hellenistic_antigonid
-			has_trait = trait:bloodline_antigonos
-		}
-		OR = {
-			faith = { religion_tag = solar_religion }
-			faith = { religion_tag = anatolian_religion }
-			faith = { religion_tag = hellenism_religion }
-		}
-		prestige_level >= 3
-
 		completely_controls_region = custom_satrapy_lydia
 		custom_tooltip = {
 			text = LR_diadochi_antigonid_second_satrapy_tt
@@ -288,27 +249,29 @@ LR_diadochi_antigonid_kingdom_decision = {
 				completely_controls_region = custom_satrapy_pontus
 			}
 		}
-		custom_tooltip = {
-			text = primary_title_is_kingdom_tooltip
-			primary_title.tier = tier_kingdom
-		}		
 	}
-    
 
-    cost = {
+	is_valid_showing_failures_only = {
+		is_landed = yes
+		is_capable_adult = yes
+		is_imprisoned = no
+		is_independent_ruler = yes
+		is_at_war = no
+	}
+
+	cost = {
 		gold = {
-			value = 1000
+			value = 500
 			if = { limit = { LR_hw_in_phase_trigger = { PHASE = hw_revival } } multiply = 0.7 } # LR 2026-11-06: hw_revival
 		}
-    }
-
-    effect = {
-		custom_tooltip = LR_diadochi_antigonid_kingdom_effect_tooltip
-
-		hidden_effect = {
-		    change_government = alexandrian_administrative_government
+		prestige = {
+			value = 500
+			if = { limit = { LR_hw_in_phase_trigger = { PHASE = hw_revival } } multiply = 0.7 } # LR 2026-11-06: hw_revival
 		}
+	}
 
+	effect = {
+		custom_tooltip = LR_diadochi_antigonid_kingdom_effect_tooltip
 		hidden_effect = {
 			add_to_global_variable_list = {
 				name = unavailable_unique_decisions
@@ -319,96 +282,90 @@ LR_diadochi_antigonid_kingdom_decision = {
 				value = root
 			}
 			create_antigonid_kingdom_scripted_effect = yes
+			change_government = alexandrian_administrative_government
 		}
 		root = { save_scope_as = scoped_ruler }
 		trigger_event = LR_diadochi_kingdoms_events.0005
-    }
+	}
 
-    ai_potential = {
-        always = yes
-    }
+	ai_potential = {
+		always = yes
+	}
 
-    ai_will_do = {
-        base = 1000000
-    }
+	ai_will_do = {
+		base = 100
+	}
 }
 
-LR_diadochi_antipatrid_kingdom_decision = {
-    picture = {
-        reference = "gfx/interface/illustrations/decisions/decision_legitimacy.dds"
-    }
-    desc = LR_diadochi_antipatrid_kingdom_desc
-    selection_tooltip = LR_diadochi_antipatrid_kingdom_tooltip
+LR_diadochi_antipatrid_kingdom_decision = { # LR 2026-12-10: reworked to match LR_found_lysimachid_decision (two satrapies, duchy+, no culture or faith gate)
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/decision_legitimacy.dds"
+	}
+	desc = LR_diadochi_antipatrid_kingdom_desc
+	selection_tooltip = LR_diadochi_antipatrid_kingdom_tooltip
 	confirm_text = LR_diadochi_antipatrid_kingdom_confirm
-    decision_group_type = hellenic
-    ai_check_interval = 120
-    is_shown = {
-        is_ruler = yes
-        is_playable_character = yes
+	decision_group_type = hellenic
+	ai_check_interval = 120
+
+	is_shown = {
+		is_ruler = yes
+		is_playable_character = yes
 		OR = { # Free, or the family's titular kingdom
-			NOT = { title:k_antipatrid_kingdom = { is_title_created = yes } }
+			NOT = { exists = title:k_antipatrid_kingdom.holder }
 			title:k_antipatrid_kingdom.holder = root
 		}
 		NOT = { title:e_antipatrid_empire = { is_title_created = yes } }
-		NOT = { has_primary_title = title:e_byzantium }
+		NOT = {
+			is_target_in_global_variable_list = {
+				name = unavailable_unique_decisions
+				target = flag:flag_lux_antipatros_reborn
+			}
+		}
 		OR = {
 			dynasty = dynasty:dynasty_hellenistic_antipater
 			has_trait = trait:bloodline_antipater
 		}
-        NOT = {
-            is_target_in_global_variable_list = {
-                name = unavailable_unique_decisions
-                target = flag:flag_lux_antipatros_reborn
-            }
-        }
-    }
+	}
 
-    is_valid = {
-    	trigger_if = { # LR 2026-12-10: bloodline focus (tools/bloodline_focus)
-    		limit = { NOR = { dynasty = dynasty:dynasty_hellenistic_antipater } }
-    		LR_bloodline_focused_trigger = { BLOODLINE = bloodline_antipater }
-    	}
+	is_valid = {
+		trigger_if = { # LR 2026-12-10: bloodline focus (tools/bloodline_focus)
+			limit = { NOR = { dynasty = dynasty:dynasty_hellenistic_antipater } }
+			LR_bloodline_focused_trigger = { BLOODLINE = bloodline_antipater }
+		}
+		highest_held_title_tier >= tier_duchy
+		prestige_level >= 2
 		custom_tooltip = { # One diadochi line per ruler (gen_diadochi_lines.py)
 			text = LR_not_other_diadochi_line_tt
 			NOT = { LR_holds_other_diadochi_line_antipatrid_trigger = yes }
 		}
-        is_landed = yes
+		completely_controls_region = custom_satrapy_macedonia
+		custom_tooltip = {
+			text = LR_diadochi_antipatrid_second_satrapy_tt
+			completely_controls_region = custom_satrapy_greece
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		is_landed = yes
 		is_capable_adult = yes
 		is_imprisoned = no
 		is_independent_ruler = yes
 		is_at_war = no
-		culture = { has_cultural_pillar = heritage_hellenistic }
-		OR = {
-		   NOT = { has_title = title:e_byzantium }
-		   NOT = { title:e_byzantium = { is_title_created = yes } }
-		}
-		OR = {
-			faith = { religion_tag = solar_religion }
-			faith = { religion_tag = hellenism_religion }
-		}
-		prestige_level >= 3
+	}
 
-		completely_controls_region = custom_satrapy_macedonia
-		custom_tooltip = {
-			text = primary_title_is_kingdom_tooltip
-			primary_title.tier = tier_kingdom
+	cost = {
+		gold = {
+			value = 500
+			if = { limit = { LR_hw_in_phase_trigger = { PHASE = hw_revival } } multiply = 0.7 } # LR 2026-11-06: hw_revival
+		}
+		prestige = {
+			value = 500
+			if = { limit = { LR_hw_in_phase_trigger = { PHASE = hw_revival } } multiply = 0.7 } # LR 2026-11-06: hw_revival
 		}
 	}
 
-    cost = {
-		gold = {
-			value = 1000
-			if = { limit = { LR_hw_in_phase_trigger = { PHASE = hw_revival } } multiply = 0.7 } # LR 2026-11-06: hw_revival
-		}
-    }
-
-    effect = {
+	effect = {
 		custom_tooltip = LR_diadochi_antipatrid_kingdom_effect_tooltip
-
-		hidden_effect = {
-		    change_government = alexandrian_administrative_government
-		}
-
 		hidden_effect = {
 			add_to_global_variable_list = {
 				name = unavailable_unique_decisions
@@ -419,18 +376,19 @@ LR_diadochi_antipatrid_kingdom_decision = {
 				value = root
 			}
 			create_antipatrid_kingdom_scripted_effect = yes
+			change_government = alexandrian_administrative_government
 		}
 		root = { save_scope_as = scoped_ruler }
 		trigger_event = LR_diadochi_kingdoms_events.0009
-    }
+	}
 
-    ai_potential = {
-        always = yes
-    }
+	ai_potential = {
+		always = yes
+	}
 
-    ai_will_do = {
-        base = 1000000
-    }
+	ai_will_do = {
+		base = 100
+	}
 }
 
 LR_diadochi_argead_empire_decision = {
