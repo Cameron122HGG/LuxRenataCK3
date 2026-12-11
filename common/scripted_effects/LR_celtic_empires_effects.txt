@@ -1,0 +1,125 @@
+﻿# LR 2026-12-10 (Cameron): the Western and Eastern Celtic Empires and their union. Triggers in
+# LR_celtic_empires_triggers.txt; decisions in LR_celtic_empires_decisions.txt and 00_Culture/Britain.
+
+# Root raises a Brythonic high-kingship (LR_brython_raise_*_decision). Usage: LR_brython_raise_high_kingship_effect = { EMPIRE = e_brython_cymru }
+# Its kingdoms are already de jure under it once restored (LR_brythonic_title_set_effects.txt). The high-kingship goes
+# under the Celtic Empire if the union exists, otherwise under the Western Celtic Empire.
+LR_brython_raise_high_kingship_effect = {
+	if = {
+		limit = { NOT = { exists = title:$EMPIRE$.holder } }
+		create_title_and_vassal_change = {
+			type = created
+			save_scope_as = LR_brython_raise_change
+			add_claim_on_loss = no
+		}
+		title:$EMPIRE$ = {
+			change_title_holder = {
+				holder = root
+				change = scope:LR_brython_raise_change
+			}
+		}
+		resolve_title_and_vassal_change = scope:LR_brython_raise_change
+	}
+	if = {
+		limit = { exists = title:h_celtic_empire.holder }
+		title:$EMPIRE$ = { set_de_jure_liege_title = title:h_celtic_empire }
+	}
+	else = {
+		title:$EMPIRE$ = { set_de_jure_liege_title = title:h_western_celtic_empire }
+	}
+	if = {
+		limit = { highest_held_title_tier < tier_hegemony }
+		set_primary_title_to = title:$EMPIRE$
+	}
+	hidden_effect = { LR_title_set_reorganise_realm_effect = yes }
+}
+
+# Root has formed Reixath Galáthon: a Celtic Byzantium, governed as the Romans of the East were. As the Roman
+# restorations (LR_restore_roman_administration_effect): with Roads to Power and All Under Heaven the founder and their
+# great vassals of the classical group take Imperium (roman_imperial_government); with Roads to Power alone, the founder
+# takes Autocratic; without it nothing changes. A ruler already on the Dominate keeps it, and republics stay republics.
+LR_galatian_imperial_government_effect = {
+	if = {
+		limit = { LR_gradus_test_LR_has_dynastic_governments_dlc_trigger = yes }
+		if = {
+			limit = {
+				NOT = { government_has_flag = government_is_republic }
+				NOR = {
+					has_government = roman_imperial_government
+					has_government = roman_dominate_government
+				}
+			}
+			change_government = roman_imperial_government
+		}
+		every_vassal_or_below = {
+			custom = LR_galatian_imperial_vassals_custom
+			limit = {
+				highest_held_title_tier >= tier_duchy
+				LR_in_classical_group_trigger = yes
+				NOT = { government_has_flag = government_is_republic }
+				NOR = {
+					has_government = roman_imperial_government
+					has_government = roman_dominate_government
+				}
+			}
+			change_government = roman_imperial_government
+		}
+	}
+	else_if = {
+		limit = { LR_gradus_test_LR_has_rtp_governments_dlc_trigger = yes }
+		if = {
+			limit = {
+				NOT = { government_has_flag = government_is_republic }
+				NOT = { has_government = rtp_autocratic_government }
+			}
+			change_government = rtp_autocratic_government
+		}
+	}
+}
+
+# Root unites the Western Celtic Empire and Reixath Galáthon (LR_unite_celtic_empires_decision). Every high-kingship of
+# both sets goes de jure under the new Celtic Empire, and the two old empires held by root are dissolved. Their Form
+# decisions stay hidden while the Celtic Empire has a holder (they reopen through LR_reopen_unique_decisions when it falls).
+LR_unite_celtic_empires_effect = {
+	custom_tooltip = LR_unite_celtic_empires_dejure_tt
+	hidden_effect = {
+		title:e_brython_cymru = { set_de_jure_liege_title = title:h_celtic_empire }
+		title:e_brython_hen_ogledd = { set_de_jure_liege_title = title:h_celtic_empire }
+		title:e_brython_lloegr = { set_de_jure_liege_title = title:h_celtic_empire }
+		title:e_brython_dumnonia = { set_de_jure_liege_title = title:h_celtic_empire }
+		title:e_brython_prydyn = { set_de_jure_liege_title = title:h_celtic_empire }
+		title:e_brython_eriu = { set_de_jure_liege_title = title:h_celtic_empire }
+		title:e_galat_trigalatia = { set_de_jure_liege_title = title:h_celtic_empire }
+		title:e_galat_danuuia = { set_de_jure_liege_title = title:h_celtic_empire }
+		title:e_galat_buzantion = { set_de_jure_liege_title = title:h_celtic_empire }
+	}
+
+	create_title_and_vassal_change = {
+		type = created
+		save_scope_as = LR_celtic_union_change
+		add_claim_on_loss = no
+	}
+	title:h_celtic_empire = {
+		change_title_holder = {
+			holder = root
+			change = scope:LR_celtic_union_change
+		}
+	}
+	resolve_title_and_vassal_change = scope:LR_celtic_union_change
+	set_primary_title_to = title:h_celtic_empire
+
+	custom_tooltip = LR_unite_celtic_empires_dissolve_tt
+	hidden_effect = {
+		if = {
+			limit = { has_title = title:h_western_celtic_empire }
+			destroy_title = title:h_western_celtic_empire
+		}
+		if = {
+			limit = { has_title = title:h_reixath_galathon }
+			destroy_title = title:h_reixath_galathon
+		}
+	}
+
+	dynasty ?= { add_dynasty_prestige = major_dynasty_prestige_gain }
+	hidden_effect = { LR_title_set_reorganise_realm_effect = yes }
+}

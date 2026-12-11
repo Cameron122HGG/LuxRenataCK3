@@ -46,12 +46,12 @@ is for picking; its date is the date bar above it.
 - **Make a new title**: rank, set (or none), name and colour, the title above it and its land (click on the map).
   Outside a set it goes to `common/landed_titles/zz_LR_editor_titles.txt` with loc in
   `localization/english/titles/zz_LR_editor_titles_l_english.yml` and `de_jure_liege` lines from the chosen date.
-- **Make a new title set**: title group (age) → set name → who may use it → top title → kingdoms and duchies (pick a
+- **Make a new title set**: age → set name → who may use it → top title → kingdoms and duchies (pick a
   duchy, click counties; "whole duchy" mode adds a duchy at once) → optional rank words → preview. It writes what
   tools/register_lore_sets.py writes for a set (titles, triggers, Establish decisions and effects, loc, debug
   decisions, shared hooks, Title Set Map entries, registry). The answers are kept in `set_wizard_specs/<id>.json`;
   open the set again from step 1 to change it (its own files are rewritten).
-- **Title family tree**: links "A became B" in `<mod>/Stuff/title_lineage.json`, drawn as a tree; "Suggest from
+- **Title lineage**: links "A became B" in `<mod>/Stuff/title_lineage.json`, drawn as a tree; "Suggest from
   history" finds titles whose first holder held the picked title. Links found in the mod are drawn dashed
   (`guided.lineage_auto`, cached until decisions/effects/history change): formation decisions (titles in
   `has_title` / `destroy_title` → titles the decision creates by `get_title`, an "is_title_created = no" or
@@ -61,7 +61,7 @@ is for picking; its date is the date bar above it.
   from history. Removing a found link saves a `kind: hide` entry; hand links win over found ones.
 - **Compare titles (layers)** (read-only): click a county → every title that ever covers it, grouped by collection,
   with years (`guided.land_ever`: chains at every de jure change date + static set_de_jure_liege_title effect branches
-  marked "by a decision", ~1 s, cached). "Show:" filters the list by era (title group) and collection. "Land shown: at the map date" uses `guided.layer_index` (`core.set_scout`
+  marked "by a decision", ~1 s, cached). "Show:" filters the list by age and set. "Land shown: at the map date" uses `guided.layer_index` (`core.set_scout`
   for every collection, ~6 s, one chain per county per set, cached per region+date) instead. Layers
   (bottom → top) each have show, colour (distinct palette), opacity and order; the map blends them over a faded base,
   outlines each, labels each, and borders follow layer combinations. Uses the new optional `map_paint(h, col, dim, gid)`
@@ -215,7 +215,7 @@ Back and forward work across selected entries.
 ## Main menu
 Two workspaces over the same map, picked under the title (remembered, and kept in the address as `ws=`):
 - **Title history**: colour by realms/lieges/rulers/holders/de jure/notes; tabs Title, Changes, Legend, Notes.
-- **Title sets**: the map shows a title set (set, era, group/lineage filter, tier pickers); tabs Title, Scout, Create, Sets, Changes, Notes.
+- **Title sets**: the map shows a title set (set, age, title group filter, tier pickers); tabs Title, Scout, Create, Sets, Changes, Notes.
 A link with `mode=set` opens Title sets; switching back to Title history returns to the last history colour mode.
 
 ## Viewing
@@ -243,25 +243,27 @@ Moves made by loops or saved scopes are not seen.
 - the Frankish, German and missatica sets: the county's whole 1066 duchy is added to the neighbour's regnum and missaticum in `tools/register_frankish_sets.py`, `tools/german_set_map.py` and the counties json, then the generator is rerun on write (its outputs are backed up first).
 
 ## Title collections and the Sets tab
-Every title-set menu (the scout's set picker, the Create tab, the overlay) lists **collections**, grouped by **era** with each era's prime collection first (★):
+**Words (12-10, Cameron): Age → Title group → Set → Reform.** An **age** (registry `eras`) is when a layout belongs and has a **base** collection. A **title group** (registry `groups`) is one tradition and all its sets across ages: Roman, Hellenistic, Persian, Egyptian, Hebrew, Frankish, Celtic, Caliphal, Punic, Gothic, Norse, Slavic. Every set is in one, even when it is alone. A **set** is a title set; history layers belong to no title group. A **reform** is a collection with `reform_of` (and `reform_kind`: consolidation, expansion, founding, merge): a later change the player makes inside that set, listed under it (Epikrateiai, Graeco-India, Hellenic China, Hellenistic dreams, Magisteria militum, Roman dreams). Families and the Roman lineage were retired the same day; collections marked `whole` (Roman, Hellenistic) are a group's full view. Mod triggers: `LR_title_age_*`, `LR_title_group_<group>_trigger`, `LR_title_reform_<id>_trigger`; key-based, so a destroyed or land-less title still counts.
+
+Every title-set menu (the scout's set picker, the Create tab, the overlay) lists **collections**, grouped by **age** with each age's base collection first (★):
 - the mod's title sets (Hellenistic, Roman, Hebrew, Persian, Brythonic, Galatian, Punic, Themes, Frankish, German, missatica);
-- the history layers (the mod's `LR_title_group_*` groups): **base list**, **bronze**, **classical**, **medieval** and **warlord**. Scouting one reads its history, so use the scout's **go to <era date>** button;
+- the history layers (each layer's own `LR_is_<layer>_title_trigger`, without the title sets of its age; until 12-10 the mod's `LR_title_group_*` lists, which also swallowed the sets): **base list**, **bronze**, **classical**, **medieval** and **warlord**. Scouting one reads its history, so use the scout's **go to <era date>** button;
 - **layers** of a set by key prefix: Roman provinciae (`k_provincia_*`, 4974) and Roman dioceses (`d_roman_province_*`, `k_diocese_*`, `e_praetorian_*`, 5286).
 
-In front of the set picker, the **era** menu (All eras, Base, Bronze Age … Warlord, No era) narrows the set menu to one era and scouts that era's prime set. Beside the set picker, a **filter** narrows it further to one group of sets or one lineage (a lineage is listed in stage order). Both are remembered per browser.
+In front of the set picker, the **age** menu (All ages, Base, Bronze Age … Warlord, No age) narrows the set menu to one age and scouts that age's base set. Beside the set picker, a **filter** narrows it further to one title group; reforms are listed indented under their set, with their kind. Both are remembered per browser.
 
 **Checks** (Legend tab): **Base set at 100.1.1** lists every county on the map whose de jure duchy, or a title above it, is not a base-list title at 100.1.1 (the Primordial era, from 100.1.1 so characters can have a sensible age; the slider starts at 100). Landless county titles (no province, e.g. the merchant families) are counted, not checked.
 
-The **Sets** tab edits the classification in `title_set_registry.json`: eras (name, date, prime), groups of sets (Roman world, Frankish world, Celtic, Near East), lineages (Roman: provincia 1 → diocese 2 → themata 3), and each collection's era, group, lineage and stage; new collections (a set or history group, optionally narrowed by key prefixes) can be added. **Queue save** goes through Changes and writes:
+The **Sets** tab edits the classification in `title_set_registry.json`: ages (name, date, base), title groups, and each collection's age, title group, “reform of” and reform kind; new collections (a set or history group, optionally narrowed by key prefixes) can be added. **Queue save** goes through Changes and writes:
 - `title_set_registry.json`;
-- `common/scripted_triggers/LR_title_classification_triggers.txt` (generated): `LR_title_era_<era>_trigger`, `LR_title_set_group_<group>_trigger`, `LR_title_lineage_<lineage>_trigger` and `..._stage_<n>_trigger`, built from the set and group triggers (title scope);
+- `common/scripted_triggers/LR_title_classification_triggers.txt` (generated): `LR_title_age_<age>_trigger`, `LR_title_family_<family>_trigger` (renamed 12-10 from LR_title_era_* / LR_title_set_group_*; nothing else in the mod used them), `LR_title_lineage_<lineage>_trigger` and `..._stage_<n>_trigger`, built from the set and group triggers (title scope);
 - the "Title classification" table in `LR_title_set_rules.md` (between generated markers).
 
 **Zones.** Each collection can have a **homeland**, a **height of power** and **hypothetical** lands (lands it never held), each a list of geographical regions (Sets tab → a collection's Zones). They are generated as province-scope triggers `LR_title_zone_<collection>_<homeland|height|hypothetical>_trigger`, listed in the rules doc, and outlined when scouting the collection (gold homeland, white height, violet hypothetical; a checkbox in the scout report turns them off). A collection can also be narrowed to the titles **under** given top titles (at its era date) and marked **future** (no titles yet).
 
 The **Hellenistic** group (since 2026-11-22): **Alexander's Empire** (under `h_hellenistic_empire`, the Hellenistic era's prime), **Graeco-India** (under `h_greek_india`) and **Hellenic China** (future). Their zones are first drafts; the game's single Hellenistic title set is unchanged.
 
-Note: in the mod, `LR_title_group_*` (bronze, classical, medieval, warlord, base_list...) are eras; the new groups of sets are `LR_title_set_group_*`.
+Note (12-10): the hand-written `LR_title_group_*` triggers were folded into the generated ages. `LR_title_group_triggers.txt` left the mod (copy in `backups/fold_title_group_20261210/`); nothing in the mod used them except the classification file. History layers are `LR_is_<layer>_title_trigger`, ages `LR_title_age_*`, title groups `LR_title_group_*` (new meaning since 12-10: every set of one tradition). The set wizard no longer hooks a group file: the registry entry regenerates the age trigger. The older one-off `tools/register_*_set.py` scripts still try to hook `LR_title_group_triggers.txt`; don't rerun them as they are.
 
 ## New title set (Sets tab, 2026-11-24)
 **New title set** at the top of the Sets tab makes the skeleton of a new set in the mod in one queued change (preview, backup, undo like any other):
@@ -269,7 +271,7 @@ Note: in the mod, `LR_title_group_*` (bronze, classical, medieval, warlord, base
 - a line in `LR_is_set_title_trigger` and a `trigger_if` in `LR_may_use_title_set_trigger` (`LR_title_set_triggers.txt`), and a creation gate in `LR_title_creation_rules_trigger` (native, plus unlocked);
 - `localization/english/titles/LR_<id>_title_set_l_english.yml` (new): the gate tooltip and the top title's name;
 - the top title: a new hegemony/empire/kingdom/duchy in `common/landed_titles/02_LR_<id>_title_set.txt` (new; same gate in `can_create`), or existing titles named as the set's top;
-- the registry entry (era, group (or a new group), lineage and stage, administrative = no dynasty-named realms; `tools/title_types_from_registry.py` reads the `admin` flag) and the regenerated classification triggers; the type generators then run as after any registry save.
+- the registry entry (age, title group (or a new title group), administrative = no dynasty-named realms; `tools/title_types_from_registry.py` reads the `admin` flag) and the regenerated classification triggers; the type generators then run as after any registry save.
 
 The entry also records the set's **layout**, which the Create tab uses to place the first titles under the top title (later titles copy a sibling as usual):
 - **switchable effect** (default): `LR_title_set_<id>_layout_effect` in `common/scripted_effects/LR_title_set_<id>_layout_effects.txt`, written with the first title; nothing calls it until a decision or event does (like the Pontic layout);

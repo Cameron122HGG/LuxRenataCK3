@@ -1,10 +1,14 @@
 ﻿# Form the Western Celtic Empire
-# Ported from Lux Invicta's create_e_celtic (CK2). An eastern, Galatian counterpart is planned separately.
+# Ported from Lux Invicta's create_e_celtic (CK2). The eastern counterpart is form_reixath_galathon_decision.
+# 2026-12-10 (Cameron): the route goes through the Brythonic set, as LI's went through Ireland and Scotland: hold the
+# high-kingships of Eriu and Prydyn and one more (Raise decisions in LR_celtic_empires_decisions.txt), and completely
+# control LI's heartland (Gwynedd, Dumnonia, Brittany, Meath, Fife). Uniting it with Reixath Galathon is
+# LR_unite_celtic_empires_decision.
 form_western_celtic_empire_decision = {
 	picture = {
 		reference = "gfx/interface/illustrations/decisions/decision_found_kingdom.dds"
 	}
-	decision_group_type = major
+	decision_group_type = lr_ts_celtic # 2026-12-10: was major
 
 	ai_check_interval_by_tier = {
 		barony = 0
@@ -26,6 +30,7 @@ form_western_celtic_empire_decision = {
 		# empire, form_reixath_galathon_decision. The Celtic Empire is the Brythonic title set's hegemony (2026-11-06).
 		LR_western_celtic_native_trigger = yes
 		NOT = { exists = title:h_western_celtic_empire.holder }
+		NOT = { exists = title:h_celtic_empire.holder } # 2026-12-10: not while the united Celtic Empire stands
 		# Not repeatable.
 		NOT = {
 			is_target_in_global_variable_list = {
@@ -40,11 +45,18 @@ form_western_celtic_empire_decision = {
 		highest_held_title_tier >= tier_kingdom
 		highest_held_title_tier < tier_hegemony
 		prestige_level >= 4
-		completely_controls_region = LR_area_k_ireland # its counties as at 1066 (LR_li_formable_area_regions.txt)
-		completely_controls_region = LR_area_k_scotland # its counties as at 1066 (LR_li_formable_area_regions.txt)
-		completely_controls_region = LR_area_k_wales # its counties as at 1066 (LR_li_formable_area_regions.txt)
-		completely_controls_region = LR_area_d_cornwall # its counties as at 1066 (LR_li_formable_area_regions.txt)
-		completely_controls_region = LR_area_k_brittany # its counties as at 1066 (LR_li_formable_area_regions.txt)
+		# 2026-12-10 (Cameron, after LI's create_e_celtic: k_ireland, k_scotland and five duchies). Was full control of
+		# Ireland, Scotland, Wales, Cornwall and Brittany (LR_area_* regions).
+		has_title = title:e_brython_eriu
+		has_title = title:e_brython_prydyn
+		custom_tooltip = {
+			text = form_western_celtic_empire_decision_high_kingships
+			LR_brython_high_kingships_held_trigger = yes
+		}
+		custom_tooltip = {
+			text = form_western_celtic_empire_decision_heartland
+			LR_western_celtic_heartland_trigger = yes
+		}
 	}
 
 	is_valid_showing_failures_only = {
@@ -53,10 +65,23 @@ form_western_celtic_empire_decision = {
 		is_at_war = no
 	}
 
-	cost = {
-		gold = 500
-		piety = 350
-		prestige = 1000
+	cost = { # 2026-12-10: treasury or gold, and cheaper for the AI, as LI ("It's always a nice thing to see these form")
+		treasury = {
+			value = 0
+			if = { limit = { has_treasury = yes } add = 500 }
+		}
+		gold = {
+			value = 0
+			if = { limit = { has_treasury = no } add = 500 }
+		}
+		piety = {
+			value = 350
+			if = { limit = { is_ai = yes } value = 100 }
+		}
+		prestige = {
+			value = 1000
+			if = { limit = { is_ai = yes } value = 300 }
+		}
 	}
 
 	effect = {
