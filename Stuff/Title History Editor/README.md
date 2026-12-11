@@ -61,7 +61,7 @@ is for picking; its date is the date bar above it.
   from history. Removing a found link saves a `kind: hide` entry; hand links win over found ones.
 - **Compare titles (layers)** (read-only): click a county → every title that ever covers it, grouped by collection,
   with years (`guided.land_ever`: chains at every de jure change date + static set_de_jure_liege_title effect branches
-  marked "by a decision", ~1 s, cached). "Land shown: at the map date" uses `guided.layer_index` (`core.set_scout`
+  marked "by a decision", ~1 s, cached). "Show:" filters the list by era (title group) and collection. "Land shown: at the map date" uses `guided.layer_index` (`core.set_scout`
   for every collection, ~6 s, one chain per county per set, cached per region+date) instead. Layers
   (bottom → top) each have show, colour (distinct palette), opacity and order; the map blends them over a faded base,
   outlines each, labels each, and borders follow layer combinations. Uses the new optional `map_paint(h, col, dim, gid)`
