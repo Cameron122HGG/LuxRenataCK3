@@ -121,6 +121,13 @@ LR_found_attalid_decision = {
 			NOT = { LR_holds_other_diadochi_line_attalid_trigger = yes }
 		}
 		completely_controls_region = custom_satrapy_ionia
+		custom_tooltip = { # LR 2026-12-10: a second satrapy, like LR_found_lysimachid_decision
+			text = LR_found_attalid_decision_second_satrapy_tt
+			OR = {
+				completely_controls_region = custom_satrapy_lydia
+				completely_controls_region = custom_satrapy_bithynia
+			}
+		}
 	}
 
 	is_valid_showing_failures_only = {
@@ -166,11 +173,11 @@ LR_found_attalid_decision = {
 	}
 }
 
-# LR 2026-11-22 (user): Pontos goes straight to the Mithridatic Empire in one step, like the Seleukids, and gets
-# the satrap route (Asia strategia) at once. Replaces Found the Kingdom of Pontos + Proclaim the Pontic Empire.
+# LR 2026-12-10 (user): Pontos is kingdom first again, like the other warlord lines: Found the Kingdom of Pontos,
+# then LR_reform_mithridatid_empire_decision for the Megale Basileia Mithridateia (was one step from 2026-11-22).
 LR_found_mithridatid_decision = {
 	picture = {
-		reference = "gfx/interface/illustrations/decisions/decision_alexanders_restoration.dds"
+		reference = "gfx/interface/illustrations/decisions/decision_legitimacy.dds"
 	}
 	desc = LR_found_mithridatid_decision_desc
 	selection_tooltip = LR_found_mithridatid_decision_tooltip
@@ -181,20 +188,17 @@ LR_found_mithridatid_decision = {
 	is_shown = {
 		is_ruler = yes
 		is_playable_character = yes
+		NOT = { exists = title:k_mithridatid_kingdom.holder }
 		NOT = { exists = title:e_mithridatid_empire.holder }
 		NOT = {
 			is_target_in_global_variable_list = {
 				name = unavailable_unique_decisions
-				target = flag:flag_lux_mithridatid_empire
+				target = flag:flag_lux_mithridatid_founded
 			}
 		}
 		OR = {
 			dynasty = dynasty:dynasty_hellenistic_mithridates
 			has_trait = trait:bloodline_mithridates
-		}
-		custom_tooltip = {
-			text = primary_title_is_kingdom_tooltip
-			primary_title.tier = tier_kingdom
 		}
 	}
 
@@ -203,11 +207,12 @@ LR_found_mithridatid_decision = {
 			limit = { NOR = { dynasty = dynasty:dynasty_hellenistic_mithridates } }
 			LR_bloodline_focused_trigger = { BLOODLINE = bloodline_mithridates }
 		}
+		highest_held_title_tier >= tier_duchy
+		prestige_level >= 2
 		custom_tooltip = { # One diadochi line per ruler (gen_diadochi_lines.py)
 			text = LR_not_other_diadochi_line_tt
 			NOT = { LR_holds_other_diadochi_line_mithridatid_trigger = yes }
 		}
-		prestige_level >= 3
 		completely_controls_region = custom_satrapy_pontus
 		custom_tooltip = {
 			text = LR_found_mithridatid_decision_second_satrapy_tt
@@ -230,27 +235,26 @@ LR_found_mithridatid_decision = {
 
 	cost = {
 		gold = {
-			value = 1000
+			value = 500
+			if = { limit = { LR_hw_in_phase_trigger = { PHASE = hw_revival } } multiply = 0.7 } # LR 2026-11-06: hw_revival
+		}
+		prestige = {
+			value = 500
 			if = { limit = { LR_hw_in_phase_trigger = { PHASE = hw_revival } } multiply = 0.7 } # LR 2026-11-06: hw_revival
 		}
 	}
 
 	effect = {
 		custom_tooltip = LR_found_mithridatid_decision_effect_tooltip
-		custom_tooltip = LR_diadochi_basileia_tt # Government changes next day (LR_diadochi_line_government_effect)
 		hidden_effect = {
 			add_to_global_variable_list = {
 				name = unavailable_unique_decisions
 				target = flag:flag_lux_mithridatid_founded
 			}
-			add_to_global_variable_list = {
-				name = unavailable_unique_decisions
-				target = flag:flag_lux_mithridatid_empire
-			}
-			LR_create_mithridatic_empire_effect = yes
+			LR_create_diadochi_warlord_kingdom_effect = { TITLE = k_mithridatid_kingdom }
 			change_government = alexandrian_administrative_government
 		}
-		title:e_mithridatid_empire = { save_scope_as = founded_title }
+		title:k_mithridatid_kingdom = { save_scope_as = founded_title }
 		root = { save_scope_as = scoped_ruler }
 		trigger_event = LR_diadochi_warlord.0001
 	}
@@ -285,6 +289,7 @@ LR_found_graeco_bactrian_decision = {
 			}
 		}
 		OR = {
+			dynasty = dynasty:1100164 # LR 2026-12-10: the Diodotid line, like the other lines' dynasty way in
 			culture = { has_cultural_pillar = heritage_hellenistic }
 			culture = { has_cultural_pillar = heritage_indo_hellenic }
 		}
@@ -375,6 +380,13 @@ LR_found_eumenid_decision = {
 			NOT = { LR_holds_other_diadochi_line_eumenid_trigger = yes }
 		}
 		completely_controls_region = custom_satrapy_cappadocia
+		custom_tooltip = { # LR 2026-12-10: a second satrapy, like LR_found_lysimachid_decision
+			text = LR_found_eumenid_decision_second_satrapy_tt
+			OR = {
+				completely_controls_region = custom_satrapy_paphlagonia
+				completely_controls_region = custom_satrapy_pontus
+			}
+		}
 	}
 
 	is_valid_showing_failures_only = {
@@ -560,6 +572,81 @@ LR_reform_lysimachid_empire_decision = {
 			LR_create_diadochi_warlord_empire_effect = { KINGDOM = k_lysimachid_kingdom EMPIRE = e_lysimachid_empire }
 		}
 		title:e_lysimachid_empire = { save_scope_as = founded_title }
+		root = { save_scope_as = scoped_ruler }
+		trigger_event = LR_diadochi_warlord.0001
+	}
+
+	ai_potential = {
+		always = yes
+	}
+
+	ai_will_do = {
+		base = 100
+	}
+}
+
+LR_reform_mithridatid_empire_decision = { # LR 2026-12-10 (user): back as the second step, like LR_reform_lysimachid_empire_decision
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/decision_alexanders_restoration.dds"
+	}
+	desc = LR_reform_mithridatid_empire_decision_desc
+	selection_tooltip = LR_reform_mithridatid_empire_decision_tooltip
+	confirm_text = LR_reform_mithridatid_empire_decision_confirm
+	decision_group_type = hellenic
+	ai_check_interval = 120
+
+	is_shown = {
+		is_ruler = yes
+		has_title = title:k_mithridatid_kingdom
+		NOT = { exists = title:e_mithridatid_empire.holder }
+		NOT = {
+			is_target_in_global_variable_list = {
+				name = unavailable_unique_decisions
+				target = flag:flag_lux_mithridatid_empire
+			}
+		}
+	}
+
+	is_valid = {
+		prestige_level >= 3
+		completely_controls_region = custom_satrapy_pontus
+		custom_tooltip = {
+			text = LR_reform_mithridatid_empire_decision_two_satrapies_tt
+			calc_true_if = {
+				amount >= 2
+				completely_controls_region = custom_satrapy_paphlagonia
+				completely_controls_region = custom_satrapy_cappadocia
+				completely_controls_region = custom_satrapy_clochis
+				completely_controls_region = custom_satrapy_armenia
+			}
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		is_capable_adult = yes
+		is_imprisoned = no
+		is_independent_ruler = yes
+		is_at_war = no
+	}
+
+	cost = {
+		gold = {
+			value = 1000
+			if = { limit = { LR_hw_in_phase_trigger = { PHASE = hw_revival } } multiply = 0.7 } # LR 2026-11-06: hw_revival
+		}
+	}
+
+	effect = {
+		custom_tooltip = LR_reform_mithridatid_empire_decision_effect_tooltip
+		custom_tooltip = LR_diadochi_basileia_tt # Government changes next day (LR_diadochi_line_government_effect)
+		hidden_effect = {
+			add_to_global_variable_list = {
+				name = unavailable_unique_decisions
+				target = flag:flag_lux_mithridatid_empire
+			}
+			LR_create_mithridatic_empire_effect = yes
+		}
+		title:e_mithridatid_empire = { save_scope_as = founded_title }
 		root = { save_scope_as = scoped_ruler }
 		trigger_event = LR_diadochi_warlord.0001
 	}
