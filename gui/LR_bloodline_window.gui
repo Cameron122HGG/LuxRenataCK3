@@ -1,0 +1,237 @@
+﻿# LR 2026-12-10: bloodlines (tools/bloodline_focus/build_bloodlines.py). GENERATED.
+# The bloodline window, opened from the character window. One card per bloodline the character has
+# (traits flagged LR_bloodline): its bonuses, its founder, the Focus button and the bloodline's history.
+
+template LR_bloodline_window {
+	window = {
+		name = "LR_bloodline_window"
+		visible = "[GetVariableSystem.Exists( 'LR_bloodline_window' )]"
+		layer = middle
+		movable = yes
+		position = { 600 90 }
+		size = { 640 820 }
+		alwaystransparent = no
+		using = Animation_Character_Window_Refresh
+		using = Window_Background
+		using = Window_Decoration
+
+		state = {
+			name = _show
+			using = Animation_FadeIn_Quick
+			position_x = 600
+			position_y = 90
+		}
+
+		state = {
+			name = _hide
+			using = Animation_FadeOut_Quick
+			position_x = 580
+			position_y = 90
+		}
+
+		vbox = {
+			using = Window_Margins
+			spacing = 5
+
+			header_pattern = {
+				layoutpolicy_horizontal = expanding
+
+				blockoverride "header_text" {
+					text = "LR_BLOODLINE_WINDOW_HEADER"
+				}
+
+				blockoverride "button_close" {
+					onclick = "[GetVariableSystem.Clear( 'LR_bloodline_window' )]"
+				}
+			}
+
+			text_single = {
+				layoutpolicy_horizontal = expanding
+				align = center
+				using = Font_Size_Medium
+				visible = "[Character.MakeScope.Var( 'LR_bloodline_focus' ).IsSet]"
+				text = "LR_BLOODLINE_FOCUS_HEADER"
+			}
+			text_single = {
+				layoutpolicy_horizontal = expanding
+				align = center
+				using = Font_Size_Medium
+				default_format = "#weak"
+				visible = "[Not( Character.MakeScope.Var( 'LR_bloodline_focus' ).IsSet )]"
+				text = "LR_BLOODLINE_FOCUS_NONE"
+			}
+			text_multi = {
+				layoutpolicy_horizontal = expanding
+				autoresize = yes
+				max_width = 580
+				margin = { 10 0 }
+				align = center
+				default_format = "#weak"
+				text = "LR_BLOODLINE_WINDOW_INTRO"
+			}
+
+			divider_light = {
+				layoutpolicy_horizontal = expanding
+			}
+
+			scrollbox = {
+				layoutpolicy_horizontal = expanding
+				layoutpolicy_vertical = expanding
+				datacontext = "[CharacterWindow.GetTraitArrays]"
+
+				blockoverride "scrollbox_content" {
+					vbox = {
+						layoutpolicy_horizontal = expanding
+						margin = { 5 5 }
+						spacing = 8
+						datamodel = "[TraitArrays.GetTraits]"
+
+						item = {
+							LR_bloodline_card = {
+								visible = "[Trait.HasFlag( 'LR_bloodline' )]"
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+types LR_bloodline_types {
+	type LR_bloodline_card = vbox {
+		layoutpolicy_horizontal = expanding
+		margin = { 10 8 }
+		spacing = 6
+
+		background = {
+			using = Background_Area
+		}
+
+		vbox = {
+			layoutpolicy_horizontal = expanding
+			spacing = 6
+
+			hbox = {
+				layoutpolicy_horizontal = expanding
+				spacing = 10
+
+				icon = {
+					size = { 80 80 }
+					texture = "[Trait.GetIcon( Character.Self )]"
+				}
+
+				vbox = {
+					layoutpolicy_horizontal = expanding
+					spacing = 2
+
+					hbox = {
+						layoutpolicy_horizontal = expanding
+						spacing = 6
+
+						text_single = {
+							text = "[Trait.GetNameNoTooltip( Character.Self )]"
+							using = Font_Size_Medium
+							default_format = "#high"
+						}
+						expand = {}
+						text_single = {
+							visible = "[EqualTo_string( Character.MakeScope.Var( 'LR_bloodline_focus' ).GetFlagKey, Trait.GetKey )]"
+							text = "LR_BLOODLINE_IS_FOCUS"
+							default_format = "#high"
+						}
+						button_standard_small = {
+							visible = "[And( Character.IsLocalPlayer, Not( EqualTo_string( Character.MakeScope.Var( 'LR_bloodline_focus' ).GetFlagKey, Trait.GetKey ) ) )]"
+							size = { 90 26 }
+							text = "LR_BLOODLINE_FOCUS_BUTTON"
+							tooltip = "LR_BLOODLINE_FOCUS_TT"
+							enabled = "[GetScriptedGui( 'LR_focus_bloodline' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'bloodline', MakeScopeFlag( Trait.GetKey ) ).End )]"
+							onclick = "[GetScriptedGui( 'LR_focus_bloodline' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'bloodline', MakeScopeFlag( Trait.GetKey ) ).End )]"
+						}
+						button_expand = {
+							visible = "[Not( GetVariableSystem.Exists( Concatenate( 'LR_bloodline_lore_', Trait.GetKey ) ) )]"
+							frame = 1
+							tooltip = "LR_BLOODLINE_LORE_SHOW_TT"
+							onclick = "[GetVariableSystem.Toggle( Concatenate( 'LR_bloodline_lore_', Trait.GetKey ) )]"
+						}
+						button_expand = {
+							visible = "[GetVariableSystem.Exists( Concatenate( 'LR_bloodline_lore_', Trait.GetKey ) )]"
+							frame = 2
+							tooltip = "LR_BLOODLINE_LORE_HIDE_TT"
+							onclick = "[GetVariableSystem.Toggle( Concatenate( 'LR_bloodline_lore_', Trait.GetKey ) )]"
+						}
+					}
+
+					divider_light = {
+						layoutpolicy_horizontal = expanding
+					}
+
+					text_single = {
+						datacontext = "[GetGlobalVariable( Concatenate( 'LR_founder_', Trait.GetKey ) ).GetCharacter]"
+						visible = "[Character.IsValid]"
+						text = "LR_BLOODLINE_FOUNDER"
+					}
+					text_single = {
+						datacontext = "[GetGlobalVariable( Concatenate( 'LR_founder_', Trait.GetKey ) ).GetCharacter]"
+						visible = "[Not( Character.IsValid )]"
+						text = "LR_BLOODLINE_NO_FOUNDER"
+						default_format = "#weak"
+					}
+
+					# The bonuses: the focus modifier (only the focused bloodline applies it)
+					text_multi = {
+						datacontext = "[GetModifier( Concatenate( 'LR_focus_', Trait.GetKey ) )]"
+						layoutpolicy_horizontal = expanding
+						max_width = 470
+						autoresize = yes
+						text = "[StaticModifier.GetDescWithEffects]"
+					}
+				}
+			}
+
+			# The bloodline's history, when shown
+			text_multi = {
+				visible = "[GetVariableSystem.Exists( Concatenate( 'LR_bloodline_lore_', Trait.GetKey ) )]"
+				layoutpolicy_horizontal = expanding
+				max_width = 560
+				autoresize = yes
+				margin = { 6 0 }
+				text = "[Localize( Concatenate( 'trait_', Concatenate( Trait.GetKey, '_desc' ) ) )]"
+				default_format = "#low"
+			}
+		}
+	}
+}
+
+types window_character {
+	# The button in the character window that opens the bloodline window
+	type LR_bloodline_button = button_normal {
+		name = "LR_open_bloodline_window"
+		size = { 35 35 }
+		tooltip = "LR_BLOODLINE_BUTTON_TT"
+
+		state = {
+			name = LR_close_kill_list
+			on_start = "[ToggleGameViewData( 'kill_list', Character.GetID )]"
+		}
+
+		icon = {
+			texture = "gfx/interface/buttons/button_lifestyles_base.dds"
+			size = { 100% 100% }
+		}
+
+		button_icon = {
+			texture = "gfx/interface/icons/flat_icons/dynasty.dds"
+			size = { 25 25 }
+			parentanchor = center
+			onclick = "[GetVariableSystem.Toggle( 'LR_bloodline_window' )]"
+			# both windows open in the same place, so close the kill list
+			onclick = "[PdxGuiTriggerAllAnimations( Select_CString( IsGameViewOpen( 'kill_list' ), 'LR_close_kill_list', '' ) )]"
+
+			modify_texture = {
+				texture = "gfx/interface/icons/focuses/hud_icon_mask.dds"
+				blend_mode = alphamultiply
+			}
+		}
+	}
+}
