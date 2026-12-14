@@ -454,61 +454,116 @@ tgp_set_house_bloc_leading_house_effect = {
 }
 
 
+## LR 2026-12-13: form one house bloc of TYPE per court (top liege) from the houses in list LR_court_bloc_houses, then clear the list.
+# Houses whose head is not a ruler, or already in a bloc, are skipped; a court with a single house gets no bloc.
+LR_tgp_court_split_blocs_effect = {
+	while = {
+		limit = {
+			any_in_list = {
+				list = LR_court_bloc_houses
+				LR_court_bloc_open_house_trigger = yes
+			}
+		}
+		ordered_in_list = {
+			list = LR_court_bloc_houses
+			limit = { LR_court_bloc_open_house_trigger = yes }
+			order_by = {
+				value = house_head.highest_held_title_tier
+				multiply = 1000
+				add = house_head.realm_size
+			}
+			save_scope_as = LR_court_bloc_lead
+		}
+		scope:LR_court_bloc_lead.house_head.top_liege = { save_scope_as = LR_court_bloc_court }
+		every_in_list = { # this court's open houses, the leader included
+			list = LR_court_bloc_houses
+			limit = {
+				LR_court_bloc_open_house_trigger = yes
+				house_head.top_liege = scope:LR_court_bloc_court
+			}
+			add_to_list = LR_court_bloc_group
+		}
+		if = {
+			limit = {
+				any_in_list = {
+					list = LR_court_bloc_group
+					count >= 2
+				}
+			}
+			scope:LR_court_bloc_lead = {
+				tgp_create_historical_house_bloc_effect = { TYPE = $TYPE$ }
+				every_in_list = {
+					list = LR_court_bloc_group
+					limit = { NOT = { this = scope:LR_court_bloc_lead } }
+					save_scope_as = LR_court_bloc_joiner
+					scope:LR_court_bloc_lead = { tgp_join_historical_house_bloc_effect = { JOINER = scope:LR_court_bloc_joiner } }
+				}
+			}
+		}
+		every_in_list = { # done with this court
+			list = LR_court_bloc_group
+			remove_from_list = LR_court_bloc_houses
+			remove_from_list = LR_court_bloc_group
+		}
+		clear_saved_scope = LR_court_bloc_lead
+		clear_saved_scope = LR_court_bloc_court
+	}
+	every_in_list = {
+		list = LR_court_bloc_houses
+		remove_from_list = LR_court_bloc_houses
+	}
+}
+
 ## Create historical blocs and add members at game start
 #
 # root: none
 #
 tgp_setup_historical_house_bloc_effect = {
 	### LR 2026-12-13: Sacral Kingdom of Gaul, January 1066 bookmark (the realm breaks up on 6066.3.15, so 6066.9.26 has none)
-	# The Merovingian king (Clotaire, 210) stays out of every bloc, as the Ten'nō does in Japan.
+	# The Merovingian king (Clotaire, 210) stays out of every bloc, as the Ten'nō does in Japan. Formed per court like Japan's (LR_tgp_court_split_blocs_effect).
 	if = {
 		limit = { game_start_date = 6066.1.1 }
 		# Ceremony: The court party of Regent Robert
-		character:205.house ?= {
-			tgp_create_historical_house_bloc_effect = { TYPE = ceremony }
-			tgp_join_historical_house_bloc_effect = { JOINER = character:RenaudCreil.house } # Creil
-			tgp_join_historical_house_bloc_effect = { JOINER = character:RaoulIV.house } # Vexin-Amiens
-			tgp_join_historical_house_bloc_effect = { JOINER = character:adalgisel_french_romulfings.house } # Romulfings of Chartres
-			tgp_join_historical_house_bloc_effect = { JOINER = character:isembard_french_warinids.house } # Warinids of Montargis
-			tgp_join_historical_house_bloc_effect = { JOINER = character:Renaud_II_Bouchard.house } # Bouchardids
-			tgp_join_historical_house_bloc_effect = { JOINER = character:202.house } # Ingelgerians of Anjou
-			tgp_join_historical_house_bloc_effect = { JOINER = character:eberhard_frankish_unrouchinger.house } # Unrouchingers of Maine
-		}
+		character:205.house ?= { add_to_list = LR_court_bloc_houses }
+		character:RenaudCreil.house ?= { add_to_list = LR_court_bloc_houses } # Creil
+		character:RaoulIV.house ?= { add_to_list = LR_court_bloc_houses } # Vexin-Amiens
+		character:adalgisel_french_romulfings.house ?= { add_to_list = LR_court_bloc_houses } # Romulfings of Chartres
+		character:isembard_french_warinids.house ?= { add_to_list = LR_court_bloc_houses } # Warinids of Montargis
+		character:Renaud_II_Bouchard.house ?= { add_to_list = LR_court_bloc_houses } # Bouchardids
+		character:202.house ?= { add_to_list = LR_court_bloc_houses } # Ingelgerians of Anjou
+		character:eberhard_frankish_unrouchinger.house ?= { add_to_list = LR_court_bloc_houses } # Unrouchingers of Maine
+		LR_tgp_court_split_blocs_effect = { TYPE = ceremony }
 		# Strength: The Norman marcher lords
-		character:105.house ?= {
-			tgp_create_historical_house_bloc_effect = { TYPE = strength }
-			tgp_join_historical_house_bloc_effect = { JOINER = character:Riouf_III_Hrolfring.house } # Hrolfrings
-			tgp_join_historical_house_bloc_effect = { JOINER = character:Guillaume_Ivera.house } # Ivry
-		}
+		character:105.house ?= { add_to_list = LR_court_bloc_houses }
+		character:Riouf_III_Hrolfring.house ?= { add_to_list = LR_court_bloc_houses } # Hrolfrings
+		character:Guillaume_Ivera.house ?= { add_to_list = LR_court_bloc_houses } # Ivry
+		LR_tgp_court_split_blocs_effect = { TYPE = strength }
 		# Determination: Blois-Champagne and the eastern counts
-		character:Thibauld_IV_Blois.house ?= {
-			tgp_create_historical_house_bloc_effect = { TYPE = determination }
-			tgp_join_historical_house_bloc_effect = { JOINER = character:Guerin_Sens.house } # Sens
-			tgp_join_historical_house_bloc_effect = { JOINER = character:Manasses_II_Rethel.house } # Rethel
-			tgp_join_historical_house_bloc_effect = { JOINER = character:LR_lord_champagne_holes_1066.house } # Champagne lords
-			tgp_join_historical_house_bloc_effect = { JOINER = character:RichardBoudinid.house } # Bouvinids of Burgundy
-			tgp_join_historical_house_bloc_effect = { JOINER = character:209.house } # House of Bourgogne
-			tgp_join_historical_house_bloc_effect = { JOINER = character:RudolphWelf4.house } # Elder Welfs
-		}
+		character:Thibauld_IV_Blois.house ?= { add_to_list = LR_court_bloc_houses }
+		character:Guerin_Sens.house ?= { add_to_list = LR_court_bloc_houses } # Sens
+		character:Manasses_II_Rethel.house ?= { add_to_list = LR_court_bloc_houses } # Rethel
+		character:LR_lord_champagne_holes_1066.house ?= { add_to_list = LR_court_bloc_houses } # Champagne lords
+		character:RichardBoudinid.house ?= { add_to_list = LR_court_bloc_houses } # Bouvinids of Burgundy
+		character:209.house ?= { add_to_list = LR_court_bloc_houses } # House of Bourgogne
+		character:RudolphWelf4.house ?= { add_to_list = LR_court_bloc_houses } # Elder Welfs
+		LR_tgp_court_split_blocs_effect = { TYPE = determination }
 		# Prosperity: The Aquitanian lords under Poitou
-		character:taifal_frederi.house ?= {
-			tgp_create_historical_house_bloc_effect = { TYPE = prosperity }
-			tgp_join_historical_house_bloc_effect = { JOINER = character:203.house } # Déols
-			tgp_join_historical_house_bloc_effect = { JOINER = character:audacre_french_audacrings.house } # Audacrings of Issoudun
-			tgp_join_historical_house_bloc_effect = { JOINER = character:fulcrad_occitan_fulcrading.house } # Fulcradings of Bellac
-			tgp_join_historical_house_bloc_effect = { JOINER = character:adalbert_frankish_adalings.house } # Adalings of La Marche
-			tgp_join_historical_house_bloc_effect = { JOINER = character:odelric_frankish_ramponing.house } # Ramponings of Jaligny
-			tgp_join_historical_house_bloc_effect = { JOINER = character:boyardroland.house } # House of Roland of Bourbon
-		}
+		character:taifal_frederi.house ?= { add_to_list = LR_court_bloc_houses }
+		character:203.house ?= { add_to_list = LR_court_bloc_houses } # Déols
+		character:audacre_french_audacrings.house ?= { add_to_list = LR_court_bloc_houses } # Audacrings of Issoudun
+		character:fulcrad_occitan_fulcrading.house ?= { add_to_list = LR_court_bloc_houses } # Fulcradings of Bellac
+		character:adalbert_frankish_adalings.house ?= { add_to_list = LR_court_bloc_houses } # Adalings of La Marche
+		character:odelric_frankish_ramponing.house ?= { add_to_list = LR_court_bloc_houses } # Ramponings of Jaligny
+		character:boyardroland.house ?= { add_to_list = LR_court_bloc_houses } # House of Roland of Bourbon
+		LR_tgp_court_split_blocs_effect = { TYPE = prosperity }
 		# Service: The Gallo-Roman senatorial families
-		character:234.house ?= {
-			tgp_create_historical_house_bloc_effect = { TYPE = service }
-			tgp_join_historical_house_bloc_effect = { JOINER = character:tonanti_aurelian_ferreolus.house } # Ferreoli
-			tgp_join_historical_house_bloc_effect = { JOINER = character:agricola_aurelian.house } # Aviti
-			tgp_join_historical_house_bloc_effect = { JOINER = character:rurici_rustic_ruricius_ii.house } # Ruricii
-			tgp_join_historical_house_bloc_effect = { JOINER = character:olibri_maxim_anicius_ii.house } # Anicii
-			tgp_join_historical_house_bloc_effect = { JOINER = character:244.house } # Postumii
-		}
+		character:234.house ?= { add_to_list = LR_court_bloc_houses }
+		character:tonanti_aurelian_ferreolus.house ?= { add_to_list = LR_court_bloc_houses } # Ferreoli
+		character:agricola_aurelian.house ?= { add_to_list = LR_court_bloc_houses } # Aviti
+		character:rurici_rustic_ruricius_ii.house ?= { add_to_list = LR_court_bloc_houses } # Ruricii
+		character:olibri_maxim_anicius_ii.house ?= { add_to_list = LR_court_bloc_houses } # Anicii
+		character:244.house ?= { add_to_list = LR_court_bloc_houses } # Postumii
+		LR_tgp_court_split_blocs_effect = { TYPE = service }
 	}
 
 	### 867
@@ -567,71 +622,58 @@ tgp_setup_historical_house_bloc_effect = {
 	### 1066
 	else_if = {
 		limit = { OR = { game_start_date = 6066.1.1 game_start_date = 6066.9.26 } } # LR 2026-12-09: both 1066 bookmarks (was 6066.9.15)
+		# LR 2026-12-13: LR's Japan is split between two courts and many independent lords, and a bloc only takes houses under its leader's top liege.
+		# Each bloc below is now formed once per court: the houses are grouped by top liege, the highest-ranked house of each group leads, lone houses stay out.
+		# The first house listed is the old leader; it leads its own court's bloc when it outranks the others there.
 		# Ceremony
-		dynasty:japanese_fujiwara.dynasty_founder.house ?= {
-			tgp_create_historical_house_bloc_effect = { TYPE = ceremony } # Northern Fujiwara
-			# Fujiwara
-			tgp_join_historical_house_bloc_effect = { JOINER = house:house_fujiwara_koichijo } # Koichijo Fujiwara
-			tgp_join_historical_house_bloc_effect = { JOINER = house:house_fujiwara_manatsu } # Manatsu Fujiwara
-			tgp_join_historical_house_bloc_effect = { JOINER = house:house_fujiwara_nakamikado } # Nakamikado Fujiwara
-			tgp_join_historical_house_bloc_effect = { JOINER = house:house_fujiwara_nan_ke } # Southern Fujiwara
-			tgp_join_historical_house_bloc_effect = { JOINER = house:house_fujiwara_ononomiya } # Ononomiya Fujiwara
-			tgp_join_historical_house_bloc_effect = { JOINER = house:house_fujiwara_sesonji } # Sesonji Fujiwara
-			tgp_join_historical_house_bloc_effect = { JOINER = house:house_fujiwara_shiki_ke } # Ceremonial Fujiwara
-			tgp_join_historical_house_bloc_effect = { JOINER = house:house_fujiwara_yamakage } # Yamakage Fujiwara
-			tgp_join_historical_house_bloc_effect = { JOINER = house:house_fujiwara_yoshikado } # Yoshikado Fujiwara
-			tgp_join_historical_house_bloc_effect = { JOINER = house:house_fujiwara_yoshiyo } # Yoshiyo Fujiwara
-			# Other
-			tgp_join_historical_house_bloc_effect = { JOINER = dynasty:japanese_koremune.dynasty_founder.house } # Koremune
-		}
+		dynasty:japanese_fujiwara.dynasty_founder.house ?= { add_to_list = LR_court_bloc_houses }
+		house:house_fujiwara_koichijo ?= { add_to_list = LR_court_bloc_houses } # Koichijo Fujiwara
+		house:house_fujiwara_manatsu ?= { add_to_list = LR_court_bloc_houses } # Manatsu Fujiwara
+		house:house_fujiwara_nakamikado ?= { add_to_list = LR_court_bloc_houses } # Nakamikado Fujiwara
+		house:house_fujiwara_nan_ke ?= { add_to_list = LR_court_bloc_houses } # Southern Fujiwara
+		house:house_fujiwara_ononomiya ?= { add_to_list = LR_court_bloc_houses } # Ononomiya Fujiwara
+		house:house_fujiwara_sesonji ?= { add_to_list = LR_court_bloc_houses } # Sesonji Fujiwara
+		house:house_fujiwara_shiki_ke ?= { add_to_list = LR_court_bloc_houses } # Ceremonial Fujiwara
+		house:house_fujiwara_yamakage ?= { add_to_list = LR_court_bloc_houses } # Yamakage Fujiwara
+		house:house_fujiwara_yoshikado ?= { add_to_list = LR_court_bloc_houses } # Yoshikado Fujiwara
+		house:house_fujiwara_yoshiyo ?= { add_to_list = LR_court_bloc_houses } # Yoshiyo Fujiwara
+		dynasty:japanese_koremune.dynasty_founder.house ?= { add_to_list = LR_court_bloc_houses } # Koremune
+		LR_tgp_court_split_blocs_effect = { TYPE = ceremony }
 		# Service
-		dynasty:japanese_minamoto_murakami.dynasty_founder.house ?= { # Murakami Minamoto
-			tgp_create_historical_house_bloc_effect = { TYPE = service } 
-			# Fujiwara
-			tgp_join_historical_house_bloc_effect = { JOINER = house:house_fujiwara_kajuji } # Kajuji
-			# Minamoto
-			tgp_join_historical_house_bloc_effect = { JOINER = dynasty:japanese_minamoto_daigo.dynasty_founder.house } # Daigo Minamoto
-			tgp_join_historical_house_bloc_effect = { JOINER = dynasty:japanese_minamoto_sanjo.dynasty_founder.house } # Sanjo Minamoto
-			tgp_join_historical_house_bloc_effect = { JOINER = dynasty:japanese_minamoto_uda.dynasty_founder.house } # Uda Minamoto
-			# Other
-			tgp_join_historical_house_bloc_effect = { JOINER = dynasty:japanese_ki.dynasty_founder.house } # Ki
-			tgp_join_historical_house_bloc_effect = { JOINER = dynasty:japanese_oe.dynasty_founder.house } # Oe
-			tgp_join_historical_house_bloc_effect = { JOINER = dynasty:japanese_sugawara.dynasty_founder.house } # Sugawara
-			tgp_join_historical_house_bloc_effect = { JOINER = dynasty:japanese_tachibana.dynasty_founder.house } # Tachibana
-			tgp_join_historical_house_bloc_effect = { JOINER = dynasty:japanese_takashina.dynasty_founder.house } # Takashina
-		}
+		dynasty:japanese_minamoto_murakami.dynasty_founder.house ?= { add_to_list = LR_court_bloc_houses }
+		house:house_fujiwara_kajuji ?= { add_to_list = LR_court_bloc_houses } # Kajuji
+		dynasty:japanese_minamoto_daigo.dynasty_founder.house ?= { add_to_list = LR_court_bloc_houses } # Daigo Minamoto
+		dynasty:japanese_minamoto_sanjo.dynasty_founder.house ?= { add_to_list = LR_court_bloc_houses } # Sanjo Minamoto
+		dynasty:japanese_minamoto_uda.dynasty_founder.house ?= { add_to_list = LR_court_bloc_houses } # Uda Minamoto
+		dynasty:japanese_ki.dynasty_founder.house ?= { add_to_list = LR_court_bloc_houses } # Ki
+		dynasty:japanese_oe.dynasty_founder.house ?= { add_to_list = LR_court_bloc_houses } # Oe
+		dynasty:japanese_sugawara.dynasty_founder.house ?= { add_to_list = LR_court_bloc_houses } # Sugawara
+		dynasty:japanese_tachibana.dynasty_founder.house ?= { add_to_list = LR_court_bloc_houses } # Tachibana
+		dynasty:japanese_takashina.dynasty_founder.house ?= { add_to_list = LR_court_bloc_houses } # Takashina
+		LR_tgp_court_split_blocs_effect = { TYPE = service }
 		# Strength
-		house:house_minamoto_kawachi ?= {
-			tgp_create_historical_house_bloc_effect = { TYPE = strength } # Kawachi Minamoto
-			# Minamoto
-			tgp_join_historical_house_bloc_effect = { JOINER = house:house_minamoto_mino } # Mino Minamoto
-			tgp_join_historical_house_bloc_effect = { JOINER = house:house_minamoto_settsu } # Settsu Minamoto
-			tgp_join_historical_house_bloc_effect = { JOINER = house:house_minamoto_shinano } # Shinano Minamoto
-			# Taira
-			tgp_join_historical_house_bloc_effect = { JOINER = house:house_taira_boso } # Boso Taira
-			tgp_join_historical_house_bloc_effect = { JOINER = house:house_taira_chichibu } # Chichibu Taira
-			tgp_join_historical_house_bloc_effect = { JOINER = house:house_taira_hitachi } # Daijo Taira
-			tgp_join_historical_house_bloc_effect = { JOINER = house:house_taira_miura } # Miura Taira
-			tgp_join_historical_house_bloc_effect = { JOINER = house:house_taira_iwaki } # Iwaki Taira
-		}
+		house:house_minamoto_kawachi ?= { add_to_list = LR_court_bloc_houses }
+		house:house_minamoto_mino ?= { add_to_list = LR_court_bloc_houses } # Mino Minamoto
+		house:house_minamoto_settsu ?= { add_to_list = LR_court_bloc_houses } # Settsu Minamoto
+		house:house_minamoto_shinano ?= { add_to_list = LR_court_bloc_houses } # Shinano Minamoto
+		house:house_taira_boso ?= { add_to_list = LR_court_bloc_houses } # Boso Taira
+		house:house_taira_chichibu ?= { add_to_list = LR_court_bloc_houses } # Chichibu Taira
+		house:house_taira_hitachi ?= { add_to_list = LR_court_bloc_houses } # Daijo Taira
+		house:house_taira_miura ?= { add_to_list = LR_court_bloc_houses } # Miura Taira
+		house:house_taira_iwaki ?= { add_to_list = LR_court_bloc_houses } # Iwaki Taira
+		LR_tgp_court_split_blocs_effect = { TYPE = strength }
 		# Prosperity
-		dynasty:japanese_kiyohara.dynasty_founder.house ?= {
-			tgp_create_historical_house_bloc_effect = { TYPE = prosperity } # Kiyohara
-			# Taira
-			tgp_join_historical_house_bloc_effect = { JOINER = house:house_taira_echigo } # Echigo Taira
-		}
+		dynasty:japanese_kiyohara.dynasty_founder.house ?= { add_to_list = LR_court_bloc_houses }
+		house:house_taira_echigo ?= { add_to_list = LR_court_bloc_houses } # Echigo Taira
+		LR_tgp_court_split_blocs_effect = { TYPE = prosperity }
 		# Determination
-		dynasty:japanese_kikuchi.dynasty_founder.house ?= {
-			tgp_create_historical_house_bloc_effect = { TYPE = determination } # Kikuchi
-			# Minamoto
-			tgp_join_historical_house_bloc_effect = { JOINER = house:house_minamoto_watanabe } # Watanabe Minamoto
-			# Taira
-			tgp_join_historical_house_bloc_effect = { JOINER = house:house_taira_satsuma } # Satsuma Taira
-			# Other
-			tgp_join_historical_house_bloc_effect = { JOINER = dynasty:japanese_abiru.dynasty_founder.house } # Abiru
-			tgp_join_historical_house_bloc_effect = { JOINER = dynasty:japanese_kimotsuki.dynasty_founder.house } # Kimotsuki
-			tgp_join_historical_house_bloc_effect = { JOINER = dynasty:japanese_omiwa.dynasty_founder.house } # Omiwa
-		}
+		dynasty:japanese_kikuchi.dynasty_founder.house ?= { add_to_list = LR_court_bloc_houses }
+		house:house_minamoto_watanabe ?= { add_to_list = LR_court_bloc_houses } # Watanabe Minamoto
+		house:house_taira_satsuma ?= { add_to_list = LR_court_bloc_houses } # Satsuma Taira
+		dynasty:japanese_abiru.dynasty_founder.house ?= { add_to_list = LR_court_bloc_houses } # Abiru
+		dynasty:japanese_kimotsuki.dynasty_founder.house ?= { add_to_list = LR_court_bloc_houses } # Kimotsuki
+		dynasty:japanese_omiwa.dynasty_founder.house ?= { add_to_list = LR_court_bloc_houses } # Omiwa
+		LR_tgp_court_split_blocs_effect = { TYPE = determination }
 	}
 	### 1178 ###
 	else_if = {
