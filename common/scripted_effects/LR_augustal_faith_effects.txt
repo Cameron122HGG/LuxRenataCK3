@@ -1,0 +1,70 @@
+﻿# LR 2026-12-14: Sacra Augustalia (roman_augustal_faith) absorbs the rites of the Roman religion.
+# Root: an independent Roman emperor (LR_holds_roman_empire_title_trigger) of the Augustal faith. Run only from event LR_augustal.1 (fired by
+# LR_augustal_absorb_roman_rites_decision), never in a tooltip: rite:LR_augustal_* do not exist before it.
+
+LR_augustal_absorb_roman_rites_effect = {
+	save_scope_as = LR_augustal_founder
+
+	# Head of faith title: root takes the new d_divus_imperator ("Divus Imperator") (as LR_create_pontifex_maximus_effect).
+	create_title_and_vassal_change = {
+		type = created
+		save_scope_as = LR_augustal_change
+		add_claim_on_loss = no
+	}
+	title:d_divus_imperator = {
+		change_title_holder = {
+			holder = root
+			change = scope:LR_augustal_change
+		}
+	}
+	resolve_title_and_vassal_change = scope:LR_augustal_change
+	add_character_flag = LR_divus_imperator_flag
+
+	# The Roman rites are re-founded inside the Augustal faith.
+	create_rite_from_type = { type = LR_augustal_religio_romana }
+	create_rite_from_type = { type = LR_augustal_mos_jovis }
+	rite:LR_augustal_religio_romana = { save_scope_as = LR_augustal_romana }
+	rite:LR_augustal_mos_jovis = { save_scope_as = LR_augustal_jovis }
+
+	# Followers and counties move onto the new rites; the old rites close to conversion.
+	every_living_character = {
+		limit = { rite = rite:roman_pagan }
+		set_character_rite = scope:LR_augustal_romana
+	}
+	every_living_character = {
+		limit = { rite = rite:roman_jupiter_rite }
+		set_character_rite = scope:LR_augustal_jovis
+	}
+	rite:roman_pagan = {
+		every_rite_county = { set_county_rite = scope:LR_augustal_romana }
+		set_can_convert_to_rite = no
+	}
+	rite:roman_jupiter_rite = {
+		every_rite_county = { set_county_rite = scope:LR_augustal_jovis }
+		set_can_convert_to_rite = no
+	}
+
+	# Any other rite left in the Roman faith (custom rites) joins the Sacra Augustalia itself.
+	faith:roman_augustal_faith.main_rite = { save_scope_as = LR_augustal_main_rite }
+	every_living_character = {
+		limit = { faith = faith:roman_faith }
+		set_character_rite = scope:LR_augustal_main_rite
+	}
+	faith:roman_faith = {
+		every_faith_rite = {
+			every_rite_county = { set_county_rite = scope:LR_augustal_main_rite }
+			set_can_convert_to_rite = no
+		}
+	}
+
+	# The Divus Imperator becomes the temporal head of the faith (and gets the Divus name style:
+	# LR_divus_imperator_flag, kept in step by common/on_action/LR_divus_imperator_on_actions.txt).
+	faith:roman_augustal_faith = {
+		every_faith_rite = {
+			limit = { NOT = { rite_has_doctrine = doctrine_temporal_head } }
+			change_rite_doctrine = doctrine_temporal_head
+		}
+		set_religious_head_title = title:d_divus_imperator
+	}
+
+}
