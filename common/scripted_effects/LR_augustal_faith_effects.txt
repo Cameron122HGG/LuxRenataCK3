@@ -1,0 +1,71 @@
+﻿# LR 2026-12-14: Sacra Augustalia (roman_augustal_faith) absorbs the rites of the Roman religion.
+# Root: an independent great king of the Augustal faith (LR_augustal_absorb_roman_rites_decision).
+
+LR_augustal_absorb_roman_rites_effect = {
+	save_scope_as = LR_augustal_founder
+
+	# Head of faith title: the great kingdom (empire tier) root rules, the primary title first.
+	if = {
+		limit = { primary_title.tier = tier_empire }
+		primary_title = { save_scope_as = LR_augustal_head_title }
+	}
+	else = {
+		ordered_held_title = {
+			limit = { tier = tier_empire }
+			order_by = title_held_years # longest held
+			save_scope_as = LR_augustal_head_title
+		}
+	}
+
+	# The Roman rites are re-founded inside the Augustal faith.
+	create_rite_from_type = {
+		type = LR_augustal_religio_romana
+		save_scope_as = LR_augustal_romana
+	}
+	create_rite_from_type = {
+		type = LR_augustal_mos_jovis
+		save_scope_as = LR_augustal_jovis
+	}
+
+	# Followers and counties move onto the new rites; the old rites close to conversion.
+	every_living_character = {
+		limit = { rite = rite:roman_pagan }
+		set_character_rite = scope:LR_augustal_romana
+	}
+	every_living_character = {
+		limit = { rite = rite:roman_jupiter_rite }
+		set_character_rite = scope:LR_augustal_jovis
+	}
+	rite:roman_pagan = {
+		every_rite_county = { set_county_rite = scope:LR_augustal_romana }
+		set_can_convert_to_rite = no
+	}
+	rite:roman_jupiter_rite = {
+		every_rite_county = { set_county_rite = scope:LR_augustal_jovis }
+		set_can_convert_to_rite = no
+	}
+
+	# Any other rite left in the Roman faith (custom rites) joins the Sacra Augustalia itself.
+	faith:roman_augustal_faith.main_rite = { save_scope_as = LR_augustal_main_rite }
+	every_living_character = {
+		limit = { faith = faith:roman_faith }
+		set_character_rite = scope:LR_augustal_main_rite
+	}
+	faith:roman_faith = {
+		every_faith_rite = {
+			every_rite_county = { set_county_rite = scope:LR_augustal_main_rite }
+			set_can_convert_to_rite = no
+		}
+	}
+
+	# The great kingdom becomes the temporal head of the faith.
+	faith:roman_augustal_faith = {
+		every_faith_rite = {
+			limit = { NOT = { rite_has_doctrine = doctrine_temporal_head } }
+			change_rite_doctrine = doctrine_temporal_head
+		}
+		set_religious_head_title = scope:LR_augustal_head_title
+	}
+
+	set_global_variable = LR_augustal_rites_absorbed
+}
