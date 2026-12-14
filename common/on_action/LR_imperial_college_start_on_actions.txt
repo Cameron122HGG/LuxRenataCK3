@@ -1,0 +1,58 @@
+﻿# LR 2026-12-14 (Cameron): history can't make confederations, so at game start the senior Augustus (h_roman_empire)
+# takes the co-emperors of that date into his Imperial College (lr_imperial_college). Title history marks a real
+# co-emperor's hegemony with the variable LR_college_co_emperor (h_western / h_eastern_roman_empire, Age 5 Late
+# Antiquity; 2026-12-14 any h_ tier Roman empire may carry it); rival emperors are unmarked and stay out. Inert at every start without such a pair or a marked Caesar.
+on_game_start_after_lobby = {
+	on_actions = { LR_imperial_college_start }
+}
+
+LR_imperial_college_start = {
+	trigger = {
+		OR = {
+			any_living_character = { has_variable = LR_start_caesar } # Caesars marked in character history (2026-12-14)
+			title:h_western_roman_empire = { has_variable = LR_college_co_emperor }
+			title:h_eastern_roman_empire = { has_variable = LR_college_co_emperor }
+			title:h_gallic_empire = { has_variable = LR_college_co_emperor }
+			title:h_brittanic_empire = { has_variable = LR_college_co_emperor }
+			title:h_palmyrene_empire = { has_variable = LR_college_co_emperor }
+			title:h_southern_roman_empire = { has_variable = LR_college_co_emperor }
+			title:h_hispanic_empire = { has_variable = LR_college_co_emperor }
+		}
+	}
+	effect = {
+		title:h_roman_empire.holder ?= {
+			save_scope_as = lr_college_senior
+			if = {
+				limit = { NOT = { primary_title = title:h_roman_empire } }
+				set_primary_title_to = title:h_roman_empire
+			}
+		}
+		if = {
+			limit = { exists = scope:lr_college_senior }
+			LR_college_start_member_effect = { TITLE = h_western_roman_empire }
+			LR_college_start_member_effect = { TITLE = h_eastern_roman_empire }
+			LR_college_start_member_effect = { TITLE = h_gallic_empire }
+			LR_college_start_member_effect = { TITLE = h_brittanic_empire }
+			LR_college_start_member_effect = { TITLE = h_palmyrene_empire }
+			LR_college_start_member_effect = { TITLE = h_southern_roman_empire }
+			LR_college_start_member_effect = { TITLE = h_hispanic_empire }
+		}
+		title:h_western_roman_empire = { remove_variable = LR_college_co_emperor }
+		title:h_eastern_roman_empire = { remove_variable = LR_college_co_emperor }
+		title:h_gallic_empire = { remove_variable = LR_college_co_emperor }
+		title:h_brittanic_empire = { remove_variable = LR_college_co_emperor }
+		title:h_palmyrene_empire = { remove_variable = LR_college_co_emperor }
+		title:h_southern_roman_empire = { remove_variable = LR_college_co_emperor }
+		title:h_hispanic_empire = { remove_variable = LR_college_co_emperor }
+		# Caesars marked in character history: each Augustus names his own (after the co-emperors joined)
+		every_living_character = {
+			limit = { has_variable = LR_start_caesar exists = var:LR_start_caesar_of }
+			var:LR_start_caesar_of = { add_to_temporary_list = lr_start_augusti }
+		}
+		every_in_list = {
+			list = lr_start_augusti
+			limit = { is_alive = yes is_ruler = yes }
+			trigger_event = LR_college_start.0001
+		}
+	}
+}
