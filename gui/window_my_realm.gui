@@ -2226,7 +2226,7 @@ types MyRealmWindow
 				vbox = {
 					name = "realm_law_group" #tutorial uses this
 					datacontext = "[GuiLawGroup.GetLawGroup]"
-					visible = "[And( And3( GuiLawGroup.GetLawGroup.HasFlag( 'realm_law' ), GuiLawGroup.IsAvailable, Not( IsLandlessMerchant( Character ) ) ), GreaterThan_int32( GuiLawGroup.GetNumberOfAvailableLaws( Character.Self ), '(int32)0' ) )]" # LR 2026-11-25 LI laws (tools/li_laws/build_li_laws.py): hide groups with no law the ruler can have
+					visible = "[And3( And3( GuiLawGroup.GetLawGroup.HasFlag( 'realm_law' ), GuiLawGroup.IsAvailable, Not( IsLandlessMerchant( Character ) ) ), GreaterThan_int32( GuiLawGroup.GetNumberOfAvailableLaws( Character.Self ), '(int32)0' ), Not( GuiLawGroup.GetLawGroup.HasFlag( 'LR_policy_law' ) ) )]" # LR 2026-11-25 LI laws (tools/li_laws/build_li_laws.py): hide groups with no law the ruler can have. LR 2026-12-13 law screen: LR_policy_law groups are drawn as rows in vbox_LR_policy_laws (body) instead
 					margin = { 0 10 }
 					spacing = 10
 
@@ -2363,6 +2363,126 @@ types MyRealmWindow
 						size = { 0 3 }
 					}
 				}
+			}
+		}
+	}
+
+	### LR 2026-12-13 law screen: one heading plus a row per LR policy law group
+	type vbox_LR_policy_laws = vbox {
+		datacontext = "[GetPlayer]"
+		layoutpolicy_horizontal = expanding
+		spacing = 4
+		block "LR_policy_shown" {}
+
+		text_label_left = {
+			layoutpolicy_horizontal = expanding
+			block "LR_policy_title" {
+				text = "LR_LAW_SCREEN_GOVERNMENT"
+			}
+		}
+
+		vbox = {
+			layoutpolicy_horizontal = expanding
+			datamodel = "[MyRealmWindow.GetRealmLaws]"
+			spacing = 4
+
+			item = {
+				hbox_LR_policy_law_row = {
+					block "LR_policy_item" {}
+				}
+			}
+		}
+	}
+
+	type hbox_LR_policy_law_row = hbox {
+		datacontext = "[GuiLawGroup.GetLawGroup]"
+		layoutpolicy_horizontal = expanding
+		margin = { 10 3 }
+		spacing = 8
+
+		background = {
+			using = Background_Area
+		}
+
+		vbox = {
+			layoutpolicy_horizontal = expanding
+
+			text_single = {
+				layoutpolicy_horizontal = expanding
+				autoresize = no
+				size = { 0 22 }
+
+				text = "[LawGroup.GetNameSingular]"
+				align = nobaseline
+				default_format = "#weak"
+			}
+
+			text_single = {
+				layoutpolicy_horizontal = expanding
+				autoresize = no
+				size = { 0 22 }
+
+				text = "[GuiLawGroup.GetCurrentLevel.GetLaw.GetName]"
+				align = nobaseline
+				default_format = "#high"
+			}
+		}
+
+		fixedgridbox = {
+			addcolumn = 46
+			addrow = 46
+			flipdirection = yes
+
+			datamodel = "[GuiLawGroup.GetLaws]"
+
+			item = {
+				button_LR_policy_law = {}
+			}
+		}
+	}
+
+	type button_LR_policy_law = icon_button_decorative {
+		datacontext = "[GuiLaw.GetLaw]"
+		size = { 46 46 }
+
+		alwaystransparent = "[GuiLaw.IsEnacted]"
+
+		down = "[GuiLaw.IsEnacted]"
+		onclick = "[GuiLaw.Enact]"
+		enabled = "[Or( GuiLaw.CanEnact, GuiLaw.IsEnacted )]"
+
+		tooltipwidget = {
+			pass_law_tooltip = {}
+		}
+		using = tooltip_sw
+		tooltip_offset = { 40 0 }
+
+		icon_button_decorative = {
+			size = { 45 45 }
+			parentanchor = center
+			alwaystransparent = yes
+		}
+
+		button_icon = {
+			visible = "[Not( GuiLaw.IsEnacted )]"
+			size = { 36 36 }
+			parentanchor = center
+			alwaystransparent = yes
+
+			texture = "[Law.GetIcon]"
+		}
+
+		icon = {
+			visible = "[And( GuiLaw.IsEnacted , Not( GuiLaw.CanEnact ) )]"
+			parentanchor = center
+			size = { 36 36 }
+			texture = "[Law.GetIcon]"
+			alwaystransparent = yes
+
+			using = Master_Button_Modify_Texture
+
+			blockoverride "master_color_frame" {
+				frame = 2
 			}
 		}
 	}
@@ -5543,6 +5663,43 @@ types MyRealmWindow
 				}
 			}
 
+			### LR 2026-12-13 law screen: Lux Renata's realm policies (law groups flagged LR_policy_law) as compact rows, one heading per LR_policy_<category> flag
+			vbox_LR_policy_laws = {
+				blockoverride "LR_policy_shown" {
+					visible = "[Character.GetActiveLawInGroupWithFlag( 'LR_policy_government' ).IsValid]"
+				}
+				blockoverride "LR_policy_title" {
+					text = "LR_LAW_SCREEN_GOVERNMENT"
+				}
+				blockoverride "LR_policy_item" {
+					visible = "[And3( GuiLawGroup.GetLawGroup.HasFlag( 'LR_policy_government' ), GuiLawGroup.IsAvailable, GreaterThan_int32( GuiLawGroup.GetNumberOfAvailableLaws( Character.Self ), '(int32)0' ) )]"
+				}
+			}
+
+			vbox_LR_policy_laws = {
+				blockoverride "LR_policy_shown" {
+					visible = "[Character.GetActiveLawInGroupWithFlag( 'LR_policy_faith' ).IsValid]"
+				}
+				blockoverride "LR_policy_title" {
+					text = "LR_LAW_SCREEN_FAITH"
+				}
+				blockoverride "LR_policy_item" {
+					visible = "[And3( GuiLawGroup.GetLawGroup.HasFlag( 'LR_policy_faith' ), GuiLawGroup.IsAvailable, GreaterThan_int32( GuiLawGroup.GetNumberOfAvailableLaws( Character.Self ), '(int32)0' ) )]"
+				}
+			}
+
+			vbox_LR_policy_laws = {
+				blockoverride "LR_policy_shown" {
+					visible = "[Character.GetActiveLawInGroupWithFlag( 'LR_policy_women' ).IsValid]"
+				}
+				blockoverride "LR_policy_title" {
+					text = "LR_LAW_SCREEN_WOMEN"
+				}
+				blockoverride "LR_policy_item" {
+					visible = "[And3( GuiLawGroup.GetLawGroup.HasFlag( 'LR_policy_women' ), GuiLawGroup.IsAvailable, GreaterThan_int32( GuiLawGroup.GetNumberOfAvailableLaws( Character.Self ), '(int32)0' ) )]"
+				}
+			}
+
 			### REALM LAWS (except the flag 'realm_law' as those are reserved for Crown Authority)
 			vbox_law_item = {
 				blockoverride "item_title"
@@ -5552,7 +5709,7 @@ types MyRealmWindow
 
 				blockoverride "show_law"
 				{
-					visible = "[And( GuiLawGroup.IsAvailable, Or4( GuiLawGroup.GetLawGroup.HasFlag( 'succession_order_laws' ), GuiLawGroup.GetLawGroup.HasFlag( 'succession_gender_laws' ), GuiLawGroup.GetLawGroup.HasFlag( 'imperial_policy' ), GuiLawGroup.GetLawGroup.HasFlag( 'church_policy' ) ) )]"
+					visible = "[And( GuiLawGroup.IsAvailable, Or( Or4( GuiLawGroup.GetLawGroup.HasFlag( 'succession_order_laws' ), GuiLawGroup.GetLawGroup.HasFlag( 'succession_gender_laws' ), GuiLawGroup.GetLawGroup.HasFlag( 'imperial_policy' ), GuiLawGroup.GetLawGroup.HasFlag( 'church_policy' ) ), GuiLawGroup.GetLawGroup.HasFlag( 'sacral_policy' ) ) )]" # LR 2026-12-13 law screen: sacral_policy_laws were shown nowhere
 				}
 			}
 
