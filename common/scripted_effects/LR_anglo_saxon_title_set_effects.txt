@@ -1,0 +1,464 @@
+﻿# LR Anglo-Saxon title set (tools/anglo_saxon_set/build_anglo_saxon_set.py, 2026-12-13). GENERATED.
+
+# Scope: a title left behind by a anglo_saxon layout. If it has a holder but no de jure land left, the holder gets
+# the anglo_saxon title of the same tier over its capital county (if unheld and theirs to use) and the old title is dissolved.
+LR_anglo_saxon_dissolve_if_empty_effect = {
+	if = {
+		limit = {
+			exists = holder
+			NOT = { LR_title_set_anglo_saxon_title_trigger = yes }
+			NOT = { any_de_jure_county = { always = yes } }
+		}
+		save_temporary_scope_as = LR_anglo_saxon_old
+		holder = { save_temporary_scope_as = LR_anglo_saxon_old_holder }
+		title_capital_county ?= {
+			if = {
+				limit = { scope:LR_anglo_saxon_old.tier = tier_duchy }
+				duchy ?= { save_temporary_scope_as = LR_anglo_saxon_new }
+			}
+			else_if = {
+				limit = { scope:LR_anglo_saxon_old.tier = tier_kingdom }
+				kingdom ?= { save_temporary_scope_as = LR_anglo_saxon_new }
+			}
+		}
+		if = {
+			limit = {
+				exists = scope:LR_anglo_saxon_new
+				scope:LR_anglo_saxon_new = {
+					LR_title_set_anglo_saxon_title_trigger = yes
+					NOT = { exists = holder }
+				}
+				scope:LR_anglo_saxon_old_holder = { LR_title_set_anglo_saxon_native_trigger = yes }
+			}
+			create_title_and_vassal_change = {
+				type = created
+				save_scope_as = LR_anglo_saxon_change
+				add_claim_on_loss = no
+			}
+			scope:LR_anglo_saxon_new = {
+				change_title_holder = {
+					holder = scope:LR_anglo_saxon_old_holder
+					change = scope:LR_anglo_saxon_change
+				}
+			}
+			resolve_title_and_vassal_change = scope:LR_anglo_saxon_change
+		}
+		scope:LR_anglo_saxon_old_holder = { destroy_title = scope:LR_anglo_saxon_old }
+		clear_saved_scope = LR_anglo_saxon_new
+	}
+}
+
+# The ruler (root) establishes Westseaxe: its counties go into the set's duchies, the duchies under
+# k_ang_westseaxe, the kingdom under e_ang_angelcynn. Old duchies and kingdoms left without land are dissolved.
+LR_anglo_saxon_establish_westseaxe_effect = {
+	title:c_hampton = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_isle_of_wight = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_wiltshire = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_berkshire = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_oxfordshire = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_somerset = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_dorset = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_devon = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_cornwall = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_hampton = { set_de_jure_liege_title = title:d_ang_hamtunscir }
+	title:c_isle_of_wight = { set_de_jure_liege_title = title:d_ang_hamtunscir }
+	title:d_ang_hamtunscir = { set_de_jure_liege_title = title:k_ang_westseaxe }
+	title:c_wiltshire = { set_de_jure_liege_title = title:d_ang_wiltunscir }
+	title:c_berkshire = { set_de_jure_liege_title = title:d_ang_wiltunscir }
+	title:c_oxfordshire = { set_de_jure_liege_title = title:d_ang_wiltunscir }
+	title:d_ang_wiltunscir = { set_de_jure_liege_title = title:k_ang_westseaxe }
+	title:c_somerset = { set_de_jure_liege_title = title:d_ang_sumorsaete }
+	title:c_dorset = { set_de_jure_liege_title = title:d_ang_sumorsaete }
+	title:d_ang_sumorsaete = { set_de_jure_liege_title = title:k_ang_westseaxe }
+	title:c_devon = { set_de_jure_liege_title = title:d_ang_defnas }
+	title:c_cornwall = { set_de_jure_liege_title = title:d_ang_defnas }
+	title:d_ang_defnas = { set_de_jure_liege_title = title:k_ang_westseaxe }
+	title:k_ang_westseaxe = { set_de_jure_liege_title = title:e_ang_angelcynn }
+	if = {
+		limit = { NOT = { exists = title:k_ang_westseaxe.holder } }
+		create_title_and_vassal_change = {
+			type = created
+			save_scope_as = LR_anglo_saxon_change
+			add_claim_on_loss = no
+		}
+		title:k_ang_westseaxe = {
+			change_title_holder = {
+				holder = root
+				change = scope:LR_anglo_saxon_change
+			}
+		}
+		resolve_title_and_vassal_change = scope:LR_anglo_saxon_change
+	}
+	every_in_list = {
+		list = LR_anglo_saxon_old_titles
+		LR_anglo_saxon_dissolve_if_empty_effect = yes
+	}
+	LR_title_set_reorganise_realm_effect = yes
+}
+
+# The ruler (root) establishes Mierce: its counties go into the set's duchies, the duchies under
+# k_ang_mierce, the kingdom under e_ang_angelcynn. Old duchies and kingdoms left without land are dissolved.
+LR_anglo_saxon_establish_mierce_effect = {
+	title:c_staffordshire = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_derby = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_cheshire = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_warwickshire = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_leicestershire = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_northamptonshire = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_huntingdonshire = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_bedford = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_buckinghamshire = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_lincolnshire = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_nottinghamshire = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_staffordshire = { set_de_jure_liege_title = title:d_ang_northmierce }
+	title:c_derby = { set_de_jure_liege_title = title:d_ang_northmierce }
+	title:c_cheshire = { set_de_jure_liege_title = title:d_ang_northmierce }
+	title:d_ang_northmierce = { set_de_jure_liege_title = title:k_ang_mierce }
+	title:c_warwickshire = { set_de_jure_liege_title = title:d_ang_suthmierce }
+	title:c_leicestershire = { set_de_jure_liege_title = title:d_ang_suthmierce }
+	title:c_northamptonshire = { set_de_jure_liege_title = title:d_ang_suthmierce }
+	title:d_ang_suthmierce = { set_de_jure_liege_title = title:k_ang_mierce }
+	title:c_huntingdonshire = { set_de_jure_liege_title = title:d_ang_middelengle }
+	title:c_bedford = { set_de_jure_liege_title = title:d_ang_middelengle }
+	title:c_buckinghamshire = { set_de_jure_liege_title = title:d_ang_middelengle }
+	title:d_ang_middelengle = { set_de_jure_liege_title = title:k_ang_mierce }
+	title:c_lincolnshire = { set_de_jure_liege_title = title:d_ang_lindesig }
+	title:c_nottinghamshire = { set_de_jure_liege_title = title:d_ang_lindesig }
+	title:d_ang_lindesig = { set_de_jure_liege_title = title:k_ang_mierce }
+	title:k_ang_mierce = { set_de_jure_liege_title = title:e_ang_angelcynn }
+	if = {
+		limit = { NOT = { exists = title:k_ang_mierce.holder } }
+		create_title_and_vassal_change = {
+			type = created
+			save_scope_as = LR_anglo_saxon_change
+			add_claim_on_loss = no
+		}
+		title:k_ang_mierce = {
+			change_title_holder = {
+				holder = root
+				change = scope:LR_anglo_saxon_change
+			}
+		}
+		resolve_title_and_vassal_change = scope:LR_anglo_saxon_change
+	}
+	every_in_list = {
+		list = LR_anglo_saxon_old_titles
+		LR_anglo_saxon_dissolve_if_empty_effect = yes
+	}
+	LR_title_set_reorganise_realm_effect = yes
+}
+
+# The ruler (root) establishes Norþhymbre: its counties go into the set's duchies, the duchies under
+# k_ang_northhymbre, the kingdom under e_ang_angelcynn. Old duchies and kingdoms left without land are dissolved.
+LR_anglo_saxon_establish_northhymbre_effect = {
+	title:c_north_riding = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_east_riding = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_west_riding = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_northumberland = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_durham = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_cumberland = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_westmorland = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_lancashire = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_north_riding = { set_de_jure_liege_title = title:d_ang_dere }
+	title:c_east_riding = { set_de_jure_liege_title = title:d_ang_dere }
+	title:c_west_riding = { set_de_jure_liege_title = title:d_ang_dere }
+	title:d_ang_dere = { set_de_jure_liege_title = title:k_ang_northhymbre }
+	title:c_northumberland = { set_de_jure_liege_title = title:d_ang_beornice }
+	title:c_durham = { set_de_jure_liege_title = title:d_ang_beornice }
+	title:d_ang_beornice = { set_de_jure_liege_title = title:k_ang_northhymbre }
+	title:c_cumberland = { set_de_jure_liege_title = title:d_ang_cumbraland }
+	title:c_westmorland = { set_de_jure_liege_title = title:d_ang_cumbraland }
+	title:c_lancashire = { set_de_jure_liege_title = title:d_ang_cumbraland }
+	title:d_ang_cumbraland = { set_de_jure_liege_title = title:k_ang_northhymbre }
+	title:k_ang_northhymbre = { set_de_jure_liege_title = title:e_ang_angelcynn }
+	if = {
+		limit = { NOT = { exists = title:k_ang_northhymbre.holder } }
+		create_title_and_vassal_change = {
+			type = created
+			save_scope_as = LR_anglo_saxon_change
+			add_claim_on_loss = no
+		}
+		title:k_ang_northhymbre = {
+			change_title_holder = {
+				holder = root
+				change = scope:LR_anglo_saxon_change
+			}
+		}
+		resolve_title_and_vassal_change = scope:LR_anglo_saxon_change
+	}
+	every_in_list = {
+		list = LR_anglo_saxon_old_titles
+		LR_anglo_saxon_dissolve_if_empty_effect = yes
+	}
+	LR_title_set_reorganise_realm_effect = yes
+}
+
+# The ruler (root) establishes Ēastengle: its counties go into the set's duchies, the duchies under
+# k_ang_eastengle, the kingdom under e_ang_angelcynn. Old duchies and kingdoms left without land are dissolved.
+LR_anglo_saxon_establish_eastengle_effect = {
+	title:c_suffolk = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_cambridgeshire = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_norfolk = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_suffolk = { set_de_jure_liege_title = title:d_ang_suthfolc }
+	title:c_cambridgeshire = { set_de_jure_liege_title = title:d_ang_suthfolc }
+	title:d_ang_suthfolc = { set_de_jure_liege_title = title:k_ang_eastengle }
+	title:c_norfolk = { set_de_jure_liege_title = title:d_ang_northfolc }
+	title:d_ang_northfolc = { set_de_jure_liege_title = title:k_ang_eastengle }
+	title:k_ang_eastengle = { set_de_jure_liege_title = title:e_ang_angelcynn }
+	if = {
+		limit = { NOT = { exists = title:k_ang_eastengle.holder } }
+		create_title_and_vassal_change = {
+			type = created
+			save_scope_as = LR_anglo_saxon_change
+			add_claim_on_loss = no
+		}
+		title:k_ang_eastengle = {
+			change_title_holder = {
+				holder = root
+				change = scope:LR_anglo_saxon_change
+			}
+		}
+		resolve_title_and_vassal_change = scope:LR_anglo_saxon_change
+	}
+	every_in_list = {
+		list = LR_anglo_saxon_old_titles
+		LR_anglo_saxon_dissolve_if_empty_effect = yes
+	}
+	LR_title_set_reorganise_realm_effect = yes
+}
+
+# The ruler (root) establishes Cent: its counties go into the set's duchies, the duchies under
+# k_ang_cent, the kingdom under e_ang_angelcynn. Old duchies and kingdoms left without land are dissolved.
+LR_anglo_saxon_establish_cent_effect = {
+	title:c_kent = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_surrey = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_kent = { set_de_jure_liege_title = title:d_ang_cantwaraland }
+	title:d_ang_cantwaraland = { set_de_jure_liege_title = title:k_ang_cent }
+	title:c_surrey = { set_de_jure_liege_title = title:d_ang_suthrige }
+	title:d_ang_suthrige = { set_de_jure_liege_title = title:k_ang_cent }
+	title:k_ang_cent = { set_de_jure_liege_title = title:e_ang_angelcynn }
+	if = {
+		limit = { NOT = { exists = title:k_ang_cent.holder } }
+		create_title_and_vassal_change = {
+			type = created
+			save_scope_as = LR_anglo_saxon_change
+			add_claim_on_loss = no
+		}
+		title:k_ang_cent = {
+			change_title_holder = {
+				holder = root
+				change = scope:LR_anglo_saxon_change
+			}
+		}
+		resolve_title_and_vassal_change = scope:LR_anglo_saxon_change
+	}
+	every_in_list = {
+		list = LR_anglo_saxon_old_titles
+		LR_anglo_saxon_dissolve_if_empty_effect = yes
+	}
+	LR_title_set_reorganise_realm_effect = yes
+}
+
+# The ruler (root) establishes Ēastseaxe: its counties go into the set's duchies, the duchies under
+# k_ang_eastseaxe, the kingdom under e_ang_angelcynn. Old duchies and kingdoms left without land are dissolved.
+LR_anglo_saxon_establish_eastseaxe_effect = {
+	title:c_essex = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_middlesex = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_hertfordshire = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_essex = { set_de_jure_liege_title = title:d_ang_eastseaxe }
+	title:d_ang_eastseaxe = { set_de_jure_liege_title = title:k_ang_eastseaxe }
+	title:c_middlesex = { set_de_jure_liege_title = title:d_ang_middelseaxe }
+	title:c_hertfordshire = { set_de_jure_liege_title = title:d_ang_middelseaxe }
+	title:d_ang_middelseaxe = { set_de_jure_liege_title = title:k_ang_eastseaxe }
+	title:k_ang_eastseaxe = { set_de_jure_liege_title = title:e_ang_angelcynn }
+	if = {
+		limit = { NOT = { exists = title:k_ang_eastseaxe.holder } }
+		create_title_and_vassal_change = {
+			type = created
+			save_scope_as = LR_anglo_saxon_change
+			add_claim_on_loss = no
+		}
+		title:k_ang_eastseaxe = {
+			change_title_holder = {
+				holder = root
+				change = scope:LR_anglo_saxon_change
+			}
+		}
+		resolve_title_and_vassal_change = scope:LR_anglo_saxon_change
+	}
+	every_in_list = {
+		list = LR_anglo_saxon_old_titles
+		LR_anglo_saxon_dissolve_if_empty_effect = yes
+	}
+	LR_title_set_reorganise_realm_effect = yes
+}
+
+# The ruler (root) establishes Sūþseaxe: its counties go into the set's duchies, the duchies under
+# k_ang_suthseaxe, the kingdom under e_ang_angelcynn. Old duchies and kingdoms left without land are dissolved.
+LR_anglo_saxon_establish_suthseaxe_effect = {
+	title:c_sussex = {
+		duchy ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+		kingdom ?= { add_to_temporary_list = LR_anglo_saxon_old_titles }
+	}
+	title:c_sussex = { set_de_jure_liege_title = title:d_ang_suthseaxe }
+	title:d_ang_suthseaxe = { set_de_jure_liege_title = title:k_ang_suthseaxe }
+	title:k_ang_suthseaxe = { set_de_jure_liege_title = title:e_ang_angelcynn }
+	if = {
+		limit = { NOT = { exists = title:k_ang_suthseaxe.holder } }
+		create_title_and_vassal_change = {
+			type = created
+			save_scope_as = LR_anglo_saxon_change
+			add_claim_on_loss = no
+		}
+		title:k_ang_suthseaxe = {
+			change_title_holder = {
+				holder = root
+				change = scope:LR_anglo_saxon_change
+			}
+		}
+		resolve_title_and_vassal_change = scope:LR_anglo_saxon_change
+	}
+	every_in_list = {
+		list = LR_anglo_saxon_old_titles
+		LR_anglo_saxon_dissolve_if_empty_effect = yes
+	}
+	LR_title_set_reorganise_realm_effect = yes
+}
+
+# The ruler (root) creates Angelcynn over its kingdoms
+LR_anglo_saxon_create_angelcynn_effect = {
+	if = {
+		limit = { NOT = { exists = title:e_ang_angelcynn.holder } }
+		create_title_and_vassal_change = {
+			type = created
+			save_scope_as = LR_anglo_saxon_change
+			add_claim_on_loss = no
+		}
+		title:e_ang_angelcynn = {
+			change_title_holder = {
+				holder = root
+				change = scope:LR_anglo_saxon_change
+			}
+		}
+		resolve_title_and_vassal_change = scope:LR_anglo_saxon_change
+	}
+	title:k_ang_westseaxe = { set_de_jure_liege_title = title:e_ang_angelcynn }
+	title:k_ang_mierce = { set_de_jure_liege_title = title:e_ang_angelcynn }
+	title:k_ang_northhymbre = { set_de_jure_liege_title = title:e_ang_angelcynn }
+	title:k_ang_eastengle = { set_de_jure_liege_title = title:e_ang_angelcynn }
+	title:k_ang_cent = { set_de_jure_liege_title = title:e_ang_angelcynn }
+	title:k_ang_eastseaxe = { set_de_jure_liege_title = title:e_ang_angelcynn }
+	title:k_ang_suthseaxe = { set_de_jure_liege_title = title:e_ang_angelcynn }
+	set_primary_title_to = title:e_ang_angelcynn
+	add_character_modifier = { modifier = LR_anglo_saxon_bretwalda_modifier }
+	LR_title_set_reorganise_realm_effect = yes
+}
+
