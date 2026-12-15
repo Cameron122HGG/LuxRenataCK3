@@ -1,0 +1,63 @@
+﻿# LR 2026-12-15 (Cesar): "you can't appoint preferred ministers without huge influence, gold and hooks"; offices are easy
+# to make hereditary. h_byzantium keeps a list of Palace houses (LR_palace_houses): the court families at the start, and
+# every house that has held a Palace seat. Naming a minister from outside it costs the emperor influence and gold and
+# angers the Parakoimomenos; the new minister's house joins the Palace, so his kin are free picks after him.
+
+# on_get_position of LR_magister_officiorum / LR_praefectus_urbi. Root is the new minister.
+LR_palace_appointment_effect = {
+	if = {
+		limit = {
+			exists = global_var:LR_palace_open # not for the councils the game fills at the start
+			exists = liege_or_court_owner
+			liege_or_court_owner = { has_title = title:h_byzantium }
+		}
+		liege_or_court_owner = { save_scope_as = palace_emperor }
+		if = {
+			limit = {
+				OR = {
+					NOT = { exists = house }
+					NOT = {
+						title:h_byzantium = {
+							is_target_in_variable_list = { name = LR_palace_houses target = root.house }
+						}
+					}
+				}
+			}
+			scope:palace_emperor = {
+				change_influence = major_influence_loss
+				remove_short_term_gold = medium_gold_value
+				diarch ?= {
+					if = {
+						limit = { NOT = { this = root } }
+						add_opinion = {
+							target = scope:palace_emperor
+							modifier = LR_palace_passed_over_opinion
+						}
+					}
+				}
+			}
+			if = {
+				limit = { exists = house }
+				title:h_byzantium = { add_to_variable_list = { name = LR_palace_houses target = root.house } }
+			}
+		}
+	}
+}
+
+# Root is h_byzantium's holder. LR 2026-12-15 (Cameron): the Palace's ministers in January 1066, Bardas Phokas as
+# Master of Offices and Gregorios Kamateros as Prefect of the City. Runs at game start and again before the Palace
+# opens (in case the game's own council fill took the seats), so it never costs the emperor anything.
+LR_palace_1066_ministers_effect = {
+	if = {
+		limit = {
+			character:LR_court_phokas_1066 ?= { is_alive = yes NOT = { has_council_position = LR_magister_officiorum } }
+		}
+		assign_councillor_type = { type = LR_magister_officiorum remove_existing_councillor = yes target = character:LR_court_phokas_1066 }
+	}
+	if = {
+		limit = {
+			character:LR_court_kamateros_1066 ?= { is_alive = yes NOT = { has_council_position = LR_praefectus_urbi } }
+		}
+		assign_councillor_type = { type = LR_praefectus_urbi remove_existing_councillor = yes target = character:LR_court_kamateros_1066 }
+	}
+}

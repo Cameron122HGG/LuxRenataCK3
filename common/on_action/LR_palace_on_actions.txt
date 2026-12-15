@@ -1,0 +1,53 @@
+﻿# LR 2026-12-15: the Palace at the January 1066 start (LR_palace_effects.txt, LR_parakoimomenos_diarchy.txt)
+on_game_start = {
+	on_actions = { LR_palace_1066_start }
+}
+on_game_start_after_lobby = {
+	on_actions = { LR_palace_open }
+}
+
+LR_palace_1066_start = {
+	trigger = {
+		exists = title:h_byzantium.holder
+	}
+	effect = {
+		title:h_byzantium.holder = {
+			save_scope_as = palace_emperor
+			# The Palace houses: the court families (landless noble families) and the Skleroi
+			every_vassal = {
+				limit = {
+					exists = house
+					any_held_title = { is_noble_family_title = yes }
+				}
+				house = { save_temporary_scope_as = LR_palace_house }
+				title:h_byzantium = { add_to_variable_list = { name = LR_palace_houses target = scope:LR_palace_house } }
+			}
+			# Philaretos Skleros, Duke of Thrace, is the Parakoimomenos
+			if = {
+				limit = {
+					exists = character:LR_eastern_roman_philaretos_skleros_6044
+					character:LR_eastern_roman_philaretos_skleros_6044 = { is_alive = yes }
+				}
+				character:LR_eastern_roman_philaretos_skleros_6044 = {
+					save_scope_as = parakoimomenos
+					house ?= { save_temporary_scope_as = LR_palace_house }
+				}
+				if = {
+					limit = { exists = scope:LR_palace_house }
+					title:h_byzantium = { add_to_variable_list = { name = LR_palace_houses target = scope:LR_palace_house } }
+				}
+				designate_diarch = scope:parakoimomenos
+				try_start_diarchy = LR_parakoimomenos_diarchy
+				set_diarch = scope:parakoimomenos
+			}
+			LR_palace_1066_ministers_effect = yes
+		}
+	}
+}
+
+LR_palace_open = {
+	effect = {
+		title:h_byzantium.holder ?= { LR_palace_1066_ministers_effect = yes } # before the Palace opens: free
+		set_global_variable = { name = LR_palace_open value = yes }
+	}
+}
