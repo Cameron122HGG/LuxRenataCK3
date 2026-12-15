@@ -73,7 +73,12 @@ LR_roman_office_on_title_lost = {
 # root and scope:councillor swapped seats on scope:councillor_liege's council: swap their ministry titles to match
 LR_roman_office_on_councillors_swapped = {
 	trigger = {
-		scope:councillor_liege = { government_has_flag = government_is_roman_imperial }
+		scope:councillor_liege = {
+			OR = {
+				government_has_flag = government_has_roman_ministries # LR 2026-12-15: Imperium too
+				has_title = title:h_byzantium # LR 2026-12-15: the Palace
+			}
+		}
 	}
 	effect = {
 		LR_roman_minister_sync_effect = yes
@@ -267,7 +272,10 @@ LR_roman_office_on_game_start_after_lobby = {
 	effect = {
 		every_independent_ruler = {
 			limit = {
-				government_has_flag = government_is_roman_imperial
+				OR = {
+					government_has_flag = government_has_roman_ministries # LR 2026-12-15: Imperium too
+					has_title = title:h_byzantium # LR 2026-12-15: the Palace
+				}
 				highest_held_title_tier >= tier_empire
 			}
 			save_scope_as = councillor_liege
@@ -320,6 +328,14 @@ LR_roman_office_on_death = {
 				limit = {
 					exists = current_heir
 					NOT = { current_heir = root }
+					# LR 2026-12-15: only appointed offices (the Dominate) and the Palace's hereditary ones pass on; under Imperium
+					# an office without an appointment law lapses, and the emperor names a new holder
+					OR = {
+						has_title_law = LR_roman_prefect_appointment_succession_law
+						has_title_law = LR_roman_minister_appointment_succession_law
+						has_title_law = LR_roman_military_minister_appointment_succession_law
+						root.top_liege ?= { has_title = title:h_byzantium }
+					}
 				}
 				create_title_and_vassal_change = {
 					type = appointment
