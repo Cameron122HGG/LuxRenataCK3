@@ -289,9 +289,15 @@ LR_found_prefecture_illyricum_decision = {
 		custom_tooltip = {
 			text = LR_found_prefecture_illyricum_decision_diocese_tt
 			OR = {
-				LR_roman_restoration_diocese_held_trigger = { DIOCESE = illyricum }
-				LR_roman_restoration_diocese_held_trigger = { DIOCESE = pannonia }
 				LR_roman_restoration_diocese_held_trigger = { DIOCESE = dardania }
+				LR_roman_restoration_diocese_held_trigger = { DIOCESE = dacia_traiana }
+				AND = { # LR 2026-12-14: Western Illyricum counts only once the halves are reunited
+					has_global_variable = LR_illyricum_reunited
+					OR = {
+						LR_roman_restoration_diocese_held_trigger = { DIOCESE = illyricum }
+						LR_roman_restoration_diocese_held_trigger = { DIOCESE = pannonia }
+					}
+				}
 			}
 		}
 	}
@@ -305,14 +311,11 @@ LR_found_prefecture_illyricum_decision = {
 	effect = {
 		custom_tooltip = LR_found_prefecture_illyricum_decision_effect_tt
 		hidden_effect = {
-			LR_found_new_prefecture_diocese_effect = { DIOCESE = illyricum NEW = e_praetorian_prefecture_illyricum }
-			LR_found_new_prefecture_diocese_effect = { DIOCESE = pannonia NEW = e_praetorian_prefecture_illyricum }
 			LR_found_new_prefecture_diocese_effect = { DIOCESE = dardania NEW = e_praetorian_prefecture_illyricum }
 			LR_found_new_prefecture_diocese_effect = { DIOCESE = dacia_traiana NEW = e_praetorian_prefecture_illyricum }
-			LR_found_new_prefecture_diocese_effect = { DIOCESE = marcomannia NEW = e_praetorian_prefecture_illyricum }
-			if = { # Noricum, while it has no Prefecture of Germania
-				limit = { NOT = { LR_new_prefecture_founded_trigger = { PREFECTURE = e_praetorian_prefecture_germania } } }
-				LR_found_new_prefecture_diocese_effect = { DIOCESE = noricum NEW = e_praetorian_prefecture_illyricum }
+			if = { # LR 2026-12-14 (Cameron): Western Illyricum stays with Italy until the halves are reunited
+				limit = { has_global_variable = LR_illyricum_reunited }
+				LR_reunite_illyricum_western_dioceses_effect = yes
 			}
 		}
 	}
@@ -859,6 +862,97 @@ LR_found_prefecture_aegyptus_decision = {
 				LR_found_new_prefecture_diocese_effect = { DIOCESE = aethiopia NEW = e_praetorian_prefecture_aegyptus }
 				title:k_diocese_aethiopia = { set_variable = { name = LR_pref_assigned value = title:e_praetorian_prefecture_aegyptus } }
 			}
+		}
+	}
+
+	ai_potential = {
+		always = yes
+	}
+
+	ai_will_do = {
+		base = 100
+	}
+}
+
+# LR 2026-12-14 (Cameron, with Cesar): Illyricum is split as after 395: Western Illyricum (Pannonia, Illyricum)
+# belongs to the Prefecture of Italy and the West, Eastern Illyricum (the Diocese of Dacia) is the Illyrian Prefecture
+# of the East. The Augustus, or a Roman hegemon who holds both halves, may join them into the old prefecture again.
+# Sets the global variable LR_illyricum_reunited, which LR_sort_illyrian_diocese_effect reads.
+LR_reunite_prefecture_illyricum_decision = {
+	picture = {
+		reference = "gfx/interface/illustrations/loading_screens/load_31.dds"
+	}
+	ai_check_interval = 120
+	decision_group_type = lr_ts_roman
+
+	desc = LR_reunite_prefecture_illyricum_decision_desc
+	selection_tooltip = LR_reunite_prefecture_illyricum_decision_tooltip
+	confirm_text = LR_reunite_prefecture_illyricum_decision_confirm
+
+	is_shown = {
+		LR_roman_imperium_reorganized_trigger = yes
+		is_ruler = yes
+		is_landed = yes
+		LR_holds_roman_hegemony_trigger = yes
+		NOT = { has_global_variable = LR_illyricum_reunited }
+		any_realm_county = { title_province = { geographical_region = custom_roman_prefecture_illyricum } }
+	}
+
+	cost = {
+		treasury = {
+			value = 0
+			if = {
+				limit = { has_treasury = yes }
+				add = 500
+			}
+			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 }
+		}
+		gold = {
+			value = 0
+			if = {
+				limit = { has_treasury = no }
+				add = 500
+			}
+			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 }
+		}
+		prestige = {
+			value = 500
+			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 }
+		}
+	}
+
+	is_valid = {
+		LR_holds_roman_hegemony_trigger = yes
+		LR_has_classical_government_trigger = yes
+		prestige_level >= medium_prestige_level
+		custom_tooltip = {
+			text = LR_reunite_prefecture_illyricum_decision_halves_tt
+			OR = {
+				has_title = title:h_roman_empire
+				AND = {
+					LR_roman_restoration_diocese_held_trigger = { DIOCESE = dardania }
+					OR = {
+						LR_roman_restoration_diocese_held_trigger = { DIOCESE = illyricum }
+						LR_roman_restoration_diocese_held_trigger = { DIOCESE = pannonia }
+					}
+				}
+			}
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		is_capable_adult = yes
+		is_imprisoned = no
+		is_independent_ruler = yes
+	}
+
+	effect = {
+		custom_tooltip = LR_reunite_prefecture_illyricum_decision_effect_tt
+		set_global_variable = { name = LR_illyricum_reunited value = yes }
+		hidden_effect = {
+			LR_found_new_prefecture_diocese_effect = { DIOCESE = dardania NEW = e_praetorian_prefecture_illyricum }
+			LR_found_new_prefecture_diocese_effect = { DIOCESE = dacia_traiana NEW = e_praetorian_prefecture_illyricum }
+			LR_reunite_illyricum_western_dioceses_effect = yes
 		}
 	}
 
