@@ -77,19 +77,45 @@ types LRPatrons
 			}
 		}
 
+		# 2026-12-15 (user: "the primary and secondary pantheons should be two separated tabs"):
+		# Primary Pantheon / Gods of <rite> as two tabs. Variable-system key LR_patron_subtab = 'rite' picks the rite tab;
+		# with no rite gods (or another faith viewed) only the Primary tab shows.
+		hbox = {
+			layoutpolicy_horizontal = expanding
+
+			button_tab = {
+				onclick = "[GetVariableSystem.Clear( 'LR_patron_subtab' )]"
+				down = "[Or( Not( GetVariableSystem.HasValue( 'LR_patron_subtab', 'rite' ) ), IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'rite_patron_gods' ) ) )]"
+				blockoverride "tab_label" {
+					text = "LR_PATRON_FAITH_PANEL"
+					max_width = 200
+				}
+			}
+			button_tab = {
+				visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'rite_patron_gods' ) ) )]"
+				onclick = "[GetVariableSystem.Set( 'LR_patron_subtab', 'rite' )]"
+				down = "[GetVariableSystem.HasValue( 'LR_patron_subtab', 'rite' )]"
+				blockoverride "tab_label" {
+					text = "LR_PATRON_RITE_PANEL"
+					max_width = 200
+				}
+			}
+		}
+
 		scrollbox = {
 			layoutpolicy_horizontal = expanding
 			layoutpolicy_vertical = expanding
 
 			blockoverride "scrollbox_content"
 			{
-				# Two panels (2026-11-24): the faith's primary pantheon (list patron_gods) and the player's
+				# Two panels (2026-11-24; shown one at a time by the tabs above since 2026-12-15): the faith's primary pantheon (list patron_gods) and the player's
 				# own rite gods (list rite_patron_gods, filled only when viewing your own faith).
 				vbox = {
 					layoutpolicy_horizontal = expanding
 					spacing = 14
 
 					LR_patron_panel = {
+						visible = "[Or( Not( GetVariableSystem.HasValue( 'LR_patron_subtab', 'rite' ) ), IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'rite_patron_gods' ) ) )]"
 						blockoverride "panel_title" {
 							text = "LR_PATRON_FAITH_PANEL"
 						}
@@ -102,7 +128,7 @@ types LRPatrons
 					}
 
 					LR_patron_panel = {
-						visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'rite_patron_gods' ) ) )]"
+						visible = "[And( GetVariableSystem.HasValue( 'LR_patron_subtab', 'rite' ), Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'rite_patron_gods' ) ) ) )]"
 						blockoverride "panel_title" {
 							text = "LR_PATRON_RITE_PANEL"
 						}
