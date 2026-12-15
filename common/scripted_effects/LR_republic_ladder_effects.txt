@@ -1,0 +1,699 @@
+﻿# LR 2026-12-15 republic ladders (tools/republic_ladders/build_republic_ladders.py)
+
+# Runs first among the republic rules: a Muslim republic takes the Shura (every Muslim ruler is Iqta, as the monarchs)
+LR_republic_ladder_iqta_first_effect = {
+	if = {
+		limit = {
+			has_government = republic_government
+			LR_iqta_group_republic_trigger = yes
+		}
+		change_government = iqta_republic_government
+	}
+}
+
+# The plain Republic is hidden (Cameron, 2026-12-15): after the old group rules, any republic still on it takes its group's
+# ladder; a culture of no other group takes the Western Commune. A Plain step whose group no longer fits goes back to
+# the plain Republic and is placed again.
+LR_republic_ladder_assign_effect = {
+	if = {
+		limit = {
+			has_government = republic_government
+			LR_sacral_group_republic_trigger = yes
+		}
+		change_government = sacral_republic_government
+	}
+	else_if = {
+		limit = {
+			has_government = republic_government
+			LR_persianate_group_republic_trigger = yes
+		}
+		change_government = persianate_republic_government
+	}
+	else_if = {
+		limit = {
+			has_government = republic_government
+			LR_nilotic_group_republic_trigger = yes
+		}
+		change_government = nilotic_republic_government
+	}
+	else_if = {
+		limit = {
+			has_government = republic_government
+			LR_sudanic_group_republic_trigger = yes
+		}
+		change_government = sudanic_republic_government
+	}
+	else_if = {
+		limit = {
+			has_government = republic_government
+			LR_japanese_group_republic_trigger = yes
+		}
+		change_government = japanese_republic_government
+	}
+	else_if = {
+		limit = {
+			has_government = republic_government
+			LR_barbarian_group_republic_trigger = yes
+		}
+		change_government = barbarian_republic_government
+	}
+	else_if = {
+		limit = {
+			has_government = republic_government
+			LR_western_group_republic_trigger = yes
+		}
+		change_government = western_republic_government
+	}
+	else_if = {
+		limit = {
+			has_government = western_republic_government
+			gdp_is_assembly_head_trigger = yes
+			LR_western_group_republic_trigger = no
+		}
+		change_government = republic_government
+	}
+	else_if = {
+		limit = {
+			has_government = persianate_republic_government
+			gdp_is_assembly_head_trigger = yes
+			LR_persianate_group_republic_trigger = no
+		}
+		change_government = republic_government
+	}
+	else_if = {
+		limit = {
+			has_government = nilotic_republic_government
+			gdp_is_assembly_head_trigger = yes
+			LR_nilotic_group_republic_trigger = no
+		}
+		change_government = republic_government
+	}
+	else_if = {
+		limit = {
+			has_government = sudanic_republic_government
+			gdp_is_assembly_head_trigger = yes
+			LR_sudanic_group_republic_trigger = no
+		}
+		change_government = republic_government
+	}
+	else_if = {
+		limit = {
+			has_government = iqta_republic_government
+			gdp_is_assembly_head_trigger = yes
+			LR_iqta_group_republic_trigger = no
+		}
+		change_government = republic_government
+	}
+	else_if = {
+		limit = {
+			has_government = japanese_republic_government
+			gdp_is_assembly_head_trigger = yes
+			LR_japanese_group_republic_trigger = no
+		}
+		change_government = republic_government
+	}
+	else_if = {
+		limit = {
+			has_government = sacral_republic_government
+			gdp_is_assembly_head_trigger = yes
+			LR_sacral_group_republic_trigger = no
+		}
+		change_government = republic_government
+	}
+	else_if = {
+		limit = {
+			has_government = barbarian_republic_government
+			gdp_is_assembly_head_trigger = yes
+			LR_barbarian_group_republic_trigger = no
+		}
+		change_government = republic_government
+	}
+}
+
+# The steps (assembly heads; vassal republics follow their liege): Oligarchic is the DLC twin of Plain; the Imperial and
+# Universal steps need All Under Heaven; Universal follows the group's universal title (or proclaimed flag); the
+# Classical Imperial steps follow the tier (a great kingdom).
+LR_republic_ladder_steps_effect = {
+	if = {
+		limit = {
+			government_has_flag = government_is_republic_ladder
+			gdp_is_assembly_head_trigger = yes
+		}
+		if = {
+			limit = {
+				has_government = roman_republic_government
+				LR_has_dynastic_governments_dlc_trigger = yes
+			}
+			change_government = roman_oligarchic_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = roman_oligarchic_republic_government
+				LR_has_dynastic_governments_dlc_trigger = no
+			}
+			change_government = roman_republic_government
+		}
+		else_if = {
+			limit = {
+				OR = { has_government = roman_imperial_republic_government has_government = roman_universal_republic_government }
+				LR_gradus_has_auh_trigger = no
+			}
+			change_government = roman_administrative_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = roman_universal_republic_government
+				NOR = { highest_held_title_tier >= tier_hegemony }
+			}
+			change_government = roman_imperial_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = roman_universal_republic_government
+				LR_universal_governments_open_trigger = no
+			}
+			change_government = roman_imperial_republic_government
+		}
+		else_if = {
+			limit = {
+				OR = { has_government = roman_administrative_republic_government has_government = roman_imperial_republic_government }
+				LR_gradus_has_auh_trigger = yes
+				top_liege = this
+				LR_universal_governments_open_trigger = yes
+				highest_held_title_tier >= tier_hegemony
+			}
+			change_government = roman_universal_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = roman_administrative_republic_government
+				LR_gradus_has_auh_trigger = yes
+				top_liege = this
+				highest_held_title_tier >= tier_empire
+			}
+			change_government = roman_imperial_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = roman_imperial_republic_government
+				highest_held_title_tier < tier_empire
+			}
+			change_government = roman_administrative_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = hellenic_republic_government
+				LR_has_dynastic_governments_dlc_trigger = yes
+			}
+			change_government = hellenic_oligarchic_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = hellenic_oligarchic_republic_government
+				LR_has_dynastic_governments_dlc_trigger = no
+			}
+			change_government = hellenic_republic_government
+		}
+		else_if = {
+			limit = {
+				OR = { has_government = hellenic_imperial_republic_government has_government = hellenic_universal_republic_government }
+				LR_gradus_has_auh_trigger = no
+			}
+			change_government = hellenic_administrative_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = hellenic_universal_republic_government
+				NOR = { has_title = title:h_hellenistic_empire }
+			}
+			change_government = hellenic_imperial_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = hellenic_universal_republic_government
+				LR_universal_governments_open_trigger = no
+			}
+			change_government = hellenic_imperial_republic_government
+		}
+		else_if = {
+			limit = {
+				OR = { has_government = hellenic_administrative_republic_government has_government = hellenic_imperial_republic_government }
+				LR_gradus_has_auh_trigger = yes
+				top_liege = this
+				LR_universal_governments_open_trigger = yes
+				has_title = title:h_hellenistic_empire
+			}
+			change_government = hellenic_universal_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = hellenic_administrative_republic_government
+				LR_gradus_has_auh_trigger = yes
+				top_liege = this
+				highest_held_title_tier >= tier_empire
+			}
+			change_government = hellenic_imperial_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = hellenic_imperial_republic_government
+				highest_held_title_tier < tier_empire
+			}
+			change_government = hellenic_administrative_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = western_republic_government
+				LR_has_dynastic_governments_dlc_trigger = yes
+			}
+			change_government = western_oligarchic_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = western_oligarchic_republic_government
+				LR_has_dynastic_governments_dlc_trigger = no
+			}
+			change_government = western_republic_government
+		}
+		else_if = {
+			limit = {
+				OR = { has_government = western_imperial_republic_government has_government = western_universal_republic_government }
+				LR_gradus_has_auh_trigger = no
+			}
+			change_government = western_administrative_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = western_universal_republic_government
+				NOR = { has_title = title:h_hre }
+			}
+			change_government = western_imperial_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = western_universal_republic_government
+				LR_universal_governments_open_trigger = no
+			}
+			change_government = western_imperial_republic_government
+		}
+		else_if = {
+			limit = {
+				OR = { has_government = western_administrative_republic_government has_government = western_imperial_republic_government }
+				LR_gradus_has_auh_trigger = yes
+				top_liege = this
+				LR_universal_governments_open_trigger = yes
+				has_title = title:h_hre
+			}
+			change_government = western_universal_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = persianate_republic_government
+				LR_has_dynastic_governments_dlc_trigger = yes
+			}
+			change_government = persianate_oligarchic_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = persianate_oligarchic_republic_government
+				LR_has_dynastic_governments_dlc_trigger = no
+			}
+			change_government = persianate_republic_government
+		}
+		else_if = {
+			limit = {
+				OR = { has_government = persianate_imperial_republic_government has_government = persianate_universal_republic_government }
+				LR_gradus_has_auh_trigger = no
+			}
+			change_government = persianate_administrative_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = persianate_universal_republic_government
+				NOR = { has_title = title:h_persian_empire }
+			}
+			change_government = persianate_imperial_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = persianate_universal_republic_government
+				LR_universal_governments_open_trigger = no
+			}
+			change_government = persianate_imperial_republic_government
+		}
+		else_if = {
+			limit = {
+				OR = { has_government = persianate_administrative_republic_government has_government = persianate_imperial_republic_government }
+				LR_gradus_has_auh_trigger = yes
+				top_liege = this
+				LR_universal_governments_open_trigger = yes
+				has_title = title:h_persian_empire
+			}
+			change_government = persianate_universal_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = punic_republic_government
+				LR_has_dynastic_governments_dlc_trigger = yes
+			}
+			change_government = punic_oligarchic_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = punic_oligarchic_republic_government
+				LR_has_dynastic_governments_dlc_trigger = no
+			}
+			change_government = punic_republic_government
+		}
+		else_if = {
+			limit = {
+				OR = { has_government = punic_imperial_republic_government has_government = punic_universal_republic_government }
+				LR_gradus_has_auh_trigger = no
+			}
+			change_government = punic_administrative_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = punic_universal_republic_government
+				NOR = { has_title = title:h_mamlekhet_yisrael  AND = { has_character_flag = LR_mamlakah_alma_proclaimed highest_held_title_tier >= tier_hegemony } }
+			}
+			change_government = punic_imperial_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = punic_universal_republic_government
+				LR_universal_governments_open_trigger = no
+			}
+			change_government = punic_imperial_republic_government
+		}
+		else_if = {
+			limit = {
+				OR = { has_government = punic_administrative_republic_government has_government = punic_imperial_republic_government }
+				LR_gradus_has_auh_trigger = yes
+				top_liege = this
+				LR_universal_governments_open_trigger = yes
+				OR = { has_title = title:h_mamlekhet_yisrael  AND = { has_character_flag = LR_mamlakah_alma_proclaimed highest_held_title_tier >= tier_hegemony } }
+			}
+			change_government = punic_universal_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = nilotic_republic_government
+				LR_has_dynastic_governments_dlc_trigger = yes
+			}
+			change_government = nilotic_oligarchic_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = nilotic_oligarchic_republic_government
+				LR_has_dynastic_governments_dlc_trigger = no
+			}
+			change_government = nilotic_republic_government
+		}
+		else_if = {
+			limit = {
+				OR = { has_government = nilotic_imperial_republic_government has_government = nilotic_universal_republic_government }
+				LR_gradus_has_auh_trigger = no
+			}
+			change_government = nilotic_administrative_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = nilotic_universal_republic_government
+				NOR = { AND = { has_character_flag = LR_nilotic_kebra_proclaimed highest_held_title_tier >= tier_hegemony } }
+			}
+			change_government = nilotic_imperial_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = nilotic_universal_republic_government
+				LR_universal_governments_open_trigger = no
+			}
+			change_government = nilotic_imperial_republic_government
+		}
+		else_if = {
+			limit = {
+				OR = { has_government = nilotic_administrative_republic_government has_government = nilotic_imperial_republic_government }
+				LR_gradus_has_auh_trigger = yes
+				top_liege = this
+				LR_universal_governments_open_trigger = yes
+				AND = { has_character_flag = LR_nilotic_kebra_proclaimed highest_held_title_tier >= tier_hegemony }
+			}
+			change_government = nilotic_universal_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = sudanic_republic_government
+				LR_has_dynastic_governments_dlc_trigger = yes
+			}
+			change_government = sudanic_oligarchic_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = sudanic_oligarchic_republic_government
+				LR_has_dynastic_governments_dlc_trigger = no
+			}
+			change_government = sudanic_republic_government
+		}
+		else_if = {
+			limit = {
+				OR = { has_government = sudanic_imperial_republic_government has_government = sudanic_universal_republic_government }
+				LR_gradus_has_auh_trigger = no
+			}
+			change_government = sudanic_administrative_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = sudanic_universal_republic_government
+				NOR = { AND = { has_character_flag = LR_sudanic_kurufaba_proclaimed highest_held_title_tier >= tier_hegemony } }
+			}
+			change_government = sudanic_imperial_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = sudanic_universal_republic_government
+				LR_universal_governments_open_trigger = no
+			}
+			change_government = sudanic_imperial_republic_government
+		}
+		else_if = {
+			limit = {
+				OR = { has_government = sudanic_administrative_republic_government has_government = sudanic_imperial_republic_government }
+				LR_gradus_has_auh_trigger = yes
+				top_liege = this
+				LR_universal_governments_open_trigger = yes
+				AND = { has_character_flag = LR_sudanic_kurufaba_proclaimed highest_held_title_tier >= tier_hegemony }
+			}
+			change_government = sudanic_universal_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = iqta_republic_government
+				LR_has_dynastic_governments_dlc_trigger = yes
+			}
+			change_government = iqta_oligarchic_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = iqta_oligarchic_republic_government
+				LR_has_dynastic_governments_dlc_trigger = no
+			}
+			change_government = iqta_republic_government
+		}
+		else_if = {
+			limit = {
+				OR = { has_government = iqta_imperial_republic_government has_government = iqta_universal_republic_government }
+				LR_gradus_has_auh_trigger = no
+			}
+			change_government = iqta_administrative_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = iqta_universal_republic_government
+				NOR = { has_title = title:h_dar_al_islam }
+			}
+			change_government = iqta_imperial_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = iqta_universal_republic_government
+				LR_universal_governments_open_trigger = no
+			}
+			change_government = iqta_imperial_republic_government
+		}
+		else_if = {
+			limit = {
+				OR = { has_government = iqta_administrative_republic_government has_government = iqta_imperial_republic_government }
+				LR_gradus_has_auh_trigger = yes
+				top_liege = this
+				LR_universal_governments_open_trigger = yes
+				has_title = title:h_dar_al_islam
+			}
+			change_government = iqta_universal_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = gana_republic_government
+				LR_has_dynastic_governments_dlc_trigger = yes
+			}
+			change_government = gana_oligarchic_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = gana_oligarchic_republic_government
+				LR_has_dynastic_governments_dlc_trigger = no
+			}
+			change_government = gana_republic_government
+		}
+		else_if = {
+			limit = {
+				OR = { has_government = gana_imperial_republic_government has_government = gana_universal_republic_government }
+				LR_gradus_has_auh_trigger = no
+			}
+			change_government = gana_administrative_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = gana_universal_republic_government
+				NOR = { has_title = title:h_india  AND = { has_character_flag = LR_ashvamedha_performed highest_held_title_tier >= tier_hegemony } }
+			}
+			change_government = gana_imperial_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = gana_universal_republic_government
+				LR_universal_governments_open_trigger = no
+			}
+			change_government = gana_imperial_republic_government
+		}
+		else_if = {
+			limit = {
+				OR = { has_government = gana_administrative_republic_government has_government = gana_imperial_republic_government }
+				LR_gradus_has_auh_trigger = yes
+				top_liege = this
+				LR_universal_governments_open_trigger = yes
+				OR = { has_title = title:h_india  AND = { has_character_flag = LR_ashvamedha_performed highest_held_title_tier >= tier_hegemony } }
+			}
+			change_government = gana_universal_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = sinic_republic_government
+				LR_has_dynastic_governments_dlc_trigger = yes
+			}
+			change_government = sinic_oligarchic_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = sinic_oligarchic_republic_government
+				LR_has_dynastic_governments_dlc_trigger = no
+			}
+			change_government = sinic_republic_government
+		}
+		else_if = {
+			limit = {
+				OR = { has_government = sinic_imperial_republic_government has_government = sinic_universal_republic_government }
+				LR_gradus_has_auh_trigger = no
+			}
+			change_government = sinic_administrative_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = sinic_universal_republic_government
+				NOR = { has_title = title:h_china }
+			}
+			change_government = sinic_imperial_republic_government
+		}
+		else_if = {
+			limit = {
+				OR = { has_government = sinic_administrative_republic_government has_government = sinic_imperial_republic_government }
+				LR_gradus_has_auh_trigger = yes
+				top_liege = this
+				has_title = title:h_china
+			}
+			change_government = sinic_universal_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = japanese_republic_government
+				LR_has_dynastic_governments_dlc_trigger = yes
+			}
+			change_government = japanese_oligarchic_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = japanese_oligarchic_republic_government
+				LR_has_dynastic_governments_dlc_trigger = no
+			}
+			change_government = japanese_republic_government
+		}
+		else_if = {
+			limit = {
+				OR = { has_government = japanese_imperial_republic_government has_government = japanese_universal_republic_government }
+				LR_gradus_has_auh_trigger = no
+			}
+			change_government = japanese_administrative_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = japanese_universal_republic_government
+				NOR = { has_title = title:e_japan }
+			}
+			change_government = japanese_imperial_republic_government
+		}
+		else_if = {
+			limit = {
+				OR = { has_government = japanese_administrative_republic_government has_government = japanese_imperial_republic_government }
+				LR_gradus_has_auh_trigger = yes
+				top_liege = this
+				has_title = title:e_japan
+			}
+			change_government = japanese_universal_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = sacral_republic_government
+				LR_has_dynastic_governments_dlc_trigger = yes
+			}
+			change_government = sacral_oligarchic_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = sacral_oligarchic_republic_government
+				LR_has_dynastic_governments_dlc_trigger = no
+			}
+			change_government = sacral_republic_government
+		}
+		else_if = {
+			limit = {
+				OR = { has_government = sacral_imperial_republic_government has_government = sacral_universal_republic_government }
+				LR_gradus_has_auh_trigger = no
+			}
+			change_government = sacral_administrative_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = sacral_universal_republic_government
+				NOR = { has_title = title:h_sacral_empire }
+			}
+			change_government = sacral_imperial_republic_government
+		}
+		else_if = {
+			limit = {
+				has_government = sacral_universal_republic_government
+				LR_universal_governments_open_trigger = no
+			}
+			change_government = sacral_imperial_republic_government
+		}
+		else_if = {
+			limit = {
+				OR = { has_government = sacral_administrative_republic_government has_government = sacral_imperial_republic_government }
+				LR_gradus_has_auh_trigger = yes
+				top_liege = this
+				LR_universal_governments_open_trigger = yes
+				has_title = title:h_sacral_empire
+			}
+			change_government = sacral_universal_republic_government
+		}
+	}
+}
