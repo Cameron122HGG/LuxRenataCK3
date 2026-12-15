@@ -1,0 +1,184 @@
+﻿# LR 2026-12-15 (Cameron): Arche Serika (h_archeserika) in China's dynastic cycle, not in the Hellenistic World.
+# - Arche Serika's de jure counties count as China's (LR_serican_throne_values.txt, LR_is_mandate_claimant_trigger).
+# - Sino-Hellenic dynasties are native, so they do not start the Conquest phase (is_valid_celestial_dynasty,
+#   common/scripted_triggers/10_tgp_dynastic_cycle_triggers.txt).
+# - The holder of Arche Serika needs two thirds of the usual share to Claim the Mandate (LR_claim_mandate_share_needed_value).
+# - Modifiers for the two crowns (below), the Unite the Two Thrones decision (LR_serican_throne_decisions.txt)
+#   and a line in the cycle's history when one ruler first holds both.
+
+# Takes the Serican Throne modifiers off their last holders and gives them to the current ones. No scope needed.
+LR_serican_throne_update_effect = {
+	if = {
+		limit = { exists = global_var:LR_serican_throne_char }
+		global_var:LR_serican_throne_char = {
+			if = {
+				limit = { has_character_modifier = LR_serican_throne_modifier }
+				remove_character_modifier = LR_serican_throne_modifier
+			}
+			if = {
+				limit = { has_character_modifier = LR_serican_mandate_modifier }
+				remove_character_modifier = LR_serican_mandate_modifier
+			}
+		}
+		remove_global_variable = LR_serican_throne_char
+	}
+	if = {
+		limit = { exists = global_var:LR_rival_throne_char }
+		global_var:LR_rival_throne_char = {
+			if = {
+				limit = { has_character_modifier = LR_rival_serican_throne_modifier }
+				remove_character_modifier = LR_rival_serican_throne_modifier
+			}
+		}
+		remove_global_variable = LR_rival_throne_char
+	}
+	title:h_archeserika.holder ?= {
+		if = {
+			limit = { has_title = title:h_china }
+			add_character_modifier = LR_serican_mandate_modifier
+			set_global_variable = { name = LR_serican_throne_char value = this }
+		}
+		else_if = {
+			limit = { exists = top_participant_group:dynastic_cycle }
+			add_character_modifier = LR_serican_throne_modifier
+			set_global_variable = { name = LR_serican_throne_char value = this }
+		}
+	}
+	if = {
+		limit = {
+			exists = title:h_china.holder
+			title:h_archeserika.holder ?= {
+				is_independent_ruler = yes
+				NOT = { has_title = title:h_china }
+			}
+		}
+		title:h_china.holder = {
+			add_character_modifier = LR_rival_serican_throne_modifier
+			set_global_variable = { name = LR_rival_throne_char value = this }
+		}
+	}
+}
+
+# Yearly: clears the "already joined" mark once the two crowns are apart again
+LR_serican_throne_yearly_effect = {
+	if = {
+		limit = {
+			has_global_variable = LR_two_thrones_joined
+			NOT = {
+				title:h_china.holder ?= { has_title = title:h_archeserika }
+			}
+		}
+		remove_global_variable = LR_two_thrones_joined
+	}
+	LR_serican_throne_update_effect = yes
+}
+
+# root = a character who has just gained h_china or h_archeserika. When they now hold both for the first time since the
+# crowns were apart, a line goes into the dynastic cycle's history.
+LR_serican_throne_record_union_effect = {
+	if = {
+		limit = {
+			has_title = title:h_china
+			has_title = title:h_archeserika
+			NOT = { has_global_variable = LR_two_thrones_joined }
+			current_date_is_start_date_trigger = no
+		}
+		set_global_variable = { name = LR_two_thrones_joined value = yes }
+		save_scope_as = LR_serican_emperor
+		situation:dynastic_cycle ?= {
+			if = {
+				limit = { situation_current_phase = situation_dynastic_cycle_phase_chaos }
+				record_situation_special_event = {
+					key = cycle_history_key_LR_two_thrones_joined
+					phase = situation_dynastic_cycle_phase_chaos
+					variables = { serican_emperor = scope:LR_serican_emperor }
+				}
+			}
+			else_if = {
+				limit = { situation_current_phase = situation_dynastic_cycle_phase_instability_conquest }
+				record_situation_special_event = {
+					key = cycle_history_key_LR_two_thrones_joined
+					phase = situation_dynastic_cycle_phase_instability_conquest
+					variables = { serican_emperor = scope:LR_serican_emperor }
+				}
+			}
+			else_if = {
+				limit = { situation_current_phase = situation_dynastic_cycle_phase_instability }
+				record_situation_special_event = {
+					key = cycle_history_key_LR_two_thrones_joined
+					phase = situation_dynastic_cycle_phase_instability
+					variables = { serican_emperor = scope:LR_serican_emperor }
+				}
+			}
+			else_if = {
+				limit = { situation_current_phase = situation_dynastic_cycle_phase_stability_expansion }
+				record_situation_special_event = {
+					key = cycle_history_key_LR_two_thrones_joined
+					phase = situation_dynastic_cycle_phase_stability_expansion
+					variables = { serican_emperor = scope:LR_serican_emperor }
+				}
+			}
+			else_if = {
+				limit = { situation_current_phase = situation_dynastic_cycle_phase_stability_advancement }
+				record_situation_special_event = {
+					key = cycle_history_key_LR_two_thrones_joined
+					phase = situation_dynastic_cycle_phase_stability_advancement
+					variables = { serican_emperor = scope:LR_serican_emperor }
+				}
+			}
+			else = {
+				record_situation_special_event = {
+					key = cycle_history_key_LR_two_thrones_joined
+					phase = situation_dynastic_cycle_phase_stability
+					variables = { serican_emperor = scope:LR_serican_emperor }
+				}
+			}
+		}
+	}
+}
+
+# root = the holder of one crown; takes the other (vacant, or held by root's vassal). Used by LR_unite_two_thrones_decision.
+LR_unite_two_thrones_effect = {
+	if = {
+		limit = { has_title = title:h_china }
+		title:h_archeserika = { save_scope_as = LR_union_crown }
+	}
+	else = {
+		title:h_china = { save_scope_as = LR_union_crown }
+	}
+	if = {
+		limit = { exists = scope:LR_union_crown.holder }
+		create_title_and_vassal_change = {
+			type = usurped
+			save_scope_as = LR_union_change
+			add_claim_on_loss = no
+		}
+	}
+	else = {
+		create_title_and_vassal_change = {
+			type = created
+			save_scope_as = LR_union_change
+			add_claim_on_loss = no
+		}
+	}
+	scope:LR_union_crown = {
+		change_title_holder = {
+			holder = root
+			change = scope:LR_union_change
+		}
+	}
+	resolve_title_and_vassal_change = scope:LR_union_change
+	if = {
+		limit = { scope:LR_union_crown = title:h_archeserika }
+		# as LR_sina_proclaim_basileia_effect, but China stays the primary title
+		title:e_strategia_sina_arktike = { set_de_jure_liege_title = title:h_archeserika }
+		title:e_strategia_sina_mesogeios = { set_de_jure_liege_title = title:h_archeserika }
+		title:e_strategia_sina_hesperia = { set_de_jure_liege_title = title:h_archeserika }
+		title:e_strategia_sina_paralia = { set_de_jure_liege_title = title:h_archeserika }
+		title:e_strategia_sina_potamia = { set_de_jure_liege_title = title:h_archeserika }
+		title:e_strategia_sina_oreine = { set_de_jure_liege_title = title:h_archeserika }
+		title:e_strategia_sina_notia = { set_de_jure_liege_title = title:h_archeserika }
+		LR_sort_chinese_satrapies_into_strategiai_effect = yes
+	}
+	LR_serican_throne_update_effect = yes
+}

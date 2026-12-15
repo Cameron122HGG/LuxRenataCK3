@@ -1,0 +1,68 @@
+﻿# LR 2026-12-15 (Cameron): Arche Serika in China's dynastic cycle (LR_serican_throne_effects.txt)
+
+# The holder of one crown takes the other: Arche Serika when it is vacant or held by a vassal; China only from a vassal
+# (a vacant China is taken by Claiming the Mandate of Heaven).
+LR_unite_two_thrones_decision = {
+	decision_group_type = dynastic_cycle
+	picture = { reference = "gfx/interface/illustrations/event_story/tgp_dynastic_cycle_stability.dds" }
+	desc = LR_unite_two_thrones_decision_desc
+	selection_tooltip = LR_unite_two_thrones_decision_tooltip
+	confirm_text = LR_unite_two_thrones_decision_confirm
+	ai_check_interval = 36
+	cost = { prestige = 1000 } # TEMP
+
+	is_shown = {
+		LR_gradus_has_auh_trigger = yes
+		is_ruler = yes
+		OR = {
+			has_title = title:h_china
+			has_title = title:h_archeserika
+		}
+		NAND = {
+			has_title = title:h_china
+			has_title = title:h_archeserika
+		}
+	}
+
+	is_valid = {
+		is_independent_ruler = yes
+		trigger_if = {
+			limit = { has_title = title:h_china }
+			custom_tooltip = {
+				text = LR_unite_two_thrones_take_serika_tt
+				OR = {
+					AND = {
+						NOT = { exists = title:h_archeserika.holder }
+						NOT = { has_global_variable = LR_china_downshifted } # the Arche Serika was reduced
+					}
+					title:h_archeserika.holder ?= { is_vassal_or_below_of = root }
+				}
+			}
+		}
+		trigger_else = {
+			custom_tooltip = {
+				text = LR_unite_two_thrones_take_china_tt
+				title:h_china.holder ?= { is_vassal_or_below_of = root }
+			}
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		is_available_at_peace_adult = yes
+	}
+
+	effect = {
+		if = {
+			limit = { has_title = title:h_china }
+			show_as_tooltip = { get_title = title:h_archeserika }
+		}
+		else = {
+			show_as_tooltip = { get_title = title:h_china }
+		}
+		custom_tooltip = LR_unite_two_thrones_decision_effect_tt
+		hidden_effect = { LR_unite_two_thrones_effect = yes }
+	}
+
+	ai_potential = { always = yes }
+	ai_will_do = { base = 100 }
+}

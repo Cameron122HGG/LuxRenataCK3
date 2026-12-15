@@ -1,0 +1,114 @@
+﻿# Lux Renata 2026-12-15 (user: "an extended lore tab to express backstory of faiths and rites when tooltips
+# won't cut it, maybe for titles as well").
+# The faith window's Lore tab: the faith's long lore, then one section per rite that has text.
+# Text: localization/english/LR_lore_tab_l_english.yml as <faith or rite key>_lore_long, then run
+# tools/lore_tab/lore_tab.py --write. The custom locs (common/customizable_localization/LR_lore_tab_custom_loc.txt)
+# are empty when there is no text:
+#   Faith.Custom('LR_faith_lore')                         the faith's text
+#   Faith.Custom('LR_faith_has_lore')                     not empty when the faith or any rite has text (shows the tab)
+#   GetPlayer.Custom2('LR_rite_lore', Rite.MakeScope)     a rite's text (the custom loc reads the rite as scope:second)
+# The tab button is in window_faith.gui; the title lore button is in window_title.gui (type vbox_title_type_text's caller).
+
+types LRLore
+{
+	type LR_faith_lore_tab = vbox {
+		name = "tab_lore"
+		visible = "[FaithWindow.IsActiveTab( 'tab_lore' )]"
+		visible_at_creation = no
+		datacontext = "[FaithWindow.GetFaith]"
+		layoutpolicy_horizontal = expanding
+		layoutpolicy_vertical = expanding
+		margin = { 10 10 }
+
+		state = {
+			name = _show
+			using = Animation_FadeIn_Quick
+		}
+
+		# The viewed faith has no lore: go back to Beliefs
+		state = {
+			name = "LR_lore_none"
+			trigger_when = "[StringIsEmpty( Faith.Custom('LR_faith_has_lore') )]"
+			on_start = "[FaithWindow.SetActiveTab( 'tab_beliefs' )]"
+		}
+
+		scrollbox = {
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = expanding
+
+			blockoverride "scrollbox_content"
+			{
+				vbox = {
+					layoutpolicy_horizontal = expanding
+					spacing = 10
+
+					# The faith
+					vbox = {
+						visible = "[Not( StringIsEmpty( Faith.Custom('LR_faith_lore') ) )]"
+						layoutpolicy_horizontal = expanding
+						margin = { 10 8 }
+						spacing = 6
+
+						background = {
+							using = Background_Area
+						}
+
+						text_single = {
+							layoutpolicy_horizontal = expanding
+							text = "[Faith.GetNameNoTooltip]"
+							using = Font_Size_Medium
+							default_format = "#T"
+						}
+						divider_light = {
+							layoutpolicy_horizontal = expanding
+						}
+						text_multi = {
+							layoutpolicy_horizontal = expanding
+							max_width = 500
+							autoresize = yes
+							text = "[Faith.Custom('LR_faith_lore')]"
+						}
+					}
+
+					# The rites, each only when it has text
+					vbox = {
+						layoutpolicy_horizontal = expanding
+						spacing = 10
+						datamodel = "[Faith.GetRites]"
+
+						item = {
+							vbox = {
+								visible = "[Not( StringIsEmpty( GetPlayer.Custom2( 'LR_rite_lore', Rite.MakeScope ) ) )]"
+								layoutpolicy_horizontal = expanding
+								margin = { 10 8 }
+								spacing = 6
+
+								background = {
+									using = Background_Area
+								}
+
+								text_single = {
+									layoutpolicy_horizontal = expanding
+									text = "[Rite.GetNameNoTooltip]"
+									using = Font_Size_Medium
+									default_format = "#T"
+								}
+								divider_light = {
+									layoutpolicy_horizontal = expanding
+								}
+								text_multi = {
+									layoutpolicy_horizontal = expanding
+									max_width = 500
+									autoresize = yes
+									text = "[GetPlayer.Custom2( 'LR_rite_lore', Rite.MakeScope )]"
+								}
+							}
+						}
+					}
+
+					expand = {}
+				}
+			}
+		}
+	}
+}
