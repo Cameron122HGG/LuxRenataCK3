@@ -1,0 +1,76 @@
+﻿# LR 2026-12-15 (Cameron, Cesar): Foedus. The Lombard and Gothic kingdoms of Italy are client foederati of the Western
+# Patriciate: tributaries who pay lip service to the Princeps, while the Roman elite in their lands take on their culture.
+on_game_start = {
+	on_actions = { LR_foedus_1066_start }
+}
+yearly_playable_pulse = {
+	on_actions = { LR_foedus_acculturation_pulse }
+}
+
+# January 1066 only (September is the old setup): the Italian foederati become tributaries of the Western Princeps.
+LR_foedus_1066_start = {
+	trigger = {
+		current_date < 6066.9.26
+		OR = {
+			exists = title:h_spqr.holder
+			exists = title:e_spqr.holder
+		}
+	}
+	effect = {
+		if = {
+			limit = { exists = title:h_spqr.holder }
+			title:h_spqr.holder = { save_scope_as = LR_foedus_suzerain }
+		}
+		else = {
+			title:e_spqr.holder = { save_scope_as = LR_foedus_suzerain }
+		}
+		title:k_lombardy.holder ?= { add_to_list = LR_foederati }
+		title:k_pisa.holder ?= { add_to_list = LR_foederati }
+		title:d_samnium.holder ?= { add_to_list = LR_foederati }
+		title:d_verona.holder ?= { add_to_list = LR_foederati }
+		title:d_valeria.holder ?= { add_to_list = LR_foederati }
+		title:d_ancona.holder ?= { add_to_list = LR_foederati }
+		every_in_list = {
+			list = LR_foederati
+			limit = {
+				is_independent_ruler = yes
+				is_tributary = no
+				this != scope:LR_foedus_suzerain
+			}
+			start_tributary = {
+				contract_group = LR_foedus
+				suzerain = scope:LR_foedus_suzerain
+			}
+		}
+	}
+}
+
+# Root is a ruler. A foederatus of a Roman Princeps: now and then a Latin courtier or vassal takes the realm's culture.
+LR_foedus_acculturation_pulse = {
+	trigger = {
+		is_tributary = yes
+		suzerain ?= {
+			OR = {
+				has_government = roman_patriciate_government
+				has_government = roman_principate_government
+			}
+		}
+		culture = { NOT = { has_cultural_pillar = heritage_latin } }
+	}
+	effect = {
+		every_courtier = {
+			limit = { culture = { has_cultural_pillar = heritage_latin } }
+			random = {
+				chance = 10
+				set_culture = root.culture
+			}
+		}
+		every_vassal = {
+			limit = { culture = { has_cultural_pillar = heritage_latin } }
+			random = {
+				chance = 5
+				set_culture = root.culture
+			}
+		}
+	}
+}

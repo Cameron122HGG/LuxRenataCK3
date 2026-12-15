@@ -1,5 +1,5 @@
 ﻿# LR 2026-12-15 (Cesar): "you can't appoint preferred ministers without huge influence, gold and hooks"; offices are easy
-# to make hereditary. h_byzantium keeps a list of Palace houses (LR_palace_houses): the court families at the start, and
+# to make hereditary. a global list keeps the Palace houses (LR_palace_houses): the court families at the start, and
 # every house that has held a Palace seat. Naming a minister from outside it costs the emperor influence and gold and
 # angers the Parakoimomenos; the new minister's house joins the Palace, so his kin are free picks after him.
 
@@ -9,7 +9,7 @@ LR_palace_appointment_effect = {
 		limit = {
 			exists = global_var:LR_palace_open # not for the councils the game fills at the start
 			exists = liege_or_court_owner
-			liege_or_court_owner = { has_title = title:h_byzantium }
+			liege_or_court_owner = { LR_runs_the_palace_trigger = yes }
 		}
 		liege_or_court_owner = { save_scope_as = palace_emperor }
 		if = {
@@ -17,9 +17,7 @@ LR_palace_appointment_effect = {
 				OR = {
 					NOT = { exists = house }
 					NOT = {
-						title:h_byzantium = {
-							is_target_in_variable_list = { name = LR_palace_houses target = root.house }
-						}
+						is_target_in_global_variable_list = { name = LR_palace_houses target = root.house } # global: survives h_byzantium's fall
 					}
 				}
 			}
@@ -38,13 +36,13 @@ LR_palace_appointment_effect = {
 			}
 			if = {
 				limit = { exists = house }
-				title:h_byzantium = { add_to_variable_list = { name = LR_palace_houses target = root.house } }
+				add_to_global_variable_list = { name = LR_palace_houses target = root.house }
 			}
 		}
 	}
 }
 
-# Root is h_byzantium's holder. LR 2026-12-15 (Cameron): the Palace's ministers in January 1066, Bardas Phokas as
+# Root is the Palace's ruler (h_byzantium's holder in January). LR 2026-12-15 (Cameron): the Palace's ministers in January 1066, Bardas Phokas as
 # Master of Offices and Gregorios Kamateros as Prefect of the City. Runs at game start and again before the Palace
 # opens (in case the game's own council fill took the seats), so it never costs the emperor anything.
 LR_palace_1066_ministers_effect = {
