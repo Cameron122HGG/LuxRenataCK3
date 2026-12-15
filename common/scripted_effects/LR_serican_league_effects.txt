@@ -1,0 +1,116 @@
+﻿# LR 2026-12-15 (Cameron): the Serican League (common/confederation_types/LR_serican_league.txt)
+
+# Put scope:lr_join_title into the Serican League, founding the League under the holder of e_serican_league if
+# there is none. Scope-free.
+LR_serican_league_add_title_effect = {
+	if = {
+		limit = { exists = title:e_serican_league.title_confederation }
+		title:e_serican_league.title_confederation = {
+			add_confederation_member_title = scope:lr_join_title
+			change_cohesion = LR_serican_league_join_cohesion_value
+		}
+	}
+	else_if = {
+		limit = { exists = title:e_serican_league.holder }
+		title:e_serican_league.holder = {
+			create_confederation = {
+				name = LR_SERICAN_LEAGUE
+				type = confederation_type:lr_serican_league
+				leading_title = title:e_serican_league
+			}
+		}
+		scope:new_confederation ?= {
+			set_cohesion = 30
+			set_coa = title:e_serican_league
+			add_confederation_member_title = scope:lr_join_title
+		}
+	}
+}
+
+# Game start: title:$TITLE$ joins when its title history marked it (LR_serican_league_start) and an independent
+# ruler holds it.
+LR_serican_league_start_member_effect = {
+	title:$TITLE$ = {
+		if = {
+			limit = {
+				has_variable = LR_serican_league_start
+				holder ?= {
+					is_independent_ruler = yes
+					NOT = { has_title = title:e_serican_league }
+				}
+			}
+			holder.primary_title = { save_scope_as = lr_join_title }
+			LR_serican_league_add_title_effect = yes
+		}
+		remove_variable = LR_serican_league_start
+	}
+}
+
+# Scope: the League. The largest monarch member leads (republics never do; if none is a monarch, the largest
+# member). He takes e_serican_league; the old leader stays in with his own realm.
+LR_serican_league_update_leader_effect = {
+	save_scope_as = lr_league
+	if = {
+		limit = { any_confederation_member = { LR_serican_league_can_lead_trigger = yes } }
+		ordered_confederation_member = {
+			limit = { LR_serican_league_can_lead_trigger = yes }
+			order_by = LR_serican_league_leader_score_value
+			save_scope_as = lr_new_leader
+		}
+	}
+	else = {
+		ordered_confederation_member = {
+			order_by = LR_serican_league_leader_score_value
+			save_scope_as = lr_new_leader
+		}
+	}
+	if = {
+		limit = {
+			exists = scope:lr_new_leader
+			NOT = { title:e_serican_league.holder ?= scope:lr_new_leader }
+		}
+		title:e_serican_league.holder ?= { save_scope_as = lr_old_leader }
+		scope:lr_new_leader = { get_title = title:e_serican_league }
+		set_leading_title = title:e_serican_league
+		scope:lr_old_leader ?= {
+			remove_character_modifier = LR_serican_jiao_leader_modifier
+			if = {
+				limit = {
+					is_independent_ruler = yes
+					exists = primary_title
+					NOT = { primary_title.title_confederation ?= scope:lr_league }
+				}
+				primary_title = { save_scope_as = lr_join_title }
+				scope:lr_league = { add_confederation_member_title = scope:lr_join_title }
+			}
+		}
+		every_confederation_member = {
+			send_interface_message = {
+				type = event_generic_neutral
+				title = LR_serican_league_new_leader_msg
+				desc = LR_serican_league_new_leader_msg_desc
+				left_icon = scope:lr_new_leader
+			}
+		}
+	}
+	# The Jiao leader's bonus
+	every_confederation_member = {
+		limit = {
+			has_character_modifier = LR_serican_jiao_leader_modifier
+			NAND = {
+				has_title = title:e_serican_league
+				LR_serican_jiao_claimant_trigger = yes
+			}
+		}
+		remove_character_modifier = LR_serican_jiao_leader_modifier
+	}
+	title:e_serican_league.holder ?= {
+		if = {
+			limit = {
+				LR_serican_jiao_claimant_trigger = yes
+				NOT = { has_character_modifier = LR_serican_jiao_leader_modifier }
+			}
+			add_character_modifier = LR_serican_jiao_leader_modifier
+		}
+	}
+}

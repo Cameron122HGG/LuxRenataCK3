@@ -1,0 +1,32 @@
+﻿# LR 2026-12-15 (Cameron): the Serican League. All values TEMP.
+
+# Root: the League. Monthly cohesion.
+LR_serican_league_cohesion_monthly_value = {
+	value = 0.2
+	if = {
+		limit = { exists = root.leading_title.holder }
+		# one iterator per test, limit + add (an if inside a value iterator runs in the confederation's scope)
+		every_confederation_member = { limit = { NOT = { this = root.leading_title.holder } opinion = { target = root.leading_title.holder value >= 25 } } add = 0.05 }
+		every_confederation_member = { limit = { NOT = { this = root.leading_title.holder } opinion = { target = root.leading_title.holder value <= -25 } } add = -0.15 }
+		every_confederation_member = { limit = { NOT = { this = root.leading_title.holder } is_at_war_with = root.leading_title.holder } add = -2 }
+		every_confederation_member = { limit = { this = root.leading_title.holder LR_serican_jiao_claimant_trigger = yes } add = 0.15 } # led by a Jiao claimant
+	}
+}
+
+# Character: who leads. The largest realm wins; a Jiao claimant wins ties, and the sitting leader beats an equal
+# rival who is no Jiao claimant.
+LR_serican_league_leader_score_value = {
+	value = sub_realm_size
+	multiply = 10
+	if = {
+		limit = { LR_serican_jiao_claimant_trigger = yes }
+		add = 5
+	}
+	if = {
+		limit = { has_title = title:e_serican_league }
+		add = 3
+	}
+}
+
+# Cohesion change when a ruler joins
+LR_serican_league_join_cohesion_value = 5
