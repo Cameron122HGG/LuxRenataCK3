@@ -1,0 +1,178 @@
+﻿namespace = LR_successor_wars
+
+# LR 2026-12-15 (Cameron): the Successor Wars. The heat builds in the LR_successor_wars situation
+# (common/situation/situations/LR_successor_wars.txt); the Partition itself is LR_sw_collapse_effect.
+
+# Force the Partition now. Root is the holder of h_hellenistic_empire. Fired without All Under Heaven (no situation)
+# three years after the start, and by console for testing: event LR_successor_wars.0001 <id of the hegemon>
+LR_successor_wars.0001 = {
+	type = character_event
+	hidden = yes
+
+	trigger = {
+		has_title = title:h_hellenistic_empire
+		NOT = { has_global_variable = LR_successor_wars_begun }
+	}
+
+	immediate = {
+		if = {
+			limit = { exists = situation:LR_successor_wars }
+			situation:LR_successor_wars = { change_top_phase = sw_collapse } # its on_start runs LR_sw_collapse_effect
+		}
+		else = {
+			LR_sw_collapse_effect = yes
+		}
+	}
+}
+
+# The Partition: every player hears of it (LR_sw_collapse_effect)
+LR_successor_wars.0002 = {
+	type = character_event
+	window = fullscreen_event # LR 2026-12-15 (Cameron): full-screen, like the end of a struggle
+	queue_icon = "gfx/interface/icons/situation_types/dynastic_cycle.dds" # placeholder (the dynastic cycle icon)
+	title = LR_successor_wars.0002.t
+	desc = LR_successor_wars.0002.desc
+	theme = war
+	left_portrait = {
+		character = scope:lr_sw_basileus
+		animation = worry
+	}
+	override_background = { reference = lr_fullscreen_death_of_alexander } # Piloty, Death of Alexander (LR_event_backgrounds.txt)
+
+	immediate = {
+		play_music_cue = "mx_cue_combat_stinger"
+	}
+
+	option = { # A satrap no longer: a king
+		name = LR_successor_wars.0002.a
+		trigger = {
+			has_character_flag = lr_sw_broke_away
+		}
+		add_prestige = medium_prestige_gain
+	}
+	option = { # The Argead king, his co-king, or the regent
+		name = LR_successor_wars.0002.b
+		trigger = {
+			NOT = { has_character_flag = lr_sw_broke_away }
+			OR = {
+				scope:lr_sw_basileus ?= this
+				scope:lr_sw_regent ?= this
+				scope:lr_sw_basileus.diarch ?= this
+			}
+		}
+		add_prestige = minor_prestige_loss
+	}
+	option = { # Everyone else
+		name = LR_successor_wars.0002.c
+		trigger = {
+			NOT = { has_character_flag = lr_sw_broke_away }
+			NOR = {
+				scope:lr_sw_basileus ?= this
+				scope:lr_sw_regent ?= this
+				scope:lr_sw_basileus.diarch ?= this
+			}
+		}
+	}
+}
+
+# The War for the Regency begins (phase sw_regency)
+LR_successor_wars.0003 = {
+	type = character_event
+	title = LR_successor_wars.0003.t
+	desc = LR_successor_wars.0003.desc
+	theme = war
+	left_portrait = {
+		character = scope:lr_sw_regent
+		animation = anger
+	}
+	right_portrait = {
+		character = scope:lr_sw_basileus
+		animation = worry
+	}
+
+	trigger = {
+		exists = title:h_hellenistic_empire.holder
+	}
+
+	option = { # A satrap: the regency is there for the taking
+		name = LR_successor_wars.0003.a
+		trigger = { LR_sw_is_great_satrap_trigger = yes }
+	}
+	option = { # The regent or the king
+		name = LR_successor_wars.0003.b
+		trigger = {
+			OR = {
+				LR_sw_is_regent_trigger = yes
+				LR_sw_is_argead_king_trigger = yes
+			}
+		}
+	}
+	option = { # Everyone else
+		name = LR_successor_wars.0003.c
+		trigger = {
+			NOR = {
+				LR_sw_is_great_satrap_trigger = yes
+				LR_sw_is_regent_trigger = yes
+				LR_sw_is_argead_king_trigger = yes
+			}
+		}
+	}
+}
+
+# An Argead king comes of age with the satraps quiet and takes the empire back from the regent (LR_sw_restoration_effect)
+LR_successor_wars.0004 = {
+	type = character_event
+	window = fullscreen_event
+	queue_icon = "gfx/interface/icons/situation_types/dynastic_cycle.dds" # placeholder (the dynastic cycle icon)
+	title = LR_successor_wars.0004.t
+	desc = LR_successor_wars.0004.desc
+	theme = realm
+	left_portrait = {
+		character = scope:lr_sw_basileus
+		animation = personality_honorable
+	}
+	override_background = { reference = ep3_fullscreen_restore_rome } # placeholder until LR has its own art
+
+	immediate = {
+		play_music_cue = "mx_cue_positive_effect"
+	}
+
+	option = { # The king himself
+		name = LR_successor_wars.0004.a
+		trigger = { this = scope:lr_sw_basileus }
+	}
+	option = { # His satraps and regent
+		name = LR_successor_wars.0004.b
+		trigger = {
+			NOT = { this = scope:lr_sw_basileus }
+			top_liege ?= scope:lr_sw_basileus
+		}
+	}
+	option = { # Everyone else
+		name = LR_successor_wars.0004.c
+		trigger = {
+			NOT = { this = scope:lr_sw_basileus }
+			NOT = { top_liege ?= scope:lr_sw_basileus }
+		}
+	}
+}
+
+# Back to Whispers: the regent has calmed the satraps (phase sw_whispers, not at the start)
+LR_successor_wars.0005 = {
+	type = character_event
+	title = LR_successor_wars.0005.t
+	desc = LR_successor_wars.0005.desc
+	theme = realm
+	left_portrait = {
+		character = scope:lr_sw_regent
+		animation = personality_rational
+	}
+
+	trigger = {
+		exists = title:h_hellenistic_empire.holder
+	}
+
+	option = {
+		name = LR_successor_wars.0005.a
+	}
+}
