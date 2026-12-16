@@ -3,6 +3,11 @@
 	index = 0
 
 	can_keep = {
+		NOR = {
+			government_has_mechanic = administrative
+			government_has_flag = government_is_republic
+			government_has_flag = government_is_merchant
+		}
 		trigger_if = {
 			limit = {
 				government_has_flag = government_is_japan_feudal
@@ -220,7 +225,10 @@ high_partition_succession_law = {
 			historical_succession_access_single_heir_succession_law_youngest_trigger = yes
 			historical_succession_access_single_heir_dynasty_house_trigger = yes
 		}
-		government_has_flag = government_is_feudal
+		OR = {
+			government_has_flag = government_is_feudal
+			government_has_flag = government_is_sacral_feudal
+		}
 		culture = {
 			has_innovation = innovation_heraldry
 			NOT = {
@@ -280,6 +288,7 @@ single_heir_succession_law = {
 	index = 3
 
 	can_keep = {
+		NOT = { government_has_flag = government_is_republic }
 		can_keep_single_heir_succession_law_trigger = yes
 		# Vassal Contract allows it
 		custom_description = {
@@ -324,10 +333,17 @@ single_heir_succession_law = {
 		}
 	}
 	should_start_with = {
+		# Historical Roman titles include republics. Their assembly laws take priority.
+		NOR = {
+			government_has_flag = government_is_republic
+			government_has_flag = government_is_hellenistic_universal
+		}
 		OR = {
 			historical_succession_access_single_heir_succession_law_trigger = yes
-			culture = {
-				has_innovation = innovation_primogeniture
+			LR_merit_crown_default_trigger = yes
+			AND = {
+				culture = { has_innovation = innovation_primogeniture }
+				can_have_single_heir_succession_law_trigger = yes
 			}
 		}
 	}
@@ -438,6 +454,7 @@ single_heir_succession_law_youngest = {
 	law_group_type = succession_order_laws
 	index = 5
 
+	should_start_with = { historical_succession_access_single_heir_succession_law_youngest_trigger = yes }
 	can_keep = {
 		can_keep_single_heir_youngest_succession_law_trigger = yes
 		# Vassal Contract allows it
@@ -634,8 +651,12 @@ acclamation_succession_law = {
 	}
 	should_start_with = {
 		has_ep3_dlc_trigger = yes
-		has_title = title:e_byzantium
 		government_has_mechanic = administrative
+		is_independent_ruler = yes
+		OR = {
+			has_title = title:e_byzantium
+			LR_standard_admin_crown_default_trigger = yes
+		}
 	}
 	succession = {
 		order_of_succession = appointment
@@ -695,7 +716,7 @@ appointment_succession_law = {
 	should_start_with = {
 		government_has_mechanic = administrative
 		NOR = {
-			government_has_flag = government_is_japan_administrative
+			LR_special_governor_family_trigger = yes
 			government_has_flag = government_has_merit
 		}
 		is_independent_ruler = no
@@ -735,7 +756,7 @@ appointment_succession_law = {
 	potential = {
 		government_has_mechanic = administrative # Default succession law for all admin types...
 		NOR = { # ... Unless you have a unique succession available
-			government_has_flag = government_is_japan_administrative
+			LR_special_governor_family_trigger = yes
 			government_has_flag = government_has_merit
 		}
 		use_governor_appointment_law_trigger = yes
@@ -786,6 +807,7 @@ theocratic_elective_succession_law = {
 	law_group_type = succession_order_laws
 	index = 10
 
+	should_start_with = { should_use_theocratic_elective_succession_law_trigger = yes }
 	can_have = {
 		should_use_theocratic_elective_succession_law_trigger = yes
 	}
@@ -1090,6 +1112,12 @@ republican_despot_succession_law = {
 		character_capital_popular_opinion_add = -25
 	}
 
+	should_start_with = { always = no }
+	can_keep = {
+		NOT = { government_has_flag = government_is_principate }
+		gdp_is_assembly_head_trigger = yes
+		highest_held_title_tier >= tier_county
+	}
 	can_have = {
 		NOT = { government_has_flag = government_is_principate } # LR 2026-11-19: the Principate is adoptive (user 2026-11-19)
 		government_has_flag = government_is_republic
@@ -1236,12 +1264,15 @@ kosmokratoria_acclamation_succession_law = {
 
 	can_keep = {
 		government_has_flag = government_is_hellenistic_universal
+		is_independent_ruler = yes
 	}
 	can_have = {
 		government_has_flag = government_is_hellenistic_universal
+		is_independent_ruler = yes
 	}
 	should_start_with = {
 		government_has_flag = government_is_hellenistic_universal
+		is_independent_ruler = yes
 	}
 	succession = {
 		order_of_succession = appointment
@@ -1604,6 +1635,7 @@ celestial_appointment_succession_law = {
 	index = 27
 
 	can_keep = {
+		government_has_flag = government_is_celestial
 		government_has_mechanic = administrative
 		is_independent_ruler = no
 		custom_tooltip = {
@@ -1620,10 +1652,14 @@ celestial_appointment_succession_law = {
 		}
 	}
 	can_have = {
+		government_has_flag = government_is_celestial
+		NOT = { vassal_contract_has_flag = celestial_military_appointment }
 		government_has_mechanic = administrative
 		is_independent_ruler = no
 	}
 	can_pass = {
+		government_has_flag = government_is_celestial
+		NOT = { vassal_contract_has_flag = celestial_military_appointment }
 		government_has_mechanic = administrative
 		is_independent_ruler = no
 	}
@@ -1680,6 +1716,7 @@ celestial_military_appointment_succession_law = {
 	index = 28
 
 	can_keep = {
+		government_has_flag = government_is_celestial
 		government_has_mechanic = administrative
 		is_independent_ruler = no
 		custom_tooltip = {
@@ -1696,10 +1733,14 @@ celestial_military_appointment_succession_law = {
 		}
 	}
 	can_have = {
+		government_has_flag = government_is_celestial
+		vassal_contract_has_flag = celestial_military_appointment
 		government_has_mechanic = administrative
 		is_independent_ruler = no
 	}
 	can_pass = {
+		government_has_flag = government_is_celestial
+		vassal_contract_has_flag = celestial_military_appointment
 		can_change_succession_law_trigger = yes
 		government_has_mechanic = administrative
 		is_independent_ruler = no
@@ -1825,9 +1866,9 @@ japanese_appointment_succession_law = {
 		}
 	}
 	should_start_with = {
-		government_has_flag = government_is_japan_administrative
+		can_have_japanese_appointment_succession_law_trigger = yes
+		LR_japanese_governor_family_trigger = yes
 		is_independent_ruler = no
-		NOT = { has_title = title:k_chrysanthemum_throne }
 		NOT = { vassal_contract_has_flag = japan_administrative_military_appointment }
 	}
 	succession = {
@@ -1863,7 +1904,7 @@ japanese_appointment_succession_law = {
 	}
 
 	potential = {
-		government_has_flag = government_is_japan_administrative
+		LR_japanese_governor_family_trigger = yes
 		use_governor_appointment_law_trigger = yes
 	}
 }
@@ -1874,6 +1915,7 @@ japanese_military_appointment_succession_law = {
 	index = 31
 
 	can_keep = {
+		can_have_japanese_appointment_succession_law_trigger = yes
 		government_has_mechanic = administrative
 		is_independent_ruler = no
 		custom_tooltip = {
@@ -1890,18 +1932,21 @@ japanese_military_appointment_succession_law = {
 		}
 	}
 	can_have = {
+		can_have_japanese_appointment_succession_law_trigger = yes
 		government_has_mechanic = administrative
 		is_independent_ruler = no
 		vassal_contract_has_flag = japan_administrative_military_appointment
 	}
 	can_pass = {
+		can_have_japanese_appointment_succession_law_trigger = yes
 		can_change_succession_law_trigger = yes
 		government_has_mechanic = administrative
 		is_independent_ruler = no
 		vassal_contract_has_flag = japan_administrative_military_appointment
 	}
 	should_start_with = {
-		government_has_flag = government_is_japan_administrative
+		can_have_japanese_appointment_succession_law_trigger = yes
+		LR_japanese_governor_family_trigger = yes
 		is_independent_ruler = no
 		custom_tooltip = {
 			text = celestial_military_appointment_allowed_desc
@@ -1941,7 +1986,7 @@ japanese_military_appointment_succession_law = {
 	}
 
 	potential = {
-		government_has_flag = government_is_japan_administrative
+		LR_japanese_governor_family_trigger = yes
 		use_governor_appointment_law_trigger = yes
 	}
 }
@@ -1988,6 +2033,7 @@ meritocratic_appointment_succession_law = {
 	index = 33
 
 	can_keep = {
+		LR_merit_province_family_trigger = yes
 		government_has_mechanic = administrative
 		is_independent_ruler = no
 		custom_tooltip = {
@@ -2004,28 +2050,19 @@ meritocratic_appointment_succession_law = {
 		}
 	}
 	can_have = {
+		LR_merit_province_family_trigger = yes
+		NOT = { vassal_contract_has_flag = meritocratic_military_appointment }
 		government_has_mechanic = administrative
 		is_independent_ruler = no
 	}
 	can_pass = {
+		LR_merit_province_family_trigger = yes
+		NOT = { vassal_contract_has_flag = meritocratic_military_appointment }
 		government_has_mechanic = administrative
 		is_independent_ruler = no
 	}
 	should_start_with = {
-		OR = {
-			government_has_flag = government_is_meritocratic
-			government_has_flag = government_is_steppe_admin
-			government_has_flag = government_uses_roman_imperial_bureaucracy # LR: Roman Autocratic (not Principate, which shares its flag)
-			government_has_flag = government_is_hellenistic_basileia # LR: Basileia and Megale Basileia
-			government_has_flag = government_is_persianate_imperial # LR: Persianate Imperial
-			government_has_flag = government_is_mamlakah_imperial # LR 2026-11-19: Mamlakah Imperial
-			government_has_flag = government_is_western_imperial # LR 2026-11-25 new imperial ranks
-			government_has_flag = government_is_iqta_imperial # LR 2026-11-25 new imperial ranks
-			government_has_flag = government_is_gupta_imperial # LR 2026-11-25 new imperial ranks
-			government_has_flag = government_is_sudanic_imperial # LR 2026-11-19: Sudanic Imperial
-			government_has_flag = government_is_nilotic_imperial # LR 2026-11-19: Nilotic Imperial
-		}
-		NOT = { government_has_flag = government_is_roman_imperial }
+		LR_merit_province_family_trigger = yes
 		is_independent_ruler = no
 		custom_tooltip = {
 			text = celestial_appointment_allowed_desc
@@ -2066,20 +2103,7 @@ meritocratic_appointment_succession_law = {
 	}
 
 	potential = {
-		OR = {
-			government_has_flag = government_is_steppe_admin
-			government_has_flag = government_is_meritocratic
-			government_has_flag = government_uses_roman_imperial_bureaucracy # LR: Roman Autocratic (not Principate, which shares its flag)
-			government_has_flag = government_is_hellenistic_basileia # LR: Basileia and Megale Basileia
-			government_has_flag = government_is_persianate_imperial # LR: Persianate Imperial
-			government_has_flag = government_is_mamlakah_imperial # LR 2026-11-19: Mamlakah Imperial
-			government_has_flag = government_is_western_imperial # LR 2026-11-25 new imperial ranks
-			government_has_flag = government_is_iqta_imperial # LR 2026-11-25 new imperial ranks
-			government_has_flag = government_is_gupta_imperial # LR 2026-11-25 new imperial ranks
-			government_has_flag = government_is_sudanic_imperial # LR 2026-11-19: Sudanic Imperial
-			government_has_flag = government_is_nilotic_imperial # LR 2026-11-19: Nilotic Imperial
-		}
-		NOT = { government_has_flag = government_is_roman_imperial }
+		LR_merit_province_family_trigger = yes
 		use_governor_appointment_law_trigger = yes
 	}
 }
@@ -2090,6 +2114,7 @@ meritocratic_military_appointment_succession_law = {
 	index = 34
 
 	can_keep = {
+		LR_merit_province_family_trigger = yes
 		government_has_mechanic = administrative
 		is_independent_ruler = no
 		custom_tooltip = {
@@ -2106,28 +2131,19 @@ meritocratic_military_appointment_succession_law = {
 		}
 	}
 	can_have = {
+		LR_merit_province_family_trigger = yes
+		vassal_contract_has_flag = meritocratic_military_appointment
 		government_has_mechanic = administrative
 		is_independent_ruler = no
 	}
 	can_pass = {
+		LR_merit_province_family_trigger = yes
+		vassal_contract_has_flag = meritocratic_military_appointment
 		government_has_mechanic = administrative
 		is_independent_ruler = no
 	}
 	should_start_with = {
-		OR = {
-			government_has_flag = government_is_meritocratic
-			government_has_flag = government_is_steppe_admin
-			government_has_flag = government_uses_roman_imperial_bureaucracy # LR: Roman Autocratic (not Principate, which shares its flag)
-			government_has_flag = government_is_hellenistic_basileia # LR: Basileia and Megale Basileia
-			government_has_flag = government_is_persianate_imperial # LR: Persianate Imperial
-			government_has_flag = government_is_mamlakah_imperial # LR 2026-11-19: Mamlakah Imperial
-			government_has_flag = government_is_western_imperial # LR 2026-11-25 new imperial ranks
-			government_has_flag = government_is_iqta_imperial # LR 2026-11-25 new imperial ranks
-			government_has_flag = government_is_gupta_imperial # LR 2026-11-25 new imperial ranks
-			government_has_flag = government_is_sudanic_imperial # LR 2026-11-19: Sudanic Imperial
-			government_has_flag = government_is_nilotic_imperial # LR 2026-11-19: Nilotic Imperial
-		}
-		NOT = { government_has_flag = government_is_roman_imperial }
+		LR_merit_province_family_trigger = yes
 		is_independent_ruler = no
 		custom_tooltip = {
 			text = celestial_military_appointment_allowed_desc
@@ -2168,20 +2184,7 @@ meritocratic_military_appointment_succession_law = {
 	}
 
 	potential = {
-		OR = {
-			government_has_flag = government_is_steppe_admin
-			government_has_flag = government_is_meritocratic
-			government_has_flag = government_uses_roman_imperial_bureaucracy # LR: Roman Autocratic (not Principate, which shares its flag)
-			government_has_flag = government_is_hellenistic_basileia # LR: Basileia and Megale Basileia
-			government_has_flag = government_is_persianate_imperial # LR: Persianate Imperial
-			government_has_flag = government_is_mamlakah_imperial # LR 2026-11-19: Mamlakah Imperial
-			government_has_flag = government_is_western_imperial # LR 2026-11-25 new imperial ranks
-			government_has_flag = government_is_iqta_imperial # LR 2026-11-25 new imperial ranks
-			government_has_flag = government_is_gupta_imperial # LR 2026-11-25 new imperial ranks
-			government_has_flag = government_is_sudanic_imperial # LR 2026-11-19: Sudanic Imperial
-			government_has_flag = government_is_nilotic_imperial # LR 2026-11-19: Nilotic Imperial
-		}
-		NOT = { government_has_flag = government_is_roman_imperial }
+		LR_merit_province_family_trigger = yes
 		use_governor_appointment_law_trigger = yes
 	}
 }
@@ -3364,7 +3367,7 @@ sacral_appointment_succession_law = {
 	should_start_with = {
 		government_has_flag = government_is_sacral_administrative
 		is_independent_ruler = no
-		NOT = { has_title = title:k_chrysanthemum_throne }
+		can_have_sacral_appointment_succession_law_trigger = yes
 		NOT = { vassal_contract_has_flag = sacral_administrative_military_appointment }
 	}
 	succession = {
@@ -3410,6 +3413,7 @@ sacral_military_appointment_succession_law = {
 	index = 44  # LR: was 30; 1.21 vanilla took 28-31
 
 	can_keep = {
+		can_have_sacral_appointment_succession_law_trigger = yes
 		government_has_mechanic = administrative
 		is_independent_ruler = no
 		custom_tooltip = {
@@ -3426,17 +3430,20 @@ sacral_military_appointment_succession_law = {
 		}
 	}
 	can_have = {
+		can_have_sacral_appointment_succession_law_trigger = yes
 		government_has_mechanic = administrative
 		is_independent_ruler = no
 		vassal_contract_has_flag = sacral_administrative_military_appointment
 	}
 	can_pass = {
+		can_have_sacral_appointment_succession_law_trigger = yes
 		can_change_succession_law_trigger = yes
 		government_has_mechanic = administrative
 		is_independent_ruler = no
 		vassal_contract_has_flag = sacral_administrative_military_appointment
 	}
 	should_start_with = {
+		can_have_sacral_appointment_succession_law_trigger = yes
 		government_has_flag = government_is_sacral_administrative
 		is_independent_ruler = no
 		custom_tooltip = {
