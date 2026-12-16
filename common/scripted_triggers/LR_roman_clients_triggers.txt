@@ -1,0 +1,63 @@
+﻿# Kingdom scope. Tie the pact to the two crowns so ordinary succession preserves it.
+LR_roman_client_live_trigger = {
+    tier = tier_kingdom
+    has_variable = LR_roman_client_patron
+    exists = holder
+    holder.liege ?= var:LR_roman_client_patron.holder
+    holder.primary_title ?= this
+}
+
+# Ruler scope. A vassal's direct lands and the de jure kingdom are both protected.
+LR_diocese_region_free_trigger = {
+    custom_tooltip = {
+        text = LR_clients_integrate_first_tt
+        NOT = {
+            any_vassal = {
+                primary_title = { LR_roman_client_live_trigger = yes }
+                OR = {
+                    any_realm_county = { title_province = { geographical_region = $REGION$ } }
+                    primary_title = { any_de_jure_county = { title_province = { geographical_region = $REGION$ } } }
+                }
+            }
+        }
+    }
+}
+
+LR_roman_client_candidate_trigger = {
+    liege = scope:actor
+    is_landed = yes
+    NOT = { government_has_mechanic = administrative }
+    NOT = { government_has_flag = government_is_republic }
+    OR = {
+        AND = {
+            highest_held_title_tier = tier_kingdom
+            primary_title = {
+                is_landless_type_title = no
+                LR_title_set_roman_title_trigger = no
+                LR_title_has_own_creation_gate_trigger = no
+                any_de_jure_county = { always = yes }
+                LR_roman_client_live_trigger = no
+            }
+        }
+        AND = {
+            highest_held_title_tier = tier_duchy
+            capital_county.kingdom ?= {
+                NOT = { exists = holder }
+                LR_is_warlord_title_trigger = yes
+                LR_warlord_title_is_open_trigger = { TITLE = this }
+                LR_title_has_own_creation_gate_trigger = no
+            }
+            completely_controls = capital_county.kingdom
+        }
+    }
+}
+
+LR_diocese_seat_at_risk_trigger = {
+    tier = tier_kingdom
+    is_landless_type_title = no
+    exists = holder
+    LR_title_has_own_creation_gate_trigger = no
+    LR_roman_client_live_trigger = no
+    title_capital_county ?= { title_province = { geographical_region = $REGION$ } }
+    any_de_jure_county = { always = yes }
+}

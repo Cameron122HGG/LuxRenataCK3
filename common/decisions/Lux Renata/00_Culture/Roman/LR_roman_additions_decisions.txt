@@ -1,283 +1,232 @@
-﻿# LR Roman additions (tools/register_roman_additions.py, 2026-11-24). GENERATED.
-
-LR_radd_restore_dacia_traiana_decision = {
-	picture = { reference = "gfx/interface/illustrations/loading_screens/load_31.dds" }
-	decision_group_type = lr_ts_roman
-	ai_check_interval = 120
-	desc = LR_radd_restore_dacia_traiana_decision_desc
-	selection_tooltip = LR_radd_restore_dacia_traiana_decision_tooltip
-	confirm_text = LR_radd_restore_dacia_traiana_decision_confirm
-	cost = {
+﻿# Frontier selectors from tools/roman_diocese_review/frontier.decisions via register_roman_additions.py.
+LR_frontier_recover_decision = {
+    picture = { reference = "gfx/interface/illustrations/decisions/LR_temp_roman_provinces.dds" }
+    decision_group_type = lr_ts_roman
+    ai_check_interval = 120
+    desc = LR_frontier_recover_decision_desc
+    selection_tooltip = LR_frontier_recover_decision_tooltip
+    confirm_text = LR_frontier_recover_decision_confirm
+    cost = {
 		treasury = {
 			value = 0
 			if = { limit = { has_treasury = yes } add = 500 }
-			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 } # the Roman World's Restoration phase
+			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 }
 		}
 		gold = {
 			value = 0
 			if = { limit = { has_treasury = no } add = 500 }
-			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 } # the Roman World's Restoration phase
+			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 }
 		}
 		prestige = {
 			value = 500
-			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 } # the Roman World's Restoration phase
+			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 }
 		}
 	}
-	is_shown = {
-		LR_decision_date_reached_trigger = { DATE = 5286.1.1 } # LR age gate (tools/decision_age_gates): Late Antiquity (Diocletian and after)
-		is_ruler = yes
-		is_restored_roman_emperor_trigger = yes
-		LR_holds_caesar_command_trigger = no # 2026-11-25: a Caesar commands what the Augustus restores
-		LR_has_classical_government_trigger = yes # as the prefecture restores
-		any_realm_county = { title_province = { geographical_region = custom_roman_dacia_traiana } } # only with land there
-		OR = { title:k_diocese_dacia_traiana = { is_titular = yes } title:k_diocese_dacia_traiana = { NOT = { any_in_de_jure_hierarchy = { is_titular = no } } } }
-	}
-	is_valid = {
-		is_independent_ruler = yes
-		is_at_war = no
-		prestige_level >= medium_prestige_level
-		LR_has_classical_government_trigger = yes
-		completely_controls_region = custom_roman_dacia_traiana
-	}
-	is_valid_showing_failures_only = {
-		is_available_adult = yes
-	}
-	effect = {
-		custom_tooltip = LR_ts_why_roman_tt # LR title set payoff (tools/title_set_payoff)
-		LR_ts_kingdom_step_reward_effect = { FLAG = LR_radd_restore_dacia_traiana_decision } # LR title set payoff (tools/title_set_payoff)
-		custom_tooltip = LR_radd_restore_dacia_traiana_decision_effect_tt
-		show_as_tooltip = { get_title = title:k_diocese_dacia_traiana }
-		hidden_effect = {
-			LR_radd_restore_dacia_traiana_effect = yes
-			LR_title_set_reorganise_realm_effect = yes # set kingdoms/duchies to the main landholders, vassals reorganised, losers paid
-		}
-	}
-	ai_potential = { always = yes }
-	ai_will_do = { base = 100 }
+    is_shown = {
+        LR_decision_date_reached_trigger = { DATE = 5286.1.1 }
+        is_ruler = yes
+        is_restored_roman_emperor_trigger = yes
+        LR_holds_caesar_command_trigger = no
+        LR_has_classical_government_trigger = yes
+        OR = {
+            LR_frontier_dacia_traiana_visible_trigger = yes
+            LR_frontier_assyria_visible_trigger = yes
+        }
+    }
+    is_valid = {
+		LR_diocese_imperial_rank_trigger = yes
+        is_independent_ruler = yes
+        is_at_war = no
+        prestige_level >= medium_prestige_level
+        LR_has_classical_government_trigger = yes
+        OR = {
+            LR_frontier_dacia_traiana_ready_trigger = yes
+            LR_frontier_assyria_ready_trigger = yes
+        }
+    }
+    is_valid_showing_failures_only = { is_available_adult = yes }
+    widget = {
+        gui = "decision_view_widget_recover_fallen_dioceses"
+        controller = decision_option_list_controller
+        decision_to_second_step_button = "CHOOSE_DIOCESE_BUTTON"
+        show_from_start = yes
+        item = {
+            value = custom_roman_dacia_traiana
+            current_description = { desc = LR_frontier_dacia_traiana_details }
+            localization = { desc = LR_frontier_dacia_traiana_label }
+            is_shown = { LR_frontier_dacia_traiana_visible_trigger = yes }
+            is_valid = { LR_frontier_dacia_traiana_ready_trigger = yes }
+            ai_chance = { value = 0 if = { limit = { LR_frontier_dacia_traiana_ready_trigger = yes } add = 100 } }
+        }
+        item = {
+            value = custom_roman_assyria
+            current_description = { desc = LR_frontier_assyria_details }
+            localization = { desc = LR_frontier_assyria_label }
+            is_shown = { LR_frontier_assyria_visible_trigger = yes }
+            is_valid = { LR_frontier_assyria_ready_trigger = yes }
+            ai_chance = { value = 0 if = { limit = { LR_frontier_assyria_ready_trigger = yes } add = 100 } }
+        }
+    }
+    effect = {
+        custom_tooltip = LR_frontier_consequences_tt
+        if = {
+            limit = { scope:custom_roman_dacia_traiana = yes }
+            LR_diocese_review_crowns_effect = { REGION = custom_roman_dacia_traiana }
+            custom_tooltip = LR_frontier_dacia_traiana_details
+            LR_ts_kingdom_step_reward_effect = { FLAG = LR_radd_restore_dacia_traiana_decision }
+            if = {
+                limit = { NOT = { exists = title:k_diocese_dacia_traiana.holder } }
+                show_as_tooltip = { get_title = title:k_diocese_dacia_traiana }
+            }
+            hidden_effect = {
+                LR_radd_restore_dacia_traiana_effect = yes
+                LR_title_set_reorganise_realm_effect = yes
+            }
+        }
+        if = {
+            limit = { scope:custom_roman_assyria = yes }
+            LR_diocese_review_crowns_effect = { REGION = custom_roman_assyria }
+            custom_tooltip = LR_frontier_assyria_details
+            LR_ts_kingdom_step_reward_effect = { FLAG = LR_radd_restore_assyria_decision }
+            if = {
+                limit = { NOT = { exists = title:k_diocese_assyria.holder } }
+                show_as_tooltip = { get_title = title:k_diocese_assyria }
+            }
+            hidden_effect = {
+                LR_radd_restore_assyria_effect = yes
+                LR_title_set_reorganise_realm_effect = yes
+            }
+        }
+    }
+    ai_potential = { is_independent_ruler = yes }
+    ai_will_do = { base = 100 }
 }
 
-LR_radd_restore_marcomannia_decision = {
-	picture = { reference = "gfx/interface/illustrations/loading_screens/load_31.dds" }
-	decision_group_type = lr_ts_roman
-	ai_check_interval = 120
-	desc = LR_radd_restore_marcomannia_decision_desc
-	selection_tooltip = LR_radd_restore_marcomannia_decision_tooltip
-	confirm_text = LR_radd_restore_marcomannia_decision_confirm
-	cost = {
+LR_frontier_establish_decision = {
+    picture = { reference = "gfx/interface/illustrations/decisions/LR_temp_roman_provinces.dds" }
+    decision_group_type = lr_ts_roman
+    ai_check_interval = 120
+    desc = LR_frontier_establish_decision_desc
+    selection_tooltip = LR_frontier_establish_decision_tooltip
+    confirm_text = LR_frontier_establish_decision_confirm
+    cost = {
 		treasury = {
 			value = 0
-			if = { limit = { has_treasury = yes } add = 500 }
-			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 } # the Roman World's Restoration phase
+			if = { limit = { has_treasury = yes } add = 750 }
+			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 }
 		}
 		gold = {
 			value = 0
-			if = { limit = { has_treasury = no } add = 500 }
-			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 } # the Roman World's Restoration phase
+			if = { limit = { has_treasury = no } add = 750 }
+			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 }
 		}
 		prestige = {
-			value = 500
-			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 } # the Roman World's Restoration phase
+			value = 750
+			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 }
 		}
 	}
-	is_shown = {
-		LR_decision_date_reached_trigger = { DATE = 4974.1.1 } # LR age gate (tools/decision_age_gates): Early Antiquity (the Roman Principate)
-		is_ruler = yes
-		is_restored_roman_emperor_trigger = yes
-		LR_holds_caesar_command_trigger = no # 2026-11-25: a Caesar commands what the Augustus restores
-		LR_has_classical_government_trigger = yes # as the prefecture restores
-		any_realm_county = { title_province = { geographical_region = custom_roman_marcomannia } } # only with land there
-		OR = { title:k_diocese_marcomannia = { is_titular = yes } title:k_diocese_marcomannia = { NOT = { any_in_de_jure_hierarchy = { is_titular = no } } } }
-	}
-	is_valid = {
-		is_independent_ruler = yes
-		is_at_war = no
-		prestige_level >= medium_prestige_level
-		LR_has_classical_government_trigger = yes
-		completely_controls_region = custom_roman_marcomannia
-	}
-	is_valid_showing_failures_only = {
-		is_available_adult = yes
-	}
-	effect = {
-		custom_tooltip = LR_ts_why_roman_tt # LR title set payoff (tools/title_set_payoff)
-		LR_ts_kingdom_step_reward_effect = { FLAG = LR_radd_restore_marcomannia_decision } # LR title set payoff (tools/title_set_payoff)
-		custom_tooltip = LR_radd_restore_marcomannia_decision_effect_tt
-		show_as_tooltip = { get_title = title:k_diocese_marcomannia }
-		hidden_effect = {
-			LR_radd_restore_marcomannia_effect = yes
-			LR_title_set_reorganise_realm_effect = yes # set kingdoms/duchies to the main landholders, vassals reorganised, losers paid
-		}
-	}
-	ai_potential = { always = yes }
-	ai_will_do = { base = 100 }
-}
-
-LR_radd_restore_assyria_decision = {
-	picture = { reference = "gfx/interface/illustrations/loading_screens/load_31.dds" }
-	decision_group_type = lr_ts_roman
-	ai_check_interval = 120
-	desc = LR_radd_restore_assyria_decision_desc
-	selection_tooltip = LR_radd_restore_assyria_decision_tooltip
-	confirm_text = LR_radd_restore_assyria_decision_confirm
-	cost = {
-		treasury = {
-			value = 0
-			if = { limit = { has_treasury = yes } add = 500 }
-			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 } # the Roman World's Restoration phase
-		}
-		gold = {
-			value = 0
-			if = { limit = { has_treasury = no } add = 500 }
-			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 } # the Roman World's Restoration phase
-		}
-		prestige = {
-			value = 500
-			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 } # the Roman World's Restoration phase
-		}
-	}
-	is_shown = {
-		LR_decision_date_reached_trigger = { DATE = 4974.1.1 } # LR age gate (tools/decision_age_gates): Early Antiquity (the Roman Principate)
-		is_ruler = yes
-		is_restored_roman_emperor_trigger = yes
-		LR_holds_caesar_command_trigger = no # 2026-11-25: a Caesar commands what the Augustus restores
-		LR_has_classical_government_trigger = yes # as the prefecture restores
-		any_realm_county = { title_province = { geographical_region = custom_roman_assyria } } # only with land there
-		OR = { title:k_diocese_assyria = { is_titular = yes } title:k_diocese_assyria = { NOT = { any_in_de_jure_hierarchy = { is_titular = no } } } }
-	}
-	is_valid = {
-		is_independent_ruler = yes
-		is_at_war = no
-		prestige_level >= medium_prestige_level
-		LR_has_classical_government_trigger = yes
-		completely_controls_region = custom_roman_assyria
-	}
-	is_valid_showing_failures_only = {
-		is_available_adult = yes
-	}
-	effect = {
-		custom_tooltip = LR_ts_why_roman_tt # LR title set payoff (tools/title_set_payoff)
-		LR_ts_kingdom_step_reward_effect = { FLAG = LR_radd_restore_assyria_decision } # LR title set payoff (tools/title_set_payoff)
-		custom_tooltip = LR_radd_restore_assyria_decision_effect_tt
-		show_as_tooltip = { get_title = title:k_diocese_assyria }
-		hidden_effect = {
-			LR_radd_restore_assyria_effect = yes
-			LR_title_set_reorganise_realm_effect = yes # set kingdoms/duchies to the main landholders, vassals reorganised, losers paid
-		}
-	}
-	ai_potential = { always = yes }
-	ai_will_do = { base = 100 }
-}
-
-LR_radd_restore_arabia_felix_decision = {
-	picture = { reference = "gfx/interface/illustrations/loading_screens/load_31.dds" }
-	decision_group_type = lr_ts_roman
-	ai_check_interval = 120
-	desc = LR_radd_restore_arabia_felix_decision_desc
-	selection_tooltip = LR_radd_restore_arabia_felix_decision_tooltip
-	confirm_text = LR_radd_restore_arabia_felix_decision_confirm
-	cost = {
-		treasury = {
-			value = 0
-			if = { limit = { has_treasury = yes } add = 500 }
-			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 } # the Roman World's Restoration phase
-		}
-		gold = {
-			value = 0
-			if = { limit = { has_treasury = no } add = 500 }
-			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 } # the Roman World's Restoration phase
-		}
-		prestige = {
-			value = 500
-			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 } # the Roman World's Restoration phase
-		}
-	}
-	is_shown = {
-		LR_decision_date_reached_trigger = { DATE = 4974.1.1 } # LR age gate (tools/decision_age_gates): Early Antiquity (the Roman Principate)
-		is_ruler = yes
-		is_restored_roman_emperor_trigger = yes
-		LR_holds_caesar_command_trigger = no # 2026-11-25: a Caesar commands what the Augustus restores
-		LR_has_classical_government_trigger = yes # as the prefecture restores
-		any_realm_county = { title_province = { geographical_region = custom_roman_arabia_felix } } # only with land there
-		OR = { title:k_diocese_arabia_felix = { is_titular = yes } title:k_diocese_arabia_felix = { NOT = { any_in_de_jure_hierarchy = { is_titular = no } } } }
-	}
-	is_valid = {
-		is_independent_ruler = yes
-		is_at_war = no
-		prestige_level >= medium_prestige_level
-		LR_has_classical_government_trigger = yes
-		completely_controls_region = custom_roman_arabia_felix
-	}
-	is_valid_showing_failures_only = {
-		is_available_adult = yes
-	}
-	effect = {
-		custom_tooltip = LR_ts_why_roman_tt # LR title set payoff (tools/title_set_payoff)
-		LR_ts_kingdom_step_reward_effect = { FLAG = LR_radd_restore_arabia_felix_decision } # LR title set payoff (tools/title_set_payoff)
-		custom_tooltip = LR_radd_restore_arabia_felix_decision_effect_tt
-		show_as_tooltip = { get_title = title:k_diocese_arabia_felix }
-		hidden_effect = {
-			LR_radd_restore_arabia_felix_effect = yes
-			LR_title_set_reorganise_realm_effect = yes # set kingdoms/duchies to the main landholders, vassals reorganised, losers paid
-		}
-	}
-	ai_potential = { always = yes }
-	ai_will_do = { base = 100 }
-}
-
-LR_radd_restore_aethiopia_decision = {
-	picture = { reference = "gfx/interface/illustrations/loading_screens/load_31.dds" }
-	decision_group_type = lr_ts_roman
-	ai_check_interval = 120
-	desc = LR_radd_restore_aethiopia_decision_desc
-	selection_tooltip = LR_radd_restore_aethiopia_decision_tooltip
-	confirm_text = LR_radd_restore_aethiopia_decision_confirm
-	cost = {
-		treasury = {
-			value = 0
-			if = { limit = { has_treasury = yes } add = 500 }
-			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 } # the Roman World's Restoration phase
-		}
-		gold = {
-			value = 0
-			if = { limit = { has_treasury = no } add = 500 }
-			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 } # the Roman World's Restoration phase
-		}
-		prestige = {
-			value = 500
-			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 } # the Roman World's Restoration phase
-		}
-	}
-	is_shown = {
-		LR_decision_date_reached_trigger = { DATE = 4974.1.1 } # LR age gate (tools/decision_age_gates): Early Antiquity (the Roman Principate)
-		is_ruler = yes
-		is_restored_roman_emperor_trigger = yes
-		LR_holds_caesar_command_trigger = no # 2026-11-25: a Caesar commands what the Augustus restores
-		LR_has_classical_government_trigger = yes # as the prefecture restores
-		any_realm_county = { title_province = { geographical_region = custom_roman_aethiopia } } # only with land there
-		OR = { title:k_diocese_aethiopia = { is_titular = yes } title:k_diocese_aethiopia = { NOT = { any_in_de_jure_hierarchy = { is_titular = no } } } }
-	}
-	is_valid = {
-		is_independent_ruler = yes
-		is_at_war = no
-		prestige_level >= medium_prestige_level
-		LR_has_classical_government_trigger = yes
-		completely_controls_region = custom_roman_aethiopia
-	}
-	is_valid_showing_failures_only = {
-		is_available_adult = yes
-	}
-	effect = {
-		custom_tooltip = LR_ts_why_roman_tt # LR title set payoff (tools/title_set_payoff)
-		LR_ts_kingdom_step_reward_effect = { FLAG = LR_radd_restore_aethiopia_decision } # LR title set payoff (tools/title_set_payoff)
-		custom_tooltip = LR_radd_restore_aethiopia_decision_effect_tt
-		show_as_tooltip = { get_title = title:k_diocese_aethiopia }
-		hidden_effect = {
-			LR_radd_restore_aethiopia_effect = yes
-			LR_title_set_reorganise_realm_effect = yes # set kingdoms/duchies to the main landholders, vassals reorganised, losers paid
-		}
-	}
-	ai_potential = { always = yes }
-	ai_will_do = { base = 100 }
+    is_shown = {
+        LR_decision_date_reached_trigger = { DATE = 5286.1.1 }
+        is_ruler = yes
+        is_restored_roman_emperor_trigger = yes
+        LR_holds_caesar_command_trigger = no
+        LR_has_classical_government_trigger = yes
+        OR = {
+            LR_frontier_marcomannia_visible_trigger = yes
+            LR_frontier_arabia_felix_visible_trigger = yes
+            LR_frontier_aethiopia_visible_trigger = yes
+        }
+    }
+    is_valid = {
+		LR_diocese_imperial_rank_trigger = yes
+        is_independent_ruler = yes
+        is_at_war = no
+        prestige_level >= high_prestige_level
+        LR_has_classical_government_trigger = yes
+        OR = {
+            LR_frontier_marcomannia_ready_trigger = yes
+            LR_frontier_arabia_felix_ready_trigger = yes
+            LR_frontier_aethiopia_ready_trigger = yes
+        }
+    }
+    is_valid_showing_failures_only = { is_available_adult = yes }
+    widget = {
+        gui = "decision_view_widget_recover_fallen_dioceses"
+        controller = decision_option_list_controller
+        decision_to_second_step_button = "CHOOSE_DIOCESE_BUTTON"
+        show_from_start = yes
+        item = {
+            value = custom_roman_marcomannia
+            current_description = { desc = LR_frontier_marcomannia_details }
+            localization = { desc = LR_frontier_marcomannia_label }
+            is_shown = { LR_frontier_marcomannia_visible_trigger = yes }
+            is_valid = { LR_frontier_marcomannia_ready_trigger = yes }
+            ai_chance = { value = 0 if = { limit = { LR_frontier_marcomannia_ready_trigger = yes } add = 100 } }
+        }
+        item = {
+            value = custom_roman_arabia_felix
+            current_description = { desc = LR_frontier_arabia_felix_details }
+            localization = { desc = LR_frontier_arabia_felix_label }
+            is_shown = { LR_frontier_arabia_felix_visible_trigger = yes }
+            is_valid = { LR_frontier_arabia_felix_ready_trigger = yes }
+            ai_chance = { value = 0 if = { limit = { LR_frontier_arabia_felix_ready_trigger = yes } add = 100 } }
+        }
+        item = {
+            value = custom_roman_aethiopia
+            current_description = { desc = LR_frontier_aethiopia_details }
+            localization = { desc = LR_frontier_aethiopia_label }
+            is_shown = { LR_frontier_aethiopia_visible_trigger = yes }
+            is_valid = { LR_frontier_aethiopia_ready_trigger = yes }
+            ai_chance = { value = 0 if = { limit = { LR_frontier_aethiopia_ready_trigger = yes } add = 100 } }
+        }
+    }
+    effect = {
+        custom_tooltip = LR_frontier_consequences_tt
+        if = {
+            limit = { scope:custom_roman_marcomannia = yes }
+            LR_diocese_review_crowns_effect = { REGION = custom_roman_marcomannia }
+            custom_tooltip = LR_frontier_marcomannia_details
+            LR_ts_kingdom_step_reward_effect = { FLAG = LR_radd_restore_marcomannia_decision }
+            if = {
+                limit = { NOT = { exists = title:k_diocese_marcomannia.holder } }
+                show_as_tooltip = { get_title = title:k_diocese_marcomannia }
+            }
+            hidden_effect = {
+                LR_radd_restore_marcomannia_effect = yes
+                LR_title_set_reorganise_realm_effect = yes
+            }
+        }
+        if = {
+            limit = { scope:custom_roman_arabia_felix = yes }
+            LR_diocese_review_crowns_effect = { REGION = custom_roman_arabia_felix }
+            custom_tooltip = LR_frontier_arabia_felix_details
+            LR_ts_kingdom_step_reward_effect = { FLAG = LR_radd_restore_arabia_felix_decision }
+            if = {
+                limit = { NOT = { exists = title:k_diocese_arabia_felix.holder } }
+                show_as_tooltip = { get_title = title:k_diocese_arabia_felix }
+            }
+            hidden_effect = {
+                LR_radd_restore_arabia_felix_effect = yes
+                LR_title_set_reorganise_realm_effect = yes
+            }
+        }
+        if = {
+            limit = { scope:custom_roman_aethiopia = yes }
+            LR_diocese_review_crowns_effect = { REGION = custom_roman_aethiopia }
+            custom_tooltip = LR_frontier_aethiopia_details
+            LR_ts_kingdom_step_reward_effect = { FLAG = LR_radd_restore_aethiopia_decision }
+            if = {
+                limit = { NOT = { exists = title:k_diocese_aethiopia.holder } }
+                show_as_tooltip = { get_title = title:k_diocese_aethiopia }
+            }
+            hidden_effect = {
+                LR_radd_restore_aethiopia_effect = yes
+                LR_title_set_reorganise_realm_effect = yes
+            }
+        }
+    }
+    ai_potential = { is_independent_ruler = yes }
+    ai_will_do = { base = 30 }
 }
 
 LR_radd_restore_province_mesopotamia_decision = {
@@ -291,17 +240,17 @@ LR_radd_restore_province_mesopotamia_decision = {
 	cost = {
 		treasury = {
 			value = 0
-			if = { limit = { has_treasury = yes } add = 200 }
-			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 } # the Roman World's Restoration phase
+			if = { limit = { has_treasury = yes } add = 100 }
+			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 }
 		}
 		gold = {
 			value = 0
-			if = { limit = { has_treasury = no } add = 200 }
-			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 } # the Roman World's Restoration phase
+			if = { limit = { has_treasury = no } add = 100 }
+			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 }
 		}
 		prestige = {
-			value = 200
-			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 } # the Roman World's Restoration phase
+			value = 50
+			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 }
 		}
 	}
 	is_shown = {
@@ -313,9 +262,11 @@ LR_radd_restore_province_mesopotamia_decision = {
 		OR = { title:d_roman_province_mesopotamia = { is_titular = yes } NOT = { title:d_roman_province_mesopotamia.de_jure_liege ?= title:k_diocese_syria } }
 	}
 	is_valid = {
+		LR_diocese_provincial_rank_trigger = yes
 		is_at_war = no
 		LR_has_classical_government_trigger = yes
 		completely_controls_region = custom_roman_province_mesopotamia
+		LR_diocese_region_free_trigger = { REGION = custom_roman_province_mesopotamia }
 	}
 	is_valid_showing_failures_only = {
 		is_available_adult = yes
@@ -344,17 +295,17 @@ LR_radd_restore_province_sophanene_decision = {
 	cost = {
 		treasury = {
 			value = 0
-			if = { limit = { has_treasury = yes } add = 200 }
-			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 } # the Roman World's Restoration phase
+			if = { limit = { has_treasury = yes } add = 100 }
+			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 }
 		}
 		gold = {
 			value = 0
-			if = { limit = { has_treasury = no } add = 200 }
-			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 } # the Roman World's Restoration phase
+			if = { limit = { has_treasury = no } add = 100 }
+			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 }
 		}
 		prestige = {
-			value = 200
-			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 } # the Roman World's Restoration phase
+			value = 50
+			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 }
 		}
 	}
 	is_shown = {
@@ -366,9 +317,11 @@ LR_radd_restore_province_sophanene_decision = {
 		OR = { title:d_roman_province_sophanene = { is_titular = yes } NOT = { title:d_roman_province_sophanene.de_jure_liege ?= title:k_diocese_syria } }
 	}
 	is_valid = {
+		LR_diocese_provincial_rank_trigger = yes
 		is_at_war = no
 		LR_has_classical_government_trigger = yes
 		completely_controls_region = custom_roman_province_sophanene
+		LR_diocese_region_free_trigger = { REGION = custom_roman_province_sophanene }
 	}
 	is_valid_showing_failures_only = {
 		is_available_adult = yes
@@ -397,17 +350,17 @@ LR_radd_restore_province_garamantia_decision = {
 	cost = {
 		treasury = {
 			value = 0
-			if = { limit = { has_treasury = yes } add = 200 }
-			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 } # the Roman World's Restoration phase
+			if = { limit = { has_treasury = yes } add = 100 }
+			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 }
 		}
 		gold = {
 			value = 0
-			if = { limit = { has_treasury = no } add = 200 }
-			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 } # the Roman World's Restoration phase
+			if = { limit = { has_treasury = no } add = 100 }
+			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 }
 		}
 		prestige = {
-			value = 200
-			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 } # the Roman World's Restoration phase
+			value = 50
+			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 }
 		}
 	}
 	is_shown = {
@@ -419,9 +372,11 @@ LR_radd_restore_province_garamantia_decision = {
 		OR = { title:d_roman_province_garamantia = { is_titular = yes } NOT = { title:d_roman_province_garamantia.de_jure_liege ?= title:k_diocese_africa } }
 	}
 	is_valid = {
+		LR_diocese_provincial_rank_trigger = yes
 		is_at_war = no
 		LR_has_classical_government_trigger = yes
 		completely_controls_region = custom_roman_province_garamantia
+		LR_diocese_region_free_trigger = { REGION = custom_roman_province_garamantia }
 	}
 	is_valid_showing_failures_only = {
 		is_available_adult = yes
@@ -619,16 +574,16 @@ LR_radd_magister_restore_italia_decision = {
 		treasury = {
 			value = 0
 			if = { limit = { has_treasury = yes } add = 300 }
-			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 } # the Roman World's Restoration phase
+			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 }
 		}
 		gold = {
 			value = 0
 			if = { limit = { has_treasury = no } add = 300 }
-			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 } # the Roman World's Restoration phase
+			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 }
 		}
 		prestige = {
-			value = 300
-			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 } # the Roman World's Restoration phase
+			value = 250
+			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 }
 		}
 	}
 	is_shown = {
@@ -643,13 +598,14 @@ LR_radd_magister_restore_italia_decision = {
 		}
 	}
 	is_valid = {
+		top_liege = { LR_diocese_imperial_rank_trigger = yes }
 		is_at_war = no
 		prestige_level >= medium_prestige_level
 		custom_tooltip = {
 			text = LR_radd_magister_restore_italia_decision_trigger
 			OR = {
-				AND = { completely_controls_region = custom_roman_italia_suburbicaria OR = { title:k_diocese_italia_suburbicaria = { is_titular = yes } title:k_diocese_italia_suburbicaria = { NOT = { any_in_de_jure_hierarchy = { is_titular = no } } } } }
-				AND = { completely_controls_region = custom_roman_italia_annonaria OR = { title:k_diocese_italia_annonaria = { is_titular = yes } title:k_diocese_italia_annonaria = { NOT = { any_in_de_jure_hierarchy = { is_titular = no } } } } }
+				AND = { completely_controls_region = custom_roman_italia_suburbicaria LR_diocese_region_free_trigger = { REGION = custom_roman_italia_suburbicaria } OR = { title:k_diocese_italia_suburbicaria = { is_titular = yes } title:k_diocese_italia_suburbicaria = { NOT = { any_in_de_jure_hierarchy = { is_titular = no } } } } }
+				AND = { completely_controls_region = custom_roman_italia_annonaria LR_diocese_region_free_trigger = { REGION = custom_roman_italia_annonaria } OR = { title:k_diocese_italia_annonaria = { is_titular = yes } title:k_diocese_italia_annonaria = { NOT = { any_in_de_jure_hierarchy = { is_titular = no } } } } }
 			}
 		}
 	}
@@ -662,7 +618,7 @@ LR_radd_magister_restore_italia_decision = {
 		custom_tooltip = LR_radd_magister_restore_italia_decision_effect_tt
 		hidden_effect = {
 			if = {
-				limit = { completely_controls_region = custom_roman_italia_suburbicaria OR = { title:k_diocese_italia_suburbicaria = { is_titular = yes } title:k_diocese_italia_suburbicaria = { NOT = { any_in_de_jure_hierarchy = { is_titular = no } } } } }
+				limit = { completely_controls_region = custom_roman_italia_suburbicaria LR_diocese_region_free_trigger = { REGION = custom_roman_italia_suburbicaria } OR = { title:k_diocese_italia_suburbicaria = { is_titular = yes } title:k_diocese_italia_suburbicaria = { NOT = { any_in_de_jure_hierarchy = { is_titular = no } } } } }
 				create_title_and_vassal_change = { type = created save_scope_as = LR_radd_change add_claim_on_loss = no }
 				title:k_diocese_italia_suburbicaria = { change_title_holder = { holder = root change = scope:LR_radd_change } }
 				resolve_title_and_vassal_change = scope:LR_radd_change
@@ -672,7 +628,7 @@ LR_radd_magister_restore_italia_decision = {
 				top_liege = { LR_sort_italian_diocese_effect = { DIOCESE = k_diocese_italia_suburbicaria } }
 			}
 			if = {
-				limit = { completely_controls_region = custom_roman_italia_annonaria OR = { title:k_diocese_italia_annonaria = { is_titular = yes } title:k_diocese_italia_annonaria = { NOT = { any_in_de_jure_hierarchy = { is_titular = no } } } } }
+				limit = { completely_controls_region = custom_roman_italia_annonaria LR_diocese_region_free_trigger = { REGION = custom_roman_italia_annonaria } OR = { title:k_diocese_italia_annonaria = { is_titular = yes } title:k_diocese_italia_annonaria = { NOT = { any_in_de_jure_hierarchy = { is_titular = no } } } } }
 				create_title_and_vassal_change = { type = created save_scope_as = LR_radd_change add_claim_on_loss = no }
 				title:k_diocese_italia_annonaria = { change_title_holder = { holder = root change = scope:LR_radd_change } }
 				resolve_title_and_vassal_change = scope:LR_radd_change
@@ -699,16 +655,16 @@ LR_radd_magister_restore_africa_decision = {
 		treasury = {
 			value = 0
 			if = { limit = { has_treasury = yes } add = 300 }
-			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 } # the Roman World's Restoration phase
+			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 }
 		}
 		gold = {
 			value = 0
 			if = { limit = { has_treasury = no } add = 300 }
-			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 } # the Roman World's Restoration phase
+			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 }
 		}
 		prestige = {
-			value = 300
-			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 } # the Roman World's Restoration phase
+			value = 250
+			if = { limit = { LR_rw_capital_in_phase_trigger = { PHASE = rw_restoration } } multiply = 0.5 }
 		}
 	}
 	is_shown = {
@@ -720,11 +676,13 @@ LR_radd_magister_restore_africa_decision = {
 		OR = { title:k_diocese_africa = { is_titular = yes } title:k_diocese_africa = { NOT = { any_in_de_jure_hierarchy = { is_titular = no } } } }
 	}
 	is_valid = {
+		top_liege = { LR_diocese_imperial_rank_trigger = yes }
 		is_at_war = no
 		prestige_level >= medium_prestige_level
 		custom_tooltip = {
 			text = LR_radd_magister_restore_africa_decision_trigger
 			completely_controls_region = custom_roman_africa
+			LR_diocese_region_free_trigger = { REGION = custom_roman_africa } LR_diocese_region_free_trigger = { REGION = custom_roman_mauretania }
 			OR = { title:k_diocese_africa = { is_titular = yes } title:k_diocese_africa = { NOT = { any_in_de_jure_hierarchy = { is_titular = no } } } }
 		}
 	}
@@ -737,7 +695,7 @@ LR_radd_magister_restore_africa_decision = {
 		custom_tooltip = LR_radd_magister_restore_africa_decision_effect_tt
 		hidden_effect = {
 			if = {
-				limit = { completely_controls_region = custom_roman_africa OR = { title:k_diocese_africa = { is_titular = yes } title:k_diocese_africa = { NOT = { any_in_de_jure_hierarchy = { is_titular = no } } } } }
+				limit = { completely_controls_region = custom_roman_africa LR_diocese_region_free_trigger = { REGION = custom_roman_africa } LR_diocese_region_free_trigger = { REGION = custom_roman_mauretania } OR = { title:k_diocese_africa = { is_titular = yes } title:k_diocese_africa = { NOT = { any_in_de_jure_hierarchy = { is_titular = no } } } } }
 				create_title_and_vassal_change = { type = created save_scope_as = LR_radd_change add_claim_on_loss = no }
 				title:k_diocese_africa = { change_title_holder = { holder = root change = scope:LR_radd_change } }
 				resolve_title_and_vassal_change = scope:LR_radd_change

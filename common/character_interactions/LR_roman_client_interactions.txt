@@ -1,0 +1,73 @@
+﻿LR_recognize_roman_client_interaction = {
+    category = interaction_category_vassal
+    desc = LR_recognize_roman_client_interaction_desc
+    auto_accept = yes
+    is_shown = {
+        scope:actor = {
+            is_independent_ruler = yes
+            is_restored_roman_emperor_trigger = yes
+            LR_has_classical_government_trigger = yes
+        }
+        scope:recipient = { LR_roman_client_candidate_trigger = yes }
+    }
+    is_valid_showing_failures_only = {
+        scope:actor = { is_at_war = no is_available_adult = yes LR_diocese_client_rank_trigger = yes }
+        scope:recipient = { is_at_war = no  }
+    }
+    cost = {
+        prestige = 100
+        treasury = { value = 0 if = { limit = { scope:actor = { has_treasury = yes } } add = 200 } }
+        gold = { value = 0 if = { limit = { scope:actor = { has_treasury = no } } add = 200 } }
+    }
+    on_accept = {
+        scope:recipient = {
+            if = {
+                limit = { highest_held_title_tier = tier_duchy }
+                capital_county.kingdom = { save_scope_as = LR_client_crown }
+                create_title_and_vassal_change = { type = created save_scope_as = LR_client_grant add_claim_on_loss = no }
+                scope:LR_client_crown = { change_title_holder = { holder = scope:recipient change = scope:LR_client_grant } }
+                resolve_title_and_vassal_change = scope:LR_client_grant
+            }
+            primary_title = {
+                set_variable = { name = LR_roman_client_patron value = scope:actor.primary_title }
+                set_variable = { name = LR_client_term years = 10 }
+            }
+            add_opinion = { target = scope:actor modifier = LR_client_recognized_opinion years = 10 }
+        }
+    }
+    ai_will_do = { base = 0 }
+}
+
+LR_integrate_roman_client_interaction = {
+    category = interaction_category_vassal
+    desc = LR_integrate_roman_client_interaction_desc
+    auto_accept = yes
+    is_shown = {
+        scope:actor = {
+            is_independent_ruler = yes
+            is_restored_roman_emperor_trigger = yes
+            LR_has_classical_government_trigger = yes
+        }
+        scope:recipient = { liege = scope:actor primary_title = { LR_roman_client_live_trigger = yes } }
+    }
+    is_valid_showing_failures_only = {
+        scope:actor = { is_at_war = no is_available_adult = yes LR_diocese_provincial_rank_trigger = yes }
+        scope:recipient = { is_at_war = no custom_tooltip = { text = LR_client_term_tt primary_title = { NOT = { has_variable = LR_client_term } } } }
+    }
+    cost = {
+        prestige = 250
+        treasury = { value = 0 if = { limit = { scope:actor = { has_treasury = yes } } add = 300 } }
+        gold = { value = 0 if = { limit = { scope:actor = { has_treasury = no } } add = 300 } }
+    }
+    on_accept = {
+        scope:recipient = {
+            primary_title = {
+                remove_variable = LR_roman_client_patron
+                remove_variable = LR_client_term
+            }
+            add_opinion = { target = scope:actor modifier = LR_client_integrated_opinion years = 10 }
+        }
+    }
+    ai_will_do = { base = 0 }
+}
+

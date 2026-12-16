@@ -248,3 +248,82 @@ LR_reunite_illyricum_western_dioceses_effect = {
 		LR_found_new_prefecture_diocese_effect = { DIOCESE = noricum NEW = e_praetorian_prefecture_illyricum }
 	}
 }
+
+# The five frontier dioceses follow an explicit assignment, then the ruling crown.
+LR_route_frontier_diocese_effect = {
+    if = {
+        limit = { LR_diocese_assignment_live_trigger = { DIOCESE = $DIOCESE$ } }
+        title:$DIOCESE$ = { set_de_jure_liege_title = var:LR_pref_assigned }
+    }
+    else_if = {
+        limit = { LR_holds_roman_hegemony_trigger = yes }
+        if = {
+            limit = {
+                OR = { title:$DIOCESE$ = title:k_diocese_marcomannia title:$DIOCESE$ = title:k_diocese_dacia_traiana }
+            }
+            LR_sort_illyrian_diocese_effect = { DIOCESE = $DIOCESE$ }
+        }
+        else_if = {
+            limit = {
+                title:$DIOCESE$ = title:k_diocese_aethiopia
+                LR_new_prefecture_founded_trigger = { PREFECTURE = e_praetorian_prefecture_aegyptus }
+                OR = { LR_new_prefecture_eastern_half_trigger = yes has_title = title:h_roman_empire has_title = title:h_roman_republic }
+            }
+            LR_sort_diocese_into_hegemony_effect = { DIOCESE = $DIOCESE$ PREFECTURE = e_praetorian_prefecture_aegyptus HALF = h_eastern_roman_empire }
+        }
+        else_if = {
+            limit = { LR_new_prefecture_eastern_half_trigger = yes }
+            LR_sort_oriental_diocese_effect = { DIOCESE = $DIOCESE$ }
+        }
+        else_if = {
+            limit = { OR = { has_title = title:h_roman_empire has_title = title:h_roman_republic } }
+            LR_sort_oriental_diocese_effect = { DIOCESE = $DIOCESE$ }
+        }
+        else = { LR_sort_diocese_into_roman_shadow_effect = { DIOCESE = $DIOCESE$ HALF = western } }
+    }
+    else_if = {
+        limit = { OR = { has_title = title:h_palmyrene_empire has_title = title:h_palmyrene_republic } }
+        LR_sort_diocese_into_regional_shadow_effect = { DIOCESE = $DIOCESE$ SHADOW = e_palmyrene_empire HEGEMONY = h_palmyrene_empire SHADOW_R = e_palmyrene_republic HEGEMONY_R = h_palmyrene_republic }
+    }
+    else_if = {
+        limit = { OR = { has_title = title:h_gallic_empire has_title = title:h_gallic_republic } }
+        LR_sort_diocese_into_regional_shadow_effect = { DIOCESE = $DIOCESE$ SHADOW = e_gallic_empire HEGEMONY = h_gallic_empire SHADOW_R = e_gallic_republic HEGEMONY_R = h_gallic_republic }
+    }
+    else_if = {
+        limit = { OR = { has_title = title:h_brittanic_empire has_title = title:h_brittanic_republic } }
+        LR_sort_diocese_into_regional_shadow_effect = { DIOCESE = $DIOCESE$ SHADOW = e_brittanic_empire HEGEMONY = h_brittanic_empire SHADOW_R = e_brittanic_republic HEGEMONY_R = h_brittanic_republic }
+    }
+    else_if = {
+        limit = { OR = { has_title = title:h_hispanic_empire has_title = title:h_hispanic_republic } }
+        LR_sort_diocese_into_regional_shadow_effect = { DIOCESE = $DIOCESE$ SHADOW = e_hispanic_empire HEGEMONY = h_hispanic_empire SHADOW_R = e_hispanic_republic HEGEMONY_R = h_hispanic_republic }
+    }
+    else_if = {
+        limit = { OR = { has_title = title:h_southern_roman_empire has_title = title:h_southern_roman_republic } }
+        LR_sort_diocese_into_regional_shadow_effect = { DIOCESE = $DIOCESE$ SHADOW = e_southern_roman_empire HEGEMONY = h_southern_roman_empire SHADOW_R = e_southern_roman_republic HEGEMONY_R = h_southern_roman_republic }
+    }
+    else_if = {
+        limit = { primary_title.tier = tier_empire }
+        title:$DIOCESE$ = { set_de_jure_liege_title = root.primary_title }
+    }
+}
+
+# Only show the warning in decision previews. Actual cleanup checks the final county layout.
+LR_diocese_review_crowns_effect = {
+    show_as_tooltip = {
+        every_held_title = {
+            limit = { LR_diocese_seat_at_risk_trigger = { REGION = $REGION$ } }
+            save_temporary_scope_as = LR_review_crown
+            holder = { save_temporary_scope_as = LR_review_holder }
+            custom_tooltip = LR_diocese_crown_at_risk_tt
+        }
+        every_sub_realm_title = {
+            limit = {
+                LR_diocese_seat_at_risk_trigger = { REGION = $REGION$ }
+                NOT = { holder = root }
+            }
+            save_temporary_scope_as = LR_review_crown
+            holder = { save_temporary_scope_as = LR_review_holder }
+            custom_tooltip = LR_diocese_crown_at_risk_tt
+        }
+    }
+}
