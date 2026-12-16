@@ -1,0 +1,184 @@
+﻿# Title gain fires before fealty settles. Queue checks on the commander and
+# inspect current holdings after the transfer, including same-day successions.
+on_title_gain = {
+	on_actions = { LR_military_lease_gain }
+}
+
+LR_military_lease_gain = {
+	trigger = {
+		scope:title = {
+			OR = {
+				AND = { tier = tier_duchy LR_landless_military_title_trigger = yes }
+				has_variable = lr_military_tenant
+				AND = {
+					tier = tier_county
+					any_direct_de_jure_vassal_title = { has_variable = lr_military_tenant }
+				}
+			}
+		}
+	}
+	effect = {
+		scope:title = {
+			if = {
+				limit = { LR_landless_military_title_trigger = yes }
+				root = { trigger_event = { on_action = LR_refresh_command_leases days = 1 } }
+			}
+			else_if = {
+				limit = { tier = tier_county }
+				every_direct_de_jure_vassal_title = {
+					limit = { has_variable = lr_military_tenant }
+					var:lr_military_tenant.holder ?= {
+						trigger_event = { on_action = LR_refresh_command_leases days = 1 }
+					}
+				}
+			}
+			else = {
+				var:lr_military_tenant.holder ?= {
+					trigger_event = { on_action = LR_refresh_command_leases days = 1 }
+				}
+			}
+		}
+	}
+}
+
+LR_refresh_command_leases = {
+	effect = {
+		every_held_title = {
+			limit = { LR_landless_military_title_trigger = yes }
+			LR_maintain_military_lease_effect = yes
+		}
+		LR_sync_command_supply_effect = { KIND = legion }
+		LR_sync_command_supply_effect = { KIND = dux }
+	}
+}
+
+# Never release the barony on a normal succession. Only the outgoing officer's
+# supply bonus ends. Recheck if they also hold another command of this type.
+on_title_lost = {
+	on_actions = { LR_military_lease_loss }
+}
+
+LR_military_lease_loss = {
+	trigger = {
+		is_alive = yes
+		scope:title = { LR_landless_military_title_trigger = yes }
+	}
+	effect = {
+		if = {
+			limit = {
+				scope:title = { LR_is_roman_legion_title_trigger = yes }
+				has_character_modifier = LR_legion_supply_modifier
+			}
+			remove_character_modifier = LR_legion_supply_modifier
+		}
+		if = {
+			limit = {
+				scope:title = { LR_is_roman_dux_title_trigger = yes }
+				has_character_modifier = LR_dux_supply_modifier
+			}
+			remove_character_modifier = LR_dux_supply_modifier
+		}
+		trigger_event = { on_action = LR_refresh_command_leases days = 1 }
+	}
+}
+
+on_title_destroyed = {
+	on_actions = { LR_military_lease_destroyed }
+}
+
+LR_military_lease_destroyed = {
+	trigger = {
+		scope:landed_title = {
+			OR = {
+				has_variable = lr_military_site
+				has_variable = lr_military_tenant
+				has_variable = lr_waiting_for_military_site
+			}
+		}
+	}
+	effect = {
+		scope:landed_title = {
+			if = {
+				limit = { has_variable = lr_military_site }
+				LR_release_military_lease_effect = yes
+			}
+			else_if = {
+				limit = { has_variable = lr_military_tenant }
+				LR_displace_military_site_effect = yes
+			}
+			if = {
+				limit = { has_variable = lr_waiting_for_military_site }
+				remove_variable = lr_waiting_for_military_site
+			}
+		}
+	}
+}
+
+on_holy_order_new_lease = {
+	on_actions = { LR_military_site_leased_to_order }
+}
+
+LR_military_site_leased_to_order = {
+	trigger = { scope:barony ?= { has_variable = lr_military_tenant } }
+	effect = { scope:barony = { LR_displace_military_site_effect = yes } }
+}
+
+on_holding_razed = {
+	on_actions = { LR_military_site_razed }
+}
+
+LR_military_site_razed = {
+	trigger = { scope:province.barony ?= { has_variable = lr_military_tenant } }
+	effect = { scope:province.barony = { LR_displace_military_site_effect = yes } }
+}
+
+# Bounded pass for historical commands, indirect realm changes, new holdings
+# and commands waiting for a site. No scan of all baronies or characters.
+on_game_start = {
+	on_actions = { LR_roman_lease_maintenance }
+}
+
+yearly_global_pulse = {
+	on_actions = { LR_roman_lease_maintenance }
+}
+
+LR_roman_lease_maintenance = {
+	effect = {
+		title:d_dux_moesia_prima = { LR_maintain_military_lease_effect = yes }
+		title:d_dux_dacia_ripensis = { LR_maintain_military_lease_effect = yes }
+		title:d_dux_pannonia_secunda = { LR_maintain_military_lease_effect = yes }
+		title:d_dux_moesia_secunda = { LR_maintain_military_lease_effect = yes }
+		title:d_dux_scythia = { LR_maintain_military_lease_effect = yes }
+		title:d_dux_armenia = { LR_maintain_military_lease_effect = yes }
+		title:d_dux_mesopotamia = { LR_maintain_military_lease_effect = yes }
+		title:d_dux_osrhoene = { LR_maintain_military_lease_effect = yes }
+		title:d_dux_euphratensis = { LR_maintain_military_lease_effect = yes }
+		title:d_dux_phoenice = { LR_maintain_military_lease_effect = yes }
+		title:d_dux_arabia = { LR_maintain_military_lease_effect = yes }
+		title:d_dux_palaestina = { LR_maintain_military_lease_effect = yes }
+		title:d_dux_thebais = { LR_maintain_military_lease_effect = yes }
+		title:d_dux_libya = { LR_maintain_military_lease_effect = yes }
+		title:d_dux_raetia = { LR_maintain_military_lease_effect = yes }
+		title:d_dux_noricum = { LR_maintain_military_lease_effect = yes }
+		title:d_dux_valeria = { LR_maintain_military_lease_effect = yes }
+		title:d_dux_mogontiacum = { LR_maintain_military_lease_effect = yes }
+		title:d_dux_belgica = { LR_maintain_military_lease_effect = yes }
+		title:d_dux_sequanica = { LR_maintain_military_lease_effect = yes }
+		title:d_dux_armorica = { LR_maintain_military_lease_effect = yes }
+		title:d_dux_britanniae = { LR_maintain_military_lease_effect = yes }
+		title:d_dux_mauretania = { LR_maintain_military_lease_effect = yes }
+		title:d_legio_vi_victrix = { LR_maintain_military_lease_effect = yes }
+		title:d_legio_i_italica = { LR_maintain_military_lease_effect = yes }
+		title:d_legio_viii_augusta = { LR_maintain_military_lease_effect = yes }
+		title:d_legio_xiii_gemina = { LR_maintain_military_lease_effect = yes }
+		title:d_legio_i_roma_victrix = { LR_maintain_military_lease_effect = yes }
+		title:d_legio_i_lux_invicta = { LR_maintain_military_lease_effect = yes }
+		title:d_legio_ii_solis_invicti = { LR_maintain_military_lease_effect = yes }
+		title:d_legio_xii_fulminata = { LR_maintain_military_lease_effect = yes }
+		title:d_legio_xv_apollinaris = { LR_maintain_military_lease_effect = yes }
+		title:d_legio_vi_hispana = { LR_maintain_military_lease_effect = yes }
+		title:d_legio_ii_augusta = { LR_maintain_military_lease_effect = yes }
+		title:d_legio_iii_augusta = { LR_maintain_military_lease_effect = yes }
+		title:d_legio_iii_gallica = { LR_maintain_military_lease_effect = yes }
+	}
+}

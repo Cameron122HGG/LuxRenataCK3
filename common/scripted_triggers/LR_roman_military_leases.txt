@@ -1,0 +1,29 @@
+﻿# Barony scope. An existing post survives occupation, but never a change of realm
+# or an actual engine lease. Check both the baron and the county's ruler.
+LR_military_site_valid_trigger = {
+	tier = tier_barony
+	is_capital_barony = no
+	is_leased_out = no
+	holder.top_liege ?= scope:lr_hq_realm
+	county.holder.top_liege ?= scope:lr_hq_realm
+	title_province ?= {
+		OR = {
+			has_holding_type = castle_holding
+			has_holding_type = city_holding
+		}
+	}
+}
+
+LR_military_site_available_trigger = {
+	NOT = { has_variable = lr_military_tenant }
+	LR_military_site_valid_trigger = yes
+	title_province = { is_occupied = no }
+}
+
+# Command title scope. The reciprocal link prevents one command evicting another.
+LR_military_lease_valid_trigger = {
+	var:lr_military_site ?= {
+		var:lr_military_tenant ?= scope:lr_hq_command
+		LR_military_site_valid_trigger = yes
+	}
+}

@@ -1,0 +1,220 @@
+﻿# Scripted military leases. Both ends are titles, never character grants.
+# Barony scope. Remove only our reservation and local modifiers.
+LR_release_military_site_effect = {
+	title_province ?= {
+		if = {
+			limit = { has_province_modifier = LR_castra_legionis_modifier }
+			remove_province_modifier = LR_castra_legionis_modifier
+		}
+		if = {
+			limit = { has_province_modifier = LR_castellum_modifier }
+			remove_province_modifier = LR_castellum_modifier
+		}
+	}
+	remove_variable = lr_military_tenant
+}
+
+# Command title scope. A stale pointer must never clear a new tenant's reservation.
+LR_release_military_lease_effect = {
+	save_scope_as = lr_hq_command
+	if = {
+		limit = { var:lr_military_site.var:lr_military_tenant ?= scope:lr_hq_command }
+		var:lr_military_site = { LR_release_military_site_effect = yes }
+	}
+	remove_variable = lr_military_site
+}
+
+# Character scope. Multiple commands of one kind confer a single supply bonus.
+LR_sync_command_supply_effect = {
+	if = {
+		limit = {
+			is_landed = no
+			any_held_title = {
+				has_variable = lr_military_site
+				LR_is_roman_$KIND$_title_trigger = yes
+			}
+		}
+		if = {
+			limit = { NOT = { has_character_modifier = LR_$KIND$_supply_modifier } }
+			add_character_modifier = LR_$KIND$_supply_modifier
+		}
+	}
+	else_if = {
+		limit = { has_character_modifier = LR_$KIND$_supply_modifier }
+		remove_character_modifier = LR_$KIND$_supply_modifier
+	}
+}
+
+# County scope. Prefer a castle and accept a city if there is no free castle.
+LR_choose_military_site_effect = {
+	if = {
+		limit = {
+			any_direct_de_jure_vassal_title = {
+				LR_military_site_available_trigger = yes
+				title_province = { has_holding_type = castle_holding }
+			}
+		}
+		random_direct_de_jure_vassal_title = {
+			limit = {
+				LR_military_site_available_trigger = yes
+				title_province = { has_holding_type = castle_holding }
+			}
+			save_scope_as = lr_hq_site
+		}
+	}
+	else = {
+		random_direct_de_jure_vassal_title = {
+			limit = { LR_military_site_available_trigger = yes }
+			save_scope_as = lr_hq_site
+		}
+	}
+}
+
+# Command scope. Landless playable titles can report the holder's location as
+# title_capital_county. Use the posted county from landed_titles even while travelling.
+LR_find_military_site_effect = {
+	clear_saved_scope = lr_hq_site
+	clear_saved_scope = lr_hq_home
+	switch = {
+		trigger = scope:lr_hq_command
+		title:d_dux_moesia_prima = { title:c_branicevo = { save_scope_as = lr_hq_home } }
+		title:d_dux_dacia_ripensis = { title:c_vidin = { save_scope_as = lr_hq_home } }
+		title:d_dux_pannonia_secunda = { title:c_szerem = { save_scope_as = lr_hq_home } }
+		title:d_dux_moesia_secunda = { title:c_dorostorum = { save_scope_as = lr_hq_home } }
+		title:d_dux_scythia = { title:c_constanta = { save_scope_as = lr_hq_home } }
+		title:d_dux_armenia = { title:c_theodosiopolis = { save_scope_as = lr_hq_home } }
+		title:d_dux_mesopotamia = { title:c_amida = { save_scope_as = lr_hq_home } }
+		title:d_dux_osrhoene = { title:c_edessa = { save_scope_as = lr_hq_home } }
+		title:d_dux_euphratensis = { title:c_cyrrhestica = { save_scope_as = lr_hq_home } }
+		title:d_dux_phoenice = { title:c_palmyra = { save_scope_as = lr_hq_home } }
+		title:d_dux_arabia = { title:c_hauran = { save_scope_as = lr_hq_home } }
+		title:d_dux_palaestina = { title:c_jerusalem = { save_scope_as = lr_hq_home } }
+		title:d_dux_thebais = { title:c_qus = { save_scope_as = lr_hq_home } }
+		title:d_dux_libya = { title:c_barqa = { save_scope_as = lr_hq_home } }
+		title:d_dux_raetia = { title:c_augsburg = { save_scope_as = lr_hq_home } }
+		title:d_dux_noricum = { title:c_vienna = { save_scope_as = lr_hq_home } }
+		title:d_dux_valeria = { title:c_esztergom = { save_scope_as = lr_hq_home } }
+		title:d_dux_mogontiacum = { title:c_mainz = { save_scope_as = lr_hq_home } }
+		title:d_dux_belgica = { title:c_boulogne = { save_scope_as = lr_hq_home } }
+		title:d_dux_sequanica = { title:c_besancon = { save_scope_as = lr_hq_home } }
+		title:d_dux_armorica = { title:c_rennes = { save_scope_as = lr_hq_home } }
+		title:d_dux_britanniae = { title:c_north_riding = { save_scope_as = lr_hq_home } }
+		title:d_dux_mauretania = { title:c_algier = { save_scope_as = lr_hq_home } }
+		title:d_legio_vi_victrix = { title:c_napoli = { save_scope_as = lr_hq_home } }
+		title:d_legio_i_italica = { title:c_palermo = { save_scope_as = lr_hq_home } }
+		title:d_legio_viii_augusta = { title:c_ferrara = { save_scope_as = lr_hq_home } }
+		title:d_legio_xiii_gemina = { title:c_roma_urbs = { save_scope_as = lr_hq_home } }
+		title:d_legio_i_roma_victrix = { title:c_roma_urbs = { save_scope_as = lr_hq_home } }
+		title:d_legio_i_lux_invicta = { title:c_byzantion = { save_scope_as = lr_hq_home } }
+		title:d_legio_ii_solis_invicti = { title:c_philippopolis = { save_scope_as = lr_hq_home } }
+		title:d_legio_xii_fulminata = { title:c_byzantion = { save_scope_as = lr_hq_home } }
+		title:d_legio_xv_apollinaris = { title:c_trebizond = { save_scope_as = lr_hq_home } }
+		title:d_legio_vi_hispana = { title:c_valencia = { save_scope_as = lr_hq_home } }
+		title:d_legio_ii_augusta = { title:c_devon = { save_scope_as = lr_hq_home } }
+		title:d_legio_iii_augusta = { title:c_djerba = { save_scope_as = lr_hq_home } }
+		title:d_legio_iii_gallica = { title:c_provence = { save_scope_as = lr_hq_home } }
+	}
+	scope:lr_hq_home ?= {
+		if = {
+			limit = { any_direct_de_jure_vassal_title = { LR_military_site_available_trigger = yes } }
+			LR_choose_military_site_effect = yes
+		}
+		else = {
+			random_neighboring_county = {
+				limit = { any_direct_de_jure_vassal_title = { LR_military_site_available_trigger = yes } }
+				LR_choose_military_site_effect = yes
+			}
+		}
+	}
+	if = {
+		limit = { exists = scope:lr_hq_site }
+		if = {
+			limit = { has_variable = lr_waiting_for_military_site }
+			remove_variable = lr_waiting_for_military_site
+		}
+		set_variable = { name = lr_military_site value = scope:lr_hq_site }
+		scope:lr_hq_site = {
+			set_variable = { name = lr_military_tenant value = scope:lr_hq_command }
+		}
+		if = {
+			limit = { scope:lr_hq_realm = { is_ai = no } }
+			scope:lr_hq_realm = {
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = LR_military_site_assigned
+					left_icon = scope:lr_hq_command
+					right_icon = scope:lr_hq_site
+					custom_tooltip = LR_military_site_assigned_desc
+				}
+			}
+		}
+	}
+	else_if = {
+		limit = {
+			NOT = { has_variable = lr_waiting_for_military_site }
+			scope:lr_hq_realm = { is_ai = no }
+		}
+		set_variable = lr_waiting_for_military_site
+		scope:lr_hq_realm = {
+			send_interface_toast = {
+				type = event_toast_effect_bad
+				title = LR_military_site_unavailable
+				left_icon = scope:lr_hq_command
+				custom_tooltip = LR_military_site_unavailable_desc
+			}
+		}
+	}
+}
+
+# Command scope. Reapplying setup never rerolls an existing lease.
+LR_maintain_military_lease_effect = {
+	save_scope_as = lr_hq_command
+	if = {
+		limit = { exists = holder.top_liege }
+		holder.top_liege = { save_scope_as = lr_hq_realm }
+		if = {
+			limit = { has_variable = lr_military_site LR_military_lease_valid_trigger = no }
+			LR_release_military_lease_effect = yes
+		}
+		if = {
+			limit = { NOT = { has_variable = lr_military_site } holder = { is_landed = no } }
+			LR_find_military_site_effect = yes
+		}
+		if = {
+			limit = { LR_is_roman_legion_title_trigger = yes }
+			var:lr_military_site.title_province ?= {
+				if = {
+					limit = { NOT = { has_province_modifier = LR_castra_legionis_modifier } }
+					add_province_modifier = LR_castra_legionis_modifier
+				}
+			}
+			holder = { LR_sync_command_supply_effect = { KIND = legion } }
+		}
+		else = {
+			var:lr_military_site.title_province ?= {
+				if = {
+					limit = { NOT = { has_province_modifier = LR_castellum_modifier } }
+					add_province_modifier = LR_castellum_modifier
+				}
+			}
+			holder = { LR_sync_command_supply_effect = { KIND = dux } }
+		}
+	}
+	else_if = {
+		limit = { NOT = { exists = holder } has_variable = lr_military_site }
+		LR_release_military_lease_effect = yes
+	}
+}
+
+# Barony scope. Delay relocation until the engine has finished razing or leasing.
+LR_displace_military_site_effect = {
+	save_scope_as = lr_displaced_site
+	if = {
+		limit = { var:lr_military_tenant.var:lr_military_site ?= scope:lr_displaced_site }
+		var:lr_military_tenant = {
+			remove_variable = lr_military_site
+			holder ?= { trigger_event = { on_action = LR_refresh_command_leases days = 1 } }
+		}
+	}
+	LR_release_military_site_effect = yes
+}
