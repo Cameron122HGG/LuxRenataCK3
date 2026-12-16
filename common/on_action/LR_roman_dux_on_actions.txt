@@ -1,5 +1,5 @@
 ﻿on_title_gain = {
-	on_actions = { LR_roman_dux_on_title_gain }
+	on_actions = { LR_roman_dux_on_title_gain LR_commander_gained_land }
 }
 
 on_title_lost = {
@@ -206,6 +206,53 @@ LR_roman_dux_on_game_start = {
 				save_scope_as = title
 				holder = { LR_roman_dux_setup_effect = yes }
 			}
+		}
+	}
+}
+
+# Wait until the entire inheritance has resolved, including simultaneous title gains.
+LR_commander_gained_land = {
+	trigger = {
+		scope:title = { tier <= tier_county is_landless_type_title = no is_noble_family_title = no }
+		LR_holds_landless_military_command_trigger = yes
+	}
+	effect = { trigger_event = { on_action = LR_check_landed_commander days = 1 } }
+}
+
+LR_check_landed_commander = {
+	trigger = {
+		is_alive = yes
+		is_landed = yes
+		LR_holds_landless_military_command_trigger = yes
+	}
+	effect = {
+		every_held_title = {
+			limit = { LR_landless_military_title_trigger = yes }
+			save_scope_as = lr_command
+			holder.top_liege = { trigger_event = { on_action = LR_replace_landed_commander } }
+		}
+	}
+}
+
+# Run in the top ruler's scope. Recheck ownership in case another gain already handled it.
+LR_replace_landed_commander = {
+	trigger = {
+		scope:lr_command = {
+			LR_landless_military_title_trigger = yes
+			holder ?= { is_landed = yes top_liege = root }
+		}
+	}
+	effect = {
+		if = {
+			limit = { scope:lr_command = { LR_is_roman_dux_title_trigger = yes } }
+			LR_fill_roman_command_effect = { LAW = LR_roman_dux_appointment_succession_law }
+		}
+		else_if = {
+			limit = { has_government = roman_principate_government }
+			LR_fill_roman_command_effect = { LAW = LR_principate_legion_appointment_succession_law }
+		}
+		else = {
+			LR_fill_roman_command_effect = { LAW = LR_roman_legion_appointment_succession_law }
 		}
 	}
 }

@@ -83,3 +83,53 @@ LR_roman_dux_command_available_trigger = {
 	title:$DIOCESE$.holder.top_liege = root
 	NOT = { title:$TITLE$ = { is_title_created = yes } }
 }
+
+# Only the duces and legates are subject to this restriction.
+LR_landless_military_title_trigger = {
+	OR = {
+		LR_is_roman_dux_title_trigger = yes
+		LR_is_roman_legion_title_trigger = yes
+	}
+}
+
+LR_holds_landless_military_command_trigger = {
+	any_held_title = { LR_landless_military_title_trigger = yes }
+}
+
+LR_landless_command_candidate_trigger = {
+	is_landed = no
+	LR_can_be_roman_dux_trigger = { EMPEROR = root }
+}
+
+# Keep these three pools in sync with LR_fill_roman_command_effect.
+LR_has_landless_command_candidate_trigger = {
+	OR = {
+		any_courtier = { LR_landless_command_candidate_trigger = yes }
+		any_vassal = { LR_landless_command_candidate_trigger = yes }
+		any_vassal = {
+			any_courtier = { LR_landless_command_candidate_trigger = yes }
+		}
+	}
+}
+
+LR_command_candidate_trigger = {
+	trigger_if = {
+		limit = { scope:lr_command = { LR_landless_military_title_trigger = yes } }
+		LR_landless_command_candidate_trigger = yes
+	}
+	trigger_else = {
+		LR_can_be_roman_dux_trigger = { EMPEROR = root }
+	}
+}
+
+# Shared by grants and manual appointments. Family titles and other landless offices remain legal.
+LR_command_grant_allowed_trigger = {
+	trigger_if = {
+		limit = { $TITLE$ = { LR_landless_military_title_trigger = yes } }
+		is_landed = no
+	}
+	trigger_else_if = {
+		limit = { $TITLE$ = { is_landless_type_title = no is_noble_family_title = no } }
+		LR_holds_landless_military_command_trigger = no
+	}
+}

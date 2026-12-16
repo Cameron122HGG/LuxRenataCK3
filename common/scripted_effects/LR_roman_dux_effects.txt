@@ -8,17 +8,23 @@ LR_appoint_roman_dux_effect = {
 # Root is the emperor. Appoints the best available commander of the realm to the Command title:$TITLE$ (a dux or a legion),
 # which gets the appointment succession law $LAW$.
 LR_appoint_roman_command_effect = {
+	title:$TITLE$ = { save_scope_as = lr_command }
+	LR_fill_roman_command_effect = { LAW = $LAW$ }
+}
+
+# Root is the emperor. The same selection and transfer also handle inherited land.
+LR_fill_roman_command_effect = {
 	every_courtier = {
-		limit = { LR_can_be_roman_dux_trigger = { EMPEROR = root } }
+		limit = { LR_command_candidate_trigger = yes }
 		add_to_list = LR_dux_candidates
 	}
 	every_vassal = {
-		limit = { LR_can_be_roman_dux_trigger = { EMPEROR = root } }
+		limit = { LR_command_candidate_trigger = yes }
 		add_to_list = LR_dux_candidates
 	}
 	every_vassal = {
 		every_courtier = {
-			limit = { LR_can_be_roman_dux_trigger = { EMPEROR = root } }
+			limit = { LR_command_candidate_trigger = yes }
 			add_to_list = LR_dux_candidates
 		}
 	}
@@ -37,6 +43,26 @@ LR_appoint_roman_command_effect = {
 		}
 		save_scope_as = new_dux
 	}
+	# An existing office must survive even when every eligible courtier is unavailable.
+	if = {
+		limit = {
+			NOT = { exists = scope:new_dux }
+			scope:lr_command = {
+				LR_landless_military_title_trigger = yes
+				holder ?= { is_landed = yes }
+			}
+		}
+		create_character = {
+			age = { 25 45 }
+			culture = root.culture
+			faith = root.faith
+			rite = root.rite
+			dynasty = generate
+			employer = root
+			random_traits = yes
+			save_scope_as = new_dux
+		}
+	}
 	if = {
 		limit = { exists = scope:new_dux }
 		create_title_and_vassal_change = {
@@ -44,7 +70,7 @@ LR_appoint_roman_command_effect = {
 			save_scope_as = dux_change
 			add_claim_on_loss = no
 		}
-		title:$TITLE$ = {
+		scope:lr_command = {
 			change_title_holder = {
 				holder = scope:new_dux
 				change = scope:dux_change
@@ -82,12 +108,15 @@ LR_appoint_roman_command_effect = {
 				change_government = roman_imperial_government
 			}
 		}
-		title:$TITLE$ = {
-			add_title_law = $LAW$
+		scope:lr_command = {
+			if = {
+				limit = { NOT = { has_title_law = $LAW$ } }
+				add_title_law = $LAW$
+			}
 		}
 		# on_title_gain runs before fealty is resolved, so finish the setup (noble family, primary title, garrison) here
 		scope:new_dux = {
-			title:$TITLE$ = { save_scope_as = title }
+			scope:lr_command = { save_scope_as = title }
 			LR_roman_dux_setup_effect = yes
 		}
 	}
@@ -98,6 +127,17 @@ LR_appoint_roman_command_effect = {
 
 # Root is the holder of a Command (dux, comes or legion), scope:title the command. Run when the command is gained and at game start.
 LR_roman_dux_setup_effect = {
+	if = {
+		limit = {
+			is_landed = yes
+			scope:title = { LR_landless_military_title_trigger = yes }
+		}
+		trigger_event = { on_action = LR_check_landed_commander days = 1 }
+	}
+	else = { LR_setup_roman_command_holder_effect = yes }
+}
+
+LR_setup_roman_command_holder_effect = {
 	if = {
 		limit = { scope:title = { LR_is_roman_legion_title_trigger = yes } }
 		if = {
