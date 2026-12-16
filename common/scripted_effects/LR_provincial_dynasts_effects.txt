@@ -7,7 +7,57 @@ LR_begin_provincial_dynast_effect = {
 LR_end_provincial_dynast_effect = {
 	if = {
 		limit = { has_variable = LR_provincial_dynast }
+		if = {
+			limit = { has_variable = LR_kypros_court_name_owner }
+			reset_title_name = yes
+			set_can_be_named_after_dynasty = yes
+			remove_variable = LR_kypros_court_name_owner
+		}
 		set_landless_title = no
 		remove_variable = LR_provincial_dynast
+	}
+}
+
+# Title scope. The pilot follows the existing Argead succession, independent of de jure shifts.
+LR_refresh_kypros_court_effect = {
+	if = {
+		limit = {
+			this = title:k_cyprus
+			has_variable = LR_provincial_dynast
+			exists = holder
+		}
+		if = {
+			limit = {
+				holder = {
+					OR = {
+						NOT = { dynasty ?= dynasty:dynasty_hellenistic_argead }
+						any_realm_county = {
+							OR = { this = title:c_nicosia this = title:c_famagusta }
+						}
+					}
+				}
+			}
+			LR_end_provincial_dynast_effect = yes
+		}
+		else = {
+			if = {
+				limit = { has_variable = LR_dynastic_realm_name }
+				LR_dynastic_realm_names_reset_title_effect = yes
+			}
+			if = {
+				limit = {
+					OR = {
+						has_custom_title_name = no
+						AND = {
+							has_variable = LR_kypros_court_name_owner
+							NOT = { var:LR_kypros_court_name_owner = holder.house }
+						}
+					}
+				}
+				set_can_be_named_after_dynasty = no
+				set_title_name_dynamic = LR_kypros_court_name
+				set_variable = { name = LR_kypros_court_name_owner value = holder.house }
+			}
+		}
 	}
 }

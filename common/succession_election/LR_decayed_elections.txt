@@ -1,0 +1,242 @@
+﻿LR_palace_elective = {
+	elector_vote_strength = {
+		base = 1
+		modifier = {
+			add = 2
+			desc = LR_palace_sovereign
+			this = scope:holder
+		}
+		modifier = {
+			add = 1
+			desc = LR_palace_seat
+			LR_palace_house_trigger = yes
+		}
+		modifier = {
+			add = 1
+			desc = LR_palace_minister
+			is_councillor_of = scope:holder
+		}
+		modifier = {
+			add = 2
+			desc = LR_palace_diarch
+			this ?= scope:holder.diarch
+		}
+	}
+
+	electors = {
+		character_sets = {
+			LR_palace_holder = { type = holder }
+			LR_palace_seats = {
+				type = holder_direct_vassals
+				limit = {
+					OR = {
+						LR_palace_house_trigger = yes
+						is_councillor_of = scope:holder
+						is_powerful_vassal = yes
+						this ?= scope:holder.diarch
+					}
+				}
+			}
+		}
+	}
+
+	candidates = {
+		character_sets = {
+			LR_palace_family = { type = holder_close_or_extended_family }
+			LR_palace_vassals = { type = holder_direct_vassals }
+			LR_palace_council = { type = holder_council_members }
+		}
+		limit = {
+			is_adult = yes
+			is_imprisoned = no
+			is_incapable = no
+			is_clergy = no
+			NOT = { this = scope:holder }
+			trigger_if = {
+				limit = { scope:holder = { has_realm_law = male_only_law } }
+				is_female = no
+			}
+			trigger_if = {
+				limit = { scope:holder = { has_realm_law = female_only_law } }
+				is_female = yes
+			}
+		}
+	}
+
+	candidate_score = {
+		base = 0
+		# The senator's own view of the candidate
+		modifier = { # as vanilla's elector_voting_pattern_opinion_feudal_elective_modifier: never on yourself
+			desc = LR_roman_vote_opinion
+			this != scope:candidate
+			save_temporary_opinion_value_as = {
+				name = opinion_of_candidate
+				target = scope:candidate
+			}
+			add = {
+				value = scope:opinion_of_candidate
+				multiply = 0.5
+			}
+		}
+
+		modifier = {
+			add = 15
+			desc = LR_palace_kin
+			exists = house
+			house = scope:candidate.house
+		}
+		modifier = {
+			add = 12
+			desc = LR_palace_preference
+			OR = {
+				AND = {
+					scope:holder = { has_realm_law = male_preference_law }
+					scope:candidate = { is_female = no }
+				}
+				AND = {
+					scope:holder = { has_realm_law = female_preference_law }
+					scope:candidate = { is_female = yes }
+				}
+			}
+		}
+		modifier = {
+			add = 25
+			desc = LR_palace_insider
+			scope:candidate = { LR_palace_house_trigger = yes }
+		}
+		modifier = {
+			add = 16
+			desc = LR_palace_service
+			scope:candidate = { is_councillor_of = scope:holder }
+		}
+		modifier = {
+			add = 15
+			desc = LR_palace_blood
+			scope:candidate = { is_close_family_of = scope:holder }
+		}
+		modifier = {
+			add = 12
+			desc = LR_palace_general
+			scope:candidate.martial >= 15
+		}
+		modifier = {
+			add = scope:candidate.intrigue
+			desc = LR_palace_intrigue
+			scope:candidate.intrigue > 0
+		}
+
+		elector_voting_pattern_circumstances_misc_elective_modifier = yes
+	}
+}
+
+LR_senatorial_elective = {
+	elector_vote_strength = {
+		base = 1
+		modifier = {
+			add = 1
+			desc = LR_senatorial_pater
+			is_house_head = yes
+		}
+		modifier = {
+			add = 1
+			desc = LR_senatorial_province
+			any_held_title = { LR_roman_senate_province_title_trigger = yes }
+		}
+	}
+
+	electors = {
+		character_sets = {
+			LR_senatorial_holder = { type = holder }
+			LR_senatorial_seats = {
+				type = holder_direct_vassals
+				limit = {
+					LR_senatorial_seat_trigger = yes
+				}
+			}
+		}
+	}
+
+	candidates = {
+		character_sets = {
+			LR_senatorial_family = { type = holder_close_or_extended_family }
+			LR_senatorial_vassals = { type = holder_direct_vassals }
+			LR_senatorial_council = { type = holder_council_members }
+		}
+		limit = {
+			is_adult = yes
+			is_imprisoned = no
+			is_incapable = no
+			is_clergy = no
+			NOT = { this = scope:holder }
+			trigger_if = {
+				limit = { scope:holder = { has_realm_law = male_only_law } }
+				is_female = no
+			}
+			trigger_if = {
+				limit = { scope:holder = { has_realm_law = female_only_law } }
+				is_female = yes
+			}
+		}
+	}
+
+	candidate_score = {
+		base = 0
+		# The senator's own view of the candidate
+		modifier = { # as vanilla's elector_voting_pattern_opinion_feudal_elective_modifier: never on yourself
+			desc = LR_roman_vote_opinion
+			this != scope:candidate
+			save_temporary_opinion_value_as = {
+				name = opinion_of_candidate
+				target = scope:candidate
+			}
+			add = {
+				value = scope:opinion_of_candidate
+				multiply = 0.5
+			}
+		}
+
+		modifier = {
+			add = 15
+			desc = LR_senatorial_kin
+			exists = house
+			house = scope:candidate.house
+		}
+		modifier = {
+			add = 12
+			desc = LR_senatorial_preference
+			OR = {
+				AND = {
+					scope:holder = { has_realm_law = male_preference_law }
+					scope:candidate = { is_female = no }
+				}
+				AND = {
+					scope:holder = { has_realm_law = female_preference_law }
+					scope:candidate = { is_female = yes }
+				}
+			}
+		}
+		modifier = {
+			add = 24
+			desc = LR_senatorial_patres
+			scope:candidate = { is_house_head = yes }
+		}
+		modifier = {
+			add = 18
+			desc = LR_senatorial_experience
+			scope:candidate = { any_held_title = { LR_roman_senate_province_title_trigger = yes } }
+		}
+		modifier = {
+			add = 12
+			desc = LR_senatorial_standing
+			scope:candidate.prestige_level >= 3
+		}
+		modifier = {
+			add = scope:candidate.diplomacy
+			desc = LR_senatorial_diplomacy
+			scope:candidate.diplomacy > 0
+		}
+
+		elector_voting_pattern_circumstances_misc_elective_modifier = yes
+	}
+}
+

@@ -1,0 +1,1357 @@
+diff --git a/common/laws/LR_decayed_elections.txt b/common/laws/LR_decayed_elections.txt
+new file mode 100644
+--- /dev/null
++++ b/common/laws/LR_decayed_elections.txt
+@@ -0,0 +1,54 @@
++﻿LR_palace_succession_law = {
++	law_group_type = succession_order_laws
++	index = 47
++	should_start_with = {
++		is_independent_ruler = yes
++		has_government = roman_sekretocracy_government
++	}
++	can_keep = {
++		is_independent_ruler = yes
++		has_government = roman_sekretocracy_government
++	}
++	can_have = {
++		is_independent_ruler = yes
++		has_government = roman_sekretocracy_government
++	}
++	potential = {
++		is_independent_ruler = yes
++		has_government = roman_sekretocracy_government
++	}
++	succession = {
++		order_of_succession = election
++		election_type = LR_palace_elective
++	}
++	flag = elective_succession_law
++	ai_will_do = { value = 100 }
++}
++
++LR_senatorial_succession_law = {
++	law_group_type = succession_order_laws
++	index = 48
++	should_start_with = {
++		is_independent_ruler = yes
++		has_government = roman_patriciate_government
++	}
++	can_keep = {
++		is_independent_ruler = yes
++		has_government = roman_patriciate_government
++	}
++	can_have = {
++		is_independent_ruler = yes
++		has_government = roman_patriciate_government
++	}
++	potential = {
++		is_independent_ruler = yes
++		has_government = roman_patriciate_government
++	}
++	succession = {
++		order_of_succession = election
++		election_type = LR_senatorial_elective
++	}
++	flag = elective_succession_law
++	ai_will_do = { value = 100 }
++}
++
+diff --git a/common/succession_election/LR_decayed_elections.txt b/common/succession_election/LR_decayed_elections.txt
+new file mode 100644
+--- /dev/null
++++ b/common/succession_election/LR_decayed_elections.txt
+@@ -0,0 +1,242 @@
++﻿LR_palace_elective = {
++	elector_vote_strength = {
++		base = 1
++		modifier = {
++			add = 2
++			desc = LR_palace_sovereign
++			this = scope:holder
++		}
++		modifier = {
++			add = 1
++			desc = LR_palace_seat
++			LR_palace_house_trigger = yes
++		}
++		modifier = {
++			add = 1
++			desc = LR_palace_minister
++			is_councillor_of = scope:holder
++		}
++		modifier = {
++			add = 2
++			desc = LR_palace_diarch
++			this ?= scope:holder.diarch
++		}
++	}
++
++	electors = {
++		character_sets = {
++			LR_palace_holder = { type = holder }
++			LR_palace_seats = {
++				type = holder_direct_vassals
++				limit = {
++					OR = {
++						LR_palace_house_trigger = yes
++						is_councillor_of = scope:holder
++						is_powerful_vassal = yes
++						this ?= scope:holder.diarch
++					}
++				}
++			}
++		}
++	}
++
++	candidates = {
++		character_sets = {
++			LR_palace_family = { type = holder_close_or_extended_family }
++			LR_palace_vassals = { type = holder_direct_vassals }
++			LR_palace_council = { type = holder_council_members }
++		}
++		limit = {
++			is_adult = yes
++			is_imprisoned = no
++			is_incapable = no
++			is_clergy = no
++			NOT = { this = scope:holder }
++			trigger_if = {
++				limit = { scope:holder = { has_realm_law = male_only_law } }
++				is_female = no
++			}
++			trigger_if = {
++				limit = { scope:holder = { has_realm_law = female_only_law } }
++				is_female = yes
++			}
++		}
++	}
++
++	candidate_score = {
++		base = 0
++		# The senator's own view of the candidate
++		modifier = { # as vanilla's elector_voting_pattern_opinion_feudal_elective_modifier: never on yourself
++			desc = LR_roman_vote_opinion
++			this != scope:candidate
++			save_temporary_opinion_value_as = {
++				name = opinion_of_candidate
++				target = scope:candidate
++			}
++			add = {
++				value = scope:opinion_of_candidate
++				multiply = 0.5
++			}
++		}
++
++		modifier = {
++			add = 15
++			desc = LR_palace_kin
++			exists = house
++			house = scope:candidate.house
++		}
++		modifier = {
++			add = 12
++			desc = LR_palace_preference
++			OR = {
++				AND = {
++					scope:holder = { has_realm_law = male_preference_law }
++					scope:candidate = { is_female = no }
++				}
++				AND = {
++					scope:holder = { has_realm_law = female_preference_law }
++					scope:candidate = { is_female = yes }
++				}
++			}
++		}
++		modifier = {
++			add = 25
++			desc = LR_palace_insider
++			scope:candidate = { LR_palace_house_trigger = yes }
++		}
++		modifier = {
++			add = 16
++			desc = LR_palace_service
++			scope:candidate = { is_councillor_of = scope:holder }
++		}
++		modifier = {
++			add = 15
++			desc = LR_palace_blood
++			scope:candidate = { is_close_family_of = scope:holder }
++		}
++		modifier = {
++			add = 12
++			desc = LR_palace_general
++			scope:candidate.martial >= 15
++		}
++		modifier = {
++			add = scope:candidate.intrigue
++			desc = LR_palace_intrigue
++			scope:candidate.intrigue > 0
++		}
++
++		elector_voting_pattern_circumstances_misc_elective_modifier = yes
++	}
++}
++
++LR_senatorial_elective = {
++	elector_vote_strength = {
++		base = 1
++		modifier = {
++			add = 1
++			desc = LR_senatorial_pater
++			is_house_head = yes
++		}
++		modifier = {
++			add = 1
++			desc = LR_senatorial_province
++			any_held_title = { LR_roman_senate_province_title_trigger = yes }
++		}
++	}
++
++	electors = {
++		character_sets = {
++			LR_senatorial_holder = { type = holder }
++			LR_senatorial_seats = {
++				type = holder_direct_vassals
++				limit = {
++					LR_senatorial_seat_trigger = yes
++				}
++			}
++		}
++	}
++
++	candidates = {
++		character_sets = {
++			LR_senatorial_family = { type = holder_close_or_extended_family }
++			LR_senatorial_vassals = { type = holder_direct_vassals }
++			LR_senatorial_council = { type = holder_council_members }
++		}
++		limit = {
++			is_adult = yes
++			is_imprisoned = no
++			is_incapable = no
++			is_clergy = no
++			NOT = { this = scope:holder }
++			trigger_if = {
++				limit = { scope:holder = { has_realm_law = male_only_law } }
++				is_female = no
++			}
++			trigger_if = {
++				limit = { scope:holder = { has_realm_law = female_only_law } }
++				is_female = yes
++			}
++		}
++	}
++
++	candidate_score = {
++		base = 0
++		# The senator's own view of the candidate
++		modifier = { # as vanilla's elector_voting_pattern_opinion_feudal_elective_modifier: never on yourself
++			desc = LR_roman_vote_opinion
++			this != scope:candidate
++			save_temporary_opinion_value_as = {
++				name = opinion_of_candidate
++				target = scope:candidate
++			}
++			add = {
++				value = scope:opinion_of_candidate
++				multiply = 0.5
++			}
++		}
++
++		modifier = {
++			add = 15
++			desc = LR_senatorial_kin
++			exists = house
++			house = scope:candidate.house
++		}
++		modifier = {
++			add = 12
++			desc = LR_senatorial_preference
++			OR = {
++				AND = {
++					scope:holder = { has_realm_law = male_preference_law }
++					scope:candidate = { is_female = no }
++				}
++				AND = {
++					scope:holder = { has_realm_law = female_preference_law }
++					scope:candidate = { is_female = yes }
++				}
++			}
++		}
++		modifier = {
++			add = 24
++			desc = LR_senatorial_patres
++			scope:candidate = { is_house_head = yes }
++		}
++		modifier = {
++			add = 18
++			desc = LR_senatorial_experience
++			scope:candidate = { any_held_title = { LR_roman_senate_province_title_trigger = yes } }
++		}
++		modifier = {
++			add = 12
++			desc = LR_senatorial_standing
++			scope:candidate.prestige_level >= 3
++		}
++		modifier = {
++			add = scope:candidate.diplomacy
++			desc = LR_senatorial_diplomacy
++			scope:candidate.diplomacy > 0
++		}
++
++		elector_voting_pattern_circumstances_misc_elective_modifier = yes
++	}
++}
++
+diff --git a/localization/english/LR_decayed_elections_l_english.yml b/localization/english/LR_decayed_elections_l_english.yml
+new file mode 100644
+--- /dev/null
++++ b/localization/english/LR_decayed_elections_l_english.yml
+@@ -0,0 +1,35 @@
++﻿l_english:
++ LR_palace_sovereign: "Imperial prerogative"
++ LR_palace_seat: "Palace household"
++ LR_palace_minister: "Imperial minister"
++ LR_palace_diarch: "Keeper of the Palace"
++ LR_palace_kin: "Same house"
++ LR_palace_preference: "Preferred by succession law"
++ LR_palace_insider: "Established Palace family"
++ LR_palace_service: "Service on the imperial council"
++ LR_palace_blood: "Close imperial relative"
++ LR_palace_general: "Accomplished general"
++ LR_palace_intrigue: "Palace intrigue"
++ LR_palace_succession_law: "Palace Election"
++ LR_palace_succession_law_subname: "Emperor and Palace"
++ LR_palace_succession_law_effects: "\nThe emperor and direct vassals who belong to Palace families, serve on the council, share imperial power as diarch or are powerful vassals vote. Palace service and the diarchy carry extra votes.\n\nPalace families, imperial kin, ministers and skilled generals enjoy an advantage. Intrigue helps win the court.\n"
++ LR_palace_elective_candidates: "Imperial Kin, Direct Vassals and Councillors"
++ LR_palace_elective_candidates_tooltip: "Close and extended family, direct vassals and councillors may stand. Candidates must be capable adults, free, outside the clergy and eligible under the gender law."
++ LR_palace_elective_electors: "Emperor and Palace"
++ LR_palace_elective_electors_tooltip: "The emperor and direct vassals who belong to Palace families, serve on the council, share imperial power as diarch or are powerful vassals vote. Palace service and the diarchy carry extra votes."
++ LR_senatorial_pater: "Head of a patrician house"
++ LR_senatorial_province: "Senatorial province"
++ LR_senatorial_kin: "Same house"
++ LR_senatorial_preference: "Preferred by succession law"
++ LR_senatorial_patres: "Head of a great house"
++ LR_senatorial_experience: "Governor of a senatorial province"
++ LR_senatorial_standing: "Distinguished public reputation"
++ LR_senatorial_diplomacy: "Senatorial diplomacy"
++ LR_senatorial_succession_law: "Senatorial Succession"
++ LR_senatorial_succession_law_subname: "Princeps and Patres"
++ LR_senatorial_succession_law_effects: "\nThe Princeps and direct vassals who head houses, hold senatorial provinces, sit in the assembly or are powerful vassals vote. House heads and governors of senatorial provinces carry extra votes.\n\nHouse leadership, provincial service, prestige and diplomacy help win the Senate.\n"
++ LR_senatorial_elective_candidates: "Imperial Kin, Direct Vassals and Councillors"
++ LR_senatorial_elective_candidates_tooltip: "Close and extended family, direct vassals and councillors may stand. Candidates must be capable adults, free, outside the clergy and eligible under the gender law."
++ LR_senatorial_elective_electors: "Princeps and Patres"
++ LR_senatorial_elective_electors_tooltip: "The Princeps and direct vassals who head houses, hold senatorial provinces, sit in the assembly or are powerful vassals vote. House heads and governors of senatorial provinces carry extra votes."
++ LR_roman_vote_opinion: "Opinion of candidate"
+diff --git a/common/laws/00_succession_laws.txt b/common/laws/00_succession_laws.txt
+--- a/common/laws/00_succession_laws.txt
++++ b/common/laws/00_succession_laws.txt
+@@ -3,6 +3,11 @@
+ 	index = 0
+ 
+ 	can_keep = {
++		NOR = {
++			government_has_mechanic = administrative
++			government_has_flag = government_is_republic
++			government_has_flag = government_is_merchant
++		}
+ 		trigger_if = {
+ 			limit = {
+ 				government_has_flag = government_is_japan_feudal
+@@ -220,7 +225,10 @@
+ 			historical_succession_access_single_heir_succession_law_youngest_trigger = yes
+ 			historical_succession_access_single_heir_dynasty_house_trigger = yes
+ 		}
+-		government_has_flag = government_is_feudal
++		OR = {
++			government_has_flag = government_is_feudal
++			government_has_flag = government_is_sacral_feudal
++		}
+ 		culture = {
+ 			has_innovation = innovation_heraldry
+ 			NOT = {
+@@ -280,6 +288,8 @@
+ 	index = 3
+ 
+ 	can_keep = {
++		LR_decayed_elective_government_trigger = no
++		NOT = { government_has_flag = government_is_republic }
+ 		can_keep_single_heir_succession_law_trigger = yes
+ 		# Vassal Contract allows it
+ 		custom_description = {
+@@ -295,6 +305,7 @@
+ 		NOT = { exists = var:administrative_ui_special_title.holder }
+ 	}
+ 	can_have = {
++		LR_decayed_elective_government_trigger = no
+ 		NOR = {
+ 			government_has_flag = government_is_nomadic
+ 			government_has_flag = government_is_landless_adventurer
+@@ -324,10 +335,18 @@
+ 		}
+ 	}
+ 	should_start_with = {
++		LR_decayed_elective_government_trigger = no
++		# Historical Roman titles include republics. Their assembly laws take priority.
++		NOR = {
++			government_has_flag = government_is_republic
++			government_has_flag = government_is_hellenistic_universal
++		}
+ 		OR = {
+ 			historical_succession_access_single_heir_succession_law_trigger = yes
+-			culture = {
+-				has_innovation = innovation_primogeniture
++			LR_merit_crown_default_trigger = yes
++			AND = {
++				culture = { has_innovation = innovation_primogeniture }
++				can_have_single_heir_succession_law_trigger = yes
+ 			}
+ 		}
+ 	}
+@@ -368,6 +387,7 @@
+ 	}
+ 
+ 	potential = {
++		LR_decayed_elective_government_trigger = no
+ 		NOR = {
+ 			government_has_flag = government_is_nomadic
+ 			government_has_flag = government_is_mandala
+@@ -438,7 +458,12 @@
+ 	law_group_type = succession_order_laws
+ 	index = 5
+ 
+-	can_keep = {
++	should_start_with = {
++		LR_decayed_elective_government_trigger = no
++		historical_succession_access_single_heir_succession_law_youngest_trigger = yes
++	}
++	can_keep = {
++		LR_decayed_elective_government_trigger = no
+ 		can_keep_single_heir_youngest_succession_law_trigger = yes
+ 		# Vassal Contract allows it
+ 		custom_description = {
+@@ -450,6 +475,7 @@
+ 		}
+ 	}
+ 	can_have = {
++		LR_decayed_elective_government_trigger = no
+ 		NOR = {
+ 			government_has_flag = government_is_nomadic
+ 			government_has_flag = government_is_landless_adventurer
+@@ -508,6 +534,7 @@
+ 	}
+ 
+ 	potential = {
++		LR_decayed_elective_government_trigger = no
+ 		trigger_if = {
+ 			limit = {
+ 				government_has_flag = government_is_administrative
+@@ -530,6 +557,7 @@
+ 	index = 6
+ 
+ 	can_keep = {
++		LR_decayed_elective_government_trigger = no
+ 		can_keep_single_heir_dynasty_house_trigger = yes
+ 		# Vassal Contract allows it
+ 		custom_description = {
+@@ -541,6 +569,7 @@
+ 		}
+ 	}
+ 	can_have = {
++		LR_decayed_elective_government_trigger = no
+ 		NOR = {
+ 			government_has_flag = government_is_nomadic
+ 			government_has_flag = government_is_landless_adventurer
+@@ -558,6 +587,7 @@
+ 		}
+ 	}
+ 	should_start_with = {
++		LR_decayed_elective_government_trigger = no
+ 		historical_succession_access_single_heir_dynasty_house_trigger = yes
+ 		NOT = { government_has_mechanic = administrative }
+ 	}
+@@ -606,6 +636,7 @@
+ 	}
+ 
+ 	potential = {
++		LR_decayed_elective_government_trigger = no
+ 		NOR = {
+ 			government_has_flag = government_is_administrative
+ 			government_has_flag = government_is_nomadic
+@@ -633,9 +664,14 @@
+ 		can_have_acclamation_succession_law_trigger = yes
+ 	}
+ 	should_start_with = {
++		can_have_acclamation_succession_law_trigger = yes
+ 		has_ep3_dlc_trigger = yes
+-		has_title = title:e_byzantium
+ 		government_has_mechanic = administrative
++		is_independent_ruler = yes
++		OR = {
++			has_title = title:e_byzantium
++			LR_standard_admin_crown_default_trigger = yes
++		}
+ 	}
+ 	succession = {
+ 		order_of_succession = appointment
+@@ -662,9 +698,16 @@
+ 	potential = {
+ 		government_has_mechanic = administrative
+ 		is_independent_ruler = yes
+-		NOR = {
+-			government_has_flag = government_is_japan_administrative
+-			government_has_flag = government_has_merit
++		OR = {
++			NOR = {
++				government_has_flag = government_is_japan_administrative
++				government_has_flag = government_has_merit
++			}
++			# An inherited Eastern acclamation may be retained without being enactable.
++			AND = {
++				has_realm_law = acclamation_succession_law
++				can_keep_acclamation_succession_law_trigger = yes
++			}
+ 		}
+ 	}
+ }
+@@ -695,7 +738,7 @@
+ 	should_start_with = {
+ 		government_has_mechanic = administrative
+ 		NOR = {
+-			government_has_flag = government_is_japan_administrative
++			LR_special_governor_family_trigger = yes
+ 			government_has_flag = government_has_merit
+ 		}
+ 		is_independent_ruler = no
+@@ -735,7 +778,7 @@
+ 	potential = {
+ 		government_has_mechanic = administrative # Default succession law for all admin types...
+ 		NOR = { # ... Unless you have a unique succession available
+-			government_has_flag = government_is_japan_administrative
++			LR_special_governor_family_trigger = yes
+ 			government_has_flag = government_has_merit
+ 		}
+ 		use_governor_appointment_law_trigger = yes
+@@ -786,6 +829,7 @@
+ 	law_group_type = succession_order_laws
+ 	index = 10
+ 
++	should_start_with = { should_use_theocratic_elective_succession_law_trigger = yes }
+ 	can_have = {
+ 		should_use_theocratic_elective_succession_law_trigger = yes
+ 	}
+@@ -1090,6 +1134,12 @@
+ 		character_capital_popular_opinion_add = -25
+ 	}
+ 
++	should_start_with = { always = no }
++	can_keep = {
++		NOT = { government_has_flag = government_is_principate }
++		gdp_is_assembly_head_trigger = yes
++		highest_held_title_tier >= tier_county
++	}
+ 	can_have = {
+ 		NOT = { government_has_flag = government_is_principate } # LR 2026-11-19: the Principate is adoptive (user 2026-11-19)
+ 		government_has_flag = government_is_republic
+@@ -1236,12 +1286,15 @@
+ 
+ 	can_keep = {
+ 		government_has_flag = government_is_hellenistic_universal
++		is_independent_ruler = yes
+ 	}
+ 	can_have = {
+ 		government_has_flag = government_is_hellenistic_universal
++		is_independent_ruler = yes
+ 	}
+ 	should_start_with = {
+ 		government_has_flag = government_is_hellenistic_universal
++		is_independent_ruler = yes
+ 	}
+ 	succession = {
+ 		order_of_succession = appointment
+@@ -1604,6 +1657,7 @@
+ 	index = 27
+ 
+ 	can_keep = {
++		government_has_flag = government_is_celestial
+ 		government_has_mechanic = administrative
+ 		is_independent_ruler = no
+ 		custom_tooltip = {
+@@ -1620,10 +1674,14 @@
+ 		}
+ 	}
+ 	can_have = {
++		government_has_flag = government_is_celestial
++		NOT = { vassal_contract_has_flag = celestial_military_appointment }
+ 		government_has_mechanic = administrative
+ 		is_independent_ruler = no
+ 	}
+ 	can_pass = {
++		government_has_flag = government_is_celestial
++		NOT = { vassal_contract_has_flag = celestial_military_appointment }
+ 		government_has_mechanic = administrative
+ 		is_independent_ruler = no
+ 	}
+@@ -1680,6 +1738,7 @@
+ 	index = 28
+ 
+ 	can_keep = {
++		government_has_flag = government_is_celestial
+ 		government_has_mechanic = administrative
+ 		is_independent_ruler = no
+ 		custom_tooltip = {
+@@ -1696,10 +1755,14 @@
+ 		}
+ 	}
+ 	can_have = {
++		government_has_flag = government_is_celestial
++		vassal_contract_has_flag = celestial_military_appointment
+ 		government_has_mechanic = administrative
+ 		is_independent_ruler = no
+ 	}
+ 	can_pass = {
++		government_has_flag = government_is_celestial
++		vassal_contract_has_flag = celestial_military_appointment
+ 		can_change_succession_law_trigger = yes
+ 		government_has_mechanic = administrative
+ 		is_independent_ruler = no
+@@ -1825,9 +1888,9 @@
+ 		}
+ 	}
+ 	should_start_with = {
+-		government_has_flag = government_is_japan_administrative
++		can_have_japanese_appointment_succession_law_trigger = yes
++		LR_japanese_governor_family_trigger = yes
+ 		is_independent_ruler = no
+-		NOT = { has_title = title:k_chrysanthemum_throne }
+ 		NOT = { vassal_contract_has_flag = japan_administrative_military_appointment }
+ 	}
+ 	succession = {
+@@ -1863,7 +1926,7 @@
+ 	}
+ 
+ 	potential = {
+-		government_has_flag = government_is_japan_administrative
++		LR_japanese_governor_family_trigger = yes
+ 		use_governor_appointment_law_trigger = yes
+ 	}
+ }
+@@ -1874,6 +1937,7 @@
+ 	index = 31
+ 
+ 	can_keep = {
++		can_have_japanese_appointment_succession_law_trigger = yes
+ 		government_has_mechanic = administrative
+ 		is_independent_ruler = no
+ 		custom_tooltip = {
+@@ -1890,18 +1954,21 @@
+ 		}
+ 	}
+ 	can_have = {
++		can_have_japanese_appointment_succession_law_trigger = yes
+ 		government_has_mechanic = administrative
+ 		is_independent_ruler = no
+ 		vassal_contract_has_flag = japan_administrative_military_appointment
+ 	}
+ 	can_pass = {
++		can_have_japanese_appointment_succession_law_trigger = yes
+ 		can_change_succession_law_trigger = yes
+ 		government_has_mechanic = administrative
+ 		is_independent_ruler = no
+ 		vassal_contract_has_flag = japan_administrative_military_appointment
+ 	}
+ 	should_start_with = {
+-		government_has_flag = government_is_japan_administrative
++		can_have_japanese_appointment_succession_law_trigger = yes
++		LR_japanese_governor_family_trigger = yes
+ 		is_independent_ruler = no
+ 		custom_tooltip = {
+ 			text = celestial_military_appointment_allowed_desc
+@@ -1941,7 +2008,7 @@
+ 	}
+ 
+ 	potential = {
+-		government_has_flag = government_is_japan_administrative
++		LR_japanese_governor_family_trigger = yes
+ 		use_governor_appointment_law_trigger = yes
+ 	}
+ }
+@@ -1988,6 +2055,7 @@
+ 	index = 33
+ 
+ 	can_keep = {
++		LR_merit_province_family_trigger = yes
+ 		government_has_mechanic = administrative
+ 		is_independent_ruler = no
+ 		custom_tooltip = {
+@@ -2004,28 +2072,19 @@
+ 		}
+ 	}
+ 	can_have = {
++		LR_merit_province_family_trigger = yes
++		NOT = { vassal_contract_has_flag = meritocratic_military_appointment }
+ 		government_has_mechanic = administrative
+ 		is_independent_ruler = no
+ 	}
+ 	can_pass = {
++		LR_merit_province_family_trigger = yes
++		NOT = { vassal_contract_has_flag = meritocratic_military_appointment }
+ 		government_has_mechanic = administrative
+ 		is_independent_ruler = no
+ 	}
+ 	should_start_with = {
+-		OR = {
+-			government_has_flag = government_is_meritocratic
+-			government_has_flag = government_is_steppe_admin
+-			government_has_flag = government_uses_roman_imperial_bureaucracy # LR: Roman Autocratic (not Principate, which shares its flag)
+-			government_has_flag = government_is_hellenistic_basileia # LR: Basileia and Megale Basileia
+-			government_has_flag = government_is_persianate_imperial # LR: Persianate Imperial
+-			government_has_flag = government_is_mamlakah_imperial # LR 2026-11-19: Mamlakah Imperial
+-			government_has_flag = government_is_western_imperial # LR 2026-11-25 new imperial ranks
+-			government_has_flag = government_is_iqta_imperial # LR 2026-11-25 new imperial ranks
+-			government_has_flag = government_is_gupta_imperial # LR 2026-11-25 new imperial ranks
+-			government_has_flag = government_is_sudanic_imperial # LR 2026-11-19: Sudanic Imperial
+-			government_has_flag = government_is_nilotic_imperial # LR 2026-11-19: Nilotic Imperial
+-		}
+-		NOT = { government_has_flag = government_is_roman_imperial }
++		LR_merit_province_family_trigger = yes
+ 		is_independent_ruler = no
+ 		custom_tooltip = {
+ 			text = celestial_appointment_allowed_desc
+@@ -2066,20 +2125,7 @@
+ 	}
+ 
+ 	potential = {
+-		OR = {
+-			government_has_flag = government_is_steppe_admin
+-			government_has_flag = government_is_meritocratic
+-			government_has_flag = government_uses_roman_imperial_bureaucracy # LR: Roman Autocratic (not Principate, which shares its flag)
+-			government_has_flag = government_is_hellenistic_basileia # LR: Basileia and Megale Basileia
+-			government_has_flag = government_is_persianate_imperial # LR: Persianate Imperial
+-			government_has_flag = government_is_mamlakah_imperial # LR 2026-11-19: Mamlakah Imperial
+-			government_has_flag = government_is_western_imperial # LR 2026-11-25 new imperial ranks
+-			government_has_flag = government_is_iqta_imperial # LR 2026-11-25 new imperial ranks
+-			government_has_flag = government_is_gupta_imperial # LR 2026-11-25 new imperial ranks
+-			government_has_flag = government_is_sudanic_imperial # LR 2026-11-19: Sudanic Imperial
+-			government_has_flag = government_is_nilotic_imperial # LR 2026-11-19: Nilotic Imperial
+-		}
+-		NOT = { government_has_flag = government_is_roman_imperial }
++		LR_merit_province_family_trigger = yes
+ 		use_governor_appointment_law_trigger = yes
+ 	}
+ }
+@@ -2090,6 +2136,7 @@
+ 	index = 34
+ 
+ 	can_keep = {
++		LR_merit_province_family_trigger = yes
+ 		government_has_mechanic = administrative
+ 		is_independent_ruler = no
+ 		custom_tooltip = {
+@@ -2106,28 +2153,19 @@
+ 		}
+ 	}
+ 	can_have = {
++		LR_merit_province_family_trigger = yes
++		vassal_contract_has_flag = meritocratic_military_appointment
+ 		government_has_mechanic = administrative
+ 		is_independent_ruler = no
+ 	}
+ 	can_pass = {
++		LR_merit_province_family_trigger = yes
++		vassal_contract_has_flag = meritocratic_military_appointment
+ 		government_has_mechanic = administrative
+ 		is_independent_ruler = no
+ 	}
+ 	should_start_with = {
+-		OR = {
+-			government_has_flag = government_is_meritocratic
+-			government_has_flag = government_is_steppe_admin
+-			government_has_flag = government_uses_roman_imperial_bureaucracy # LR: Roman Autocratic (not Principate, which shares its flag)
+-			government_has_flag = government_is_hellenistic_basileia # LR: Basileia and Megale Basileia
+-			government_has_flag = government_is_persianate_imperial # LR: Persianate Imperial
+-			government_has_flag = government_is_mamlakah_imperial # LR 2026-11-19: Mamlakah Imperial
+-			government_has_flag = government_is_western_imperial # LR 2026-11-25 new imperial ranks
+-			government_has_flag = government_is_iqta_imperial # LR 2026-11-25 new imperial ranks
+-			government_has_flag = government_is_gupta_imperial # LR 2026-11-25 new imperial ranks
+-			government_has_flag = government_is_sudanic_imperial # LR 2026-11-19: Sudanic Imperial
+-			government_has_flag = government_is_nilotic_imperial # LR 2026-11-19: Nilotic Imperial
+-		}
+-		NOT = { government_has_flag = government_is_roman_imperial }
++		LR_merit_province_family_trigger = yes
+ 		is_independent_ruler = no
+ 		custom_tooltip = {
+ 			text = celestial_military_appointment_allowed_desc
+@@ -2168,20 +2206,7 @@
+ 	}
+ 
+ 	potential = {
+-		OR = {
+-			government_has_flag = government_is_steppe_admin
+-			government_has_flag = government_is_meritocratic
+-			government_has_flag = government_uses_roman_imperial_bureaucracy # LR: Roman Autocratic (not Principate, which shares its flag)
+-			government_has_flag = government_is_hellenistic_basileia # LR: Basileia and Megale Basileia
+-			government_has_flag = government_is_persianate_imperial # LR: Persianate Imperial
+-			government_has_flag = government_is_mamlakah_imperial # LR 2026-11-19: Mamlakah Imperial
+-			government_has_flag = government_is_western_imperial # LR 2026-11-25 new imperial ranks
+-			government_has_flag = government_is_iqta_imperial # LR 2026-11-25 new imperial ranks
+-			government_has_flag = government_is_gupta_imperial # LR 2026-11-25 new imperial ranks
+-			government_has_flag = government_is_sudanic_imperial # LR 2026-11-19: Sudanic Imperial
+-			government_has_flag = government_is_nilotic_imperial # LR 2026-11-19: Nilotic Imperial
+-		}
+-		NOT = { government_has_flag = government_is_roman_imperial }
++		LR_merit_province_family_trigger = yes
+ 		use_governor_appointment_law_trigger = yes
+ 	}
+ }
+@@ -2286,14 +2311,10 @@
+ 		NOT = { government_has_flag = government_is_principate } # LR 2026-11-19: the Principate has principate_succession_law
+ 		government_has_flag = government_is_republic
+ 		highest_held_title_tier >= tier_county
+-		liege = {
+-			OR = {
+-				this = root
+-				NOT = { government_has_flag = government_is_republic }
+-			}
+-		}
+-	}
+-	can_have = {
++		gdp_is_assembly_head_trigger = yes
++	}
++	can_have = {
++		gdp_is_assembly_head_trigger = yes
+ 		NOT = { government_has_flag = government_is_principate } # LR 2026-11-19: the Principate has principate_succession_law
+ 		government_has_flag = government_is_republic
+ 		highest_held_title_tier >= tier_county
+@@ -2302,6 +2323,7 @@
+ 		government_has_flag = government_is_republic
+ 	}
+ 	should_start_with = {
++		gdp_is_assembly_head_trigger = yes
+ 		NOT = { government_has_flag = government_is_principate } # LR 2026-11-19: the Principate has principate_succession_law
+ 		government_has_flag = government_is_republic
+ 		highest_held_title_tier >= tier_county
+@@ -3364,7 +3386,7 @@
+ 	should_start_with = {
+ 		government_has_flag = government_is_sacral_administrative
+ 		is_independent_ruler = no
+-		NOT = { has_title = title:k_chrysanthemum_throne }
++		can_have_sacral_appointment_succession_law_trigger = yes
+ 		NOT = { vassal_contract_has_flag = sacral_administrative_military_appointment }
+ 	}
+ 	succession = {
+@@ -3410,6 +3432,7 @@
+ 	index = 44  # LR: was 30; 1.21 vanilla took 28-31
+ 
+ 	can_keep = {
++		can_have_sacral_appointment_succession_law_trigger = yes
+ 		government_has_mechanic = administrative
+ 		is_independent_ruler = no
+ 		custom_tooltip = {
+@@ -3426,17 +3449,20 @@
+ 		}
+ 	}
+ 	can_have = {
++		can_have_sacral_appointment_succession_law_trigger = yes
+ 		government_has_mechanic = administrative
+ 		is_independent_ruler = no
+ 		vassal_contract_has_flag = sacral_administrative_military_appointment
+ 	}
+ 	can_pass = {
++		can_have_sacral_appointment_succession_law_trigger = yes
+ 		can_change_succession_law_trigger = yes
+ 		government_has_mechanic = administrative
+ 		is_independent_ruler = no
+ 		vassal_contract_has_flag = sacral_administrative_military_appointment
+ 	}
+ 	should_start_with = {
++		can_have_sacral_appointment_succession_law_trigger = yes
+ 		government_has_flag = government_is_sacral_administrative
+ 		is_independent_ruler = no
+ 		custom_tooltip = {
+diff --git a/common/laws/LR_magister_militum_laws.txt b/common/laws/LR_magister_militum_laws.txt
+--- a/common/laws/LR_magister_militum_laws.txt
++++ b/common/laws/LR_magister_militum_laws.txt
+@@ -2,7 +2,7 @@
+ 
+ LR_roman_magister_appointment_succession_law = {
+ 	law_group_type = title_succession_laws
+-	index = 26
++	index = 27
+ 
+ 	can_have = {
+ 		government_has_flag = government_is_roman_imperial_rank # Roman Imperial carries this flag too
+diff --git a/common/laws/LR_roman_laws.txt b/common/laws/LR_roman_laws.txt
+--- a/common/laws/LR_roman_laws.txt
++++ b/common/laws/LR_roman_laws.txt
+@@ -325,6 +325,7 @@
+ 	index = 40
+ 
+ 	can_keep = {
++		government_has_flag = government_is_roman_imperial
+ 		government_has_mechanic = administrative
+ 		is_independent_ruler = no
+ 		custom_tooltip = {
+@@ -341,10 +342,14 @@
+ 		}
+ 	}
+ 	can_have = {
+-		government_has_mechanic = administrative
+-		is_independent_ruler = no
+-	}
+-	can_pass = {
++		government_has_flag = government_is_roman_imperial
++		NOT = { vassal_contract_has_flag = meritocratic_military_appointment }
++		government_has_mechanic = administrative
++		is_independent_ruler = no
++	}
++	can_pass = {
++		government_has_flag = government_is_roman_imperial
++		NOT = { vassal_contract_has_flag = meritocratic_military_appointment }
+ 		government_has_mechanic = administrative
+ 		is_independent_ruler = no
+ 	}
+@@ -400,6 +405,7 @@
+ 	index = 41
+ 
+ 	can_keep = {
++		government_has_flag = government_is_roman_imperial
+ 		government_has_mechanic = administrative
+ 		is_independent_ruler = no
+ 		custom_tooltip = {
+@@ -416,10 +422,14 @@
+ 		}
+ 	}
+ 	can_have = {
+-		government_has_mechanic = administrative
+-		is_independent_ruler = no
+-	}
+-	can_pass = {
++		government_has_flag = government_is_roman_imperial
++		vassal_contract_has_flag = meritocratic_military_appointment
++		government_has_mechanic = administrative
++		is_independent_ruler = no
++	}
++	can_pass = {
++		government_has_flag = government_is_roman_imperial
++		vassal_contract_has_flag = meritocratic_military_appointment
+ 		government_has_mechanic = administrative
+ 		is_independent_ruler = no
+ 	}
+diff --git a/common/on_action/LR_roman_office_on_actions.txt b/common/on_action/LR_roman_office_on_actions.txt
+--- a/common/on_action/LR_roman_office_on_actions.txt
++++ b/common/on_action/LR_roman_office_on_actions.txt
+@@ -331,9 +331,8 @@
+ 					# LR 2026-12-15: only appointed offices (the Dominate) and the Palace's hereditary ones pass on; under Imperium
+ 					# an office without an appointment law lapses, and the emperor names a new holder
+ 					OR = {
+-						has_title_law = LR_roman_prefect_appointment_succession_law
+-						has_title_law = LR_roman_minister_appointment_succession_law
+-						has_title_law = LR_roman_military_minister_appointment_succession_law
++						# All appointed commands and civil offices share this title-law flag.
++						has_title_law_flag = appointment_type_succession
+ 						root.top_liege ?= { LR_runs_the_palace_trigger = yes }
+ 					}
+ 				}
+diff --git a/common/on_action/LR_succession_routes.txt b/common/on_action/LR_succession_routes.txt
+new file mode 100644
+--- /dev/null
++++ b/common/on_action/LR_succession_routes.txt
+@@ -0,0 +1,60 @@
++﻿# Allow government normalization to settle before checking the realm order.
++on_government_change = {
++	on_actions = { LR_queue_crown_succession_check }
++}
++
++LR_queue_crown_succession_check = {
++	trigger = {
++		is_ruler = yes
++		is_independent_ruler = yes
++		government_has_mechanic = administrative
++	}
++	effect = {
++		trigger_event = { on_action = LR_check_crown_succession days = 1 }
++	}
++}
++
++LR_check_crown_succession = {
++	trigger = { is_alive = yes is_ruler = yes is_independent_ruler = yes }
++	effect = { LR_fill_empty_crown_succession_effect = yes }
++}
++
++on_game_start_after_lobby = {
++	on_actions = { LR_check_initial_crown_succession }
++}
++
++LR_check_initial_crown_succession = {
++	effect = {
++		every_independent_ruler = {
++			limit = { government_has_mechanic = administrative }
++			LR_fill_empty_crown_succession_effect = yes
++		}
++	}
++}
++
++# Cover succession without a government change, and older campaigns.
++on_title_gain = {
++	on_actions = { LR_check_decayed_accession }
++}
++
++LR_check_decayed_accession = {
++	trigger = {
++		is_independent_ruler = yes
++		LR_decayed_elective_government_trigger = yes
++		scope:title = primary_title
++	}
++	effect = { trigger_event = { on_action = LR_check_crown_succession days = 1 } }
++}
++
++yearly_global_pulse = {
++	on_actions = { LR_check_decayed_crowns }
++}
++
++LR_check_decayed_crowns = {
++	effect = {
++		every_independent_ruler = {
++			limit = { LR_decayed_elective_government_trigger = yes }
++			LR_sync_decayed_crown_effect = yes
++		}
++	}
++}
+diff --git a/common/scripted_effects/LR_roman_office_effects.txt b/common/scripted_effects/LR_roman_office_effects.txt
+--- a/common/scripted_effects/LR_roman_office_effects.txt
++++ b/common/scripted_effects/LR_roman_office_effects.txt
+@@ -139,8 +139,10 @@
+ 				add_character_modifier = LR_roman_prefect_modifier
+ 			}
+ 		}
+-		title:$TITLE$ = {
+-			add_title_law = LR_roman_prefect_appointment_succession_law
++		# Imperium prefectures lapse. Only Dominate prefects qualify for appointment.
++		if = {
++			limit = { scope:new_prefect = { government_has_flag = government_is_roman_imperial } }
++			title:$TITLE$ = { add_title_law = LR_roman_prefect_appointment_succession_law }
+ 		}
+ 	}
+ 	else = {
+diff --git a/common/scripted_effects/LR_succession_routes.txt b/common/scripted_effects/LR_succession_routes.txt
+new file mode 100644
+--- /dev/null
++++ b/common/scripted_effects/LR_succession_routes.txt
+@@ -0,0 +1,60 @@
++﻿# These two governments require their own election even on an inherited realm.
++# The same order group replaces an old hereditary law or acclamation in one step.
++LR_sync_decayed_crown_effect = {
++	if = {
++		limit = {
++			is_independent_ruler = yes
++			has_government = roman_sekretocracy_government
++			NOT = { has_realm_law = LR_palace_succession_law }
++		}
++		add_realm_law_skip_effects = LR_palace_succession_law
++	}
++	else_if = {
++		limit = {
++			is_independent_ruler = yes
++			has_government = roman_patriciate_government
++			NOT = { has_realm_law = LR_senatorial_succession_law }
++		}
++		add_realm_law_skip_effects = LR_senatorial_succession_law
++	}
++}
++
++# Leave other valid crown arrangements alone.
++LR_fill_empty_crown_succession_effect = {
++	LR_sync_decayed_crown_effect = yes
++	if = {
++		limit = {
++			is_independent_ruler = yes
++			government_has_mechanic = administrative
++			OR = {
++				NOT = { has_realm_law_in_group = succession_order_laws }
++				AND = {
++					LR_decayed_elective_government_trigger = no
++					OR = {
++						has_realm_law = LR_palace_succession_law
++						has_realm_law = LR_senatorial_succession_law
++					}
++				}
++			}
++			# The Argead regent may be waiting for the scripted handover.
++			NOT = {
++				has_title = title:h_hellenistic_empire
++				exists = title:e_argead_throne.holder
++			}
++			NOT = { exists = ceremonial_liege_title }
++		}
++		if = {
++			limit = {
++				OR = {
++					LR_merit_crown_default_trigger = yes
++					LR_detached_court_succession_trigger = yes
++				}
++			}
++			add_realm_law_skip_effects = single_heir_succession_law
++		}
++		else_if = {
++			limit = { LR_standard_admin_crown_default_trigger = yes }
++			add_realm_law_skip_effects = acclamation_succession_law
++		}
++	}
++}
+diff --git a/common/scripted_effects/LR/LR_kosmokratoria_effects.txt b/common/scripted_effects/LR/LR_kosmokratoria_effects.txt
+--- a/common/scripted_effects/LR/LR_kosmokratoria_effects.txt
++++ b/common/scripted_effects/LR/LR_kosmokratoria_effects.txt
+@@ -45,6 +45,8 @@
+ 	if = {
+ 		limit = {
+ 			LR_is_kosmokrator_trigger = yes
++			is_independent_ruler = yes
++			NOT = { has_realm_law = LR_argead_regency_succession_law }
+ 			NOT = { has_realm_law = kosmokratoria_acclamation_succession_law }
+ 		}
+ 		add_realm_law_skip_effects = kosmokratoria_acclamation_succession_law
+diff --git a/common/scripted_triggers/00_law_triggers.txt b/common/scripted_triggers/00_law_triggers.txt
+--- a/common/scripted_triggers/00_law_triggers.txt
++++ b/common/scripted_triggers/00_law_triggers.txt
+@@ -766,14 +766,17 @@
+ }
+ 
+ can_keep_acclamation_succession_law_trigger = {
++	LR_decayed_elective_government_trigger = no
+ 	has_ep3_dlc_trigger = yes
++	government_has_mechanic = administrative
++	is_independent_ruler = yes
+ 	trigger_if = {
+ 		limit = {
+ 			has_realm_law = acclamation_succession_law
+ 		}
+ 		OR = {
+ 			can_have_acclamation_succession_law_trigger = yes
+-			is_eastern_roman_emperor_trigger = yes # LR 2026-12-09 (Roman audit B): every Eastern line
++			is_eastern_roman_emperor_trigger = yes
+ 		}
+ 	}
+ }
+@@ -787,7 +790,7 @@
+ 	government_has_mechanic = administrative
+ 	NOR = {
+ 		government_has_flag = government_has_merit
+-		government_has_flag = government_is_japan_administrative
++		LR_special_governor_family_trigger = yes
+ 	}
+ 	is_independent_ruler = no
+ }
+diff --git a/common/scripted_triggers/00_succession_triggers.txt b/common/scripted_triggers/00_succession_triggers.txt
+--- a/common/scripted_triggers/00_succession_triggers.txt
++++ b/common/scripted_triggers/00_succession_triggers.txt
+@@ -27,6 +27,13 @@
+ 		limit = { government_has_mechanic = administrative }
+ 		OR = {
+ 			tgp_japan_single_heir_succession_override_trigger = yes
++			LR_tgp_sacral_gaul_single_heir_succession_override_trigger = yes
++			LR_detached_court_succession_trigger = yes
++			AND = {
++				government_has_flag = government_is_japan_bakufu
++				is_independent_ruler = yes
++				tgp_realm_has_ceremonial_liege_trigger = no
++			}
+ 			has_title = title:e_south_japan # LR 2026-11-16: the Soga southern court inherits like the Chrysanthemum Throne
+ 			has_title = title:k_chrysanthemum_throne_north # LR 2026-12-09: LR's Ten'nō holds the northern throne, not k_chrysanthemum_throne that the vanilla override checks (error.log: add_title_law failed in e_emishi.txt 5867)
+ 			tgp_korea_single_heir_succession_override_trigger = yes
+diff --git a/common/scripted_triggers/10_tgp_japan_triggers.txt b/common/scripted_triggers/10_tgp_japan_triggers.txt
+--- a/common/scripted_triggers/10_tgp_japan_triggers.txt
++++ b/common/scripted_triggers/10_tgp_japan_triggers.txt
+@@ -253,7 +253,7 @@
+ 
+ can_have_japanese_appointment_succession_law_trigger = {
+ 	has_tgp_dlc_trigger = yes
+-	government_has_flag = government_is_japan_administrative
++	LR_japanese_governor_family_trigger = yes
+ 	is_independent_ruler = no
+ 	NOT = { has_title = title:k_chrysanthemum_throne }
+ 	NOT = { has_title = title:k_chrysanthemum_throne_north } # LR 2026-12-09: LR's Ten'nō holds the northern throne (error.log: e_north_japan "unhandled succession order")
+diff --git a/common/scripted_triggers/LR_succession_routes.txt b/common/scripted_triggers/LR_succession_routes.txt
+new file mode 100644
+--- /dev/null
++++ b/common/scripted_triggers/LR_succession_routes.txt
+@@ -0,0 +1,104 @@
++﻿# Only LR merit administrations with the ordinary imperial inheritance path.
++# Neither the republican Principate nor a special regency is a hereditary default.
++LR_merit_crown_default_trigger = {
++	government_has_mechanic = administrative
++	government_allows = merit
++	is_independent_ruler = yes
++	OR = {
++		government_has_flag = government_is_roman_imperial
++		LR_merit_province_family_trigger = yes
++	}
++	NOR = {
++		government_has_flag = government_is_steppe_admin
++		government_has_flag = government_is_meritocratic
++		government_has_flag = government_is_hellenistic_universal
++		tgp_realm_has_ceremonial_liege_trigger = yes
++		can_have_meritocratic_regency_succession_law_trigger = yes
++	}
++	can_have_single_heir_succession_law_trigger = yes
++}
++
++# Shared by the civic and military routes. Mirrors LR's merit law potential.
++LR_merit_province_family_trigger = {
++	NOT = { government_has_flag = government_is_roman_imperial }
++	OR = {
++		government_has_flag = government_is_meritocratic
++		government_has_flag = government_is_steppe_admin
++		government_has_flag = government_uses_roman_imperial_bureaucracy
++		government_has_flag = government_is_hellenistic_basileia
++		government_has_flag = government_is_persianate_imperial
++		government_has_flag = government_is_mamlakah_imperial
++		government_has_flag = government_is_western_imperial
++		government_has_flag = government_is_iqta_imperial
++		government_has_flag = government_is_gupta_imperial
++		government_has_flag = government_is_sudanic_imperial
++		government_has_flag = government_is_nilotic_imperial
++	}
++}
++
++# These rank flags are deliberately distinct outside the succession system.
++LR_japanese_governor_family_trigger = {
++	OR = {
++		government_has_flag = government_is_japan_administrative
++		government_has_flag = government_is_japan_bakufu
++	}
++}
++
++LR_special_governor_family_trigger = {
++	OR = {
++		LR_japanese_governor_family_trigger = yes
++		government_has_flag = government_is_sacral_administrative
++	}
++}
++
++LR_standard_admin_crown_default_trigger = {
++	government_has_flag = government_is_administrative
++	NOT = { government_has_flag = government_is_vanilla_administrative }
++	is_independent_ruler = yes
++	can_have_acclamation_succession_law_trigger = yes
++	tgp_realm_has_ceremonial_liege_trigger = no
++	NOT = { culture = { has_innovation = innovation_primogeniture } }
++}
++
++# Split courts without a ceremonial sovereign cannot use governor succession.
++# Apply the same dynastic exception as the direct court, never to a regent.
++LR_detached_court_succession_trigger = {
++	is_independent_ruler = yes
++	government_has_mechanic = administrative
++	tgp_realm_has_ceremonial_liege_trigger = no
++	NOT = { exists = ceremonial_liege_title }
++	OR = {
++		AND = {
++			OR = {
++				has_government = japan_imperial_government
++				has_government = japan_tenka_government
++			}
++			can_have_japanese_regency_succession_law_trigger = no
++		}
++		AND = {
++			government_has_flag = government_is_sacral_administrative
++			LR_tgp_can_have_sacral_regency_succession_law_trigger = no
++		}
++	}
++}
++
++LR_decayed_elective_government_trigger = {
++	OR = {
++		has_government = roman_sekretocracy_government
++		has_government = roman_patriciate_government
++	}
++}
++
++LR_palace_house_trigger = {
++	exists = house
++	is_target_in_global_variable_list = { name = LR_palace_houses target = this.house }
++}
++
++LR_senatorial_seat_trigger = {
++	OR = {
++		is_house_head = yes
++		is_powerful_vassal = yes
++		is_assembly_member = yes
++		any_held_title = { LR_roman_senate_province_title_trigger = yes }
++	}
++}
+diff --git a/history/titles/09 Crowns/roman_crowns.txt b/history/titles/09 Crowns/roman_crowns.txt
+--- a/history/titles/09 Crowns/roman_crowns.txt
++++ b/history/titles/09 Crowns/roman_crowns.txt
+@@ -56,9 +56,7 @@
+ 	4974.1.16 = { # Octavian
+ 		holder = LR_roman_octavianus_julius_caesar_4938
+ 		government = roman_principate_government
+-		succession_laws = {
+-			acclamation_succession_law
+-		}
++		# The Princeps succeeds by Senate election through the realm law.
+ 	}
+ 	5014.9.19 = {
+ 		holder = LR_roman_alexander_ioulio_argeades_4990
+diff --git a/history/titles/10 Families/LR_noble_families_936.txt b/history/titles/10 Families/LR_noble_families_936.txt
+--- a/history/titles/10 Families/LR_noble_families_936.txt
++++ b/history/titles/10 Families/LR_noble_families_936.txt
+@@ -41,7 +41,7 @@
+ # the hegemony's empire tier is the exarchates (core_exarchates_936.py).
+ c_nf_amyntid = {
+ 	# ==== to 5936.1.1 The Noon of the Sun ====
+-	5936.1.1 = { holder = LR_filler_nf_amyntid_5936 liege = e_eastern_roman_empire government = roman_administrative_government } # Samorix of the Amyntids (LR 2026-12-13: was roman_imperial_government, decision-only)
++	5936.1.1 = { holder = LR_filler_nf_amyntid_5936 liege = e_eastern_roman_empire government = roman_dominate_government } # Match the Macedonian prefecture
+ 	# ==== to 6020.1.1 The Anarchy of the Themes ====
+ 	5936.1.2 = { holder = LR_galatian_samorix_amyntides_5899 }
+ 	5957.1.2 = { holder = 0 }
+diff --git a/history/titles/11 Other titles/LR_roman_offices.txt b/history/titles/11 Other titles/LR_roman_offices.txt
+--- a/history/titles/11 Other titles/LR_roman_offices.txt
++++ b/history/titles/11 Other titles/LR_roman_offices.txt
+@@ -10,7 +10,7 @@
+ 	5936.1.1 = {
+ 		holder = LR_filler_nf_amyntid_5936 # Samorix of the Amyntids
+ 		liege = e_eastern_roman_empire
+-		government = roman_administrative_government # LR 2026-12-13: roman_imperial is decision-only (was roman_imperial_government)
++		government = roman_dominate_government # Restored East, eligible for the office law
+ 		succession_laws = { LR_roman_prefect_appointment_succession_law }
+ 	}
+ 	# ==== to 6020.1.1 The Anarchy of the Themes ====
+@@ -28,7 +28,7 @@
+ 	5936.1.1 = {
+ 		holder = 0 # vacant: Aurelianos of the Julianoi is Sun Emperor since 932
+ 		liege = e_eastern_roman_empire
+-		government = roman_administrative_government # LR 2026-12-13: roman_imperial is decision-only (was roman_imperial_government)
++		government = roman_dominate_government # Restored East, eligible for the office law
+ 		succession_laws = { LR_roman_minister_appointment_succession_law }
+ 	}
+ 	# ==== to 6066.1.1 Twilight of the Empire ====
+@@ -41,7 +41,7 @@
+ 	5936.1.1 = {
+ 		holder = LR_filler_byzantion_5936 # Kassandros of the Antipatrids
+ 		liege = e_eastern_roman_empire
+-		government = roman_administrative_government # LR 2026-12-13: roman_imperial is decision-only (was roman_imperial_government)
++		government = roman_dominate_government # Restored East, eligible for the office law
+ 		succession_laws = { LR_roman_minister_appointment_succession_law }
+ 	}
+ 	# ==== to 6020.1.1 The Anarchy of the Themes ====
+@@ -57,7 +57,7 @@
+ 	5936.1.1 = {
+ 		holder = LR_hellenistic_alexandros_lysimachides_5872 # Alexandros of the Lysimachids
+ 		liege = e_eastern_roman_empire
+-		government = roman_administrative_government # LR 2026-12-13: roman_imperial is decision-only (was roman_imperial_government)
++		government = roman_dominate_government # Restored East, eligible for the office law
+ 		succession_laws = { LR_roman_minister_appointment_succession_law }
+ 	}
+ 	# ==== to 6020.1.1 The Anarchy of the Themes ====
+@@ -72,7 +72,7 @@
+ 	5936.1.1 = {
+ 		holder = Kassandros_I_Aeacid # Kassandros of the Aeacids
+ 		liege = e_eastern_roman_empire
+-		government = roman_administrative_government # LR 2026-12-13: roman_imperial is decision-only (was roman_imperial_government)
++		government = roman_dominate_government # Restored East, eligible for the office law
+ 		succession_laws = { LR_roman_military_minister_appointment_succession_law }
+ 	}
+ 	# ==== to 6020.1.1 The Anarchy of the Themes ====

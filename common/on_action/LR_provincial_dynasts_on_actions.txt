@@ -1,6 +1,6 @@
 ﻿# Only restore crowns marked by the dated history effect. Leave permanent landless titles alone.
 on_title_gain = {
-	on_actions = { LR_restore_provincial_dynast_on_land_gain }
+	on_actions = { LR_restore_provincial_dynast_on_land_gain LR_kypros_court_change }
 }
 
 LR_restore_provincial_dynast_on_land_gain = {
@@ -15,8 +15,27 @@ LR_restore_provincial_dynast_on_land_gain = {
 	}
 	effect = {
 		every_held_title = {
-			limit = { has_variable = LR_provincial_dynast }
+			limit = { has_variable = LR_provincial_dynast NOT = { this = title:k_cyprus } }
 			LR_end_provincial_dynast_effect = yes
 		}
 	}
+}
+
+# Kypros alone uses territorial restoration. Other marked titles retain their existing rules.
+on_game_start_after_lobby = { on_actions = { LR_kypros_court_start } }
+LR_kypros_court_start = {
+	effect = { title:k_cyprus = { LR_refresh_kypros_court_effect = yes } }
+}
+yearly_playable_pulse = { on_actions = { LR_kypros_court_change } }
+LR_kypros_court_change = {
+	trigger = {
+		has_title = title:k_cyprus
+		title:k_cyprus = { has_variable = LR_provincial_dynast }
+	}
+	effect = { title:k_cyprus = { LR_refresh_kypros_court_effect = yes } }
+}
+on_title_destroyed = { on_actions = { LR_kypros_court_destroyed } }
+LR_kypros_court_destroyed = {
+	trigger = { scope:landed_title = { this = title:k_cyprus has_variable = LR_provincial_dynast } }
+	effect = { scope:landed_title = { LR_end_provincial_dynast_effect = yes } }
 }

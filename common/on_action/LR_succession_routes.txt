@@ -1,0 +1,60 @@
+﻿# Allow government normalization to settle before checking the realm order.
+on_government_change = {
+	on_actions = { LR_queue_crown_succession_check }
+}
+
+LR_queue_crown_succession_check = {
+	trigger = {
+		is_ruler = yes
+		is_independent_ruler = yes
+		government_has_mechanic = administrative
+	}
+	effect = {
+		trigger_event = { on_action = LR_check_crown_succession days = 1 }
+	}
+}
+
+LR_check_crown_succession = {
+	trigger = { is_alive = yes is_ruler = yes is_independent_ruler = yes }
+	effect = { LR_fill_empty_crown_succession_effect = yes }
+}
+
+on_game_start_after_lobby = {
+	on_actions = { LR_check_initial_crown_succession }
+}
+
+LR_check_initial_crown_succession = {
+	effect = {
+		every_independent_ruler = {
+			limit = { government_has_mechanic = administrative }
+			LR_fill_empty_crown_succession_effect = yes
+		}
+	}
+}
+
+# Cover succession without a government change, and older campaigns.
+on_title_gain = {
+	on_actions = { LR_check_decayed_accession }
+}
+
+LR_check_decayed_accession = {
+	trigger = {
+		is_independent_ruler = yes
+		LR_decayed_elective_government_trigger = yes
+		scope:title = primary_title
+	}
+	effect = { trigger_event = { on_action = LR_check_crown_succession days = 1 } }
+}
+
+yearly_global_pulse = {
+	on_actions = { LR_check_decayed_crowns }
+}
+
+LR_check_decayed_crowns = {
+	effect = {
+		every_independent_ruler = {
+			limit = { LR_decayed_elective_government_trigger = yes }
+			LR_sync_decayed_crown_effect = yes
+		}
+	}
+}
