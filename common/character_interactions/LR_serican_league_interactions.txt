@@ -1,0 +1,162 @@
+﻿# LR 2026-12-15 (Cameron): joining the Serican League (common/confederation_types/LR_serican_league.txt).
+# The leader invites a ruler, or a ruler asks the leader. Leaving is the vanilla Abandon Confederation decision.
+
+# The holder of e_serican_league invites an independent ruler of the South China Sea coast
+LR_serican_league_invite_interaction = {
+	icon = icon_invite_to_trade_league
+	category = interaction_category_diplomacy
+	desc = LR_serican_league_invite_interaction_desc
+	common_interaction = yes
+	interface_priority = 58
+	cooldown_against_recipient = { years = 5 }
+	greeting = positive
+	notification_text = LR_serican_league_invite_interaction_notification
+
+	is_shown = {
+		scope:actor = {
+			has_title = title:e_serican_league
+			is_independent_ruler = yes
+		}
+		scope:recipient = {
+			NOT = { this = scope:actor }
+			is_independent_ruler = yes
+		}
+	}
+
+	is_valid = {
+		scope:recipient = {
+			custom_tooltip = {
+				text = LR_serican_league_can_join_tt
+				LR_serican_league_can_join_trigger = yes
+			}
+		}
+		NOT = { scope:actor = { is_at_war_with = scope:recipient } }
+	}
+
+	on_accept = {
+		scope:recipient.primary_title = { save_scope_as = lr_join_title }
+		custom_tooltip = LR_serican_league_join_tt
+		hidden_effect = { LR_serican_league_add_title_effect = yes }
+		scope:actor = { add_prestige = minor_prestige_gain }
+	}
+
+	ai_accept = {
+		base = 0
+		opinion_modifier = {
+			opinion_target = scope:actor
+			multiplier = 0.5
+		}
+		modifier = {
+			add = 25
+			government_has_flag = government_is_republic
+			desc = LR_serican_league_ai_merchants
+		}
+		modifier = {
+			add = 15
+			scope:actor = { LR_serican_jiao_claimant_trigger = yes }
+			desc = LR_serican_league_ai_jiao
+		}
+		modifier = {
+			add = -50
+			has_relation_rival = scope:actor
+			desc = AI_YOUR_RIVAL
+		}
+		modifier = {
+			add = -30
+			sub_realm_size > scope:actor.sub_realm_size
+			desc = LR_serican_league_ai_bigger
+		}
+	}
+
+	is_available = {
+		has_title = title:e_serican_league
+		is_independent_ruler = yes
+	}
+	ai_targets = {
+		ai_recipients = neighboring_rulers
+	}
+	ai_frequency = 24
+	ai_will_do = {
+		base = 100
+	}
+}
+
+# An independent ruler of the South China Sea coast asks the League's leader to let him in
+LR_serican_league_petition_interaction = {
+	icon = icon_request_trade_league_membership
+	category = interaction_category_diplomacy
+	desc = LR_serican_league_petition_interaction_desc
+	common_interaction = yes
+	interface_priority = 58
+	cooldown_against_recipient = { years = 5 }
+	greeting = positive
+	notification_text = LR_serican_league_petition_interaction_notification
+
+	is_shown = {
+		scope:recipient = {
+			has_title = title:e_serican_league
+			is_independent_ruler = yes
+		}
+		scope:actor = {
+			NOT = { this = scope:recipient }
+			is_independent_ruler = yes
+		}
+	}
+
+	is_valid = {
+		scope:actor = {
+			custom_tooltip = {
+				text = LR_serican_league_can_join_tt
+				LR_serican_league_can_join_trigger = yes
+			}
+			NOT = { is_at_war_with = scope:recipient }
+		}
+	}
+
+	on_accept = {
+		scope:actor.primary_title = { save_scope_as = lr_join_title }
+		custom_tooltip = LR_serican_league_join_tt
+		hidden_effect = { LR_serican_league_add_title_effect = yes }
+	}
+
+	ai_accept = {
+		base = 25
+		opinion_modifier = {
+			opinion_target = scope:actor
+			multiplier = 0.5
+		}
+		modifier = {
+			add = -50
+			has_relation_rival = scope:actor
+			desc = AI_YOUR_RIVAL
+		}
+		modifier = {
+			add = -40
+			scope:actor = {
+				LR_serican_league_can_lead_trigger = yes
+				sub_realm_size > scope:recipient.sub_realm_size
+			}
+			desc = LR_serican_league_ai_would_lead
+		}
+	}
+
+	is_available = {
+		is_independent_ruler = yes
+		is_confederation_member = no
+	}
+	ai_targets = {
+		ai_recipients = neighboring_rulers
+	}
+	ai_frequency = 36
+	ai_will_do = {
+		base = 0
+		modifier = {
+			add = 50
+			government_has_flag = government_is_republic
+		}
+		modifier = {
+			add = 25
+			scope:recipient = { LR_serican_jiao_claimant_trigger = yes }
+		}
+	}
+}

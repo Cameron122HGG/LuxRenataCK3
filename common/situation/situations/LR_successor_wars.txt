@@ -1,0 +1,205 @@
+﻿# LR 2026-12-15 (Cameron: "this needs a situation that builds up heat from covert satrap struggles to struggle for the
+# regent rule over the argeads to full on hellenistic empire collapse"). Requires All Under Heaven (Cameron).
+# The heat of the Successor Wars: Whispers in Babylon (covert rivalry) -> The War for the Regency -> The Partition
+# (h_hellenistic_empire breaks up, LR_sw_collapse_effect). Heat can fall again: a regent who brings the War for the
+# Regency back to Whispers and keeps it there until the boy king comes of age saves the empire (LR_sw_restoration_effect).
+# Started by LR_sw_start_effect when a child holds h_hellenistic_empire (LR_successor_wars_on_actions.txt). With All Under
+# Heaven the regency works like Japan's: the regent holds the empire, the Argead kings the ceremonial e_argead_throne
+# (LR_sw_argead_regency_setup_effect).
+LR_successor_wars = {
+	is_unique = yes
+	keep_full_history = yes
+	situation_group_type = major
+	map_mode = participant_groups_inside_realm
+	illustration = "gfx/interface/illustrations/event_story/tgp_dynastic_cycle_corruption.dds"
+
+	sub_regions = {
+		sw_empire = {
+			landed_titles = { h_hellenistic_empire }
+			icon = "gfx/interface/icons/dynastic_cycle/dynastic_cycle_group_emperor.dds"
+			map_color = rgb { 200 160 40 }
+		}
+	}
+
+	on_yearly = {
+		LR_sw_yearly_effect = yes
+	}
+
+	participant_groups = {
+		sw_basileus = { # the Argead king
+			icon = "gfx/interface/icons/dynastic_cycle/dynastic_cycle_group_emperor.dds"
+			map_color = hsv { 0.12 0.9 0.85 }
+			is_character_valid = {
+				LR_sw_is_argead_king_trigger = yes
+			}
+		}
+		sw_regent = { # his regent
+			icon = "gfx/interface/icons/dynastic_cycle/dynastic_cycle_group_pro.dds"
+			map_color = hsv { 0.6 0.7 0.8 }
+			opposite_participant_group = { sw_satraps sw_successors }
+			opposite_participant_group_opinion = -10
+			is_character_valid = {
+				LR_sw_is_regent_trigger = yes
+			}
+		}
+		sw_satraps = { # the satraps and strategoi who still serve the king
+			icon = "gfx/interface/icons/dynastic_cycle/dynastic_cycle_group_anti.dds"
+			map_color = hsv { 0.02 0.7 0.75 }
+			opposite_participant_group = { sw_regent }
+			opposite_participant_group_opinion = -10
+			is_character_valid = {
+				LR_sw_is_great_satrap_trigger = yes
+			}
+		}
+		sw_successors = { # the satraps who broke away in the Partition
+			icon = "gfx/interface/icons/dynastic_cycle/dynastic_cycle_group_independent.dds"
+			map_color = hsv { 0.35 0.7 0.7 }
+			is_character_valid = {
+				has_character_flag = lr_sw_broke_away
+			}
+		}
+		sw_others = {
+			icon = "gfx/interface/icons/dynastic_cycle/dynastic_cycle_group_unaligned.dds"
+			map_color = hsv { 0.0 0.0 0.5 }
+			require_capital_in_sub_region = yes
+			is_character_valid = {
+				is_landed = yes
+				highest_held_title_tier >= tier_county
+			}
+		}
+	}
+
+	start_phase = sw_whispers
+
+	phases = {
+		sw_whispers = {
+			icon = "gfx/interface/icons/dynastic_cycle/dynastic_cycle_phase_instability.dds"
+			illustration = "gfx/interface/illustrations/event_story/tgp_dynastic_cycle_corruption.dds"
+			on_start = {
+				if = {
+					limit = { NOT = { has_global_variable = LR_sw_quiet } }
+					LR_sw_save_roles_effect = yes
+					every_player = { trigger_event = LR_successor_wars.0005 }
+				}
+			}
+			future_phases = {
+				sw_regency = {
+					takeover_type = points
+					takeover_points = 100
+					catalysts = {
+						catalyst_sw_year_of_rivalry = 6
+						catalyst_sw_satrap_defiant = 4
+						catalyst_sw_satrap_loyal = -3
+						catalyst_sw_satrap_murdered = 25
+						catalyst_sw_regent_changed = 20
+						catalyst_sw_oaths_sworn = -25
+						catalyst_sw_king_died = 30
+					}
+				}
+				sw_collapse = {
+					takeover_type = points
+					takeover_points = 100
+					catalysts = {
+						catalyst_sw_king_lost = 100
+					}
+				}
+			}
+			modifier_sets = {
+				LR_sw_whispers_effects = {
+					icon = "gfx/interface/icons/situations/situation_modifier_character.dds"
+					sw_satraps = {
+						character_modifier = {
+							owned_hostile_scheme_success_chance_add = 5
+							opinion_of_liege = -5
+						}
+					}
+					sw_regent = {
+						character_modifier = {
+							monthly_influence = 0.5
+							intrigue_scheme_resistance = 10
+						}
+					}
+				}
+			}
+		}
+
+		sw_regency = {
+			icon = "gfx/interface/icons/dynastic_cycle/dynastic_cycle_phase_chaos.dds"
+			illustration = "gfx/interface/illustrations/event_story/tgp_dynastic_cycle_corruption.dds"
+			on_start = {
+				LR_sw_save_roles_effect = yes
+				every_player = { trigger_event = LR_successor_wars.0003 }
+			}
+			future_phases = {
+				sw_collapse = {
+					takeover_type = points
+					takeover_points = 100
+					catalysts = {
+						catalyst_sw_year_of_rivalry = 6
+						catalyst_sw_satrap_defiant = 4
+						catalyst_sw_satrap_murdered = 15
+						catalyst_sw_regent_changed = 15
+						catalyst_sw_regency_war = 10
+						catalyst_sw_regent_overthrown = 25
+						catalyst_sw_king_died = 30
+						catalyst_sw_king_lost = 100
+					}
+				}
+				sw_whispers = {
+					takeover_type = points
+					takeover_points = 100
+					catalysts = {
+						catalyst_sw_satrap_loyal = 3
+						catalyst_sw_oaths_sworn = 25
+						catalyst_sw_regency_defended = 30
+					}
+				}
+			}
+			modifier_sets = {
+				LR_sw_regency_effects = {
+					icon = "gfx/interface/icons/situations/situation_modifier_character.dds"
+					sw_satraps = {
+						character_modifier = {
+							levy_size = 0.1
+							opinion_of_liege = -15
+							monthly_prestige = 0.5
+						}
+					}
+					sw_regent = {
+						character_modifier = {
+							knight_effectiveness_mult = 0.15
+							levy_size = 0.1
+						}
+					}
+				}
+			}
+		}
+
+		sw_collapse = {
+			icon = "gfx/interface/icons/dynastic_cycle/dynastic_cycle_phase_conquest.dds"
+			illustration = "gfx/interface/illustrations/event_story/tgp_dynastic_cycle_corruption.dds"
+			on_start = {
+				LR_sw_collapse_effect = yes
+			}
+			future_phases = {
+				sw_whispers = {} # never taken: the situation ends from LR_sw_yearly_effect ten years on
+			}
+			modifier_sets = {
+				LR_sw_collapse_effects = {
+					icon = "gfx/interface/icons/situations/situation_modifier_character.dds"
+					sw_successors = {
+						character_modifier = {
+							monthly_prestige = 1
+							levy_size = 0.15
+						}
+					}
+				}
+			}
+		}
+	}
+
+	situation_decisions = {
+		LR_sw_summon_satraps_decision
+		LR_sw_take_the_diadem_decision
+	}
+}

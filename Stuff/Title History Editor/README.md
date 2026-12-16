@@ -30,6 +30,17 @@ folder. Only the title-set generators (Create/regenerate) need Python and the LR
 The exe is rebuilt and copied in with `python tools/sync_editor_to_mod.py --write` (needs `pip install pyinstaller pywebview`).
 From the workspace, `python title_history_editor/server.py --window` opens the same window.
 
+## Map drawn by the graphics card (2026-12-15)
+
+The map in Title history, Title sets and History timeline is now coloured by the graphics card (a shader in
+`qt_map_shader.py`), so changing the date, colour mode or selection redraws it in about 1–2 ms instead of 50–90 ms.
+It looks the same as before. Title sets' zone outlines are drawn through `MapView.set_overlay`, and PNG export puts
+the picture together from the same image, labels and pins.
+
+If a computer's graphics driver can't run the shader, the Workbench switches to the old way by itself (and says so in
+the log). To force the old way: set `LR_NUMPY_MAP=1` (or `LR_NO_GL=1`, which also turns off OpenGL for the map).
+Plan and measurements: `LR_title_history_editor_engine_plan_2026-12-15.md`.
+
 ## Guided edits (2026-12-10)
 
 The **Guided edits** workspace (second button on the left) has step-by-step helpers. Each one ends with the same

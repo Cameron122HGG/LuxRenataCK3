@@ -1,0 +1,126 @@
+﻿# LR 2026-12-15 (Cameron: "this needs a situation that builds up heat from covert satrap struggles to struggle for the
+# regent rule over the argeads to full on hellenistic empire collapse"). Requires All Under Heaven (Cameron).
+on_game_start_after_lobby = {
+	on_actions = { LR_sw_on_game_start }
+}
+on_title_gain = {
+	on_actions = { LR_sw_on_title_gain }
+}
+on_death = {
+	on_actions = { LR_sw_on_death }
+}
+on_diarch_change = {
+	on_actions = { LR_sw_on_diarch_change }
+}
+yearly_global_pulse = {
+	on_actions = { LR_sw_yearly_pulse }
+}
+
+# Any start with a child on Alexander's throne. The Diadochi start (4682.12.4/5) is set up in
+# LR_diadochi_4682_start_on_actions.txt instead, with Perdikkas as regent and Philippos III as co-king.
+LR_sw_on_game_start = {
+	trigger = {
+		NOR = {
+			current_date = 4682.12.4
+			current_date = 4682.12.5
+		}
+		exists = title:h_hellenistic_empire.holder
+		title:h_hellenistic_empire.holder = {
+			is_adult = no
+			dynasty ?= dynasty:dynasty_hellenistic_argead
+		}
+	}
+	effect = {
+		LR_sw_begin_effect = yes
+	}
+}
+
+# root = the new holder, scope:title
+LR_sw_on_title_gain = {
+	trigger = {
+		scope:title = title:h_hellenistic_empire
+	}
+	effect = {
+		if = { # a child inherits Alexander's empire (the Conqueror dies in a 4672 game)
+			limit = {
+				is_adult = no
+				dynasty ?= dynasty:dynasty_hellenistic_argead
+				NOT = { exists = situation:LR_successor_wars }
+			}
+			LR_sw_begin_effect = yes
+		}
+		else_if = { # a new regent
+			limit = { LR_sw_is_regent_trigger = yes }
+			LR_sw_catalyst_effect = { CATALYST = catalyst_sw_regent_changed WHO = root }
+		}
+	}
+}
+
+LR_sw_on_death = {
+	trigger = {
+		LR_sw_heat_trigger = yes
+	}
+	effect = {
+		if = { # an Argead king: the end of the line brings the Partition; a king's death while another reigns adds heat
+			limit = { LR_sw_is_argead_king_trigger = yes }
+			if = {
+				limit = {
+					OR = {
+						AND = {
+							has_title = title:e_argead_throne
+							diarch ?= {
+								is_alive = yes
+								dynasty ?= dynasty:dynasty_hellenistic_argead
+							}
+						}
+						AND = {
+							NOT = { has_title = title:e_argead_throne }
+							exists = title:e_argead_throne.holder
+						}
+					}
+				}
+				LR_sw_catalyst_effect = { CATALYST = catalyst_sw_king_died WHO = root }
+			}
+			else = {
+				LR_sw_catalyst_effect = { CATALYST = catalyst_sw_king_lost WHO = root }
+			}
+		}
+		else_if = { # a satrap killed by a rival satrap or the regent
+			limit = {
+				LR_sw_is_great_satrap_trigger = yes
+				exists = scope:killer
+				scope:killer = {
+					OR = {
+						LR_sw_is_great_satrap_trigger = yes
+						LR_sw_is_regent_trigger = yes
+					}
+				}
+			}
+			LR_sw_catalyst_effect = { CATALYST = catalyst_sw_satrap_murdered WHO = root }
+		}
+	}
+}
+
+# Without All Under Heaven: the boy king's diarch is his regent. root = the liege whose diarch changed
+LR_sw_on_diarch_change = {
+	trigger = {
+		has_title = title:h_hellenistic_empire
+		LR_sw_heat_trigger = yes
+	}
+	effect = {
+		LR_sw_catalyst_effect = { CATALYST = catalyst_sw_regent_changed WHO = root }
+	}
+}
+
+# The Hellenistic World waits while Alexander's empire stands at the start; start it once the empire is gone
+LR_sw_yearly_pulse = {
+	trigger = {
+		NOT = { exists = situation:LR_successor_wars }
+		NOT = { exists = situation:LR_hellenistic_world }
+		NOT = { exists = title:h_hellenistic_empire.holder }
+		has_dlc_feature = all_under_heaven
+	}
+	effect = {
+		LR_world_situations_start_effect = yes
+	}
+}

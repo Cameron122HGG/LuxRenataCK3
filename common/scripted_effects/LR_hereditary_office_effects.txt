@@ -1,0 +1,73 @@
+﻿# LR 2026-12-15 (Cameron, Cesar): hereditary offices in the decayed Roman realms.
+
+# Root is the governor. Under the Patriciate the Senate votes: every other governor (duchy tier or more) of the realm
+# votes for if his opinion of root is 0 or more. Under the Sekretocracy there is no vote.
+LR_seek_hereditary_office_effect = {
+	top_liege = { save_scope_as = LR_office_liege }
+	if = {
+		limit = { scope:LR_office_liege = { has_government = roman_patriciate_government } }
+		set_local_variable = { name = LR_votes_for value = 1 } # his own
+		set_local_variable = { name = LR_votes_against value = 0 }
+		scope:LR_office_liege = {
+			every_vassal = {
+				limit = {
+					this != root
+					highest_held_title_tier >= tier_duchy
+				}
+				if = {
+					limit = { opinion = { target = root value >= 0 } }
+					root = { change_local_variable = { name = LR_votes_for add = 1 } }
+				}
+				else = {
+					root = { change_local_variable = { name = LR_votes_against add = 1 } }
+					root = { add_opinion = { target = prev modifier = LR_voted_against_office_opinion } }
+				}
+			}
+		}
+		if = {
+			limit = { local_var:LR_votes_for >= local_var:LR_votes_against }
+			LR_make_office_hereditary_effect = yes
+			send_interface_toast = {
+				title = LR_office_vote_passed_toast
+				left_icon = root
+				custom_tooltip = LR_office_vote_passed_tt
+			}
+		}
+		else = {
+			send_interface_toast = {
+				title = LR_office_vote_failed_toast
+				left_icon = root
+				custom_tooltip = LR_office_vote_failed_tt
+			}
+		}
+	}
+	else = {
+		LR_make_office_hereditary_effect = yes
+		send_interface_toast = {
+			title = LR_office_vote_passed_toast
+			left_icon = root
+			custom_tooltip = LR_office_palace_granted_tt
+		}
+	}
+}
+
+# Root is the governor
+LR_make_office_hereditary_effect = {
+	primary_title = {
+		set_variable = { name = LR_hereditary_office value = yes }
+	}
+	change_government = roman_dynastic_government
+}
+
+# Root is the liege, scope:recipient the holder
+LR_resume_office_effect = {
+	scope:recipient = {
+		primary_title = { remove_variable = LR_hereditary_office }
+		change_government = roman_administrative_government
+		add_opinion = { target = root modifier = LR_office_resumed_opinion }
+	}
+	if = {
+		limit = { NOT = { scope:recipient = { has_revoke_title_reason = root } } }
+		add_tyranny = 15
+	}
+}

@@ -1,0 +1,59 @@
+﻿# LR 2026-12-15 decayed Roman governments (tools/decayed_roman_governments)
+
+# Character: rules a decayed Roman realm of the East (h_byzantium, e_byzantium, Tadmor)
+LR_holds_decayed_roman_east_trigger = {
+	OR = {
+		has_title = title:h_byzantium
+		has_title = title:e_byzantium
+		has_title = title:e_tadmor
+	}
+}
+
+# Character: rules a decayed Roman realm of the West (h_spqr, e_spqr, Syagria, Constantinid, Lepcis, Emerita)
+LR_holds_decayed_roman_west_trigger = {
+	OR = {
+		has_title = title:h_spqr
+		has_title = title:e_spqr
+		has_title = title:e_syagria
+		has_title = title:e_constantinid
+		has_title = title:e_lepcis
+		has_title = title:e_emerita
+	}
+}
+
+# Character: on one of the Roman administrative governments a decayed realm may hold
+LR_on_roman_decayed_capable_government_trigger = {
+	OR = {
+		has_government = roman_administrative_government
+		has_government = roman_imperial_government
+		has_government = roman_patriciate_government
+		has_government = roman_sekretocracy_government
+	}
+}
+
+# Character: should hold the Sekretocracy (East wins if a ruler holds both halves)
+LR_should_have_sekretocracy_trigger = {
+	LR_gradus_test_LR_has_dynastic_governments_dlc_trigger = yes
+	LR_is_decayed_roman_realm_trigger = yes
+	LR_holds_decayed_roman_east_trigger = yes
+	LR_on_roman_decayed_capable_government_trigger = yes
+}
+
+# Character: should hold the Patriciate
+LR_should_have_patriciate_trigger = {
+	LR_gradus_test_LR_has_dynastic_governments_dlc_trigger = yes
+	LR_is_decayed_roman_realm_trigger = yes
+	LR_holds_decayed_roman_east_trigger = no
+	LR_holds_decayed_roman_west_trigger = yes
+	LR_on_roman_decayed_capable_government_trigger = yes
+}
+
+# Character: is on the wrong side of the decayed governments (for the on_title_gain and yearly checks)
+LR_decayed_roman_government_mismatch_trigger = {
+	OR = {
+		AND = { LR_should_have_sekretocracy_trigger = yes NOT = { has_government = roman_sekretocracy_government } }
+		AND = { LR_should_have_patriciate_trigger = yes NOT = { has_government = roman_patriciate_government } }
+		AND = { has_government = roman_sekretocracy_government LR_should_have_sekretocracy_trigger = no }
+		AND = { has_government = roman_patriciate_government LR_should_have_patriciate_trigger = no }
+	}
+}

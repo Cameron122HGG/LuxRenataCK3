@@ -1,0 +1,46 @@
+﻿namespace = LR_family_title
+
+# LR 2026-12-15 (beta report: a Baronial ruler's family title went to another heir and became his main title).
+
+# root = a ruler on a Dynastic rank, Manorial or Soryo (after a government change or a family title arrived).
+LR_family_title.0001 = {
+	type = character_event
+	hidden = yes
+
+	trigger = {
+		is_alive = yes
+		LR_family_title_follows_land_trigger = yes
+	}
+
+	immediate = {
+		LR_tidy_family_title_effect = yes
+	}
+}
+
+# root = the heir who got the dead house head's main realm. If someone else in the house got the family title,
+# root becomes head of the house, which moves the family title to them.
+LR_family_title.0002 = {
+	type = character_event
+	hidden = yes
+
+	trigger = {
+		is_alive = yes
+		exists = house
+		house = {
+			has_variable = LR_family_land_title
+			var:LR_family_land_title.holder ?= root
+			exists = house_head
+			NOT = { house_head = root }
+			house_head = { any_held_title = { is_noble_family_title = yes } }
+		}
+		NOT = { any_held_title = { is_noble_family_title = yes } }
+	}
+
+	immediate = {
+		house = {
+			remove_variable = LR_family_land_title
+			set_house_head = root
+		}
+		LR_keep_land_primary_effect = yes
+	}
+}

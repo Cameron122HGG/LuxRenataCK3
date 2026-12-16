@@ -1,0 +1,226 @@
+﻿# LR 2026-12-15 (Cameron): the January 1066 collapse of the decayed Dominate (h_byzantium)
+# A short chain for the holder of h_byzantium over the first eight months of the January start:
+#   0001 the Palace divides (back the Palace or the themes)
+#   0002 the client kings stop paying (some break away; more if the Palace was backed)
+#   0003 the hegemony falls (the rest go, h_byzantium is destroyed; the emperor keeps e_byzantium)
+#   0010-0012 notifications for other players. Basic for testing.
+namespace = LR_byz_collapse
+
+LR_byz_collapse.0001 = {
+	type = character_event
+	title = LR_byz_collapse.0001.t
+	desc = LR_byz_collapse.0001.desc
+	theme = court
+	override_background = { reference = ep3_byzantium_throneroom }
+	left_portrait = {
+		character = root
+		animation = worry
+	}
+	right_portrait = {
+		character = scope:LR_byz_diarch
+		animation = scheme
+	}
+
+	trigger = { has_title = title:h_byzantium }
+
+	immediate = {
+		diarch ?= { save_scope_as = LR_byz_diarch }
+		LR_byz_collapse_list_clients_effect = yes
+	}
+
+	option = { # Back the Palace
+		name = LR_byz_collapse.0001.a
+		change_influence = medium_influence_gain
+		diarch ?= {
+			add_opinion = { target = root modifier = LR_byz_collapse_palace_backed_opinion }
+		}
+		every_in_list = {
+			list = LR_byz_clients
+			add_opinion = { target = root modifier = LR_byz_collapse_themes_slighted_opinion }
+		}
+		set_global_variable = { name = LR_byz_collapse_path value = flag:palace }
+		ai_chance = { base = 60 }
+	}
+	option = { # Lean on the themes and the client kings
+		name = LR_byz_collapse.0001.b
+		change_influence = medium_influence_loss
+		diarch ?= {
+			add_opinion = { target = root modifier = LR_byz_collapse_palace_slighted_opinion }
+		}
+		every_in_list = {
+			list = LR_byz_clients
+			add_opinion = { target = root modifier = LR_byz_collapse_themes_backed_opinion }
+		}
+		set_global_variable = { name = LR_byz_collapse_path value = flag:themes }
+		ai_chance = { base = 40 }
+	}
+
+	after = {
+		trigger_event = { id = LR_byz_collapse.0002 days = { 80 100 } }
+	}
+}
+
+LR_byz_collapse.0002 = {
+	type = character_event
+	title = LR_byz_collapse.0002.t
+	desc = {
+		desc = LR_byz_collapse.0002.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_variable = LR_byz_clients_broke }
+				desc = LR_byz_collapse.0002.desc_broke
+			}
+			desc = LR_byz_collapse.0002.desc_held
+		}
+	}
+	theme = realm
+	override_background = { reference = ep3_byzantium_throneroom }
+	left_portrait = {
+		character = root
+		animation = anger
+	}
+
+	trigger = { has_title = title:h_byzantium }
+
+	immediate = {
+		LR_byz_collapse_list_clients_effect = yes
+		every_in_list = {
+			list = LR_byz_clients
+			random = {
+				chance = 25
+				modifier = {
+					add = 35
+					global_var:LR_byz_collapse_path ?= flag:palace
+				}
+				LR_byz_collapse_release_effect = yes
+				root = {
+					set_variable = { name = LR_byz_clients_broke value = yes days = 30 }
+				}
+			}
+		}
+	}
+
+	option = { # Let them go
+		name = LR_byz_collapse.0002.a
+		add_prestige = minor_prestige_loss
+		ai_chance = { base = 50 }
+	}
+	option = { # Spend coin to keep the rest loyal a while longer
+		name = LR_byz_collapse.0002.b
+		remove_short_term_gold = medium_gold_value
+		every_in_list = {
+			list = LR_byz_clients
+			limit = { liege ?= root }
+			add_opinion = { target = root modifier = LR_byz_collapse_themes_backed_opinion }
+		}
+		ai_chance = { base = 50 }
+	}
+
+	after = {
+		trigger_event = { id = LR_byz_collapse.0003 days = { 80 100 } }
+	}
+}
+
+LR_byz_collapse.0003 = {
+	type = character_event
+	title = LR_byz_collapse.0003.t
+	desc = LR_byz_collapse.0003.desc
+	theme = realm
+	override_background = { reference = ep3_byzantium_throneroom }
+	left_portrait = {
+		character = root
+		animation = grief
+	}
+
+	trigger = { has_title = title:h_byzantium }
+
+	immediate = {
+		LR_byz_collapse_list_clients_effect = yes
+		every_in_list = {
+			list = LR_byz_clients
+			LR_byz_collapse_release_effect = yes
+		}
+		destroy_title = title:h_byzantium
+		set_global_variable = { name = LR_byz_hegemony_collapsed value = yes }
+		remove_global_variable = LR_byz_collapse_running
+		every_player = {
+			limit = { this != root }
+			trigger_event = LR_byz_collapse.0010
+		}
+		character:LR_eastern_roman_alexandros_ioulio_argeades_6045 ?= {
+			if = {
+				limit = {
+					is_alive = yes
+					is_ai = no
+				}
+				trigger_event = { id = LR_byz_collapse.0011 days = 3 }
+			}
+		}
+	}
+
+	option = { # Hold what remains
+		name = LR_byz_collapse.0003.a
+		add_legitimacy = minor_legitimacy_gain
+		ai_chance = { base = 60 }
+	}
+	option = { # Blame the Palace
+		name = LR_byz_collapse.0003.b
+		add_prestige = minor_prestige_gain
+		diarch ?= {
+			add_opinion = { target = root modifier = LR_byz_collapse_palace_slighted_opinion }
+		}
+		ai_chance = { base = 40 }
+	}
+}
+
+# Other players: the hegemony has fallen
+LR_byz_collapse.0010 = {
+	type = character_event
+	title = LR_byz_collapse.0010.t
+	desc = LR_byz_collapse.0010.desc
+	theme = realm
+	override_background = { reference = ep3_byzantium_throneroom }
+	left_portrait = {
+		character = scope:LR_byz_emperor
+		animation = grief
+	}
+	immediate = {
+		title:e_byzantium.holder ?= { save_scope_as = LR_byz_emperor }
+	}
+	option = {
+		name = LR_byz_collapse.0010.a
+	}
+}
+
+# Alexandros (a player): the Legion stirs
+LR_byz_collapse.0011 = {
+	type = character_event
+	title = LR_byz_collapse.0011.t
+	desc = LR_byz_collapse.0011.desc
+	theme = realm
+	override_background = { reference = ep3_byzantium_throneroom }
+	left_portrait = {
+		character = root
+		animation = personality_bold
+	}
+	option = {
+		name = LR_byz_collapse.0011.a
+	}
+}
+
+# A client king (a player) breaks free
+LR_byz_collapse.0012 = {
+	type = character_event
+	title = LR_byz_collapse.0012.t
+	desc = LR_byz_collapse.0012.desc
+	theme = realm
+	override_background = { reference = throne_room }
+	left_portrait = {
+		character = root
+		animation = happiness
+	}
+	option = {
+		name = LR_byz_collapse.0012.a
+		add_prestige = minor_prestige_gain
+	}
+}

@@ -1,0 +1,38 @@
+﻿# LR 2026-12-15 decayed Roman governments (tools/decayed_roman_governments)
+
+# root = a ruler. Called from LR_normalize_dynastic_government_effect. A decayed Roman realm takes the Sekretocracy (East)
+# or the Patriciate (West) in place of Magistratus or Imperium; a ruler who restores the empire or loses the title goes
+# back to Imperium (empire tier or more) or Magistratus. Without Roads to Power + All Under Heaven the normalizer's
+# fall-backs take the decayed governments down with Magistratus.
+LR_decayed_roman_government_effect = {
+	if = {
+		limit = {
+			LR_should_have_sekretocracy_trigger = yes
+			NOT = { has_government = roman_sekretocracy_government }
+		}
+		change_government = roman_sekretocracy_government
+	}
+	else_if = {
+		limit = {
+			LR_should_have_patriciate_trigger = yes
+			NOT = { has_government = roman_patriciate_government }
+		}
+		change_government = roman_patriciate_government
+	}
+	else_if = {
+		limit = {
+			OR = {
+				AND = { has_government = roman_sekretocracy_government LR_should_have_sekretocracy_trigger = no }
+				AND = { has_government = roman_patriciate_government LR_should_have_patriciate_trigger = no }
+			}
+			LR_gradus_test_LR_has_dynastic_governments_dlc_trigger = yes
+		}
+		if = {
+			limit = { highest_held_title_tier >= tier_empire }
+			change_government = roman_imperial_government
+		}
+		else = {
+			change_government = roman_administrative_government
+		}
+	}
+}

@@ -1,0 +1,506 @@
+﻿# LR 2026-12-15 (Cameron: "this needs a situation that builds up heat from covert satrap struggles to struggle for the
+# regent rule over the argeads to full on hellenistic empire collapse"). Requires All Under Heaven (Cameron).
+
+# Game start, or a child taking h_hellenistic_empire: start the Successor Wars. Without All Under Heaven there is no
+# situation, and the empire simply breaks up three years on (LR_successor_wars.0001).
+LR_sw_start_effect = {
+	if = {
+		limit = {
+			exists = title:h_hellenistic_empire.holder
+			NOT = { exists = situation:LR_successor_wars }
+			NOT = { has_global_variable = LR_successor_wars_begun }
+		}
+		if = {
+			limit = { has_dlc_feature = all_under_heaven }
+			set_global_variable = { name = LR_sw_quiet value = yes days = 30 } # no heat from the setup of the start (regency etc.)
+			start_situation = {
+				type = LR_successor_wars
+				start_phase = sw_whispers
+			}
+		}
+		else = {
+			title:h_hellenistic_empire.holder = {
+				trigger_event = { id = LR_successor_wars.0001 days = { 1000 1200 } }
+			}
+		}
+	}
+}
+
+# LR 2026-12-15 (Cameron: "the regency is supposed to work like japan", "merit gov does it dynamically as well",
+# "Phillip and his nephew need some kind of diarchy system"). All Under Heaven only, at the start of the Successor
+# Wars. Like the Japanese regency (e_japan / k_chrysanthemum_throne) and vanilla's meritocratic ruling regent:
+#  - the regent takes h_hellenistic_empire, which passes by appointment among the satraps (LR_argead_regent);
+#  - the Argead kings keep the ceremonial e_argead_throne (and Alexander's tomb at Alexandria) as his vassals;
+#  - if Philippos III lives, he is senior king and the boy Alexandros IV his co-king (LR_argead_co_kingship).
+# $REGENT$ = the regent.
+LR_sw_argead_regency_setup_effect = {
+	title:h_hellenistic_empire.holder = { save_scope_as = lr_sw_boy_king }
+	$REGENT$ = { save_scope_as = lr_sw_new_regent }
+	scope:lr_sw_boy_king = {
+		if = {
+			limit = { has_active_diarchy = yes }
+			end_diarchy = yes
+		}
+	}
+
+	# 1. the regent takes the empire of the whole world, and its satraps with it
+	scope:lr_sw_new_regent = {
+		if = {
+			limit = { exists = liege } # still the boy's vassal
+			create_title_and_vassal_change = {
+				type = independency
+				save_scope_as = lr_sw_change_a
+				add_claim_on_loss = no
+			}
+			becomes_independent = { change = scope:lr_sw_change_a }
+			resolve_title_and_vassal_change = scope:lr_sw_change_a
+		}
+	}
+	scope:lr_sw_boy_king = {
+		every_vassal = {
+			limit = { NOT = { this = scope:lr_sw_new_regent } }
+			add_to_list = lr_sw_old_vassals
+		}
+		every_held_title = { # the royal domain (Babylon) goes with the empire; the kings keep only the Argead throne
+			limit = {
+				NOT = { this = title:h_hellenistic_empire }
+				NOT = { this = title:e_argead_throne }
+			}
+			add_to_list = lr_sw_royal_domain
+		}
+	}
+	create_title_and_vassal_change = {
+		type = created
+		save_scope_as = lr_sw_change_b
+		add_claim_on_loss = no
+	}
+	title:h_hellenistic_empire = {
+		change_title_holder = {
+			holder = scope:lr_sw_new_regent
+			change = scope:lr_sw_change_b
+		}
+	}
+	every_in_list = {
+		list = lr_sw_royal_domain
+		change_title_holder = {
+			holder = scope:lr_sw_new_regent
+			change = scope:lr_sw_change_b
+		}
+	}
+	every_in_list = {
+		list = lr_sw_old_vassals
+		change_liege = {
+			liege = scope:lr_sw_new_regent
+			change = scope:lr_sw_change_b
+		}
+	}
+	resolve_title_and_vassal_change = scope:lr_sw_change_b
+	scope:lr_sw_new_regent = {
+		set_primary_title_to = title:h_hellenistic_empire
+		add_realm_law_skip_effects = LR_argead_regency_succession_law
+		# LR 2026-12-15 (Cameron: "Babylon, kings at court"): the regent rules from Babylon, where Alexander died
+		if = {
+			limit = { has_title = title:c_kufa }
+			set_realm_capital = title:c_kufa
+		}
+	}
+	title:e_argead_throne = {
+		set_variable = { name = ceremonial_title value = title:h_hellenistic_empire }
+	}
+	title:h_hellenistic_empire = {
+		set_variable = { name = administrative_ui_special_title value = title:e_argead_throne } # Used in code
+	}
+
+	# 2. the kings: Philippos III and his nephew, or the boy alone. A player boy king keeps his throne and takes his
+	#    uncle as co-king instead.
+	if = {
+		limit = {
+			scope:lr_sw_boy_king = { is_ai = no }
+			character:LR_hellenistic_philippos_argeades_4644 ?= {
+				is_alive = yes
+				NOT = { this = scope:lr_sw_boy_king }
+			}
+		}
+		scope:lr_sw_boy_king = {
+			add_courtier = character:LR_hellenistic_philippos_argeades_4644
+			try_start_diarchy = LR_argead_co_kingship
+			if = {
+				limit = { has_active_diarchy = yes }
+				set_diarch = character:LR_hellenistic_philippos_argeades_4644
+			}
+		}
+		character:LR_hellenistic_philippos_argeades_4644 = { add_character_flag = lr_argead_figurehead }
+	}
+	else_if = {
+		limit = {
+			character:LR_hellenistic_philippos_argeades_4644 ?= {
+				is_alive = yes
+				NOT = { this = scope:lr_sw_boy_king }
+			}
+		}
+		character:LR_hellenistic_philippos_argeades_4644 = { save_scope_as = lr_sw_senior_king }
+		create_title_and_vassal_change = {
+			type = created
+			save_scope_as = lr_sw_change_c
+			add_claim_on_loss = no
+		}
+		title:e_argead_throne = { # landless, like vanilla's Chrysanthemum Throne
+			change_title_holder = {
+				holder = scope:lr_sw_senior_king
+				change = scope:lr_sw_change_c
+			}
+		}
+		resolve_title_and_vassal_change = scope:lr_sw_change_c
+		scope:lr_sw_senior_king = {
+			add_character_flag = lr_argead_figurehead # never takes the empire back himself (LR_sw_restoration_effect)
+			set_primary_title_to = title:e_argead_throne
+			add_courtier = scope:lr_sw_boy_king
+		}
+	}
+	title:e_argead_throne.holder = {
+		if = {
+			limit = { NOT = { liege ?= scope:lr_sw_new_regent } }
+			create_title_and_vassal_change = {
+				type = swear_fealty
+				save_scope_as = lr_sw_change_d
+				add_claim_on_loss = no
+			}
+			change_liege = {
+				liege = scope:lr_sw_new_regent
+				change = scope:lr_sw_change_d
+			}
+			resolve_title_and_vassal_change = scope:lr_sw_change_d
+		}
+	}
+	if = {
+		limit = { exists = scope:lr_sw_senior_king }
+		scope:lr_sw_senior_king = {
+			try_start_diarchy = LR_argead_co_kingship
+			if = {
+				limit = { has_active_diarchy = yes }
+				set_diarch = scope:lr_sw_boy_king
+			}
+			set_designated_heir = scope:lr_sw_boy_king
+		}
+	}
+}
+
+# Saves scope:lr_sw_regent (the regent: the empire's holder if he is no Argead, else the boy king's diarch) and
+# scope:lr_sw_basileus (the Argead king: the Argead throne's holder, else the empire's holder)
+LR_sw_save_roles_effect = {
+	title:h_hellenistic_empire.holder ?= {
+		if = {
+			limit = { NOT = { dynasty ?= dynasty:dynasty_hellenistic_argead } }
+			save_scope_as = lr_sw_regent
+		}
+		else = {
+			diarch ?= { save_scope_as = lr_sw_regent }
+		}
+	}
+	if = {
+		limit = { exists = title:e_argead_throne.holder }
+		title:e_argead_throne.holder = { save_scope_as = lr_sw_basileus }
+	}
+	else = {
+		title:h_hellenistic_empire.holder ?= { save_scope_as = lr_sw_basileus }
+	}
+}
+
+# A child holds Alexander's empire (any start but the Diadochi one, or an inheritance): with All Under Heaven the
+# strongest satrap (or the boy's diarch) becomes regent in the Japanese way, then the Successor Wars start
+LR_sw_begin_effect = {
+	if = {
+		limit = {
+			has_dlc_feature = all_under_heaven
+			NOT = { has_global_variable = LR_successor_wars_begun }
+		}
+		title:h_hellenistic_empire.holder = {
+			if = {
+				limit = { exists = diarch }
+				diarch = { save_scope_as = lr_sw_pick }
+			}
+			else = {
+				ordered_vassal = {
+					limit = {
+						highest_held_title_tier >= tier_kingdom
+						is_adult = yes
+						NOT = { has_title = title:e_argead_throne }
+					}
+					order_by = max_military_strength
+					save_scope_as = lr_sw_pick
+				}
+			}
+		}
+		if = {
+			limit = { exists = scope:lr_sw_pick }
+			LR_sw_argead_regency_setup_effect = { REGENT = scope:lr_sw_pick }
+		}
+	}
+	LR_sw_start_effect = yes
+}
+
+# Fire a heat catalyst. $CATALYST$, $WHO$ = the character it is about.
+LR_sw_catalyst_effect = {
+	if = {
+		limit = { LR_sw_heat_trigger = yes }
+		situation:LR_successor_wars = {
+			trigger_situation_catalyst = {
+				catalyst = $CATALYST$
+				character = $WHO$
+			}
+		}
+	}
+}
+
+# Yearly (root = the situation)
+LR_sw_yearly_effect = {
+	LR_sw_save_roles_effect = yes
+	if = {
+		limit = { situation_current_phase = sw_collapse }
+		if = {
+			limit = { situation_sub_region:sw_empire = { sub_region_current_phase_days_since_start_date >= 3650 } }
+			LR_sw_end_effect = yes
+		}
+	}
+	else_if = {
+		limit = { NOT = { exists = title:h_hellenistic_empire.holder } } # the empire is gone some other way
+		change_top_phase = sw_collapse
+	}
+	else_if = {
+		limit = {
+			situation_current_phase = sw_whispers
+			LR_sw_restoration_king_trigger = yes
+		}
+		LR_sw_restoration_effect = yes
+	}
+	else_if = {
+		limit = { NOT = { has_global_variable = LR_sw_quiet } }
+		title:h_hellenistic_empire.holder = { save_scope_as = lr_sw_hegemon }
+		if = {
+			limit = { exists = scope:lr_sw_regent }
+			scope:lr_sw_regent = { save_scope_as = lr_sw_judge }
+		}
+		else = {
+			scope:lr_sw_hegemon = { save_scope_as = lr_sw_judge }
+		}
+		trigger_situation_catalyst = { catalyst = catalyst_sw_year_of_rivalry character = scope:lr_sw_hegemon }
+		scope:lr_sw_hegemon = {
+			ordered_vassal = {
+				limit = {
+					LR_sw_is_great_satrap_trigger = yes
+					NOT = { this = scope:lr_sw_judge }
+					opinion = { target = scope:lr_sw_judge value <= -20 }
+				}
+				order_by = realm_size
+				max = 5
+				check_range_bounds = no
+				save_temporary_scope_as = lr_sw_satrap
+				situation:LR_successor_wars = { trigger_situation_catalyst = { catalyst = catalyst_sw_satrap_defiant character = scope:lr_sw_satrap } }
+			}
+			ordered_vassal = {
+				limit = {
+					LR_sw_is_great_satrap_trigger = yes
+					NOT = { this = scope:lr_sw_judge }
+					opinion = { target = scope:lr_sw_judge value >= 20 }
+				}
+				order_by = realm_size
+				max = 5
+				check_range_bounds = no
+				save_temporary_scope_as = lr_sw_satrap
+				situation:LR_successor_wars = { trigger_situation_catalyst = { catalyst = catalyst_sw_satrap_loyal character = scope:lr_sw_satrap } }
+			}
+		}
+	}
+}
+
+# The Partition: every satrap becomes a monarch, every satrap or strategos but the regent breaks away, the boy king
+# rules as a monarch too, and h_hellenistic_empire is destroyed. Then every player sees LR_successor_wars.0002.
+LR_sw_collapse_effect = {
+	if = {
+		limit = {
+			exists = title:h_hellenistic_empire.holder
+			NOT = { has_global_variable = LR_successor_wars_begun }
+		}
+		set_global_variable = { name = LR_successor_wars_begun value = yes }
+		LR_sw_save_roles_effect = yes
+		title:h_hellenistic_empire.holder = {
+			save_scope_as = lr_sw_hegemon
+
+			# the satraps (at any depth of the empire) become monarchs
+			every_vassal_or_below = {
+				limit = {
+					highest_held_title_tier >= tier_kingdom
+					government_has_flag = government_is_administrative
+				}
+				add_to_list = lr_sw_satraps
+			}
+			every_in_list = {
+				list = lr_sw_satraps
+				LR_change_admin_to_dynastic_effect = yes
+			}
+
+			# the great satraps and strategoi break away; the Argead kings stay with the regent (or the regent with the boy)
+			every_vassal = {
+				limit = {
+					highest_held_title_tier >= tier_kingdom
+					NOT = { has_title = title:e_argead_throne }
+					NOT = { scope:lr_sw_hegemon.diarch ?= this }
+				}
+				add_to_list = lr_sw_breakaway
+			}
+			every_in_list = {
+				list = lr_sw_breakaway
+				create_title_and_vassal_change = {
+					type = independency
+					save_scope_as = change
+					add_claim_on_loss = no
+				}
+				becomes_independent = { change = scope:change }
+				resolve_title_and_vassal_change = scope:change
+				add_character_flag = lr_sw_broke_away
+			}
+
+			# the regent (or the boy king) rules as a monarch, and the empire of the whole world is no more
+			if = {
+				limit = { government_has_flag = government_is_administrative }
+				LR_change_admin_to_dynastic_effect = yes
+			}
+			destroy_title = title:h_hellenistic_empire
+		}
+		every_player = {
+			trigger_event = LR_successor_wars.0002
+		}
+	}
+}
+
+# The Argead king who takes the empire back: the holder of the Argead throne, or his co-king, once a grown Argead
+# who is not a figurehead, while a regent holds the empire
+LR_sw_restoration_effect = {
+	set_global_variable = { name = LR_successor_wars_begun value = yes } # no Partition after this
+	title:h_hellenistic_empire.holder = { save_scope_as = lr_sw_old_regent }
+	if = {
+		limit = { title:e_argead_throne.holder ?= { LR_sw_can_restore_trigger = yes } }
+		title:e_argead_throne.holder = { save_scope_as = lr_sw_basileus }
+	}
+	else = {
+		title:e_argead_throne.holder.diarch = { save_scope_as = lr_sw_basileus }
+	}
+	scope:lr_sw_basileus = {
+		if = { # a landed co-king leaves the senior king's service first
+			limit = {
+				exists = liege
+				is_landed = yes
+			}
+			create_title_and_vassal_change = {
+				type = independency
+				save_scope_as = lr_sw_change_r1
+				add_claim_on_loss = no
+			}
+			becomes_independent = { change = scope:lr_sw_change_r1 }
+			resolve_title_and_vassal_change = scope:lr_sw_change_r1
+		}
+	}
+	scope:lr_sw_old_regent = {
+		every_vassal = {
+			limit = { NOT = { this = scope:lr_sw_basileus } }
+			add_to_list = lr_sw_regent_vassals
+		}
+	}
+	create_title_and_vassal_change = {
+		type = created
+		save_scope_as = lr_sw_change_r2
+		add_claim_on_loss = no
+	}
+	title:h_hellenistic_empire = {
+		change_title_holder = {
+			holder = scope:lr_sw_basileus
+			change = scope:lr_sw_change_r2
+		}
+	}
+	if = {
+		limit = { NOT = { scope:lr_sw_basileus = { has_title = title:e_argead_throne } } }
+		title:e_argead_throne = {
+			change_title_holder = {
+				holder = scope:lr_sw_basileus
+				change = scope:lr_sw_change_r2
+			}
+		}
+	}
+	every_in_list = {
+		list = lr_sw_regent_vassals
+		change_liege = {
+			liege = scope:lr_sw_basileus
+			change = scope:lr_sw_change_r2
+		}
+	}
+	scope:lr_sw_old_regent = {
+		change_liege = {
+			liege = scope:lr_sw_basileus
+			change = scope:lr_sw_change_r2
+		}
+	}
+	resolve_title_and_vassal_change = scope:lr_sw_change_r2
+	scope:lr_sw_basileus = {
+		set_primary_title_to = title:h_hellenistic_empire
+		add_prestige = 1000
+	}
+	every_player = {
+		trigger_event = LR_successor_wars.0004
+	}
+	situation:LR_successor_wars ?= { end_situation = yes }
+	# the Hellenistic World stays off while the Argead empire stands; LR_sw_yearly_pulse starts it if the empire ever falls
+}
+
+# Ten years after the Partition: the Successor Wars give way to the Hellenistic World
+LR_sw_end_effect = {
+	situation:LR_successor_wars ?= { end_situation = yes }
+	LR_world_situations_start_effect = yes
+}
+
+# Root takes the diadem of his line's great kingdom (LR_sw_take_the_diadem_decision)
+LR_sw_take_the_diadem_effect = {
+	if = {
+		limit = { dynasty ?= dynasty:dynasty_hellenistic_antigonid }
+		add_to_global_variable_list = { name = unavailable_unique_decisions target = flag:flag_lux_antigonid_great_kingdom }
+		LR_diadochi_found_antigonid_great_kingdom_effect = yes
+		title:e_antigonid_great_kingdom = { save_scope_as = founded_title }
+	}
+	else_if = {
+		limit = { dynasty ?= dynasty:dynasty_hellenistic_ptolemaios }
+		add_to_global_variable_list = { name = unavailable_unique_decisions target = flag:flag_lux_ptolemaic_great_kingdom }
+		LR_diadochi_found_ptolemaic_great_kingdom_effect = yes
+		title:e_ptolemaic_great_kingdom = { save_scope_as = founded_title }
+	}
+	else_if = {
+		limit = { dynasty ?= dynasty:dynasty_hellenistic_seleukos }
+		add_to_global_variable_list = { name = unavailable_unique_decisions target = flag:flag_lux_seleukid_great_kingdom }
+		LR_diadochi_found_seleukid_great_kingdom_effect = yes
+		title:e_seleukid_great_kingdom = { save_scope_as = founded_title }
+	}
+	else_if = {
+		limit = { dynasty ?= dynasty:dynasty_hellenistic_antipater }
+		add_to_global_variable_list = { name = unavailable_unique_decisions target = flag:flag_lux_antipatrid_great_kingdom }
+		LR_diadochi_found_antipatrid_great_kingdom_effect = yes
+		title:e_antipatrid_great_kingdom = { save_scope_as = founded_title }
+	}
+	else_if = {
+		limit = { dynasty ?= dynasty:dynasty_hellenistic_lysimachus }
+		add_to_global_variable_list = { name = unavailable_unique_decisions target = flag:flag_lux_lysimachid_empire }
+		LR_create_diadochi_warlord_empire_effect = { KINGDOM = k_lysimachid_kingdom EMPIRE = e_lysimachid_great_kingdom }
+		title:e_lysimachid_great_kingdom = { save_scope_as = founded_title }
+	}
+	else_if = {
+		limit = { dynasty ?= dynasty:dynasty_hellenistic_eumeniai }
+		add_to_global_variable_list = { name = unavailable_unique_decisions target = flag:flag_lux_eumenid_empire }
+		LR_create_diadochi_warlord_empire_effect = { KINGDOM = k_eumenid_kingdom EMPIRE = e_eumenid_great_kingdom }
+		title:e_eumenid_great_kingdom = { save_scope_as = founded_title }
+	}
+	else_if = {
+		limit = { dynasty ?= dynasty:dynasty_hellenistic_peithonos }
+		add_to_global_variable_list = { name = unavailable_unique_decisions target = flag:flag_lux_peithonid_empire }
+		LR_create_diadochi_warlord_empire_effect = { KINGDOM = k_peithonid_kingdom EMPIRE = e_peithonid_great_kingdom }
+		title:e_peithonid_great_kingdom = { save_scope_as = founded_title }
+	}
+	LR_diadochi_line_government_effect = yes
+	save_scope_as = scoped_ruler
+}

@@ -12,7 +12,12 @@ LR_roman_office_holder_setup_effect = {
 				any_held_title = { is_noble_family_title = yes }
 			}
 			exists = top_liege
-			top_liege = { government_has_flag = government_is_roman_imperial_rank } # Roman Imperial or a regional Roman empire
+			top_liege = {
+				OR = {
+					government_has_flag = government_is_roman_imperial_rank # Roman Imperial or a regional Roman empire
+					LR_runs_the_palace_trigger = yes # LR 2026-12-15: the Palace
+				}
+			}
 		}
 		create_noble_family_effect = { GOVERNMENT_GIVER = top_liege }
 	}
@@ -53,6 +58,14 @@ LR_roman_office_holder_setup_effect = {
 			top_liege ?= { government_has_flag = government_is_roman_imperial_rank }
 		}
 		change_government = roman_imperial_government
+	}
+	else_if = { # LR 2026-12-15: officers of the Palace (h_byzantium) serve under the emperor's own government
+		limit = {
+			is_landed = no
+			top_liege ?= { LR_runs_the_palace_trigger = yes }
+			NOT = { has_government = roman_administrative_government }
+		}
+		change_government = roman_administrative_government # the Palace's emperor holds Consistorial (later the Sekretocracy)
 	}
 	# Kingdom-tier offices always become primary; a duchy-tier command only when no kingdom-tier office is held
 	if = {
@@ -147,9 +160,12 @@ LR_roman_minister_grant_effect = {
 		limit = {
 			scope:councillor_liege ?= {
 				NOT = { this = prev } # the emperor doesn't appoint themself (also works at game start, where root is not a character)
-				government_has_flag = government_is_roman_imperial
 				is_independent_ruler = yes
 				highest_held_title_tier >= tier_empire
+				OR = {
+					government_has_flag = government_has_roman_ministries # LR 2026-12-15: Imperium too
+					LR_runs_the_palace_trigger = yes # LR 2026-12-15: the Palace; hereditary (no appointment law: the holder is not on the Dominate)
+				}
 			}
 		}
 		save_scope_as = new_minister
@@ -255,7 +271,10 @@ LR_roman_minister_title_gained_effect = {
 		if = {
 			limit = {
 				NOT = { this = prev }
-				government_has_flag = government_is_roman_imperial
+				OR = {
+					government_has_flag = government_has_roman_ministries # LR 2026-12-15: Imperium too
+					LR_runs_the_palace_trigger = yes # LR 2026-12-15: the Palace
+				}
 				is_independent_ruler = yes
 			}
 			save_scope_as = councillor_liege

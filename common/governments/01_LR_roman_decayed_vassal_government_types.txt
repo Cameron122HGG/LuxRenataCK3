@@ -1,0 +1,297 @@
+﻿# LR 2026-12-15 decayed Roman vassal governments (tools/decayed_roman_governments/build_decayed_vassal_governments.py)
+# Copies of Magistratus (roman_administrative_government). Vassals of a Sekretocracy realm take Thematic, vassals of a
+# Patriciate realm take Ducatus (LR_decayed_vassal_government_effect). Regenerate with the tool; hand edits are lost.
+
+roman_thematic_government = { # the themes of the decayed East: governors of a Sekretocracy realm
+	government_rules = {
+		create_cadet_branches = yes
+		rulers_should_have_dynasty = yes
+		dynasty_named_realms = no
+		landless_playable = yes
+		legitimacy = yes
+		# state_faith = yes # LR 2026-12-13 (user): moved to the imperial ranks, so admin vassals keep their own faith
+		use_as_base_on_landed = yes
+		use_as_base_on_rank_up = no # LR: switching between dynastic and administrative twins is by decision only, as in Japan
+		allow_as_base_for_baronies = no
+		inherit_from_dynastic_government = no
+		sticky_government = yes
+		house_aspirations = yes
+		noble_families = yes
+		admin_allows_holding_multiple_primary_tier_titles = yes
+		treasury = yes
+		treasury_vassal_development = yes
+		replace_gold_cost_by_treasury = yes
+		allow_accolades = yes
+	}
+
+	royal_court = top_liege
+	#blocked_subject_courts = { meritocratic_government celestial_government japan_administrative_government administrative_government steppe_admin_government }
+
+	domicile_type = estate # domicile_type = roman_villa # LR 2026-11-25 Roman villa (tools/roman_villa/build_roman_villa.py)
+	main_administrative_tier = duchy
+	min_appointment_tier = county
+	minimum_provincial_maa_tier = duchy
+
+	fallback = 6
+
+	primary_holding = castle_holding
+	valid_holdings = { city_holding temple_citadel_holding }
+	required_county_holdings = { castle_holding city_holding church_holding }
+	primary_heritages = { heritage_latin heritage_byzantine heritage_caucasian heritage_ostrogothic heritage_vandalic heritage_visigothic heritage_suevic heritage_vlach heritage_brythonic heritage_ancient_greek heritage_albanian } # LR 2026-11-19: the heritages that seed this group's tradition (LR_seed_government_tradition_effect)
+
+	vassal_contract_group = roman_administrative_themata_vassal
+
+	can_get_government = {
+		LR_has_dynastic_governments_dlc_trigger = yes # LR 2026-11-19 (user): Roads to Power + All Under Heaven, as the dynastic twin
+		#The LAAMP Construct Holding decision
+		trigger_if = {
+			limit = {
+				has_variable = {
+					name = city_construction_is_temple_citadel
+					name = city_construction_is_castle
+				}
+			}
+			always = no
+		}
+	}
+
+	character_modifier = {
+		#levy_size = -0.5
+		#feudal_government_tax_contribution_mult = -0.5
+		#feudal_government_levy_contribution_mult = -0.5
+		#clan_government_tax_contribution_mult = -0.5
+		#clan_government_levy_contribution_mult = -0.5
+		men_at_arms_cap = -1
+		men_at_arms_limit = -1
+		knight_limit = -2
+		vassal_limit = 100
+		accolades = -1
+		title_creation_cost_mult = -0.5
+		#mercenary_hire_cost_mult = 2
+		men_at_arms_maintenance = 0.25
+
+		# Vassals get Treasury income that is this percentage less than their taxes to their liege
+		monthly_treasury_from_liege_mult = -0.15
+	}
+
+	top_liege_character_modifier = {
+		# 85% of vassal income goes to the treasury
+		monthly_treasury_from_vassals = 0.85
+		#men_at_arms_maintenance = 1.5
+		#men_at_arms_recruitment_cost = 1
+	}
+
+	# Use flags instead of has_government for moddability if possible (i.e., wherever not visible to the player).
+	flags = {
+		government_is_roman_thematic # LR 2026-12-15 decayed Roman vassal governments (tools/decayed_roman_governments/build_decayed_vassal_governments.py)
+		government_has_regal_household_district # LR 1.21.1: Royal Household district (was a hardcoded government list)
+		government_regal_household_district_independent_rulers_only
+		government_is_administrative
+		government_has_influence
+		government_has_treasury
+		government_has_powerful_families
+		government_uses_administrative_house_aspirations
+		# These flags only exist for loc and in-game descriptions
+		government_has_estate
+		government_has_title_men_at_arms
+		government_is_settled
+		government_uses_domicile_but_not_adventurer
+		government_uses_domain_limit
+		government_uses_admin_province_obligations
+		government_uses_imperial_bureaucracy
+		government_uses_base_imperial_bureaucracy # LR: takes the imperial_bureaucracy law group
+		government_uses_salary_budget
+		government_uses_military_budget
+		
+		government_is_classical_group
+		government_is_roman_administrative
+		government_is_roman_government
+		may_elevate_co_monarch
+		government_has_county_tier_noble_families
+		# 1.21 (Lux Renata, lr_governments_121.py)
+		government_is_settled_non_tribal
+		government_uses_legitimacy
+		government_uses_royal_court
+		government_uses_governor_efficiency
+		government_has_provincial_law
+	}
+
+	ai = {
+		use_legends = yes
+	}
+
+	mechanic_type = administrative
+
+	title_maa_setup = main_tier_and_top_liege # Lux Renata 1.21: required for administrative governments
+	is_mechanic_type_default = no
+
+	possible_grant_vassal_governments = { theocracy_government ecclesiastical_government }
+
+	color = { 150 70 150 }
+	realm_mask_offset = { 0.0 0.01 }
+	realm_mask_scale = { 1 1 }
+
+	character_modifier = {
+		# DRAFT: the theme feeds and keeps its army
+		levy_size = 0.15
+		garrison_size = 0.15
+ # 1.21 (Lux Renata, lr_governments_121.py): half building costs, as vanilla's treasury administrative governments
+		build_gold_cost = 0.5
+		district_build_gold_cost = 0.5
+		holding_build_gold_cost = 0.5
+	}
+	house_power = { # 1.21 (Lux Renata, lr_governments_121.py)
+		value = administrative_house_power_score
+	}
+	build_queue_reserve_categories = { # 1.21 (Lux Renata, lr_governments_121.py)
+		gold
+		treasury
+	}
+}
+
+roman_ducatus_government = { # the ducati of the decayed West: governors of a Patriciate realm
+	government_rules = {
+		create_cadet_branches = yes
+		rulers_should_have_dynasty = yes
+		dynasty_named_realms = no
+		landless_playable = yes
+		legitimacy = yes
+		# state_faith = yes # LR 2026-12-13 (user): moved to the imperial ranks, so admin vassals keep their own faith
+		use_as_base_on_landed = yes
+		use_as_base_on_rank_up = no # LR: switching between dynastic and administrative twins is by decision only, as in Japan
+		allow_as_base_for_baronies = no
+		inherit_from_dynastic_government = no
+		sticky_government = yes
+		house_aspirations = yes
+		noble_families = yes
+		admin_allows_holding_multiple_primary_tier_titles = yes
+		treasury = yes
+		treasury_vassal_development = yes
+		replace_gold_cost_by_treasury = yes
+		allow_accolades = yes
+	}
+
+	royal_court = top_liege
+	#blocked_subject_courts = { meritocratic_government celestial_government japan_administrative_government administrative_government steppe_admin_government }
+
+	domicile_type = estate # domicile_type = roman_villa # LR 2026-11-25 Roman villa (tools/roman_villa/build_roman_villa.py)
+	main_administrative_tier = duchy
+	min_appointment_tier = county
+	minimum_provincial_maa_tier = duchy
+
+	fallback = 6
+
+	primary_holding = castle_holding
+	valid_holdings = { city_holding temple_citadel_holding }
+	required_county_holdings = { castle_holding city_holding church_holding }
+	primary_heritages = { heritage_latin heritage_byzantine heritage_caucasian heritage_ostrogothic heritage_vandalic heritage_visigothic heritage_suevic heritage_vlach heritage_brythonic heritage_ancient_greek heritage_albanian } # LR 2026-11-19: the heritages that seed this group's tradition (LR_seed_government_tradition_effect)
+
+	vassal_contract_group = roman_administrative_themata_vassal
+
+	can_get_government = {
+		LR_has_dynastic_governments_dlc_trigger = yes # LR 2026-11-19 (user): Roads to Power + All Under Heaven, as the dynastic twin
+		#The LAAMP Construct Holding decision
+		trigger_if = {
+			limit = {
+				has_variable = {
+					name = city_construction_is_temple_citadel
+					name = city_construction_is_castle
+				}
+			}
+			always = no
+		}
+	}
+
+	character_modifier = {
+		#levy_size = -0.5
+		#feudal_government_tax_contribution_mult = -0.5
+		#feudal_government_levy_contribution_mult = -0.5
+		#clan_government_tax_contribution_mult = -0.5
+		#clan_government_levy_contribution_mult = -0.5
+		men_at_arms_cap = -1
+		men_at_arms_limit = -1
+		knight_limit = -2
+		vassal_limit = 100
+		accolades = -1
+		title_creation_cost_mult = -0.5
+		#mercenary_hire_cost_mult = 2
+		men_at_arms_maintenance = 0.25
+
+		# Vassals get Treasury income that is this percentage less than their taxes to their liege
+		monthly_treasury_from_liege_mult = -0.15
+	}
+
+	top_liege_character_modifier = {
+		# 85% of vassal income goes to the treasury
+		monthly_treasury_from_vassals = 0.85
+		#men_at_arms_maintenance = 1.5
+		#men_at_arms_recruitment_cost = 1
+	}
+
+	# Use flags instead of has_government for moddability if possible (i.e., wherever not visible to the player).
+	flags = {
+		government_is_roman_ducatus # LR 2026-12-15 decayed Roman vassal governments (tools/decayed_roman_governments/build_decayed_vassal_governments.py)
+		government_has_regal_household_district # LR 1.21.1: Royal Household district (was a hardcoded government list)
+		government_regal_household_district_independent_rulers_only
+		government_is_administrative
+		government_has_influence
+		government_has_treasury
+		government_has_powerful_families
+		government_uses_administrative_house_aspirations
+		# These flags only exist for loc and in-game descriptions
+		government_has_estate
+		government_has_title_men_at_arms
+		government_is_settled
+		government_uses_domicile_but_not_adventurer
+		government_uses_domain_limit
+		government_uses_admin_province_obligations
+		government_uses_imperial_bureaucracy
+		government_uses_base_imperial_bureaucracy # LR: takes the imperial_bureaucracy law group
+		government_uses_salary_budget
+		government_uses_military_budget
+		
+		government_is_classical_group
+		government_is_roman_administrative
+		government_is_roman_government
+		may_elevate_co_monarch
+		government_has_county_tier_noble_families
+		# 1.21 (Lux Renata, lr_governments_121.py)
+		government_is_settled_non_tribal
+		government_uses_legitimacy
+		government_uses_royal_court
+		government_uses_governor_efficiency
+		government_has_provincial_law
+	}
+
+	ai = {
+		use_legends = yes
+	}
+
+	mechanic_type = administrative
+
+	title_maa_setup = main_tier_and_top_liege # Lux Renata 1.21: required for administrative governments
+	is_mechanic_type_default = no
+
+	possible_grant_vassal_governments = { theocracy_government ecclesiastical_government }
+
+	color = { 150 60 60 }
+	realm_mask_offset = { 0.0 0.01 }
+	realm_mask_scale = { 1 1 }
+
+	character_modifier = {
+		# DRAFT: the dux holds the frontier for the Senate
+		levy_size = 0.1
+		garrison_size = 0.1
+ # 1.21 (Lux Renata, lr_governments_121.py): half building costs, as vanilla's treasury administrative governments
+		build_gold_cost = 0.5
+		district_build_gold_cost = 0.5
+		holding_build_gold_cost = 0.5
+	}
+	house_power = { # 1.21 (Lux Renata, lr_governments_121.py)
+		value = administrative_house_power_score
+	}
+	build_queue_reserve_categories = { # 1.21 (Lux Renata, lr_governments_121.py)
+		gold
+		treasury
+	}
+}

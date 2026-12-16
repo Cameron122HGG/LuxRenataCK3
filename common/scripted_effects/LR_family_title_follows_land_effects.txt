@@ -1,0 +1,50 @@
+﻿# LR 2026-12-15 (beta report: a Baronial ruler's family title went to another heir and became his main title).
+
+# root = a character. If their main title is their family title while they hold land of county tier or above,
+# their highest landed title becomes the main title, so the player follows the land when they die.
+LR_keep_land_primary_effect = {
+	if = {
+		limit = {
+			LR_family_title_follows_land_trigger = yes
+			primary_title ?= { is_noble_family_title = yes }
+			any_held_title = { LR_family_title_land_title_trigger = yes }
+		}
+		ordered_held_title = {
+			limit = { LR_family_title_land_title_trigger = yes }
+			order_by = tier
+			save_scope_as = LR_land_primary_title
+		}
+		set_primary_title_to = scope:LR_land_primary_title
+	}
+}
+
+# root = a character on a Dynastic rank, county tier or above, with no family title: they get one.
+# They are the government giver, so the title is made for their own government (create_noble_family_effect).
+LR_give_dynastic_family_title_effect = {
+	if = {
+		limit = {
+			LR_dynastic_rank_trigger = yes
+			is_landed = yes
+			highest_held_title_tier >= tier_county
+			exists = house
+			NOT = { any_held_title = { is_noble_family_title = yes } }
+		}
+		if = {
+			limit = { is_independent_ruler = yes }
+			create_noble_family_effect = { GOVERNMENT_GIVER = root }
+		}
+		else = {
+			create_noble_family_with_liege_effect = { LIEGE = liege GOVERNMENT_GIVER = root }
+		}
+	}
+}
+
+# root = a character on one of these ranks: family title, right seat, land as main title
+LR_tidy_family_title_effect = {
+	LR_give_dynastic_family_title_effect = yes
+	if = {
+		limit = { LR_needs_roman_imperial_domicile_conversion_trigger = yes }
+		LR_convert_roman_imperial_domicile_effect = yes
+	}
+	LR_keep_land_primary_effect = yes
+}

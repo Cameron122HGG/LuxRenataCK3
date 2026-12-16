@@ -1,0 +1,92 @@
+﻿# LR 2026-12-15 Struggle for the Fasces (Cesar's plan Q8)
+
+# Global: start the struggle if it is not running and a Patriciate ruler leads the West
+LR_fasces_try_start_effect = {
+	if = {
+		limit = {
+			NOT = { exists = struggle:LR_fasces_struggle }
+			OR = {
+				title:h_spqr.holder ?= { LR_fasces_patriciate_ruler_trigger = yes }
+				title:e_spqr.holder ?= { LR_fasces_patriciate_ruler_trigger = yes }
+			}
+		}
+		start_struggle = {
+			struggle_type = LR_fasces_struggle
+			start_phase = struggle_fasces_phase_senate
+		}
+	}
+}
+
+# Global: the Patriciate ruler(s) get LR_fasces_retaken (needed by LR_lex_regia_law's can_pass)
+LR_fasces_flag_rulers_effect = {
+	title:h_spqr.holder ?= {
+		if = {
+			limit = { LR_fasces_patriciate_ruler_trigger = yes NOT = { has_character_flag = LR_fasces_retaken } }
+			add_character_flag = LR_fasces_retaken
+		}
+	}
+	title:e_spqr.holder ?= {
+		if = {
+			limit = { LR_fasces_patriciate_ruler_trigger = yes NOT = { has_character_flag = LR_fasces_retaken } }
+			add_character_flag = LR_fasces_retaken
+		}
+	}
+}
+
+# Global: end the struggle
+LR_fasces_end_effect = {
+	struggle:LR_fasces_struggle ?= { end_struggle = yes }
+}
+
+# root = the Patriciate ruler. The decayed West becomes the Western Roman Empire at the hegemony tier, through the
+# restorations' own effects (as LR_debug_become_roman_hegemon_effect): e_spqr passes to e_western_roman_empire, that
+# forms h_western_roman_empire, and h_spqr is retired into it.
+LR_fasces_take_western_hegemony_effect = {
+	if = {
+		limit = {
+			has_title = title:e_spqr
+			NOT = { has_title = title:e_western_roman_empire }
+		}
+		LR_transfer_empire_title_effect = { OLD = e_spqr NEW = e_western_roman_empire }
+	}
+	if = {
+		limit = {
+			has_title = title:e_western_roman_empire
+			NOT = { has_title = title:h_western_roman_empire }
+			NOT = { exists = title:h_western_roman_empire.holder }
+		}
+		LR_restore_western_hegemony_decision_effect = yes
+	}
+	LR_retire_decayed_roman_hegemonies_effect = yes
+}
+
+# root = the Patriciate ruler: Restore the Principate
+LR_fasces_principate_ending_effect = {
+	LR_fasces_take_western_hegemony_effect = yes
+	LR_restore_roman_principate_effect = yes
+	add_prestige = major_prestige_gain
+	LR_fasces_end_effect = yes
+}
+
+# root = the Patriciate ruler: Proclaim the Dominate
+LR_fasces_dominate_ending_effect = {
+	LR_fasces_take_western_hegemony_effect = yes
+	LR_adopt_roman_dominate_effect = yes
+	LR_fasces_end_effect = yes
+}
+
+# root = the Patriciate ruler: the Res Publica. The decayed hegemony is dissolved, the ruler becomes a republic and
+# restores the Western Roman Republic (LR_restore_roman_republic_effect, as the Republic's own decision).
+LR_fasces_res_publica_ending_effect = {
+	if = {
+		limit = { has_title = title:h_spqr }
+		destroy_title = title:h_spqr
+	}
+	change_government = republic_government
+	if = {
+		limit = { NOT = { exists = title:e_western_roman_republic.holder } }
+		LR_restore_roman_republic_effect = { HALF = western COUNT = wre }
+	}
+	add_prestige = major_prestige_gain
+	LR_fasces_end_effect = yes
+}

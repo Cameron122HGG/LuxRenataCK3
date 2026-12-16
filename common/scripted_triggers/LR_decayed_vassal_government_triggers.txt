@@ -1,0 +1,38 @@
+﻿# LR 2026-12-15 decayed Roman vassal governments (tools/decayed_roman_governments/build_decayed_vassal_governments.py)
+
+# Character: an administrative vassal who could be a decayed realm's governor (Muslims stay Iqta; the decayed top
+# ranks and the universal ranks are not governors)
+LR_decayed_vassal_capable_trigger = {
+	is_ruler = yes
+	top_liege != this
+	government_has_mechanic = administrative
+	NOT = { faith = { religion_tag = islam_religion } }
+	NOT = { has_government = roman_patriciate_government }
+	NOT = { has_government = roman_sekretocracy_government }
+	NOT = { has_government = roman_imperial_government }
+	NOT = { has_government = roman_dominate_government }
+}
+
+# Character: should be on Thematic (a governor of a Sekretocracy realm)
+LR_should_have_thematic_trigger = {
+	LR_gradus_test_LR_has_dynastic_governments_dlc_trigger = yes
+	LR_decayed_vassal_capable_trigger = yes
+	top_liege = { has_government = roman_sekretocracy_government }
+}
+
+# Character: should be on Ducatus (a governor of a Patriciate realm)
+LR_should_have_ducatus_trigger = {
+	LR_gradus_test_LR_has_dynastic_governments_dlc_trigger = yes
+	LR_decayed_vassal_capable_trigger = yes
+	top_liege = { has_government = roman_patriciate_government }
+}
+
+# Character: on the wrong side of the decayed vassal governments (for the on_title_gain and yearly checks)
+LR_decayed_vassal_government_mismatch_trigger = {
+	OR = {
+		AND = { LR_should_have_thematic_trigger = yes NOT = { has_government = roman_thematic_government } }
+		AND = { LR_should_have_ducatus_trigger = yes NOT = { has_government = roman_ducatus_government } }
+		AND = { has_government = roman_thematic_government LR_should_have_thematic_trigger = no }
+		AND = { has_government = roman_ducatus_government LR_should_have_ducatus_trigger = no }
+	}
+}

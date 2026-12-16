@@ -1,0 +1,191 @@
+﻿# LR 2026-12-15 (Cameron): the Cursus Honorum, Rome's merit activity in place of the Chinese examinations.
+# Basic for testing: a Roman ruler (LR_merit_roman_trigger) holds it at the capital; every adult guest from the realm
+# stands for office and gains merit, the ablest gains more, the host gains prestige and a little merit. No events yet.
+activity_LR_cursus_honorum = {
+
+	is_shown = {
+		LR_merit_roman_trigger = yes
+		is_landed = yes
+	}
+
+	can_start_showing_failures_only = {
+		NOT = { is_activity_type_on_cooldown = activity_LR_cursus_honorum }
+		is_available_adult = yes
+	}
+
+	is_valid = {
+		scope:host = {
+			is_physically_able = yes
+			is_landed = yes
+			LR_merit_roman_trigger = yes
+		}
+	}
+
+	on_invalidated = {
+		invalidation_imprisoned_effect = yes
+		invalidation_incapable_effect = yes
+		invalidation_host_isolated_effect = yes
+	}
+
+	on_host_death = {
+		activity_try_use_new_host_effect = yes
+	}
+
+	province_filter = capital
+	ai_province_filter = capital
+	ai_will_select_province = 100
+	is_single_location = yes
+
+	ai_will_do = {
+		value = 50
+	}
+	ai_check_interval_by_tier = {
+		barony = 0
+		county = 0
+		duchy = 60
+		kingdom = 36
+		empire = 24
+		hegemony = 24
+	}
+
+	cooldown = { years = 3 }
+
+	cost = {
+		gold = { value = medium_gold_value }
+	}
+
+	conclusion_description = {
+		desc = activity_LR_cursus_honorum_conclusion
+	}
+
+	phases = {
+		LR_cursus_honorum_phase_elections = {
+			is_predefined = yes
+
+			on_phase_active = {
+				if = {
+					limit = { this = scope:host }
+					scope:activity = { progress_activity_phase_after = { months = 1 } }
+				}
+			}
+
+			on_end = {
+				if = {
+					limit = { this = scope:host }
+					scope:activity = {
+						every_attending_character = {
+							limit = {
+								this != scope:host
+								is_adult = yes
+								government_allows = merit
+							}
+							change_merit = medium_merit_gain
+						}
+						ordered_attending_character = {
+							limit = {
+								this != scope:host
+								is_adult = yes
+								government_allows = merit
+							}
+							order_by = {
+								value = stewardship
+								add = diplomacy
+								add = martial
+								add = learning
+							}
+							change_merit = major_merit_gain
+							add_prestige = minor_prestige_gain
+						}
+					}
+					add_prestige = minor_prestige_gain
+					change_merit = minor_merit_gain
+				}
+			}
+		}
+	}
+
+	open_invite = yes
+	allow_zero_guest_invites = yes
+	max_guests = 30
+
+	can_be_activity_guest = {
+		is_adult = yes
+		is_healthy = yes
+		government_allows = merit
+		OR = {
+			this = scope:host
+			top_liege = scope:host.top_liege
+		}
+	}
+
+	host_intents = {
+		intents = { reduce_stress_intent befriend_attendee_intent }
+		default = reduce_stress_intent
+	}
+	guest_intents = {
+		intents = { reduce_stress_intent befriend_attendee_intent }
+		default = befriend_attendee_intent
+	}
+
+	guest_join_chance = {
+		base = 20
+		base_activity_modifier = yes
+		activity_guest_shared_ai_accept_modifier = yes
+		activity_guest_health_ai_accept_modifier = yes
+	}
+
+	wait_time_before_start = { months = 1 }
+	max_guest_arrival_delay_time = { months = 3 }
+
+	guest_invite_rules = {
+		defaults = {
+			1 = activity_invite_rule_councillors
+			2 = activity_invite_rule_courtiers
+			2 = activity_invite_rule_vassals
+			3 = activity_invite_rule_vassals_children
+		}
+	}
+
+	header_background = "gfx/interface/illustrations/activity_header_backgrounds/activity_coronation.dds"
+	background = {
+		texture = "gfx/interface/illustrations/event_scenes/ep3_byzantine_throne_room.dds"
+		environment = "environment_ep3_byzantine_throne_room"
+		ambience = "event:/DLC/EP3/SFX/Events/Event_Images/ep3_evn_eventimage_byzantine_throne_room"
+	}
+
+	window_characters = {
+		host = {
+			camera = camera_event_center
+			effect = {
+				scope:host = { add_to_list = characters }
+			}
+			scripted_animation = {
+				triggered_animation = {
+					trigger = { always = yes }
+					animation = { idle thinking throne_room_cheer_1 }
+				}
+			}
+		}
+		guest = {
+			camera = camera_event_center
+			effect = {
+				if = {
+					limit = { scope:host.location = scope:activity.activity_location }
+					every_attending_character = {
+						limit = {
+							location = scope:activity.activity_location
+							this != scope:host
+						}
+						add_to_list = characters
+					}
+				}
+			}
+			scripted_animation = {
+				triggered_animation = {
+					trigger = { always = yes }
+					animation = { idle throne_room_cheer_2 happiness }
+				}
+			}
+		}
+	}
+}
