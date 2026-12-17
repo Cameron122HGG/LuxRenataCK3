@@ -1516,6 +1516,8 @@ window = {
 				datacontext = "[Character.GetHouse]"
 				layoutpolicy_vertical = expanding
 				size = { 125 0 }
+				# LR 2026-12-16: tall enough for coat of arms (120) + house name + bloodline coin (42), else a one-line character name lets the stats row cover the coin
+				minimumsize = { 125 190 }
 
 				using = Animation_Character_Window_Refresh
 
@@ -1736,6 +1738,55 @@ window = {
 								spacing = 4
 								using = Animation_Character_Window_Refresh
 							}
+
+							# LR 2026-12-16 (user): GRADUS rank icon under the domain count, one icon per rank (0 outside the ladder, 1 Plain .. 5 Universal)
+							# tools/gradus_window/build_gradus_rank_icons.py writes the icons and the LR_gradus_rank_tier script value.
+							# Every landed ruler shows their rank; only the player's own opens the GRADUS window (gui/LR_gradus_window.gui).
+							button_normal = {
+								name = "lr_gradus_button"
+								visible = "[Character.HasLandedTitles]"
+								size = { 38 38 }
+								enabled = "[Character.IsLocalPlayer]"
+								onclick = "[GetVariableSystem.Toggle( 'lr_gradus_window' )]"
+								tooltip = "[SelectLocalization( Character.IsLocalPlayer, 'LR_GRADUS_BUTTON_TT', 'LR_GRADUS_RANK_ICON_TT' )]"
+								using = tooltip_se
+
+								icon = {
+									visible = "[LessThan_CFixedPoint( Character.MakeScope.ScriptValue( 'LR_gradus_rank_tier' ), '(CFixedPoint)1' )]"
+									size = { 100% 100% }
+									texture = "gfx/interface/icons/lr_gradus/rank_0.dds"
+								}
+
+								icon = {
+									visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue( 'LR_gradus_rank_tier' ), '(CFixedPoint)1' )]"
+									size = { 100% 100% }
+									texture = "gfx/interface/icons/lr_gradus/rank_1.dds"
+								}
+
+								icon = {
+									visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue( 'LR_gradus_rank_tier' ), '(CFixedPoint)2' )]"
+									size = { 100% 100% }
+									texture = "gfx/interface/icons/lr_gradus/rank_2.dds"
+								}
+
+								icon = {
+									visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue( 'LR_gradus_rank_tier' ), '(CFixedPoint)3' )]"
+									size = { 100% 100% }
+									texture = "gfx/interface/icons/lr_gradus/rank_3.dds"
+								}
+
+								icon = {
+									visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue( 'LR_gradus_rank_tier' ), '(CFixedPoint)4' )]"
+									size = { 100% 100% }
+									texture = "gfx/interface/icons/lr_gradus/rank_4.dds"
+								}
+
+								icon = {
+									visible = "[GreaterThan_CFixedPoint( Character.MakeScope.ScriptValue( 'LR_gradus_rank_tier' ), '(CFixedPoint)4' )]"
+									size = { 100% 100% }
+									texture = "gfx/interface/icons/lr_gradus/rank_5.dds"
+								}
+							}
 						}
 
 						flowcontainer = {
@@ -1861,16 +1912,7 @@ window = {
 								onclick = "[GetScriptedGui( 'LR_b_ledger' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
 								onclick = "[GetVariableSystem.Toggle( 'lr_basileia' )]"
 							}
-							# LR 2026-11-25 GRADUS window (tools/gradus_window/build_gradus_window.py): opens the GRADUS window (gui/LR_gradus_window.gui)
-							button_normal = {
-								name = "lr_gradus_button"
-								visible = "[And( Character.HasLandedTitles, Character.IsLocalPlayer )]" # the window shows the player's own standing
-								size = { 34 34 }
-								texture = "[Character.GetGovernment.GetIcon]"
-								onclick = "[GetVariableSystem.Toggle( 'lr_gradus_window' )]"
-								tooltip = "LR_GRADUS_BUTTON_TT"
-								using = tooltip_se
-							}
+							# LR 2026-12-16 (user): the GRADUS button moved under the domain count (realm_shield column), with its own rank icons
 
 							expand = {}
 
