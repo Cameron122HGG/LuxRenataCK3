@@ -1,0 +1,33 @@
+﻿# LR 2026-12-16: see common/on_action/LR_start_duchy_claims_on_actions.txt
+# Scope: a kingdom, great kingdom (e_) or empire (h_) title scope:lr_claimant has a claim on. PRESSED = yes or no.
+# Claims each de jure duchy of the title that
+#   - scope:lr_claimant does not hold,
+#   - has a county outside scope:lr_claimant's realm (something left to take),
+#   - has a county bordering a county of scope:lr_claimant's realm.
+LR_start_duchy_claims_from_kingdom_effect = {
+	every_in_de_jure_hierarchy = {
+		continue = { tier > tier_duchy }
+		limit = {
+			tier = tier_duchy
+			NOT = { holder ?= scope:lr_claimant }
+			any_de_jure_county = {
+				NOT = { holder ?= { LR_in_start_claimant_realm_trigger = yes } }
+			}
+			any_de_jure_county = {
+				any_neighboring_county = {
+					holder ?= { LR_in_start_claimant_realm_trigger = yes }
+				}
+			}
+		}
+		save_scope_as = lr_claimed_duchy
+		scope:lr_claimant = {
+			if = {
+				limit = { always = $PRESSED$ }
+				add_pressed_claim = scope:lr_claimed_duchy
+			}
+			else = {
+				add_unpressed_claim = scope:lr_claimed_duchy
+			}
+		}
+	}
+}

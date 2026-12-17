@@ -19,13 +19,13 @@ LR_debug_become_roman_republic_decision = {
 	is_valid = {
 		LR_gradus_has_gdp_trigger = yes
 		government_has_flag = government_is_republic
-		custom_tooltip = { text = LR_debug_roman_republic_half_free_tt OR = { NOT = { exists = title:e_western_roman_republic.holder } NOT = { exists = title:e_eastern_roman_republic.holder } } }
+		custom_tooltip = { text = LR_debug_roman_republic_half_free_tt OR = { NOT = { title:e_western_roman_republic = { LR_court_held_trigger = yes } } NOT = { title:e_eastern_roman_republic = { LR_court_held_trigger = yes } } } }
 		title:h_roman_republic = { is_title_created = no } # LR 2026-12-08: was NOT = { exists = holder } (tiger tip)
 	}
 
 	effect = {
 		if = {
-			limit = { NOT = { exists = title:e_western_roman_republic.holder } }
+			limit = { NOT = { title:e_western_roman_republic = { LR_court_held_trigger = yes } } }
 			LR_restore_roman_republic_effect = { HALF = western COUNT = wre }
 		}
 		else = {
@@ -128,7 +128,7 @@ LR_debug_form_brittanic_republic_decision = {
 		debug_only = yes
 		is_ruler = yes
 		is_landed = yes
-		NOT = { exists = title:e_brittanic_republic.holder }
+		NOT = { title:e_brittanic_republic = { LR_court_held_trigger = yes } }
 	}
 
 	is_valid = {
@@ -136,11 +136,17 @@ LR_debug_form_brittanic_republic_decision = {
 	}
 
 	effect = {
-		show_as_tooltip = { get_title = title:e_brittanic_republic }
+		show_as_tooltip = { get_title = title:h_brittanic_republic }
 		hidden_effect = {
-			title:e_brittanic_empire.holder ?= { destroy_title = title:e_brittanic_empire } # its imperial twin goes
-			get_title = title:e_brittanic_republic
-			set_primary_title_to = title:e_brittanic_republic
+			# LR 2026-12-17 (Cameron): the courts are never held. The ruler takes h_brittanic_republic and the Republic
+			# court e_brittanic_republic is put in force under it; its imperial twin goes out of force (was: get_title = title:e_brittanic_republic)
+			LR_court_deactivate_effect = { COURT = e_brittanic_empire }
+			if = {
+				limit = { NOT = { exists = title:h_brittanic_republic.holder } }
+				get_title = title:h_brittanic_republic
+			}
+			LR_court_activate_effect = { COURT = e_brittanic_republic CROWN = title:h_brittanic_republic }
+			set_primary_title_to = title:h_brittanic_republic
 			title:e_brittanic_republic = { set_variable = LR_roman_senate } # the Senate of the Britains is convened
 			LR_regional_res_publica_effect = yes # government, Roman laws, patrician seat, treasury, Senate seats
 			if = {

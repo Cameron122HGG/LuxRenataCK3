@@ -1,0 +1,71 @@
+﻿# LR 2026-12-17 (Cameron) Struggle for the Sacred Palace (LR_sacred_palace_struggle.txt)
+# Starts after the lobby where the East is already on the Sekretocracy (the September 1066 start, later starts).
+# The January start waits for the collapse: LR_byz_collapse.0003 starts it once h_byzantium has fallen.
+on_game_start_after_lobby = {
+	on_actions = { LR_sacred_palace_start }
+}
+
+LR_sacred_palace_start = {
+	effect = {
+		LR_sacred_palace_try_start_effect = yes
+	}
+}
+
+# A new holder of e_byzantium / h_byzantium in the won phase inherits the mastered Palace.
+# A Palace house that gains a county or more in the region pushes back toward the Palace.
+on_title_gain = {
+	on_actions = { LR_sacred_palace_on_title_gain }
+}
+
+LR_sacred_palace_on_title_gain = {
+	trigger = {
+		exists = struggle:LR_sacred_palace_struggle
+	}
+	effect = {
+		if = {
+			limit = {
+				OR = {
+					scope:title = title:h_byzantium
+					scope:title = title:e_byzantium
+				}
+				LR_sacred_palace_mastered_phase_trigger = yes
+			}
+			LR_sacred_palace_flag_rulers_effect = yes
+		}
+		if = {
+			limit = {
+				scope:title = {
+					tier >= tier_county
+					title_capital_county ?= { title_province = { geographical_region = custom_eastern_roman_imperial_core } }
+				}
+				exists = house
+				is_target_in_global_variable_list = { name = LR_palace_houses target = root.house }
+			}
+			save_scope_as = LR_palace_land_gainer
+			LR_sacred_palace_catalyst_effect = { CATALYST = catalyst_LR_palace_house_gains_land CHARACTER = LR_palace_land_gainer }
+		}
+	}
+}
+
+# Yearly: the struggle ends if nobody leads the Sekretocracy any more; the diarchy swing moves it; the Concord follows
+# e_byzantium's holder
+yearly_global_pulse = {
+	on_actions = { LR_sacred_palace_yearly }
+}
+
+LR_sacred_palace_yearly = {
+	effect = {
+		if = {
+			limit = {
+				exists = struggle:LR_sacred_palace_struggle
+				LR_sacred_palace_ruler_exists_trigger = no
+			}
+			LR_sacred_palace_end_effect = yes
+		}
+		else_if = {
+			limit = { exists = struggle:LR_sacred_palace_struggle }
+			LR_sacred_palace_yearly_swing_effect = yes
+		}
+		LR_sacred_palace_concord_yearly_effect = yes
+	}
+}

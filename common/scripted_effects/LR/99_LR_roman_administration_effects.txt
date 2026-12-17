@@ -12,6 +12,9 @@ LR_restore_roman_administration_effect = {
 		LR_transfer_empire_title_effect = { OLD = $OLD$ NEW = $NEW$ }
 	}
 
+	# LR 2026-12-17 (Cameron): this is now only the road out of a decayed title when the half's universal government
+	# cannot be taken (no Roads to Power + All Under Heaven + Silk & Silver, or the Roman universal switch off). With them
+	# the West goes through the Struggle for the Fasces and the East through LR_eastern_dominate_road_effect below.
 	# Government (LR 2026-11-19, user): Roman Autocratic, the least complex Roman imperial government, for the restorer and
 	# their great Roman vassals, as the regional restorations. The Dominate and the Principate come only at the hegemony
 	# tier (LR_adopt_roman_dominate_decision, LR_restore_roman_principate_decision). Roman Autocratic needs Roads to Power and
@@ -28,19 +31,8 @@ LR_restore_roman_administration_effect = {
 			}
 			change_government = roman_imperial_government
 		}
-		every_vassal_or_below = {
-			custom = LR_proclaim_roman_empire_vassals_custom
-			limit = {
-				highest_held_title_tier >= tier_duchy
-				LR_in_classical_group_trigger = yes
-				NOT = { government_has_flag = government_is_republic }
-				NOR = {
-					has_government = roman_imperial_government
-					has_government = roman_dominate_government
-				}
-			}
-			change_government = roman_imperial_government
-		}
+		# LR 2026-12-17 (Cameron): great vassals are no longer forced onto Imperium (vassals never hold an Imperial rank;
+		# the normalizer aligns administrative vassals to their governor government)
 	}
 	else_if = { # LR 2026-11-19: Roads to Power without All Under Heaven (great vassals follow their liege's administration)
 		limit = { LR_gradus_test_LR_has_rtp_governments_dlc_trigger = yes }
@@ -56,13 +48,8 @@ LR_restore_roman_administration_effect = {
 		}
 	}
 
-	# Rewards, as the regional restorations
-	add_prestige = major_prestige_gain
-	add_legitimacy = major_legitimacy_gain
-	add_character_modifier = {
-		modifier = LR_proclaimed_roman_emperor_modifier
-		years = 20
-	}
+	# LR 2026-12-17 (Cameron): the decision's title set payoff is the reward; the prestige, legitimacy and 20-year
+	# modifier that used to follow here paid it twice. The vassals' opinion stays.
 	every_vassal = {
 		custom = LR_proclaim_roman_empire_opinion_custom
 		limit = { LR_in_classical_group_trigger = yes }
@@ -115,4 +102,50 @@ LR_count_existing_dioceses_ere_effect = {
 	if = { limit = { exists = title:k_diocese_syria.holder } change_global_variable = { name = num_of_provinces_restored_ere add = 1 } }
 	if = { limit = { exists = title:k_diocese_palestine.holder } change_global_variable = { name = num_of_provinces_restored_ere add = 1 } }
 	if = { limit = { exists = title:k_diocese_aegyptus.holder } change_global_variable = { name = num_of_provinces_restored_ere add = 1 } }
+}
+
+# LR 2026-12-17 (Cameron: "this decision needs to be totally reworked to up for the principate reworks"). The dioceses
+# step for a ruler who already holds the restored half: no title founding, no government change. The decision's event
+# (LR_major_decisions.0007 / .0016) sorts the existing dioceses under the empire.
+LR_roman_dioceses_step_effect = {
+	custom_tooltip = restore_$HALF$_dioceses_step_tt
+	set_global_variable = {
+		name = num_of_provinces_restored_$COUNT$
+		value = 0
+	}
+	hidden_effect = {
+		LR_count_existing_dioceses_$COUNT$_effect = yes
+	}
+}
+
+# LR 2026-12-17 (Cameron, picks of 15 December: the decayed Dominate founds h_eastern_roman_empire straight on the
+# Dominate). The East has no struggle yet, so the Sekretocracy's road is this decision: e_byzantium becomes
+# e_eastern_roman_empire, the hegemony and Imperial Court follow (as the Fasces' endings do in the West), the decayed
+# hegemony is retired and the ruler takes the Dominate.
+LR_eastern_dominate_road_effect = {
+	if = {
+		limit = {
+			has_title = title:e_byzantium
+			NOT = { LR_holds_court_title_trigger = { TITLE = e_eastern_roman_empire } }
+		}
+		LR_transfer_empire_title_effect = { OLD = e_byzantium NEW = e_eastern_roman_empire }
+	}
+	if = {
+		limit = {
+			LR_holds_court_title_trigger = { TITLE = e_eastern_roman_empire }
+			# LR 2026-12-17: the transfer above now founds the hegemony itself (the court is never held), so the
+			# Reorganize step runs until the court is the Imperial Court (was: root did not hold h_eastern_roman_empire)
+			title:e_eastern_roman_empire = { NOT = { has_variable = LR_imperial_court } }
+		}
+		LR_restore_eastern_hegemony_decision_effect = yes
+	}
+	LR_retire_decayed_roman_hegemonies_effect = yes
+	LR_adopt_roman_dominate_effect = yes
+	set_global_variable = {
+		name = num_of_provinces_restored_ere
+		value = 0
+	}
+	hidden_effect = {
+		LR_count_existing_dioceses_ere_effect = yes
+	}
 }

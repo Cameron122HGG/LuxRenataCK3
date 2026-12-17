@@ -1,0 +1,111 @@
+﻿# LR 2026-12-17 (Cameron): the Roman Imperial Court titles are never held (see
+# common/scripted_triggers/LR_court_title_triggers.txt). A court is put in force under its crown and follows the crown's
+# holder through the de jure link, so it never passes through succession, claims or usurpation.
+
+# Any scope. Saves scope:lr_court_hegemony = the hegemony COURT normally sits under (its own line's crown).
+LR_court_save_hegemony_effect = {
+	if = { limit = { title:$COURT$ = { this = title:e_western_roman_empire } } title:h_western_roman_empire = { save_scope_as = lr_court_hegemony } }
+	else_if = { limit = { title:$COURT$ = { this = title:e_western_roman_republic } } title:h_western_roman_republic = { save_scope_as = lr_court_hegemony } }
+	else_if = { limit = { title:$COURT$ = { this = title:e_eastern_roman_empire } } title:h_eastern_roman_empire = { save_scope_as = lr_court_hegemony } }
+	else_if = { limit = { title:$COURT$ = { this = title:e_eastern_roman_republic } } title:h_eastern_roman_republic = { save_scope_as = lr_court_hegemony } }
+	else_if = { limit = { title:$COURT$ = { this = title:e_gallic_empire } } title:h_gallic_empire = { save_scope_as = lr_court_hegemony } }
+	else_if = { limit = { title:$COURT$ = { this = title:e_gallic_republic } } title:h_gallic_republic = { save_scope_as = lr_court_hegemony } }
+	else_if = { limit = { title:$COURT$ = { this = title:e_palmyrene_empire } } title:h_palmyrene_empire = { save_scope_as = lr_court_hegemony } }
+	else_if = { limit = { title:$COURT$ = { this = title:e_palmyrene_republic } } title:h_palmyrene_republic = { save_scope_as = lr_court_hegemony } }
+	else_if = { limit = { title:$COURT$ = { this = title:e_brittanic_empire } } title:h_brittanic_empire = { save_scope_as = lr_court_hegemony } }
+	else_if = { limit = { title:$COURT$ = { this = title:e_brittanic_republic } } title:h_brittanic_republic = { save_scope_as = lr_court_hegemony } }
+	else_if = { limit = { title:$COURT$ = { this = title:e_southern_roman_empire } } title:h_southern_roman_empire = { save_scope_as = lr_court_hegemony } }
+	else_if = { limit = { title:$COURT$ = { this = title:e_southern_roman_republic } } title:h_southern_roman_republic = { save_scope_as = lr_court_hegemony } }
+	else_if = { limit = { title:$COURT$ = { this = title:e_hispanic_empire } } title:h_hispanic_empire = { save_scope_as = lr_court_hegemony } }
+	else_if = { limit = { title:$COURT$ = { this = title:e_hispanic_republic } } title:h_hispanic_republic = { save_scope_as = lr_court_hegemony } }
+}
+
+# Any scope. Puts COURT in force under CROWN (a title scope, e.g. title:h_gallic_empire or root.primary_title).
+LR_court_activate_effect = {
+	title:$COURT$ = {
+		set_de_jure_liege_title = $CROWN$
+		if = {
+			limit = { NOT = { has_variable = LR_court_active } }
+			set_variable = LR_court_active
+		}
+	}
+}
+
+# Any scope. Takes COURT out of force (its Republic or Empire twin replaced it).
+LR_court_deactivate_effect = {
+	title:$COURT$ = {
+		if = {
+			limit = { has_variable = LR_court_active }
+			remove_variable = LR_court_active
+		}
+	}
+}
+
+# Root: a ruler who now holds the crown of COURT's line. Puts COURT in force under the Roman hegemony root rules: their
+# primary title when it is a Roman hegemony, else the line's own hegemony (when root holds it). Used where the
+# scripts used to hand root the court title (the old Restore the Half, claim the shadow and Reorganize steps).
+LR_court_take_effect = {
+	LR_court_save_hegemony_effect = { COURT = $COURT$ }
+	if = {
+		limit = {
+			LR_holds_roman_hegemony_trigger = yes
+			primary_title = { tier = tier_hegemony }
+		}
+		LR_court_activate_effect = { COURT = $COURT$ CROWN = root.primary_title }
+	}
+	else_if = {
+		limit = {
+			exists = scope:lr_court_hegemony
+			has_title = scope:lr_court_hegemony
+		}
+		LR_court_activate_effect = { COURT = $COURT$ CROWN = scope:lr_court_hegemony }
+	}
+}
+
+# Game start: a court whose crown is held at the bookmark is in force (the title histories used to give the court
+# itself a holder; 2026-12-17 those holders were removed with tools/imperial_court/unhold_court_titles.py).
+LR_court_titles_game_start_effect = {
+	LR_court_game_start_one_effect = { COURT = e_western_roman_empire }
+	LR_court_game_start_one_effect = { COURT = e_western_roman_republic }
+	LR_court_game_start_one_effect = { COURT = e_eastern_roman_empire }
+	LR_court_game_start_one_effect = { COURT = e_eastern_roman_republic }
+	LR_court_game_start_one_effect = { COURT = e_gallic_empire }
+	LR_court_game_start_one_effect = { COURT = e_gallic_republic }
+	LR_court_game_start_one_effect = { COURT = e_palmyrene_empire }
+	LR_court_game_start_one_effect = { COURT = e_palmyrene_republic }
+	LR_court_game_start_one_effect = { COURT = e_brittanic_empire }
+	LR_court_game_start_one_effect = { COURT = e_brittanic_republic }
+	LR_court_game_start_one_effect = { COURT = e_southern_roman_empire }
+	LR_court_game_start_one_effect = { COURT = e_southern_roman_republic }
+	LR_court_game_start_one_effect = { COURT = e_hispanic_empire }
+	LR_court_game_start_one_effect = { COURT = e_hispanic_republic }
+}
+
+LR_court_game_start_one_effect = {
+	if = {
+		limit = {
+			exists = title:$COURT$.de_jure_liege.holder
+			title:$COURT$.de_jure_liege = { tier = tier_hegemony }
+		}
+		title:$COURT$ = { set_variable = LR_court_active }
+	}
+}
+
+# Root: a ruler of the line. Every court in force under a crown root holds runs the title effect EFFECT (no parameters).
+# Replaces every_held_title loops over the courts.
+LR_every_owned_court_title_effect = {
+	if = { limit = { LR_holds_court_title_trigger = { TITLE = e_western_roman_empire } } title:e_western_roman_empire = { $EFFECT$ = yes } }
+	if = { limit = { LR_holds_court_title_trigger = { TITLE = e_western_roman_republic } } title:e_western_roman_republic = { $EFFECT$ = yes } }
+	if = { limit = { LR_holds_court_title_trigger = { TITLE = e_eastern_roman_empire } } title:e_eastern_roman_empire = { $EFFECT$ = yes } }
+	if = { limit = { LR_holds_court_title_trigger = { TITLE = e_eastern_roman_republic } } title:e_eastern_roman_republic = { $EFFECT$ = yes } }
+	if = { limit = { LR_holds_court_title_trigger = { TITLE = e_gallic_empire } } title:e_gallic_empire = { $EFFECT$ = yes } }
+	if = { limit = { LR_holds_court_title_trigger = { TITLE = e_gallic_republic } } title:e_gallic_republic = { $EFFECT$ = yes } }
+	if = { limit = { LR_holds_court_title_trigger = { TITLE = e_palmyrene_empire } } title:e_palmyrene_empire = { $EFFECT$ = yes } }
+	if = { limit = { LR_holds_court_title_trigger = { TITLE = e_palmyrene_republic } } title:e_palmyrene_republic = { $EFFECT$ = yes } }
+	if = { limit = { LR_holds_court_title_trigger = { TITLE = e_brittanic_empire } } title:e_brittanic_empire = { $EFFECT$ = yes } }
+	if = { limit = { LR_holds_court_title_trigger = { TITLE = e_brittanic_republic } } title:e_brittanic_republic = { $EFFECT$ = yes } }
+	if = { limit = { LR_holds_court_title_trigger = { TITLE = e_southern_roman_empire } } title:e_southern_roman_empire = { $EFFECT$ = yes } }
+	if = { limit = { LR_holds_court_title_trigger = { TITLE = e_southern_roman_republic } } title:e_southern_roman_republic = { $EFFECT$ = yes } }
+	if = { limit = { LR_holds_court_title_trigger = { TITLE = e_hispanic_empire } } title:e_hispanic_empire = { $EFFECT$ = yes } }
+	if = { limit = { LR_holds_court_title_trigger = { TITLE = e_hispanic_republic } } title:e_hispanic_republic = { $EFFECT$ = yes } }
+}

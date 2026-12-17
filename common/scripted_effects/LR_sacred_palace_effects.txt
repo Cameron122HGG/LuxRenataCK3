@@ -1,0 +1,207 @@
+﻿# LR 2026-12-17 (Cameron) Struggle for the Sacred Palace (LR_sacred_palace_struggle.txt)
+
+# Global: start the struggle if it is not running and a Sekretocracy ruler leads the East. Not while the January 1066
+# collapse is still running (LR_byz_collapse.0003 starts it once h_byzantium has fallen).
+LR_sacred_palace_try_start_effect = {
+	if = {
+		limit = {
+			NOT = { exists = struggle:LR_sacred_palace_struggle }
+			NOT = { exists = global_var:LR_byz_collapse_running }
+			LR_sacred_palace_ruler_exists_trigger = yes
+		}
+		start_struggle = {
+			struggle_type = LR_sacred_palace_struggle
+			start_phase = struggle_sacred_palace_phase_palace
+		}
+		LR_sacred_palace_ruler_event_effect = { EVENT = LR_sacred_palace.0001 }
+	}
+}
+
+# Global: end the struggle
+LR_sacred_palace_end_effect = {
+	struggle:LR_sacred_palace_struggle ?= { end_struggle = yes }
+}
+
+# Global: the Sekretocracy ruler(s) are marked as having mastered the Palace (for later content and the GRADUS window)
+LR_sacred_palace_flag_rulers_effect = {
+	title:h_byzantium.holder ?= {
+		if = {
+			limit = { LR_sacred_palace_ruler_trigger = yes NOT = { has_character_flag = LR_sacred_palace_mastered } }
+			add_character_flag = LR_sacred_palace_mastered
+		}
+	}
+	title:e_byzantium.holder ?= {
+		if = {
+			limit = { LR_sacred_palace_ruler_trigger = yes NOT = { has_character_flag = LR_sacred_palace_mastered } }
+			add_character_flag = LR_sacred_palace_mastered
+		}
+	}
+}
+
+# Global: EVENT for the Sekretocracy ruler (h_byzantium's holder first, else e_byzantium's)
+LR_sacred_palace_ruler_event_effect = {
+	if = {
+		limit = { title:h_byzantium.holder ?= { LR_sacred_palace_ruler_trigger = yes } }
+		title:h_byzantium.holder = { trigger_event = $EVENT$ }
+	}
+	else_if = {
+		limit = { title:e_byzantium.holder ?= { LR_sacred_palace_ruler_trigger = yes } }
+		title:e_byzantium.holder = { trigger_event = $EVENT$ }
+	}
+}
+
+# root = the struggle (on_change_phase): the phase events. Text is provisional until Cesar's Eastern retcon.
+LR_sacred_palace_phase_events_effect = {
+	if = {
+		limit = { is_struggle_phase = struggle_sacred_palace_phase_themes }
+		LR_sacred_palace_ruler_event_effect = { EVENT = LR_sacred_palace.0002 }
+	}
+	else_if = {
+		limit = { is_struggle_phase = struggle_sacred_palace_phase_palace }
+		LR_sacred_palace_ruler_event_effect = { EVENT = LR_sacred_palace.0003 }
+	}
+	else_if = {
+		limit = { is_struggle_phase = struggle_sacred_palace_ending_phase_mastered }
+		LR_sacred_palace_ruler_event_effect = { EVENT = LR_sacred_palace.0004 }
+	}
+}
+
+# Any scope: fire CATALYST for CHARACTER (a scope name) if the struggle runs
+LR_sacred_palace_catalyst_effect = {
+	struggle:LR_sacred_palace_struggle ?= {
+		activate_struggle_catalyst = {
+			catalyst = $CATALYST$
+			character = scope:$CHARACTER$
+		}
+	}
+}
+
+# Global, yearly: the Parakoimomenos' share of the swing moves the struggle (custom catalysts)
+LR_sacred_palace_yearly_swing_effect = {
+	title:e_byzantium.holder ?= {
+		if = {
+			limit = {
+				LR_sacred_palace_ruler_trigger = yes
+				has_active_diarchy = yes
+			}
+			save_scope_as = LR_palace_emperor
+			if = {
+				limit = { diarchy_swing < 50 }
+				LR_sacred_palace_catalyst_effect = { CATALYST = catalyst_LR_palace_swing_falls CHARACTER = LR_palace_emperor }
+			}
+			else_if = {
+				limit = { diarchy_swing > 75 }
+				LR_sacred_palace_catalyst_effect = { CATALYST = catalyst_LR_palace_swing_rises CHARACTER = LR_palace_emperor }
+			}
+		}
+	}
+}
+
+# root = the Sekretocracy ruler. e_byzantium becomes the restored East at the hegemony tier, through the restorations'
+# own effects (as LR_eastern_dominate_road_effect, without the government change).
+LR_sacred_palace_take_eastern_hegemony_effect = {
+	if = {
+		limit = {
+			has_title = title:e_byzantium
+			NOT = { LR_holds_court_title_trigger = { TITLE = e_eastern_roman_empire } }
+		}
+		LR_transfer_empire_title_effect = { OLD = e_byzantium NEW = e_eastern_roman_empire }
+	}
+	if = {
+		limit = {
+			LR_holds_court_title_trigger = { TITLE = e_eastern_roman_empire }
+			title:e_eastern_roman_empire = { NOT = { has_variable = LR_imperial_court } }
+		}
+		LR_restore_eastern_hegemony_decision_effect = yes
+	}
+	LR_retire_decayed_roman_hegemonies_effect = yes
+	set_global_variable = {
+		name = num_of_provinces_restored_ere
+		value = 0
+	}
+	hidden_effect = {
+		LR_count_existing_dioceses_ere_effect = yes
+	}
+}
+
+# root = the Sekretocracy ruler: Proclaim the Dominate (the road of 15 December)
+LR_sacred_palace_dominate_ending_effect = {
+	LR_eastern_dominate_road_effect = yes
+	LR_sacred_palace_end_effect = yes
+}
+
+# root = the Sekretocracy ruler: Restore the Principate
+LR_sacred_palace_principate_ending_effect = {
+	LR_sacred_palace_take_eastern_hegemony_effect = yes
+	LR_restore_roman_principate_effect = yes
+	add_prestige = major_prestige_gain
+	LR_sacred_palace_end_effect = yes
+}
+
+# root = the Sekretocracy ruler: Rule through the Palace. The emperor stays on the Sekretocracy and makes peace with
+# the Palace: the diarchy stays (held under 60 each year, so the chamberlain never reaches the overthrow at 90), the
+# hereditary offices stand, and every later Sekretocracy holder of e_byzantium keeps the Concord (yearly on_action).
+LR_sacred_palace_concord_ending_effect = {
+	set_global_variable = { name = LR_palace_concord value = yes }
+	LR_sacred_palace_concord_apply_effect = yes
+	add_legitimacy = medium_legitimacy_gain
+	add_prestige = medium_prestige_gain
+	diarch ?= {
+		add_opinion = { target = root modifier = LR_palace_concord_opinion }
+	}
+	LR_sacred_palace_end_effect = yes
+}
+
+# root = a Sekretocracy ruler under the Concord
+LR_sacred_palace_concord_apply_effect = {
+	if = {
+		limit = { NOT = { has_character_modifier = LR_palace_concord_modifier } }
+		add_character_modifier = LR_palace_concord_modifier
+	}
+	if = {
+		limit = {
+			has_active_diarchy = yes
+			diarchy_swing > 60
+		}
+		change_diarchy_swing = -15
+	}
+}
+
+# Global, yearly: the Concord follows e_byzantium's Sekretocracy holder; it ends when nobody rules through the Palace
+LR_sacred_palace_concord_yearly_effect = {
+	if = {
+		limit = { exists = global_var:LR_palace_concord }
+		if = {
+			limit = { LR_sacred_palace_ruler_exists_trigger = yes }
+			title:e_byzantium.holder ?= {
+				if = {
+					limit = { LR_sacred_palace_ruler_trigger = yes }
+					LR_sacred_palace_concord_apply_effect = yes
+				}
+			}
+		}
+		else = {
+			remove_global_variable = LR_palace_concord
+		}
+	}
+}
+
+# root = a general holding Constantinople: Seize the Purple. He founds the restored East (hegemony and Imperial
+# Court) and proclaims the Dominate; the Sekretocracy ruler keeps the decayed e_byzantium, on which the usurper
+# presses a claim. The struggle ends.
+LR_sacred_palace_usurper_ending_effect = {
+	save_scope_as = LR_purple_usurper
+	LR_found_roman_hegemony_with_shadow_effect = { HALF = eastern COUNT = ere }
+	LR_adopt_roman_dominate_effect = yes
+	add_prestige = major_prestige_gain
+	title:e_byzantium.holder ?= {
+		save_scope_as = LR_purple_deposed
+		root = { add_pressed_claim = title:e_byzantium }
+		add_opinion = { target = root modifier = LR_purple_usurped_opinion }
+	}
+	every_player = {
+		limit = { this != root }
+		trigger_event = LR_sacred_palace.0010
+	}
+	LR_sacred_palace_end_effect = yes
+}

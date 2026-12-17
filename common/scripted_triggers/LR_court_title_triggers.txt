@@ -1,0 +1,81 @@
+﻿# LR 2026-12-17 (Cameron): the Roman Imperial Court titles are never held.
+# The 14 empire-tier titles under the restored Roman hegemonies (e_western_roman_empire, e_gallic_empire... and their
+# Republic twins) organise the administration only. Nobody holds, claims, creates or usurps them, so they can never split
+# from their crown. A court is "in force" while it carries the title variable LR_court_active, and it belongs to whoever
+# holds its de jure liege (the hegemony above it). Effects: common/scripted_effects/LR/LR_court_title_effects.txt.
+# Scripts that used to say has_title = title:<court> now use LR_holds_court_title_trigger, and title:<court>.holder is
+# now title:<court>.de_jure_liege.holder.
+
+# Title: one of the 14 Imperial Court titles
+LR_is_court_title_trigger = {
+	OR = {
+		this = title:e_western_roman_empire
+		this = title:e_western_roman_republic
+		this = title:e_eastern_roman_empire
+		this = title:e_eastern_roman_republic
+		this = title:e_gallic_empire
+		this = title:e_gallic_republic
+		this = title:e_palmyrene_empire
+		this = title:e_palmyrene_republic
+		this = title:e_brittanic_empire
+		this = title:e_brittanic_republic
+		this = title:e_southern_roman_empire
+		this = title:e_southern_roman_republic
+		this = title:e_hispanic_empire
+		this = title:e_hispanic_republic
+	}
+}
+
+# Title: a court in force whose crown is held (what "the court has a holder" used to mean)
+LR_court_held_trigger = {
+	has_variable = LR_court_active
+	de_jure_liege ?= { is_title_created = yes }
+}
+
+# Character: TITLE (a court key) is in force under a crown this character holds (what has_title used to mean)
+LR_holds_court_title_trigger = {
+	title:$TITLE$ = { has_variable = LR_court_active }
+	title:$TITLE$.de_jure_liege ?= { is_title_created = yes }
+	title:$TITLE$.de_jure_liege.holder = this
+}
+
+# Character: holds TARGET (a title scope), or TARGET is a court in force under a crown this character holds.
+# For lists and the Imperium window, where the title is not named.
+LR_holds_title_or_court_trigger = {
+	OR = {
+		has_title = $TARGET$
+		$TARGET$ = {
+			LR_is_court_title_trigger = yes
+			has_variable = LR_court_active
+			de_jure_liege.holder ?= prev
+		}
+	}
+}
+
+# Character: owns a court in force for which the title trigger TRIGGER (no parameters) holds.
+# Replaces any_held_title = { <TRIGGER> } where the title was a court (LR_imperial_court, LR_roman_senate...).
+LR_owns_court_title_with_trigger = {
+	OR = {
+		AND = { LR_holds_court_title_trigger = { TITLE = e_western_roman_empire } title:e_western_roman_empire = { $TRIGGER$ = yes } }
+		AND = { LR_holds_court_title_trigger = { TITLE = e_western_roman_republic } title:e_western_roman_republic = { $TRIGGER$ = yes } }
+		AND = { LR_holds_court_title_trigger = { TITLE = e_eastern_roman_empire } title:e_eastern_roman_empire = { $TRIGGER$ = yes } }
+		AND = { LR_holds_court_title_trigger = { TITLE = e_eastern_roman_republic } title:e_eastern_roman_republic = { $TRIGGER$ = yes } }
+		AND = { LR_holds_court_title_trigger = { TITLE = e_gallic_empire } title:e_gallic_empire = { $TRIGGER$ = yes } }
+		AND = { LR_holds_court_title_trigger = { TITLE = e_gallic_republic } title:e_gallic_republic = { $TRIGGER$ = yes } }
+		AND = { LR_holds_court_title_trigger = { TITLE = e_palmyrene_empire } title:e_palmyrene_empire = { $TRIGGER$ = yes } }
+		AND = { LR_holds_court_title_trigger = { TITLE = e_palmyrene_republic } title:e_palmyrene_republic = { $TRIGGER$ = yes } }
+		AND = { LR_holds_court_title_trigger = { TITLE = e_brittanic_empire } title:e_brittanic_empire = { $TRIGGER$ = yes } }
+		AND = { LR_holds_court_title_trigger = { TITLE = e_brittanic_republic } title:e_brittanic_republic = { $TRIGGER$ = yes } }
+		AND = { LR_holds_court_title_trigger = { TITLE = e_southern_roman_empire } title:e_southern_roman_empire = { $TRIGGER$ = yes } }
+		AND = { LR_holds_court_title_trigger = { TITLE = e_southern_roman_republic } title:e_southern_roman_republic = { $TRIGGER$ = yes } }
+		AND = { LR_holds_court_title_trigger = { TITLE = e_hispanic_empire } title:e_hispanic_empire = { $TRIGGER$ = yes } }
+		AND = { LR_holds_court_title_trigger = { TITLE = e_hispanic_republic } title:e_hispanic_republic = { $TRIGGER$ = yes } }
+	}
+}
+
+# Title triggers for LR_owns_court_title_with_trigger
+LR_court_title_is_imperial_court_trigger = { has_variable = LR_imperial_court }
+LR_court_title_has_roman_senate_trigger = { has_variable = LR_roman_senate }
+LR_court_title_has_regional_senate_trigger = { has_variable = LR_regional_senate }
+LR_court_title_is_caesar_court_trigger = { has_variable = LR_imperial_court has_variable = LR_caesar_court_title }
+LR_court_title_is_court_trigger = { always = yes }

@@ -14,7 +14,42 @@
 
 # scope = a Roman title
 LR_roman_title_names_refresh_effect = {
-	if = {
+	if = { # LR 2026-12-17: an Imperial Court is never held (LR_court_title_triggers.txt): while in force it takes the
+		# style of its crown's holder and is named as a court, senate or administration; otherwise its own loc
+		limit = { LR_is_court_title_trigger = yes }
+		if = {
+			limit = { LR_court_held_trigger = yes }
+			set_variable = { name = LR_rtn_pick value = flag:foreign }
+			if = {
+				limit = { de_jure_liege.holder = { LR_roman_title_name_latin_style_trigger = yes } }
+				set_variable = { name = LR_rtn_pick value = flag:latin }
+			}
+			else_if = {
+				limit = { de_jure_liege.holder = { LR_roman_title_name_greek_style_trigger = yes } }
+				set_variable = { name = LR_rtn_pick value = flag:greek }
+			}
+			if = {
+				limit = { has_variable = LR_imperial_court }
+				LR_roman_court_name_effect = yes
+			}
+			else_if = {
+				limit = { has_variable = LR_roman_senate }
+				LR_roman_senate_name_effect = yes
+			}
+			else = {
+				LR_roman_title_names_shadow_effect = yes
+			}
+			remove_variable = LR_rtn_pick
+		}
+		else = {
+			reset_title_name = yes
+			if = {
+				limit = { has_variable = LR_roman_title_name }
+				remove_variable = LR_roman_title_name
+			}
+		}
+	}
+	else_if = {
 		limit = { exists = holder }
 		LR_roman_title_names_pick_style_effect = yes
 		if = { # LR 2026-11-25: a Roman half that is now the Imperial Court is named by its residence (LR_roman_imperial_court_effects.txt)

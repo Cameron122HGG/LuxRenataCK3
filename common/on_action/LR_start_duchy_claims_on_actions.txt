@@ -1,0 +1,34 @@
+﻿# LR 2026-12-16 (Cameron, player report "Duchy claims"): starting rulers often hold a claim on a whole kingdom
+# (inherited through LR's long title history) and no duchy claim, so their only claim war takes the whole kingdom
+# and its vassal wars at once. At game start every ruler with an explicit kingdom (or higher) claim also gets a claim on each
+# de jure duchy of that kingdom that borders their realm and is not wholly theirs: pressed if the kingdom claim is
+# pressed, unpressed if not. The kingdom claim stays.
+# LR 2026-12-16 (Cameron, "extend duchy claims to empire claims too"): claims on e_ (great kingdom) and h_ (empire)
+# titles count too; their border duchies are claimed the same way.
+
+on_game_start = {
+	on_actions = { LR_start_duchy_claims }
+}
+
+LR_start_duchy_claims = {
+	effect = {
+		every_ruler = {
+			limit = {
+				any_claim = { explicit = yes tier >= tier_kingdom }
+			}
+			save_scope_as = lr_claimant
+			every_claim = {
+				explicit = yes
+				pressed = yes
+				limit = { tier >= tier_kingdom }
+				LR_start_duchy_claims_from_kingdom_effect = { PRESSED = yes }
+			}
+			every_claim = {
+				explicit = yes
+				pressed = no
+				limit = { tier >= tier_kingdom }
+				LR_start_duchy_claims_from_kingdom_effect = { PRESSED = no }
+			}
+		}
+	}
+}

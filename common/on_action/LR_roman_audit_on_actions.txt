@@ -45,10 +45,7 @@ LR_roman_hegemony_brings_halves = {
 		}
 	}
 	effect = {
-		LR_roman_court_follow_one_effect = { TITLE = e_western_roman_empire }
-		LR_roman_court_follow_one_effect = { TITLE = e_western_roman_republic }
-		LR_roman_court_follow_one_effect = { TITLE = e_eastern_roman_empire }
-		LR_roman_court_follow_one_effect = { TITLE = e_eastern_roman_republic }
+		# LR 2026-12-17 (Cameron): the halves' courts are never held; under h_roman_empire they follow it through the de jure link
 		LR_roman_court_update_effect = yes
 	}
 }
@@ -96,48 +93,14 @@ LR_roman_hegemony_copies_guard_flags = {
 	}
 }
 
-# C14: the other direction of the follow rule. A line's title gained without its hegemony (by war, faction or grant)
-# goes back to whoever holds the hegemony above it, a day later so a war that takes both settles first.
+# C14, reworked 2026-12-17 (Cameron): the courts are never held (LR_court_title_triggers.txt). If a script, war or
+# grant still gives one a holder, it is taken away a day later; the court stays in force under its hegemony.
 LR_roman_half_returns_to_hegemon = {
 	trigger = {
-		OR = {
-			scope:title = title:e_western_roman_empire
-			scope:title = title:e_western_roman_republic
-			scope:title = title:e_eastern_roman_empire
-			scope:title = title:e_eastern_roman_republic
-			scope:title = title:e_gallic_empire
-			scope:title = title:e_gallic_republic
-			scope:title = title:e_palmyrene_empire
-			scope:title = title:e_palmyrene_republic
-			scope:title = title:e_brittanic_empire
-			scope:title = title:e_brittanic_republic
-			scope:title = title:e_southern_roman_empire
-			scope:title = title:e_hispanic_empire # LR 2026-12-09 Hispanic line (tools/hispanic_line/mirror_hispanic_line.py)
-			scope:title = title:e_southern_roman_republic
-			scope:title = title:e_hispanic_republic # LR 2026-12-09 Hispanic line (tools/hispanic_line/mirror_hispanic_line.py)
-		}
+		scope:title = { LR_is_court_title_trigger = yes }
 		scope:title.holder ?= root
-		scope:title = {
-			de_jure_liege ?= {
-				tier = tier_hegemony
-				exists = holder
-				NOT = { holder = root }
-			}
-		}
 	}
 	effect = {
-		scope:title.de_jure_liege.holder = { save_scope_as = lr_hegemon }
-		create_title_and_vassal_change = {
-			type = usurped
-			save_scope_as = change
-			add_claim_on_loss = no
-		}
-		scope:title = {
-			change_title_holder = {
-				holder = scope:lr_hegemon
-				change = scope:change
-			}
-		}
-		resolve_title_and_vassal_change = scope:change
+		destroy_title = scope:title
 	}
 }

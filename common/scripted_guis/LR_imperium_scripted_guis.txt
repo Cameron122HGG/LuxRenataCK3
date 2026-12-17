@@ -14,11 +14,11 @@ LR_imp_start = {
 # Title checks (root = a title)
 LR_imp_title_held = {
 	scope = landed_title
-	is_shown = { exists = holder }
+	is_shown = { OR = { exists = holder LR_court_held_trigger = yes } } # LR 2026-12-17: a court (never held) counts as held while in force under a held crown
 }
 LR_imp_title_unheld = {
 	scope = landed_title
-	is_shown = { NOT = { exists = holder } }
+	is_shown = { NOT = { exists = holder } NOT = { LR_court_held_trigger = yes } } # LR 2026-12-17: a court (never held) counts as held while in force under a held crown
 }
 LR_imp_title_court = {
 	scope = landed_title
@@ -27,7 +27,7 @@ LR_imp_title_court = {
 LR_imp_title_shadow = {
 	scope = landed_title
 	is_shown = {
-		exists = holder
+		OR = { exists = holder LR_court_held_trigger = yes } # LR 2026-12-17: a court (never held) counts as held while in force under a held crown
 		NOT = { has_variable = LR_imperial_court }
 		de_jure_liege ?= { tier = tier_hegemony }
 	}
@@ -44,18 +44,31 @@ LR_imp_holder_caesar = {
 # Player and title checks (root = the player, scope:target = a title)
 LR_imp_mine = {
 	scope = character
-	is_shown = { scope:target.holder.top_liege ?= root }
+	is_shown = {
+		OR = {
+			scope:target.holder.top_liege ?= root
+			scope:target = { LR_court_held_trigger = yes de_jure_liege.holder.top_liege ?= root } # LR 2026-12-17: a court (never held) counts as held while in force under a held crown
+		}
+	}
 }
 LR_imp_other = {
 	scope = character
 	is_shown = {
-		exists = scope:target.holder
-		NOT = { scope:target.holder.top_liege ?= root }
+		OR = {
+			AND = {
+				exists = scope:target.holder
+				NOT = { scope:target.holder.top_liege ?= root }
+			}
+			scope:target = { # LR 2026-12-17: a court (never held) counts as held while in force under a held crown
+				LR_court_held_trigger = yes
+				NOT = { de_jure_liege.holder.top_liege ?= root }
+			}
+		}
 	}
 }
 LR_imp_held_by_me = {
 	scope = character
-	is_shown = { has_title = scope:target }
+	is_shown = { LR_holds_title_or_court_trigger = { TARGET = scope:target } } # LR 2026-12-17: a court (never held) counts as held while in force under a held crown
 }
 LR_imp_in_my_college = {
 	scope = character
@@ -388,12 +401,12 @@ LR_imp_step_w_admin = {
 }
 LR_imp_step_w_italia = {
 	scope = character
-	is_shown = { OR = { has_title = title:e_western_roman_empire has_title = title:h_western_roman_empire has_title = title:e_western_roman_republic has_title = title:h_western_roman_republic } LR_roman_court_holds_western_trigger = no }
+	is_shown = { OR = { LR_holds_court_title_trigger = { TITLE = e_western_roman_empire } has_title = title:h_western_roman_empire LR_holds_court_title_trigger = { TITLE = e_western_roman_republic } has_title = title:h_western_roman_republic } LR_roman_court_holds_western_trigger = no }
 	is_valid = { LR_roman_restoration_prefecture_italia_trigger = yes }
 }
 LR_imp_step_w_border = {
 	scope = character
-	is_shown = { OR = { has_title = title:e_western_roman_empire has_title = title:h_western_roman_empire has_title = title:e_western_roman_republic has_title = title:h_western_roman_republic } LR_roman_court_holds_western_trigger = no }
+	is_shown = { OR = { LR_holds_court_title_trigger = { TITLE = e_western_roman_empire } has_title = title:h_western_roman_empire LR_holds_court_title_trigger = { TITLE = e_western_roman_republic } has_title = title:h_western_roman_republic } LR_roman_court_holds_western_trigger = no }
 	is_valid = { OR = { LR_roman_restoration_prefecture_gallia_trigger = yes LR_roman_restoration_prefecture_illyricum_trigger = yes LR_roman_restoration_prefecture_germania_trigger = yes } }
 }
 LR_imp_step_e_admin = {
@@ -403,12 +416,12 @@ LR_imp_step_e_admin = {
 }
 LR_imp_step_e_macedonia = {
 	scope = character
-	is_shown = { OR = { has_title = title:e_eastern_roman_empire has_title = title:h_eastern_roman_empire has_title = title:e_eastern_roman_republic has_title = title:h_eastern_roman_republic } LR_roman_court_holds_eastern_trigger = no }
+	is_shown = { OR = { LR_holds_court_title_trigger = { TITLE = e_eastern_roman_empire } has_title = title:h_eastern_roman_empire LR_holds_court_title_trigger = { TITLE = e_eastern_roman_republic } has_title = title:h_eastern_roman_republic } LR_roman_court_holds_eastern_trigger = no }
 	is_valid = { LR_roman_restoration_prefecture_macedonia_trigger = yes }
 }
 LR_imp_step_e_border = {
 	scope = character
-	is_shown = { OR = { has_title = title:e_eastern_roman_empire has_title = title:h_eastern_roman_empire has_title = title:e_eastern_roman_republic has_title = title:h_eastern_roman_republic } LR_roman_court_holds_eastern_trigger = no }
+	is_shown = { OR = { LR_holds_court_title_trigger = { TITLE = e_eastern_roman_empire } has_title = title:h_eastern_roman_empire LR_holds_court_title_trigger = { TITLE = e_eastern_roman_republic } has_title = title:h_eastern_roman_republic } LR_roman_court_holds_eastern_trigger = no }
 	is_valid = { OR = { LR_roman_restoration_prefecture_oriens_trigger = yes LR_roman_restoration_prefecture_illyricum_trigger = yes } }
 }
 LR_imp_step_g_evolve = {
@@ -418,7 +431,7 @@ LR_imp_step_g_evolve = {
 }
 LR_imp_step_g_reorg = {
 	scope = character
-	is_shown = { OR = { has_title = title:e_gallic_empire has_title = title:h_gallic_empire } LR_roman_court_holds_gallic_trigger = no }
+	is_shown = { OR = { LR_holds_court_title_trigger = { TITLE = e_gallic_empire } has_title = title:h_gallic_empire } LR_roman_court_holds_gallic_trigger = no }
 	is_valid = { LR_roman_restoration_prefecture_gallia_trigger = yes }
 }
 LR_imp_step_p_evolve = {
@@ -428,7 +441,7 @@ LR_imp_step_p_evolve = {
 }
 LR_imp_step_p_reorg = {
 	scope = character
-	is_shown = { OR = { has_title = title:e_palmyrene_empire has_title = title:h_palmyrene_empire } LR_roman_court_holds_palmyrene_trigger = no }
+	is_shown = { OR = { LR_holds_court_title_trigger = { TITLE = e_palmyrene_empire } has_title = title:h_palmyrene_empire } LR_roman_court_holds_palmyrene_trigger = no }
 	is_valid = { LR_roman_restoration_prefecture_oriens_trigger = yes }
 }
 LR_imp_step_b_evolve = {
@@ -438,7 +451,7 @@ LR_imp_step_b_evolve = {
 }
 LR_imp_step_b_reorg = {
 	scope = character
-	is_shown = { OR = { has_title = title:e_brittanic_empire has_title = title:h_brittanic_empire } LR_roman_court_holds_brittanic_trigger = no }
+	is_shown = { OR = { LR_holds_court_title_trigger = { TITLE = e_brittanic_empire } has_title = title:h_brittanic_empire } LR_roman_court_holds_brittanic_trigger = no }
 	is_valid = { LR_roman_restoration_prefecture_britannia_trigger = yes }
 }
 LR_imp_step_s_evolve = {
@@ -448,12 +461,12 @@ LR_imp_step_s_evolve = {
 }
 LR_imp_step_s_dioceses = {
 	scope = character
-	is_shown = { OR = { has_title = title:e_southern_roman_empire has_title = title:h_southern_roman_empire } NOT = { exists = title:k_diocese_africa.holder } }
+	is_shown = { OR = { LR_holds_court_title_trigger = { TITLE = e_southern_roman_empire } has_title = title:h_southern_roman_empire } NOT = { exists = title:k_diocese_africa.holder } }
 	is_valid = { completely_controls_region = custom_roman_africa completely_controls_region = custom_roman_mauretania }
 }
 LR_imp_step_s_reorg = {
 	scope = character
-	is_shown = { OR = { has_title = title:e_southern_roman_empire has_title = title:h_southern_roman_empire } LR_roman_court_holds_southern_trigger = no }
+	is_shown = { OR = { LR_holds_court_title_trigger = { TITLE = e_southern_roman_empire } has_title = title:h_southern_roman_empire } LR_roman_court_holds_southern_trigger = no }
 	is_valid = { LR_roman_restoration_prefecture_africa_trigger = yes }
 }
 LR_imp_step_h_evolve = {
@@ -463,17 +476,17 @@ LR_imp_step_h_evolve = {
 }
 LR_imp_step_h_dioceses = {
 	scope = character
-	is_shown = { OR = { has_title = title:e_hispanic_empire has_title = title:h_hispanic_empire } NOT = { exists = title:k_diocese_hispania.holder } }
+	is_shown = { OR = { LR_holds_court_title_trigger = { TITLE = e_hispanic_empire } has_title = title:h_hispanic_empire } NOT = { exists = title:k_diocese_hispania.holder } }
 	is_valid = { completely_controls_region = custom_roman_hispania }
 }
 LR_imp_step_h_reorg = {
 	scope = character
-	is_shown = { OR = { has_title = title:e_hispanic_empire has_title = title:h_hispanic_empire } LR_roman_court_holds_hispanic_trigger = no }
+	is_shown = { OR = { LR_holds_court_title_trigger = { TITLE = e_hispanic_empire } has_title = title:h_hispanic_empire } LR_roman_court_holds_hispanic_trigger = no }
 	is_valid = { LR_roman_restoration_prefecture_hispania_trigger = yes }
 }
 LR_imp_step_court = {
 	scope = character
-	is_shown = { any_held_title = { has_variable = LR_imperial_court } }
+	is_shown = { OR = { any_held_title = { has_variable = LR_imperial_court } LR_owns_court_title_with_trigger = { TRIGGER = LR_court_title_is_imperial_court_trigger } } }
 	is_valid = { LR_roman_court_at_residence_trigger = yes }
 }
 LR_imp_any_line = {
@@ -481,24 +494,24 @@ LR_imp_any_line = {
 	is_shown = {
 		OR = {
 			has_title = title:e_spqr
-			AND = { OR = { has_title = title:e_western_roman_empire has_title = title:h_western_roman_empire has_title = title:e_western_roman_republic has_title = title:h_western_roman_republic } LR_roman_court_holds_western_trigger = no }
-			AND = { OR = { has_title = title:e_western_roman_empire has_title = title:h_western_roman_empire has_title = title:e_western_roman_republic has_title = title:h_western_roman_republic } LR_roman_court_holds_western_trigger = no }
+			AND = { OR = { LR_holds_court_title_trigger = { TITLE = e_western_roman_empire } has_title = title:h_western_roman_empire LR_holds_court_title_trigger = { TITLE = e_western_roman_republic } has_title = title:h_western_roman_republic } LR_roman_court_holds_western_trigger = no }
+			AND = { OR = { LR_holds_court_title_trigger = { TITLE = e_western_roman_empire } has_title = title:h_western_roman_empire LR_holds_court_title_trigger = { TITLE = e_western_roman_republic } has_title = title:h_western_roman_republic } LR_roman_court_holds_western_trigger = no }
 			has_title = title:e_byzantium
-			AND = { OR = { has_title = title:e_eastern_roman_empire has_title = title:h_eastern_roman_empire has_title = title:e_eastern_roman_republic has_title = title:h_eastern_roman_republic } LR_roman_court_holds_eastern_trigger = no }
-			AND = { OR = { has_title = title:e_eastern_roman_empire has_title = title:h_eastern_roman_empire has_title = title:e_eastern_roman_republic has_title = title:h_eastern_roman_republic } LR_roman_court_holds_eastern_trigger = no }
+			AND = { OR = { LR_holds_court_title_trigger = { TITLE = e_eastern_roman_empire } has_title = title:h_eastern_roman_empire LR_holds_court_title_trigger = { TITLE = e_eastern_roman_republic } has_title = title:h_eastern_roman_republic } LR_roman_court_holds_eastern_trigger = no }
+			AND = { OR = { LR_holds_court_title_trigger = { TITLE = e_eastern_roman_empire } has_title = title:h_eastern_roman_empire LR_holds_court_title_trigger = { TITLE = e_eastern_roman_republic } has_title = title:h_eastern_roman_republic } LR_roman_court_holds_eastern_trigger = no }
 			has_title = title:e_syagria
-			AND = { OR = { has_title = title:e_gallic_empire has_title = title:h_gallic_empire } LR_roman_court_holds_gallic_trigger = no }
+			AND = { OR = { LR_holds_court_title_trigger = { TITLE = e_gallic_empire } has_title = title:h_gallic_empire } LR_roman_court_holds_gallic_trigger = no }
 			has_title = title:e_tadmor
-			AND = { OR = { has_title = title:e_palmyrene_empire has_title = title:h_palmyrene_empire } LR_roman_court_holds_palmyrene_trigger = no }
+			AND = { OR = { LR_holds_court_title_trigger = { TITLE = e_palmyrene_empire } has_title = title:h_palmyrene_empire } LR_roman_court_holds_palmyrene_trigger = no }
 			has_title = title:e_constantinid
-			AND = { OR = { has_title = title:e_brittanic_empire has_title = title:h_brittanic_empire } LR_roman_court_holds_brittanic_trigger = no }
+			AND = { OR = { LR_holds_court_title_trigger = { TITLE = e_brittanic_empire } has_title = title:h_brittanic_empire } LR_roman_court_holds_brittanic_trigger = no }
 			has_title = title:e_lepcis
-			AND = { OR = { has_title = title:e_southern_roman_empire has_title = title:h_southern_roman_empire } NOT = { exists = title:k_diocese_africa.holder } }
-			AND = { OR = { has_title = title:e_southern_roman_empire has_title = title:h_southern_roman_empire } LR_roman_court_holds_southern_trigger = no }
+			AND = { OR = { LR_holds_court_title_trigger = { TITLE = e_southern_roman_empire } has_title = title:h_southern_roman_empire } NOT = { exists = title:k_diocese_africa.holder } }
+			AND = { OR = { LR_holds_court_title_trigger = { TITLE = e_southern_roman_empire } has_title = title:h_southern_roman_empire } LR_roman_court_holds_southern_trigger = no }
 			has_title = title:e_emerita
-			AND = { OR = { has_title = title:e_hispanic_empire has_title = title:h_hispanic_empire } NOT = { exists = title:k_diocese_hispania.holder } }
-			AND = { OR = { has_title = title:e_hispanic_empire has_title = title:h_hispanic_empire } LR_roman_court_holds_hispanic_trigger = no }
-			any_held_title = { has_variable = LR_imperial_court }
+			AND = { OR = { LR_holds_court_title_trigger = { TITLE = e_hispanic_empire } has_title = title:h_hispanic_empire } NOT = { exists = title:k_diocese_hispania.holder } }
+			AND = { OR = { LR_holds_court_title_trigger = { TITLE = e_hispanic_empire } has_title = title:h_hispanic_empire } LR_roman_court_holds_hispanic_trigger = no }
+			OR = { any_held_title = { has_variable = LR_imperial_court } LR_owns_court_title_with_trigger = { TRIGGER = LR_court_title_is_imperial_court_trigger } }
 			is_restored_roman_emperor_trigger = yes
 		}
 	}
