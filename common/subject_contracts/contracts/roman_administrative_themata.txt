@@ -1,4 +1,21 @@
 ﻿# Themes of Roman Administrative in Roman terms (gen_roman_admin_themata.py): a copy of roman_administrative_themes
+# LR 2026-12-16: moved here from roman_administrative.txt, whose unused roman_administrative_themes was removed
+roman_administrative_obligations = {
+	obligation_levels = {
+		default = {
+			levies = {
+				value = 0.3
+				#multiply = governor_efficiency
+			}
+
+			tax = {
+				value = 0.1
+				#multiply = governor_efficiency
+			}
+		}
+	}
+}
+
 # (roman_administrative.txt) with Roman level names; effects and flags are the same, so keep the two in step.
 roman_administrative_themata = {
 	display_mode = radiobutton
@@ -9,7 +26,7 @@ roman_administrative_themata = {
 		roman_administrative_thema_balanced = {
 			default = yes
 			position = { 0 0 }
-			icon = "gfx/interface/icons/theme_administration_types/icon_balanced_administration.dds"
+			icon = "gfx/interface/icons/lr_province_types/roman/roman_administrative_thema_balanced.dds"
 			
 			ai_liege_desire = {
 				value = 0
@@ -28,7 +45,7 @@ roman_administrative_themata = {
 							OR = {
 								vassal_contract_has_flag = roman_administrative_theme_balanced
 								vassal_contract_has_flag = roman_administrative_theme_imperial
-								vassal_contract_has_flag = roman_administrative_theme_naval
+								vassal_contract_has_flag = roman_administrative_theme_frontier # LR 2026-12-16 province rework: the naval type is folded into the frontier
 							}
 						}
 					}
@@ -38,7 +55,7 @@ roman_administrative_themata = {
 			ai_subject_desire = 0
 			
 			score = 0
-			color = { 0.7 0.7 0.7 1.0 }
+			color = { 0.50 0.20 0.45 1.0 } # LR 2026-12-16 province rework (tools/province_rework)
 			
 			subject_modifier = {
 				governor_xp_gain_mult = 0.2
@@ -50,7 +67,7 @@ roman_administrative_themata = {
 		}
 		roman_administrative_thema_civilian = {
 			position = { 2 0 }
-			icon = "gfx/interface/icons/theme_administration_types/icon_civilian_administration.dds"
+			icon = "gfx/interface/icons/lr_province_types/roman/roman_administrative_thema_civilian.dds"
 			
 			ai_liege_desire = {
 				value = 0
@@ -91,7 +108,7 @@ roman_administrative_themata = {
 			ai_subject_desire = 0
 			
 			score = 0
-			color = { 0.2 0.2 0.7 1.0 }
+			color = { 0.75 0.60 0.25 1.0 } # LR 2026-12-16 province rework (tools/province_rework)
 
 			tax_factor = 0.5
 
@@ -117,7 +134,7 @@ roman_administrative_themata = {
 		}
 		roman_administrative_thema_military = {
 			position = { 1 0 }
-			icon = "gfx/interface/icons/theme_administration_types/icon_military_administration.dds"
+			icon = "gfx/interface/icons/lr_province_types/roman/roman_administrative_thema_military.dds"
 			
 			ai_liege_desire = {
 				value = 0
@@ -162,7 +179,7 @@ roman_administrative_themata = {
 			ai_subject_desire = 0
 			
 			score = 0
-			color = { 0.7 0.2 0.2 1.0 }
+			color = { 0.60 0.10 0.10 1.0 } # LR 2026-12-16 province rework (tools/province_rework)
 
 			tax_factor = -0.75
 			levies_factor = 0.75
@@ -185,7 +202,7 @@ roman_administrative_themata = {
 		}
 		roman_administrative_thema_frontier = {
 			position = { 0 1 }
-			icon = "gfx/interface/icons/theme_administration_types/icon_frontier_administration.dds"
+			icon = "gfx/interface/icons/lr_province_types/roman/roman_administrative_thema_frontier.dds"
 			
 			ai_liege_desire = {
 				value = 0
@@ -213,24 +230,21 @@ roman_administrative_themata = {
 			ai_subject_desire = 0
 			
 			score = 0
-			color = { 0.2 0.7 0.2 1.0 }
+			color = { 0.35 0.40 0.20 1.0 } # LR 2026-12-16 province rework (tools/province_rework)
 			
-			is_valid = {
+			is_valid = { # LR 2026-12-16 province rework (tools/province_rework): border or coast (the naval type is folded in)
 				custom_tooltip = {
-					text = roman_administrative_theme_frontier_valid_desc
-					scope:subject = {
-						any_sub_realm_county = {
-							any_neighboring_county = {
-								holder = {
-									NOT = { top_liege = scope:subject.top_liege }
-								}
-							}
-						}
-					}
+					text = LR_province_border_or_coast_valid_desc
+					scope:subject = { LR_province_border_or_coast_trigger = yes }
 				}
 			}
 			
 			tax_factor = -0.4
+
+			liege_modifier = { # LR 2026-12-16 province rework (tools/province_rework): from the naval type
+				embarkation_cost_mult = -0.1
+				naval_movement_speed_mult = 0.1
+			}
 
 			subject_modifier = {
 				fort_level = 2
@@ -242,6 +256,10 @@ roman_administrative_themata = {
 				ai_boldness = 20
 				ai_rationality = -15
 				governor_efficiency_per_prowess_add = 0.005  # LR 2026-12-14: vanilla 1.21 theme bonus (tools/governor_efficiency_themes)
+				embarkation_cost_mult = -0.5 # LR 2026-12-16 province rework (tools/province_rework): from the naval type
+				naval_movement_speed_mult = 0.25 # LR 2026-12-16 province rework (tools/province_rework): from the naval type
+				no_disembark_penalty = yes # LR 2026-12-16 province rework (tools/province_rework): from the naval type
+				coastal_advantage = 10 # LR 2026-12-16 province rework (tools/province_rework): from the naval type
 			}
 			
 			flag = classical_prowess_obligation_bonus
@@ -255,10 +273,13 @@ roman_administrative_themata = {
 			flag = province_military # general flag (tools/contract_general_flags)
 			flag = roman_administrative_theme_can_raid
 			flag = admin_theme_can_raid # general flag (tools/contract_general_flags)
+			flag = classical_naval_duchy_expansion_unlocked # LR 2026-12-16 province rework (tools/province_rework): from the naval type
+			flag = admin_naval_duchy_expansion_unlocked # LR 2026-12-16 province rework (tools/province_rework): from the naval type
+			flag = classical_tradeport_obligation_bonus # LR 2026-12-16 province rework (tools/province_rework): from the naval type
 		}
 		roman_administrative_thema_imperial = {
 			position = { 1 1 }
-			icon = "gfx/interface/icons/theme_administration_types/icon_imperial_administration.dds"
+			icon = "gfx/interface/icons/lr_province_types/roman/roman_administrative_thema_imperial.dds"
 			
 			ai_liege_desire = {
 				value = 0
@@ -289,7 +310,7 @@ roman_administrative_themata = {
 			ai_subject_desire = 0
 			
 			score = 0
-			color = { 0.7 0.0 0.7 1.0 }
+			color = { 0.70 0.30 0.65 1.0 } # LR 2026-12-16 province rework (tools/province_rework)
 			
 			is_valid = {
 				scope:liege = {
@@ -339,97 +360,266 @@ roman_administrative_themata = {
 			flag = admin_cannot_revoke_titles_without_cause # general flag (tools/contract_general_flags)
 			flag = obligation_high_taxes
 		}
-		roman_administrative_thema_naval = {
+		roman_administrative_thema_gentes = { # LR 2026-12-16 province rework (tools/province_rework): praefectus gentis: Roman officer over an allied people
 			position = { 2 1 }
-			icon = "gfx/interface/icons/theme_administration_types/icon_naval_administration.dds"
-			
+			icon = "gfx/interface/icons/lr_province_types/roman/roman_administrative_thema_gentes.dds"
+			is_shown = { scope:liege = { top_liege = { LR_province_rank_imperial_trigger = yes } } } # LR 2026-12-16 province rework (tools/province_rework)
+
 			ai_liege_desire = {
 				value = 0
-				if = {
-					limit = {
-						scope:subject = { is_ai = yes }
-					}
-					if = {
-						limit = { # Large coastal areas qualify as good naval themes
-							scope:subject = {
-								any_sub_realm_county = {
-									count >= 3
-									is_coastal_county = yes
-								}
-							}
-							scope:liege = { # But don't go overboard with naval themes
-								any_vassal = {
-									percent < 0.15
-									vassal_contract_has_flag = roman_administrative_theme_naval
-								}
-							}
-						}
-						add = 3
-					}
-					
-					if = {
-						limit = { # Islands are good naval candidates
-							scope:subject = {
-								any_sub_realm_county = {
-									percent >= 0.95
-									is_coastal_county = yes
-									OR = {
-										any_neighboring_county = {
-											percent >= 0.95
-											holder = {
-												OR = {
-													this = scope:subject
-													any_liege_or_above = { this = scope:subject }
-												}
-											}
-										}
-										any_neighboring_county = { count < 1 }
-									}
-								}
-							}
-						}
-						add = 8
-					}
-				}
+				if = { limit = { scope:subject = { is_ai = yes } } add = 1 }
+				if = { limit = { scope:subject = { LR_province_foreign_trigger = { LIEGE = scope:liege } } } add = 4 }
+				if = { limit = { scope:liege = { is_independent_ruler = no vassal_contract_has_flag = roman_administrative_thema_gentes } } add = 100 }
 			}
 			ai_subject_desire = 0
-			
+
 			score = 0
-			color = { 0.0 0.4 0.7 1.0 }
-			
+			color = { 0.50 0.35 0.47 1.0 } # LR 2026-12-16 province rework (tools/province_rework)
+
 			is_valid = {
 				custom_tooltip = {
-					text = roman_administrative_theme_naval_valid_desc
-					scope:subject = {
-						any_sub_realm_county = {
-							is_coastal_county = yes
-						}
+					text = LR_province_protectorate_valid_desc
+					scope:subject = { LR_province_foreign_trigger = { LIEGE = scope:liege } }
+				}
+			}
+
+			tax_factor = -0.35
+			levies_factor = -0.35
+			subject_opinion = 10
+
+			subject_modifier = {
+				popular_opinion_add = 10
+				different_faith_popular_opinion_mult = -0.25
+			}
+
+			flag = roman_administrative_thema_gentes
+			flag = LR_province_protectorate
+			flag = province_civilian
+			flag = admin_cannot_revoke_titles_without_cause
+		}
+		roman_administrative_thema_res_privata = { # LR 2026-12-16 province rework (tools/province_rework): res privata: the emperor's own estates
+			position = { 0 2 }
+			icon = "gfx/interface/icons/lr_province_types/roman/roman_administrative_thema_res_privata.dds"
+			is_shown = { scope:liege = { top_liege = { LR_province_rank_imperial_trigger = yes } } } # LR 2026-12-16 province rework (tools/province_rework)
+
+			ai_liege_desire = {
+				value = 0
+				if = { limit = { scope:subject = { is_ai = yes } } add = 1 }
+				if = { limit = { scope:liege = { is_independent_ruler = no vassal_contract_has_flag = roman_administrative_thema_res_privata } } add = 100 }
+			}
+			ai_subject_desire = 0
+
+			score = 0
+			color = { 0.55 0.22 0.24 1.0 } # LR 2026-12-16 province rework (tools/province_rework)
+
+			is_valid = {
+				custom_tooltip = {
+					text = LR_province_limit_2_desc
+					OR = {
+						scope:liege = { any_vassal = { count < 2 vassal_contract_has_flag = roman_administrative_thema_res_privata } }
+						scope:subject = { vassal_contract_has_flag = roman_administrative_thema_res_privata }
 					}
 				}
 			}
-			
-			tax_factor = -0.2
-			
+
+			tax_factor = 0.5
+
 			liege_modifier = {
-				embarkation_cost_mult = -0.1
-				naval_movement_speed_mult = 0.1
+				domain_tax_mult = 0.03
 			}
 
 			subject_modifier = {
-				embarkation_cost_mult = -0.5
-				naval_movement_speed_mult = 0.25
-				no_disembark_penalty = yes
-				coastal_advantage = 10
-				prosperity_growth_factor = 0.1
-				monthly_treasury_from_military_budget_base = 1
+				domain_tax_mult = -0.15
+				build_gold_cost = -0.1
 			}
-			
-			flag = classical_naval_duchy_expansion_unlocked
-			flag = admin_naval_duchy_expansion_unlocked # general flag (tools/contract_general_flags)
-			flag = classical_tradeport_obligation_bonus
-			flag = roman_administrative_theme_naval
-			flag = admin_theme_naval # general flag (tools/contract_general_flags)
-			flag = province_military # general flag (tools/contract_general_flags)
+
+			flag = roman_administrative_thema_res_privata
+			flag = LR_province_estate
+			flag = province_civilian
+			flag = obligation_high_taxes
+			flag = admin_ai_is_builder
+		}
+		roman_administrative_thema_annona = { # LR 2026-12-16 province rework (tools/province_rework): annona: the grain supply of the capital
+			position = { 1 2 }
+			icon = "gfx/interface/icons/lr_province_types/roman/roman_administrative_thema_annona.dds"
+			is_shown = { scope:liege = { top_liege = { LR_province_rank_universal_trigger = yes } } } # LR 2026-12-16 province rework (tools/province_rework)
+
+			ai_liege_desire = {
+				value = 0
+				if = { limit = { scope:subject = { is_ai = yes } } add = 1 }
+				if = { limit = { scope:liege = { is_independent_ruler = no vassal_contract_has_flag = roman_administrative_thema_annona } } add = 100 }
+			}
+			ai_subject_desire = 0
+
+			score = 0
+			color = { 0.55 0.54 0.22 1.0 } # LR 2026-12-16 province rework (tools/province_rework)
+
+			is_valid = {
+				custom_tooltip = {
+					text = LR_province_limit_2_desc
+					OR = {
+						scope:liege = { any_vassal = { count < 2 vassal_contract_has_flag = roman_administrative_thema_annona } }
+						scope:subject = { vassal_contract_has_flag = roman_administrative_thema_annona }
+					}
+				}
+			}
+
+			tax_factor = 0.1
+
+			liege_modifier = {
+				supply_limit_mult = 0.1
+			}
+
+			subject_modifier = {
+				prosperity_growth_factor = 0.2
+				levy_reinforcement_rate = 0.25
+			}
+
+			flag = roman_administrative_thema_annona
+			flag = LR_province_granary
+			flag = province_civilian
+		}
+		roman_administrative_thema_terra_laetica = { # LR 2026-12-16 province rework (tools/province_rework): laeti: settlers owing service (Notitia Dignitatum)
+			position = { 2 2 }
+			icon = "gfx/interface/icons/lr_province_types/roman/roman_administrative_thema_terra_laetica.dds"
+			is_shown = { scope:liege = { top_liege = { LR_province_rank_universal_trigger = yes } } } # LR 2026-12-16 province rework (tools/province_rework)
+
+			ai_liege_desire = {
+				value = 0
+				if = { limit = { scope:subject = { is_ai = yes } } add = 1 }
+				if = { limit = { scope:liege = { is_independent_ruler = no vassal_contract_has_flag = roman_administrative_thema_terra_laetica } } add = 100 }
+			}
+			ai_subject_desire = 0
+
+			score = 0
+			color = { 0.22 0.55 0.22 1.0 } # LR 2026-12-16 province rework (tools/province_rework)
+
+			is_valid = {
+				custom_tooltip = {
+					text = LR_province_limit_2_desc
+					OR = {
+						scope:liege = { any_vassal = { count < 2 vassal_contract_has_flag = roman_administrative_thema_terra_laetica } }
+						scope:subject = { vassal_contract_has_flag = roman_administrative_thema_terra_laetica }
+					}
+				}
+			}
+
+			tax_factor = -0.25
+			levies_factor = 0.5
+
+			subject_modifier = {
+				levy_size = 0.15
+				garrison_size = 0.25
+				prosperity_growth_factor = 0.1
+			}
+
+			flag = roman_administrative_thema_terra_laetica
+			flag = LR_province_settlers
+			flag = province_military
+			flag = obligation_high_levies
+		}
+		roman_administrative_thema_dioecesis = { # LR 2026-12-16 province rework (tools/province_rework): diocese under a vicarius
+			position = { 0 3 }
+			icon = "gfx/interface/icons/lr_province_types/roman/roman_administrative_thema_dioecesis.dds"
+			is_shown = { # LR 2026-12-16 province rework (tools/province_rework)
+				scope:liege = { top_liege = { LR_province_rank_universal_trigger = yes } }
+				scope:subject = { highest_held_title_tier >= tier_kingdom }
+			}
+
+			ai_liege_desire = {
+				value = 0
+				if = { limit = { scope:subject = { is_ai = yes } } add = 1 }
+				if = { limit = { scope:subject = { highest_held_title_tier >= tier_kingdom } } add = 2 }
+				if = { limit = { scope:liege = { is_independent_ruler = no vassal_contract_has_flag = roman_administrative_thema_dioecesis } } add = 100 }
+			}
+			ai_subject_desire = 0
+
+			score = 0
+			color = { 0.28 0.08 0.24 1.0 } # LR 2026-12-16 province rework (tools/province_rework)
+
+			subject_opinion = 5
+
+			subject_modifier = {
+				monthly_prestige = 0.5
+				vassal_limit = 10
+			}
+
+			flag = roman_administrative_thema_dioecesis
+			flag = LR_province_region_civil
+			flag = province_civilian
+		}
+		roman_administrative_thema_thesauri = { # LR 2026-12-16 province rework (tools/province_rework): praepositus thesaurorum: keeper of the treasuries
+			position = { 1 3 }
+			icon = "gfx/interface/icons/lr_province_types/roman/roman_administrative_thema_thesauri.dds"
+			is_shown = { # LR 2026-12-16 province rework (tools/province_rework)
+				scope:liege = { top_liege = { LR_province_rank_universal_trigger = yes } }
+				scope:subject = { highest_held_title_tier >= tier_kingdom }
+			}
+
+			ai_liege_desire = {
+				value = 0
+				if = { limit = { scope:subject = { is_ai = yes } } add = 1 }
+				if = { limit = { scope:subject = { highest_held_title_tier >= tier_kingdom } } add = 2 }
+				if = { limit = { scope:liege = { is_independent_ruler = no vassal_contract_has_flag = roman_administrative_thema_thesauri } } add = 100 }
+			}
+			ai_subject_desire = 0
+
+			score = 0
+			color = { 0.28 0.08 0.15 1.0 } # LR 2026-12-16 province rework (tools/province_rework)
+
+			tax_factor = 0.4
+
+			subject_modifier = {
+				domain_tax_mult = -0.1
+			}
+
+			flag = roman_administrative_thema_thesauri
+			flag = LR_province_region_fiscal
+			flag = province_civilian
+			flag = obligation_high_taxes
+		}
+		roman_administrative_thema_concilium = { # LR 2026-12-16 province rework (tools/province_rework): provincial council and its priest
+			position = { 2 3 }
+			icon = "gfx/interface/icons/lr_province_types/roman/roman_administrative_thema_concilium.dds"
+			is_shown = { # LR 2026-12-16 province rework (tools/province_rework)
+				scope:liege = { top_liege = { LR_province_rank_universal_trigger = yes } }
+				scope:subject = { highest_held_title_tier >= tier_kingdom }
+			}
+
+			ai_liege_desire = {
+				value = 0
+				if = { limit = { scope:subject = { is_ai = yes } } add = 1 }
+				if = { limit = { scope:subject = { highest_held_title_tier >= tier_kingdom } } add = 2 }
+				if = { limit = { scope:liege = { is_independent_ruler = no vassal_contract_has_flag = roman_administrative_thema_concilium } } add = 100 }
+			}
+			ai_subject_desire = 0
+
+			score = 0
+			color = { 0.21 0.08 0.28 1.0 } # LR 2026-12-16 province rework (tools/province_rework)
+
+			is_valid = {
+				custom_tooltip = {
+					text = LR_province_limit_1_desc
+					OR = {
+						scope:liege = { any_vassal = { count < 1 vassal_contract_has_flag = roman_administrative_thema_concilium } }
+						scope:subject = { vassal_contract_has_flag = roman_administrative_thema_concilium }
+					}
+				}
+			}
+
+
+			liege_modifier = {
+				legitimacy_gain_mult = 0.1
+			}
+
+			subject_modifier = {
+				monthly_prestige = 1
+			}
+
+			flag = roman_administrative_thema_concilium
+			flag = LR_province_region_court
+			flag = province_civilian
+			flag = admin_cannot_revoke_titles_without_cause
 		}
 	}
 }

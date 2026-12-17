@@ -1,0 +1,45 @@
+﻿# LR 2026-12-16 command governments (tools/command_governments)
+
+# Character: holds a landless command and no land, under someone else (a Princeps' legate keeps the Principate)
+LR_command_government_capable_trigger = {
+	is_ruler = yes
+	top_liege != this
+	is_landed = no
+	LR_holds_landless_military_command_trigger = yes
+	NOT = { top_liege = { has_government = roman_principate_government } }
+	LR_gradus_test_LR_has_dynastic_governments_dlc_trigger = yes
+}
+
+# Character: which command government fits (call only with LR_command_government_capable_trigger)
+LR_should_have_strategic_trigger = {
+	LR_command_government_capable_trigger = yes
+	any_held_title = { LR_royal_command_title_trigger = yes }
+}
+LR_should_have_magisterial_trigger = {
+	LR_command_government_capable_trigger = yes
+	LR_should_have_strategic_trigger = no
+	any_held_title = { LR_is_roman_magister_title_trigger = yes }
+}
+LR_should_have_legionary_trigger = {
+	LR_command_government_capable_trigger = yes
+	LR_should_have_strategic_trigger = no
+	LR_should_have_magisterial_trigger = no
+	any_held_title = { LR_is_roman_legion_title_trigger = yes }
+}
+LR_should_have_limes_trigger = {
+	LR_command_government_capable_trigger = yes
+	LR_should_have_strategic_trigger = no
+	LR_should_have_magisterial_trigger = no
+	LR_should_have_legionary_trigger = no
+}
+
+# Character: on the wrong command government, or on one he no longer should be (on_title_gain and yearly checks)
+LR_command_government_mismatch_trigger = {
+	OR = {
+		AND = { LR_should_have_strategic_trigger = yes NOT = { has_government = hellenistic_strategic_government } }
+		AND = { LR_should_have_magisterial_trigger = yes NOT = { has_government = roman_magisterial_government } }
+		AND = { LR_should_have_legionary_trigger = yes NOT = { has_government = roman_legionary_government } }
+		AND = { LR_should_have_limes_trigger = yes NOT = { has_government = roman_limes_government } }
+		AND = { government_has_flag = government_is_lr_command LR_command_government_capable_trigger = no }
+	}
+}
