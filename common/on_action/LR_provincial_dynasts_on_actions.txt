@@ -1,6 +1,9 @@
 ﻿# Only restore crowns marked by the dated history effect. Leave permanent landless titles alone.
 on_title_gain = {
-	on_actions = { LR_restore_provincial_dynast_on_land_gain LR_kypros_court_change }
+	on_actions = { LR_restore_provincial_dynast_on_land_gain LR_territorial_crown_change LR_territorial_crown_home_change }
+}
+on_title_lost = {
+	on_actions = { LR_territorial_crown_home_change }
 }
 
 LR_restore_provincial_dynast_on_land_gain = {
@@ -15,27 +18,62 @@ LR_restore_provincial_dynast_on_land_gain = {
 	}
 	effect = {
 		every_held_title = {
-			limit = { has_variable = LR_provincial_dynast NOT = { this = title:k_cyprus } }
+			limit = {
+				has_variable = LR_provincial_dynast
+				NOT = { LR_territorial_crown_trigger = yes }
+			}
 			LR_end_provincial_dynast_effect = yes
 		}
 	}
 }
 
-# Kypros alone uses territorial restoration. Other marked titles retain their existing rules.
-on_game_start_after_lobby = { on_actions = { LR_kypros_court_start } }
-LR_kypros_court_start = {
-	effect = { title:k_cyprus = { LR_refresh_kypros_court_effect = yes } }
-}
-yearly_playable_pulse = { on_actions = { LR_kypros_court_change } }
-LR_kypros_court_change = {
-	trigger = {
-		has_title = title:k_cyprus
-		title:k_cyprus = { has_variable = LR_provincial_dynast }
+# Territorial crowns (Kypros, Cyrene, Murcia) follow their home land instead. LR 2026-12-16: Astra's Kypros pilot, extended.
+on_game_start_after_lobby = { on_actions = { LR_territorial_crown_start } }
+LR_territorial_crown_start = {
+	effect = {
+		title:k_cyprus = { LR_refresh_territorial_crown_effect = yes }
+		title:k_kyrene = { LR_refresh_territorial_crown_effect = yes }
+		title:d_murcia = { LR_refresh_territorial_crown_effect = yes }
 	}
-	effect = { title:k_cyprus = { LR_refresh_kypros_court_effect = yes } }
 }
-on_title_destroyed = { on_actions = { LR_kypros_court_destroyed } }
-LR_kypros_court_destroyed = {
-	trigger = { scope:landed_title = { this = title:k_cyprus has_variable = LR_provincial_dynast } }
+yearly_playable_pulse = { on_actions = { LR_territorial_crown_change } }
+# root holds a territorial crown (gained it, or the yearly check)
+LR_territorial_crown_change = {
+	trigger = {
+		OR = {
+			has_title = title:k_cyprus
+			has_title = title:k_kyrene
+			has_title = title:d_murcia
+		}
+	}
+	effect = {
+		every_held_title = {
+			limit = { LR_territorial_crown_trigger = yes }
+			LR_refresh_territorial_crown_effect = yes
+		}
+	}
+}
+# A home county changed hands: refresh its crown at once, wherever the crown's holder is
+LR_territorial_crown_home_change = {
+	trigger = {
+		scope:title = { tier = tier_county LR_territorial_crown_home_county_trigger = yes }
+	}
+	effect = {
+		if = {
+			limit = { scope:title = { OR = { this = title:c_nicosia this = title:c_famagusta } } }
+			title:k_cyprus = { LR_refresh_territorial_crown_effect = yes }
+		}
+		else_if = {
+			limit = { scope:title = { OR = { this = title:c_barqa this = title:c_derna } } }
+			title:k_kyrene = { LR_refresh_territorial_crown_effect = yes }
+		}
+		else = {
+			title:d_murcia = { LR_refresh_territorial_crown_effect = yes }
+		}
+	}
+}
+on_title_destroyed = { on_actions = { LR_territorial_crown_destroyed } }
+LR_territorial_crown_destroyed = {
+	trigger = { scope:landed_title = { LR_territorial_crown_trigger = yes has_variable = LR_provincial_dynast } }
 	effect = { scope:landed_title = { LR_end_provincial_dynast_effect = yes } }
 }

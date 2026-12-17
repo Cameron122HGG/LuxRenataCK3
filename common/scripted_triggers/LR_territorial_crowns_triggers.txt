@@ -1,0 +1,61 @@
+﻿# LR 2026-12-16: territorial crowns. These royal titles belong to one place (Kypros, Cyrene, Murcia).
+# Away from that place their holder shows a house court instead of a kingdom in the wrong land,
+# and only the home counties bring the territorial name back. Extends Astra's Kypros pilot.
+# To add a crown: list it here, give it home counties below and a court name in LR_kypros_court_l_english.yml.
+
+# Title scope
+LR_territorial_crown_trigger = {
+	OR = {
+		this = title:k_cyprus
+		this = title:k_kyrene
+		this = title:d_murcia
+	}
+}
+
+# Title scope (a county): its holder is scope:LR_tc_holder or one of their vassals
+LR_territorial_crown_county_in_realm_trigger = {
+	holder ?= {
+		OR = {
+			this = scope:LR_tc_holder
+			any_liege_or_above = { this = scope:LR_tc_holder }
+		}
+	}
+}
+
+# Title scope (a territorial crown): its holder's realm holds one of its home counties.
+# Kypros: Nicosia and Famagusta (Astra's pilot). Cyrene: Barqa and Derna, the Pentapolis coast around Cyrene itself.
+# Murcia: Murcia, the seat of Tudmir and of Rhaderic's Hasdingi line.
+LR_territorial_crown_home_held_trigger = {
+	exists = holder
+	holder = { save_temporary_scope_as = LR_tc_holder }
+	trigger_if = {
+		limit = { this = title:k_cyprus }
+		OR = {
+			title:c_nicosia = { LR_territorial_crown_county_in_realm_trigger = yes }
+			title:c_famagusta = { LR_territorial_crown_county_in_realm_trigger = yes }
+		}
+	}
+	trigger_else_if = {
+		limit = { this = title:k_kyrene }
+		OR = {
+			title:c_barqa = { LR_territorial_crown_county_in_realm_trigger = yes }
+			title:c_derna = { LR_territorial_crown_county_in_realm_trigger = yes }
+		}
+	}
+	trigger_else_if = {
+		limit = { this = title:d_murcia }
+		title:c_murcia = { LR_territorial_crown_county_in_realm_trigger = yes }
+	}
+	trigger_else = { always = no }
+}
+
+# Title scope (a county): one of the home counties above
+LR_territorial_crown_home_county_trigger = {
+	OR = {
+		this = title:c_nicosia
+		this = title:c_famagusta
+		this = title:c_barqa
+		this = title:c_derna
+		this = title:c_murcia
+	}
+}

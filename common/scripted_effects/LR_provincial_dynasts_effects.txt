@@ -7,37 +7,56 @@ LR_begin_provincial_dynast_effect = {
 LR_end_provincial_dynast_effect = {
 	if = {
 		limit = { has_variable = LR_provincial_dynast }
-		if = {
-			limit = { has_variable = LR_kypros_court_name_owner }
-			reset_title_name = yes
-			set_can_be_named_after_dynasty = yes
-			remove_variable = LR_kypros_court_name_owner
-		}
+		LR_territorial_crown_reset_name_effect = yes
 		set_landless_title = no
 		remove_variable = LR_provincial_dynast
 	}
 }
 
-# Title scope. The pilot follows the existing Argead succession, independent of de jure shifts.
-LR_refresh_kypros_court_effect = {
+# Title scope. Puts back the territorial name if a house court name was set (old Kypros variable included).
+LR_territorial_crown_reset_name_effect = {
 	if = {
 		limit = {
-			this = title:k_cyprus
-			has_variable = LR_provincial_dynast
+			OR = {
+				has_variable = LR_territorial_court_name_owner
+				has_variable = LR_kypros_court_name_owner
+			}
+		}
+		reset_title_name = yes
+		set_can_be_named_after_dynasty = yes
+		remove_variable = LR_territorial_court_name_owner
+		remove_variable = LR_kypros_court_name_owner
+	}
+}
+
+# Title scope (a territorial crown, see LR_territorial_crowns_triggers.txt). LR 2026-12-16: Astra's Kypros pilot,
+# extended to Cyrene and Murcia. Home land in the holder's realm keeps or restores the territorial crown.
+# Without it the crown shows "Court of House X". A dormant (provincial dynast) Kypros also wakes when it leaves
+# the Argeads, as in the pilot. Foreign county and barony gains never restore a crown.
+LR_refresh_territorial_crown_effect = {
+	if = {
+		limit = {
+			LR_territorial_crown_trigger = yes
 			exists = holder
 		}
 		if = {
 			limit = {
-				holder = {
-					OR = {
-						NOT = { dynasty ?= dynasty:dynasty_hellenistic_argead }
-						any_realm_county = {
-							OR = { this = title:c_nicosia this = title:c_famagusta }
-						}
+				OR = {
+					LR_territorial_crown_home_held_trigger = yes
+					AND = {
+						this = title:k_cyprus
+						has_variable = LR_provincial_dynast
+						holder = { NOT = { dynasty ?= dynasty:dynasty_hellenistic_argead } }
 					}
 				}
 			}
-			LR_end_provincial_dynast_effect = yes
+			if = {
+				limit = { has_variable = LR_provincial_dynast }
+				LR_end_provincial_dynast_effect = yes
+			}
+			else = {
+				LR_territorial_crown_reset_name_effect = yes
+			}
 		}
 		else = {
 			if = {
@@ -50,14 +69,34 @@ LR_refresh_kypros_court_effect = {
 						has_custom_title_name = no
 						AND = {
 							has_variable = LR_kypros_court_name_owner
-							NOT = { var:LR_kypros_court_name_owner = holder.house }
+							NOT = { has_variable = LR_territorial_court_name_owner }
+						}
+						AND = {
+							has_variable = LR_territorial_court_name_owner
+							NOT = { var:LR_territorial_court_name_owner = holder.house }
 						}
 					}
 				}
 				set_can_be_named_after_dynasty = no
-				set_title_name_dynamic = LR_kypros_court_name
-				set_variable = { name = LR_kypros_court_name_owner value = holder.house }
+				if = {
+					limit = { this = title:k_kyrene }
+					set_title_name_dynamic = LR_kyrene_court_name
+				}
+				else_if = {
+					limit = { this = title:d_murcia }
+					set_title_name_dynamic = LR_murcia_court_name
+				}
+				else = {
+					set_title_name_dynamic = LR_kypros_court_name
+				}
+				remove_variable = LR_kypros_court_name_owner
+				set_variable = { name = LR_territorial_court_name_owner value = holder.house }
 			}
 		}
 	}
+}
+
+# Kept for old calls: Kypros only
+LR_refresh_kypros_court_effect = {
+	title:k_cyprus = { LR_refresh_territorial_crown_effect = yes }
 }
