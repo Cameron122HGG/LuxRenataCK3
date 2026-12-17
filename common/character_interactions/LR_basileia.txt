@@ -1,0 +1,203 @@
+﻿# Hellenistic royal institutions
+
+LR_b_promote_interaction = {
+	category = interaction_category_friendly
+	desc = LR_b_promote_interaction_desc
+	icon = heir
+	cooldown = { years = 1 }
+	is_shown = {
+		scope:actor = { LR_hellenistic_monarch_trigger = yes LR_royal_court_trigger = yes }
+		scope:recipient = { this != scope:actor liege_or_court_owner ?= scope:actor is_available_adult = yes NOT = { has_character_modifier = LR_b_rank_5 } }
+		
+	}
+	is_valid_showing_failures_only = {
+		scope:actor = { is_available_adult = yes  }
+	}
+	cost = { prestige = 100 }
+	auto_accept = yes
+	on_accept = {
+		scope:recipient = { LR_promote_friend_effect = yes }
+	}
+	ai_targets = { ai_recipients = vassals ai_recipients = courtiers }
+	ai_frequency = 36
+	ai_will_do = { base = 25 }
+}
+
+LR_b_associate_interaction = {
+	category = interaction_category_friendly
+	desc = LR_b_associate_interaction_desc
+	icon = heir
+	cooldown = { years = 5 }
+	is_shown = {
+		scope:actor = { LR_hellenistic_monarch_trigger = yes LR_royal_court_trigger = yes }
+		scope:recipient = { this != scope:actor is_child_of = scope:actor is_available_adult = yes liege_or_court_owner ?= scope:actor LR_holds_landless_military_command_trigger = no }
+		
+	}
+	is_valid_showing_failures_only = {
+		scope:actor = { is_available_adult = yes has_active_diarchy = no is_valid_designated_heir = scope:recipient OR = { has_character_modifier = LR_b_council_support legitimacy_level >= 4 } }
+	}
+	cost = { prestige = 400 }
+	auto_accept = yes
+	on_accept = {
+		scope:actor = {
+			try_start_diarchy = LR_associated_kingship
+			if = {
+				limit = { has_diarchy_type = LR_associated_kingship }
+				set_diarch = scope:recipient
+				set_designated_heir = scope:recipient
+			}
+		}
+	}
+	ai_targets = { ai_recipients = family }
+	ai_frequency = 36
+	ai_will_do = { base = 30 }
+}
+
+LR_b_appanage_interaction = {
+	category = interaction_category_friendly
+	desc = LR_b_appanage_interaction_desc
+	icon = heir
+	cooldown = { years = 1 }
+	is_shown = {
+		scope:actor = { LR_hellenistic_monarch_trigger = yes has_government = alexandrian_dynastic_government }
+		scope:recipient = { this != scope:actor is_child_of = scope:actor liege ?= scope:actor is_landed = yes NOT = { is_primary_heir_of = scope:actor } NOT = { has_character_modifier = LR_b_appanage } }
+		
+	}
+	is_valid_showing_failures_only = {
+		scope:actor = { is_available_adult = yes  }
+	}
+	cost = { gold = 150 }
+	auto_accept = yes
+	on_accept = {
+		scope:recipient = { add_gold = 100 add_character_modifier = { modifier = LR_b_appanage years = 10 } }
+	}
+	ai_targets = { ai_recipients = family }
+	ai_frequency = 36
+	ai_will_do = { base = 15 }
+}
+
+LR_b_charter_interaction = {
+	category = interaction_category_friendly
+	desc = LR_b_charter_interaction_desc
+	icon = heir
+	cooldown = { years = 3 }
+	is_shown = {
+		scope:actor = { LR_hellenistic_monarch_trigger = yes LR_royal_court_trigger = yes }
+		scope:recipient = { this != scope:actor liege ?= scope:actor is_landed = yes government_has_mechanic = administrative NOT = { has_character_modifier = LR_b_charter } }
+		
+	}
+	is_valid_showing_failures_only = {
+		scope:actor = { is_available_adult = yes  }
+	}
+	cost = { prestige = 100 }
+	auto_accept = yes
+	on_accept = {
+		scope:recipient = { add_character_modifier = { modifier = LR_b_charter years = 10 } }
+	}
+	ai_targets = { ai_recipients = vassals ai_recipients = courtiers }
+	ai_frequency = 36
+	ai_will_do = { base = 15 }
+}
+
+LR_b_post_interaction = {
+	category = interaction_category_friendly
+	desc = LR_b_post_interaction_desc
+	icon = heir
+	cooldown = { years = 1 }
+	is_shown = {
+		scope:actor = { LR_hellenistic_monarch_trigger = yes LR_is_kosmokrator_trigger = yes }
+		scope:recipient = { this != scope:actor liege ?= scope:actor LR_b_needs_strategos_trigger = yes }
+		
+	}
+	is_valid_showing_failures_only = {
+		scope:actor = { is_available_adult = yes LR_b_vacant_command_trigger = yes any_courtier = { is_landed = no LR_can_be_roman_dux_trigger = { EMPEROR = scope:actor } } }
+	}
+	cost = { prestige = 100 }
+	auto_accept = yes
+	on_accept = {
+		scope:recipient.primary_title = { save_scope_as = lr_province }
+		scope:actor = { trigger_event = { on_action = LR_b_post_from_court } }
+	}
+	ai_targets = { ai_recipients = vassals }
+	ai_frequency = 36
+	ai_will_do = { base = 70 }
+}
+
+LR_b_protector_interaction = {
+	category = interaction_category_friendly
+	desc = LR_b_protector_interaction_desc
+	icon = heir
+	cooldown = { years = 5 }
+	is_shown = {
+		scope:actor = { LR_hellenistic_monarch_trigger = yes LR_royal_court_trigger = yes has_active_diarchy = no }
+		scope:recipient = { this != scope:actor liege_or_court_owner ?= scope:actor is_available_adult = yes
+			OR = {
+				has_court_position = LR_chiliarchos_court_position
+				has_character_modifier = LR_b_rank_3
+				has_character_modifier = LR_b_rank_4
+				has_character_modifier = LR_b_rank_5
+			}
+			is_designated_diarch = no }
+		
+	}
+	is_valid_showing_failures_only = {
+		scope:actor = { is_available_adult = yes OR = { has_character_modifier = LR_b_council_support legitimacy_level >= 4 } }
+	}
+	cost = { prestige = 100 }
+	auto_accept = yes
+	on_accept = {
+		scope:actor = { designate_diarch = scope:recipient }
+		scope:recipient = { add_character_modifier = { modifier = LR_b_regent years = 5 } }
+	}
+	ai_targets = { ai_recipients = vassals ai_recipients = courtiers }
+	ai_frequency = 36
+	ai_will_do = { base = 15 }
+}
+
+LR_b_nominate_interaction = {
+	category = interaction_category_friendly
+	desc = LR_b_nominate_interaction_desc
+	icon = heir
+	cooldown = { years = 5 }
+	is_shown = {
+		scope:actor = { is_independent_ruler = no has_government = hellenistic_basileia_government vassal_contract_has_flag = LR_b_privilege_house  }
+		scope:recipient = { this != scope:actor is_adult = yes house ?= scope:actor.house top_liege ?= scope:actor.top_liege is_imprisoned = no }
+		
+	}
+	is_valid_showing_failures_only = {
+		scope:actor = { is_available_adult = yes scope:recipient = { appointment_candidate_score = { target = scope:actor.primary_title value > 0 } } }
+	}
+	cost = { influence = 100 }
+	auto_accept = yes
+	on_accept = {
+		scope:actor.primary_title = {
+			change_appointment_investment = { target = scope:recipient investor = scope:actor value = 30 }
+		}
+	}
+	ai_targets = { ai_recipients = family }
+	ai_frequency = 36
+	ai_will_do = { base = 15 }
+}
+
+LR_b_satrap_interaction = {
+	category = interaction_category_friendly
+	desc = LR_b_satrap_interaction_desc
+	icon = heir
+	cooldown = { years = 1 }
+	is_shown = {
+		scope:actor = { LR_hellenistic_monarch_trigger = yes LR_royal_court_trigger = yes }
+		scope:recipient = { this != scope:actor liege ?= scope:actor has_government = alexandrian_administrative_government is_landed = yes highest_held_title_tier >= tier_duchy NOT = { has_title = title:e_argead_throne } }
+		
+	}
+	is_valid_showing_failures_only = {
+		scope:actor = { is_available_adult = yes  }
+	}
+	cost = { influence = 75 }
+	auto_accept = yes
+	on_accept = {
+		scope:recipient = { change_government = hellenistic_basileia_government }
+	}
+	ai_targets = { ai_recipients = vassals }
+	ai_frequency = 36
+	ai_will_do = { base = 45 }
+}

@@ -2,6 +2,8 @@
 
 16 December 2026 · Installed CK3 1.21.2 · Pre-change script reference `df4b26868`
 
+See the [Hellenistic monarchy guide](HELLENISTIC.md) for the current royal and provincial changes, tests and limitations.
+
 ## What happened to Decayed Dominate?
 
 `roman_sekretocracy_government` uses the administrative mechanic and merit. Its Roman bureaucracy flag qualifies **vassals** for the merit appointment pair. It does not identify a successor for the independent crown. Ordinary acclamation excludes merit. The single-heir adoption trigger permits an independent merit ruler, but the original startup condition asked for Primogeniture or a short list of historical exceptions. A second problem affects retained Eastern acclamation. Its retention exception could pass while its visibility condition failed. An empty panel alone cannot distinguish those two cases.
@@ -13,11 +15,11 @@
 | File | How to use it |
 |---|---|
 | [Government cross-reference](governments.csv) | All 147 keys, definition lines, admission conditions, flags, compatibility lists, pre-change and current candidates by role, history mentions and direct change counts |
-| [Law catalog](laws.csv) | All 77 laws across succession groups, with startup, adoption, retention, passing, visibility, realm and title conditions, backend and differences against installed vanilla |
+| [Law catalog](laws.csv) | All 79 laws across succession groups, with startup, adoption, retention, passing, visibility, realm and title conditions, backend and differences against installed vanilla |
 | [Profile results](profiles.csv) | One row per LR government, role and technology combination. Multiple matches appear in definition order |
-| [Government changes](government-changes.csv) | 723 direct, literal change sites, including debug and fallback paths. Each row identifies the target and source line |
-| [Scripted law changes](scripted-law-changes.csv) | 137 literal additions and removals in scripts and history. Parameterized grants need separate inspection |
-| [Corrected CK3 script](corrections.patch) | Exact changes in 18 files. Already present in this workspace. The patch excludes unrelated edits, including a simultaneous date correction in Roman crown history |
+| [Government changes](government-changes.csv) | 728 direct, literal change sites, including debug and fallback paths. Each row identifies the target and source line |
+| [Scripted law changes](scripted-law-changes.csv) | 142 literal additions and removals in scripts and history. Parameterized grants need separate inspection |
+| [Corrected CK3 script](corrections.patch) | Historical patch for the earlier succession fixes in 18 files. Later Hellenistic changes supersede parts of this snapshot. Do not reapply. The patch excludes unrelated edits, including a simultaneous date correction in Roman crown history |
 | [Repeatable checks](audit.py) | Standard-library Python. Run from the mod root with the installed CK3 game folder as argument. Uses Git for the original law and trigger definitions |
 
 ```powershell
@@ -26,14 +28,15 @@ python audits/succession/audit.py 'D:/SteamLibrary/steamapps/common/Crusader Kin
 
 ## Scope and results
 
-The installed game contributes 21 government keys, including keys redefined by LR. LR adds 126. There are 49 realm-order laws, 20 title succession laws, five gender laws, two religious-head laws and one succession-faith law. All named election and appointment backends, declared compatible government keys and nonempty vassal contract group references resolve. The static scan found no unknown literal succession law in history lists or named law operations.
+The installed game contributes 21 government keys, including keys redefined by LR. LR adds 126. There are 50 realm-order laws, 21 title succession laws, five gender laws, two religious-head laws and one succession-faith law. All named election and appointment backends, declared compatible government keys and nonempty vassal contract group references resolve. The static scan found no unknown literal succession law in history lists or named law operations.
 
 Of the 126 additions, **38** previously lacked a matching startup, retention and adoption route in the early independent profile without historical titles. Only ten of those 38 have direct government mentions in the scanned history. Counts of mentions are neither simultaneous rulers nor verified broken starts. Some governments are transition-only, normally subordinate, or behind release switches.
 
 | LR government family | Count | Ordinary independent route after correction | Subordinate route |
 |---|---:|---|---|
-| Merit administrations with ordinary crowns | 17 | Oldest child when no special arrangement applies | Merit civic or military governor. Dominate uses the Roman pair |
+| Merit administrations with ordinary crowns | 16 | Oldest child when no special arrangement applies | Merit civic or military governor. Dominate uses the Roman pair |
 | Sekretocracy and Patriciate | 2 | Palace or senatorial election | Merit appointments if subordinate |
+| Basileia | 1 | Royal Designation | Merit civil or military appointment |
 | Kosmokratoria | 1 | Army acclamation | Merit governor if the rank persists as a subject |
 | Standard administrative group, including Thematic, Ducatus and RTP Autocratic | 13 | Acclamation when eligible without Primogeniture, otherwise historical or oldest-child access | Administrative appointment |
 | Japanese and Gaulish court administrations | 6 | Direct throne or guarded independent fallback, with designated regencies handled separately | Japanese or sacral civil and military contracts |
@@ -52,9 +55,9 @@ The [patch](corrections.patch) is organized by source file. The following entrie
 
 * [Succession defaults](../../common/laws/00_succession_laws.txt) and [new route triggers](../../common/scripted_triggers/LR_succession_routes.txt) align startup with existing eligibility. The merit family includes Imperium, Dominate, Sekretocracy, Patriciate, Basileia, Gupta, Iqta, Western, Persianate, Mamlakah, Nilotic and Sudanic imperial lines and their matching higher ranks. The military and civic rules remain vassal-only. The ordinary non-merit administrative default was limited to `e_byzantium` even when other independent rulers qualified for acclamation.
 * [Law triggers](../../common/scripted_triggers/00_law_triggers.txt) and the acclamation law preserve the Eastern exception only for an independent administration outside the two decayed governments. Previously a Roman title alone could allow an obsolete acclamation to persist after a change of mechanic. The UI now displays an existing permitted exception.
-* [Crown checks](../../common/scripted_effects/LR_succession_routes.txt) run [after lobby setup and a day after administrative government changes](../../common/on_action/LR_succession_routes.txt). The two decayed governments also check upon primary title gain and yearly for older saves. Only these crowns require automatic replacement of an otherwise active order. On exit the old election loses eligibility and the normal administrative fallback can replace it.
+* [Crown checks](../../common/scripted_effects/LR_succession_routes.txt) run [after lobby setup and a day after administrative government changes](../../common/on_action/LR_succession_routes.txt). The two decayed governments also check upon primary title gain and yearly for older saves. These crowns and the Hellenistic royal orders require automatic replacement of an otherwise active order. On exit the old election loses eligibility and the normal administrative fallback can replace it.
 * Hereditary startup no longer intercepts republics or the Kosmokratoria. Confederate partition has explicit exclusions on conversion to administrative, merchant and republican mechanics. Republican despotism requires a qualifying assembly head to remain active. The ordinary republican election checks the assembly-head trigger used by the UI. The [Principate reform](../../common/scripted_effects/LR/LR_principate_effects.txt) still explicitly installs the Senate law. Octavian’s [initial title history](../../history/titles/09%20Crowns/roman_crowns.txt) no longer requests incompatible administrative acclamation.
-* [Kosmokratoria](../../common/scripted_effects/LR/LR_kosmokratoria_effects.txt) now checks independence and preserves the installed Argead regency before the delayed acclamation event applies its law. The [regency law](../../common/laws/LR_argead_regency_law.txt) remains script-driven. The [release switches](../../common/scripted_triggers/LR_universal_switch_triggers.txt) remain unchanged. The Roman pair is enabled, while several non-Roman universal gain paths are deliberately closed.
+* [Kosmokratoria](../../common/scripted_effects/LR/LR_kosmokratoria_effects.txt) now checks independence and preserves the installed Argead regency before the delayed acclamation event applies its law. The [regency law](../../common/laws/LR_argead_regency_law.txt) remains script-driven. The [release switches](../../common/scripted_triggers/LR_universal_switch_triggers.txt) now have a dedicated enabled Kosmokratoria gate. The Roman pair is enabled, while several non-Roman universal gain paths are deliberately closed.
 
 ### 3. Gaul and Japan
 
@@ -72,7 +75,7 @@ The [patch](corrections.patch) is organized by source file. The following entrie
 
 ## Design decisions
 
-The original 38 early gaps include 17 ordinary merit crowns with an oldest-child fallback, two elected Roman crowns, 13 administrations with acclamation and six court administrations with guarded direct rule.
+The original 38 early gaps include 16 ordinary merit crowns with an oldest-child fallback, one royal designation, two elected Roman crowns, 13 administrations with acclamation and six court administrations with guarded direct rule.
 
 [The two realm laws](../../common/laws/LR_decayed_elections.txt) use [separate election definitions](../../common/succession_election/LR_decayed_elections.txt). CK3 restricts electors to rulers. Both pools admit capable, free adult relatives, direct vassals and councillors outside the clergy. Gender exclusions disqualify candidates while preferences add weight. Both electorates consider personal opinion and house ties.
 

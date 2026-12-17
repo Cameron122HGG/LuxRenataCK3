@@ -3,6 +3,10 @@
 LR_release_military_site_effect = {
 	title_province ?= {
 		if = {
+			limit = { has_province_modifier = LR_phrourion_modifier }
+			remove_province_modifier = LR_phrourion_modifier
+		}
+		if = {
 			limit = { has_province_modifier = LR_castra_legionis_modifier }
 			remove_province_modifier = LR_castra_legionis_modifier
 		}
@@ -114,6 +118,14 @@ LR_find_military_site_effect = {
 		title:d_legio_iii_augusta = { title:c_djerba = { save_scope_as = lr_hq_home } }
 		title:d_legio_iii_gallica = { title:c_provence = { save_scope_as = lr_hq_home } }
 	}
+	if = {
+		limit = { LR_royal_command_title_trigger = yes }
+		if = {
+			limit = { var:LR_b_province.holder.top_liege ?= scope:lr_hq_realm }
+			var:LR_b_province.holder.capital_county ?= { save_scope_as = lr_hq_home }
+		}
+		else = { scope:lr_hq_realm.capital_county ?= { save_scope_as = lr_hq_home } }
+	}
 	scope:lr_hq_home ?= {
 		if = {
 			limit = { any_direct_de_jure_vassal_title = { LR_military_site_available_trigger = yes } }
@@ -123,6 +135,27 @@ LR_find_military_site_effect = {
 			random_neighboring_county = {
 				limit = { any_direct_de_jure_vassal_title = { LR_military_site_available_trigger = yes } }
 				LR_choose_military_site_effect = yes
+			}
+		}
+	}
+	# A capital and its neighbours may already supply several formations.
+	if = {
+		limit = { NOT = { exists = scope:lr_hq_site } LR_royal_command_title_trigger = yes }
+		if = {
+			limit = { exists = var:LR_b_province.holder }
+			var:LR_b_province.holder = {
+				random_realm_county = {
+					limit = { any_direct_de_jure_vassal_title = { LR_military_site_available_trigger = yes } }
+					LR_choose_military_site_effect = yes
+				}
+			}
+		}
+		else = {
+			scope:lr_hq_realm = {
+				random_realm_county = {
+					limit = { any_direct_de_jure_vassal_title = { LR_military_site_available_trigger = yes } }
+					LR_choose_military_site_effect = yes
+				}
 			}
 		}
 	}
@@ -192,6 +225,16 @@ LR_maintain_military_lease_effect = {
 				}
 			}
 			holder = { LR_sync_command_supply_effect = { KIND = legion } }
+		}
+		else_if = {
+			limit = { LR_royal_command_title_trigger = yes }
+			var:lr_military_site.title_province ?= {
+				if = {
+					limit = { NOT = { has_province_modifier = LR_phrourion_modifier } }
+					add_province_modifier = LR_phrourion_modifier
+				}
+			}
+			holder = { LR_sync_royal_supply_effect = yes }
 		}
 		else = {
 			var:lr_military_site.title_province ?= {

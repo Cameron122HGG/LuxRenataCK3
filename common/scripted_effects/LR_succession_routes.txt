@@ -19,9 +19,17 @@ LR_sync_decayed_crown_effect = {
 	}
 }
 
-# Leave other valid crown arrangements alone.
+# Sync mandatory crown orders before applying an empty-group fallback.
 LR_fill_empty_crown_succession_effect = {
 	LR_sync_decayed_crown_effect = yes
+	if = {
+		limit = { LR_basileia_crown_trigger = yes NOT = { has_realm_law = LR_royal_designation_succession_law } }
+		add_realm_law_skip_effects = LR_royal_designation_succession_law
+	}
+	else_if = {
+		limit = { LR_royal_court_trigger = yes LR_is_kosmokrator_trigger = yes }
+		LR_kosmokratoria_set_succession_effect = yes
+	}
 	if = {
 		limit = {
 			is_independent_ruler = yes
@@ -33,6 +41,13 @@ LR_fill_empty_crown_succession_effect = {
 					OR = {
 						has_realm_law = LR_palace_succession_law
 						has_realm_law = LR_senatorial_succession_law
+						AND = {
+							LR_royal_court_trigger = no
+							OR = {
+								has_realm_law = LR_royal_designation_succession_law
+								has_realm_law = kosmokratoria_acclamation_succession_law
+							}
+						}
 					}
 				}
 			}

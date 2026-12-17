@@ -1,0 +1,263 @@
+﻿types LR_basileia
+{
+	type LR_b_cell = text_single {
+		align = left|nobaseline
+		using = Font_Size_Small
+	}
+
+	type LR_basileia_window = window {
+		name = "LR_basileia_window"
+		datacontext = "[GetPlayer]"
+		visible = "[And( GetVariableSystem.Exists( 'lr_basileia' ), Not( IsPauseMenuShown ) )]"
+		parentanchor = center
+		widgetanchor = center
+		position = { 0 0 }
+		layer = middle
+		movable = yes
+		allow_outside = yes
+
+		using = Window_Background
+		using = Window_Decoration
+
+		state = {
+			name = _show
+			using = Animation_FadeIn_Quick
+			using = Sound_WindowShow_Standard
+		}
+
+		state = {
+			name = _hide
+			using = Animation_FadeOut_Quick
+			using = Sound_WindowHide_Standard
+		}
+
+		vbox = {
+			set_parent_size_to_minimum = yes
+			margin = { 16 0 }
+			margin_bottom = 16
+			spacing = 6
+
+			header_pattern = {
+				layoutpolicy_horizontal = expanding
+
+				blockoverride "header_text"
+				{
+					text = "LR_B_TITLE"
+				}
+
+				blockoverride "button_close"
+				{
+					onclick = "[GetVariableSystem.Clear( 'lr_basileia' )]"
+					shortcut = "close_window"
+				}
+			}
+
+			hbox = {
+				spacing = 5
+				button_standard_small = {
+					size = { 132 30 }
+					text = "LR_B_TAB_household"
+					onclick = "[GetVariableSystem.Set( 'lr_b_tab', 'household' )]"
+				}
+				button_standard_small = {
+					size = { 132 30 }
+					text = "LR_B_TAB_friends"
+					onclick = "[GetVariableSystem.Set( 'lr_b_tab', 'friends' )]"
+				}
+				button_standard_small = {
+					size = { 132 30 }
+					text = "LR_B_TAB_provinces"
+					onclick = "[GetVariableSystem.Set( 'lr_b_tab', 'provinces' )]"
+				}
+				button_standard_small = {
+					size = { 132 30 }
+					text = "LR_B_TAB_army"
+					onclick = "[GetVariableSystem.Set( 'lr_b_tab', 'army' )]"
+				}
+				button_standard_small = {
+					size = { 132 30 }
+					text = "LR_B_TAB_succession"
+					onclick = "[GetVariableSystem.Set( 'lr_b_tab', 'succession' )]"
+				}
+				button_standard_small = { size = { 95 30 } text = "LR_B_REFRESH" onclick = "[GetScriptedGui( 'LR_b_ledger' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]" }
+			}
+			text_single = { text = "LR_B_HEIR" }
+			vbox = {
+				visible = "[Or( Not( GetVariableSystem.Exists( 'lr_b_tab' ) ), GetVariableSystem.HasValue( 'lr_b_tab', 'household' ) )]"
+				layoutpolicy_horizontal = expanding
+				spacing = 6
+				LR_b_cell = { size = { 780 28 } text = "LR_B_HINT_household" }
+				LR_b_cell = { size = { 780 24 } text = "LR_B_COLUMNS" default_format = "#T" }
+				text_single = { visible = "[IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'LR_b_household' ) )]" text = "LR_B_EMPTY" }
+				scrollbox = {
+					size = { 800 340 }
+					blockoverride "scrollbox_content" {
+						vbox = {
+							layoutpolicy_horizontal = expanding
+							datamodel = "[GetPlayer.MakeScope.GetList( 'LR_b_household' )]"
+							item = {
+								hbox = {
+								datacontext = "[Scope.Char]"
+								spacing = 6
+								background = { using = Background_Area }
+								LR_b_cell = { size = { 210 32 } text = "[Character.GetShortUIName]" }
+								LR_b_cell = { size = { 170 32 } text = "[Character.Custom('LR_b_household_label')]" }
+								LR_b_cell = { size = { 70 32 } text = "[Character.GetOpinionOf( GetPlayer )|=]" }
+								LR_b_cell = { size = { 75 32 } text = "[Character.GetSkill( 'martial' )]" }
+								LR_b_cell = { size = { 75 32 } text = "[Character.GetSkill( 'stewardship' )]" }
+								button_standard_small = {
+									size = { 115 26 }
+									text = "LR_B_BTN_household"
+									enabled = "[Character.IsPlayerInteractionValid( 'LR_b_promote_interaction' )]"
+									tooltip = "[Character.GetPlayerInteractionTooltip( 'LR_b_promote_interaction' )]"
+									onclick = "[Character.OpenPlayerInteraction( 'LR_b_promote_interaction' )]"
+								}
+								}
+							}
+						}
+					}
+				}
+			}
+			vbox = {
+				visible = "[GetVariableSystem.HasValue( 'lr_b_tab', 'friends' )]"
+				layoutpolicy_horizontal = expanding
+				spacing = 6
+				LR_b_cell = { size = { 780 28 } text = "LR_B_HINT_friends" }
+				LR_b_cell = { size = { 780 24 } text = "LR_B_COLUMNS" default_format = "#T" }
+				text_single = { visible = "[IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'LR_b_friends' ) )]" text = "LR_B_EMPTY" }
+				scrollbox = {
+					size = { 800 340 }
+					blockoverride "scrollbox_content" {
+						vbox = {
+							layoutpolicy_horizontal = expanding
+							datamodel = "[GetPlayer.MakeScope.GetList( 'LR_b_friends' )]"
+							item = {
+								hbox = {
+								datacontext = "[Scope.Char]"
+								spacing = 6
+								background = { using = Background_Area }
+								LR_b_cell = { size = { 210 32 } text = "[Character.GetShortUIName]" }
+								LR_b_cell = { size = { 170 32 } text = "[Character.Custom('LR_b_friends_label')]" }
+								LR_b_cell = { size = { 70 32 } text = "[Character.GetOpinionOf( GetPlayer )|=]" }
+								LR_b_cell = { size = { 75 32 } text = "[Character.GetSkill( 'martial' )]" }
+								LR_b_cell = { size = { 75 32 } text = "[Character.GetSkill( 'stewardship' )]" }
+								button_standard_small = {
+									size = { 115 26 }
+									text = "LR_B_BTN_friends"
+									enabled = "[Character.IsPlayerInteractionValid( 'LR_b_promote_interaction' )]"
+									tooltip = "[Character.GetPlayerInteractionTooltip( 'LR_b_promote_interaction' )]"
+									onclick = "[Character.OpenPlayerInteraction( 'LR_b_promote_interaction' )]"
+								}
+								}
+							}
+						}
+					}
+				}
+			}
+			vbox = {
+				visible = "[GetVariableSystem.HasValue( 'lr_b_tab', 'provinces' )]"
+				layoutpolicy_horizontal = expanding
+				spacing = 6
+				LR_b_cell = { size = { 780 28 } text = "LR_B_HINT_provinces" }
+				LR_b_cell = { size = { 780 24 } text = "LR_B_COLUMNS" default_format = "#T" }
+				text_single = { visible = "[IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'LR_b_provinces' ) )]" text = "LR_B_EMPTY" }
+				scrollbox = {
+					size = { 800 340 }
+					blockoverride "scrollbox_content" {
+						vbox = {
+							layoutpolicy_horizontal = expanding
+							datamodel = "[GetPlayer.MakeScope.GetList( 'LR_b_provinces' )]"
+							item = {
+								hbox = {
+								datacontext = "[Scope.Char]"
+								spacing = 6
+								background = { using = Background_Area }
+								LR_b_cell = { size = { 210 32 } text = "[Character.GetShortUIName]" }
+								LR_b_cell = { size = { 170 32 } text = "[Character.Custom('LR_b_provinces_label')]"
+									tooltip = "[Character.GetPrimaryTitle.GetName]" }
+								LR_b_cell = { size = { 70 32 } text = "[Character.GetOpinionOf( GetPlayer )|=]" }
+								LR_b_cell = { size = { 75 32 } text = "[Character.GetSkill( 'martial' )]" }
+								LR_b_cell = { size = { 75 32 } text = "[Character.GetSkill( 'stewardship' )]" }
+								button_standard_small = {
+									size = { 115 26 }
+									text = "LR_B_BTN_provinces"
+									enabled = "[Character.IsPlayerInteractionValid( 'LR_b_post_interaction' )]"
+									tooltip = "[Character.GetPlayerInteractionTooltip( 'LR_b_post_interaction' )]"
+									onclick = "[Character.OpenPlayerInteraction( 'LR_b_post_interaction' )]"
+								}
+								}
+							}
+						}
+					}
+				}
+			}
+			vbox = {
+				visible = "[GetVariableSystem.HasValue( 'lr_b_tab', 'army' )]"
+				layoutpolicy_horizontal = expanding
+				spacing = 6
+				LR_b_cell = { size = { 780 28 } text = "LR_B_HINT_army" }
+				LR_b_cell = { size = { 780 24 } text = "LR_B_COLUMNS" default_format = "#T" }
+				text_single = { visible = "[IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'LR_b_army' ) )]" text = "LR_B_EMPTY" }
+				scrollbox = {
+					size = { 800 340 }
+					blockoverride "scrollbox_content" {
+						vbox = {
+							layoutpolicy_horizontal = expanding
+							datamodel = "[GetPlayer.MakeScope.GetList( 'LR_b_army' )]"
+							item = {
+								hbox = {
+								datacontext = "[Scope.Char]"
+								spacing = 6
+								background = { using = Background_Area }
+								LR_b_cell = { size = { 210 32 } text = "[Character.GetShortUIName]" }
+								LR_b_cell = { size = { 170 32 } text = "[Character.Custom('LR_b_army_label')]"
+									tooltip = "[Character.GetPrimaryTitle.GetName]" }
+								LR_b_cell = { size = { 70 32 } text = "[Character.GetOpinionOf( GetPlayer )|=]" }
+								LR_b_cell = { size = { 75 32 } text = "[Character.GetSkill( 'martial' )]" }
+								LR_b_cell = { size = { 75 32 } text = "[Character.GetSkill( 'stewardship' )]" }
+
+								}
+							}
+						}
+					}
+				}
+			}
+			vbox = {
+				visible = "[GetVariableSystem.HasValue( 'lr_b_tab', 'succession' )]"
+				layoutpolicy_horizontal = expanding
+				spacing = 6
+				LR_b_cell = { size = { 780 28 } text = "LR_B_HINT_succession" }
+				LR_b_cell = { size = { 780 24 } text = "LR_B_COLUMNS" default_format = "#T" }
+				text_single = { visible = "[IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'LR_b_succession' ) )]" text = "LR_B_EMPTY" }
+				scrollbox = {
+					size = { 800 340 }
+					blockoverride "scrollbox_content" {
+						vbox = {
+							layoutpolicy_horizontal = expanding
+							datamodel = "[GetPlayer.MakeScope.GetList( 'LR_b_succession' )]"
+							item = {
+								hbox = {
+								datacontext = "[Scope.Char]"
+								spacing = 6
+								background = { using = Background_Area }
+								LR_b_cell = { size = { 210 32 } text = "[Character.GetShortUIName]" }
+								LR_b_cell = { size = { 170 32 } text = "[Character.Custom('LR_b_succession_label')]  [Character.MakeScope.ScriptValue('LR_b_support_score')|0]" }
+								LR_b_cell = { size = { 70 32 } text = "[Character.GetOpinionOf( GetPlayer )|=]" }
+								LR_b_cell = { size = { 75 32 } text = "[Character.GetSkill( 'martial' )]" }
+								LR_b_cell = { size = { 75 32 } text = "[Character.GetSkill( 'stewardship' )]" }
+								button_standard_small = {
+									size = { 115 26 }
+									text = "LR_B_BTN_succession"
+									enabled = "[Character.IsPlayerInteractionValid( 'LR_b_associate_interaction' )]"
+									tooltip = "[Character.GetPlayerInteractionTooltip( 'LR_b_associate_interaction' )]"
+									onclick = "[Character.OpenPlayerInteraction( 'LR_b_associate_interaction' )]"
+								}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

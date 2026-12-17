@@ -1,0 +1,41 @@
+﻿LR_b_ledger = {
+	scope = character
+	is_shown = { LR_hellenistic_monarch_trigger = yes }
+	effect = {
+		clear_variable_list = LR_b_household
+		clear_variable_list = LR_b_friends
+		clear_variable_list = LR_b_provinces
+		clear_variable_list = LR_b_army
+		clear_variable_list = LR_b_succession
+		every_courtier = {
+			limit = { is_ruler = no }
+			LR_b_list_friend_effect = yes
+		}
+		every_vassal = {
+			LR_b_list_friend_effect = yes
+			if = {
+				limit = { is_landed = yes highest_held_title_tier >= tier_duchy }
+				save_scope_as = lr_row
+				root = { add_to_variable_list = { name = LR_b_provinces target = scope:lr_row } }
+			}
+			if = {
+				limit = { any_held_title = { LR_royal_command_title_trigger = yes } }
+				save_scope_as = lr_row
+				root = { add_to_variable_list = { name = LR_b_army target = scope:lr_row } }
+			}
+		}
+		if = {
+			limit = { has_realm_law = kosmokratoria_acclamation_succession_law }
+			every_vassal = {
+				limit = { NOT = { is_child_of = root } appointment_candidate_score = { target = root.primary_title value > 0 } }
+				save_scope_as = lr_row
+				root = { add_to_variable_list = { name = LR_b_succession target = scope:lr_row } }
+			}
+		}
+		every_child = {
+			limit = { is_alive = yes }
+			save_scope_as = lr_row
+			root = { add_to_variable_list = { name = LR_b_succession target = scope:lr_row } }
+		}
+	}
+}

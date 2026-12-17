@@ -1,0 +1,150 @@
+﻿namespace = LR_basileia
+
+LR_basileia.0001 = {
+	type = character_event
+	title = LR_basileia.0001.t
+	desc = LR_basileia.0001.desc
+	theme = realm
+	left_portrait = root
+	
+	
+	option = {
+		name = LR_basileia.0001.a
+		trigger = { var:LR_b_ayes > var:LR_b_nays } add_character_modifier = { modifier = LR_b_council_support years = 3 }
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = LR_basileia.0001.b
+		trigger = { var:LR_b_ayes <= var:LR_b_nays } add_prestige = -50
+		ai_chance = { base = 85 }
+	}
+	option = {
+		name = LR_basileia.0001.c
+		trigger = { var:LR_b_ayes <= var:LR_b_nays OR = { has_realm_law = LR_b_authority_2 has_realm_law = LR_b_authority_3 } } add_character_modifier = { modifier = LR_b_council_defiance years = 5 } add_character_modifier = { modifier = LR_b_council_support years = 1 }
+		ai_chance = { base = 15 }
+	}
+}
+
+LR_basileia.0002 = {
+	type = character_event
+	title = LR_basileia.0002.t
+	desc = LR_basileia.0002.desc
+	theme = realm
+	left_portrait = root
+	right_portrait = scope:lr_rival
+	trigger = { LR_royal_court_trigger = yes scope:lr_rival ?= { liege = root } }
+	option = {
+		name = LR_basileia.0002.a
+		trigger = { gold >= 200 } remove_short_term_gold = 200 scope:lr_rival = { add_character_modifier = { modifier = LR_b_charter years = 10 } } add_prestige = -100
+		ai_chance = { base = 45 }
+	}
+	option = {
+		name = LR_basileia.0002.b
+		trigger = { has_character_modifier = LR_b_council_support } remove_character_modifier = LR_b_council_support add_prestige = 200
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = LR_basileia.0002.c
+		random_list = {
+			50 = {
+				modifier = { factor = 2 martial >= 15 }
+				modifier = { factor = 2 has_character_modifier = LR_b_troops }
+				add_prestige = 350
+				add_legitimacy = 50
+			}
+			50 = {
+				add_character_modifier = { modifier = LR_b_unsettled years = 5 }
+				scope:lr_rival = { add_pressed_claim = root.primary_title }
+				trigger_event = { id = LR_basileia.0003 days = 90 }
+			}
+		}
+		ai_chance = { base = 35 }
+	}
+}
+
+LR_basileia.0003 = {
+	type = character_event
+	title = LR_basileia.0003.t
+	desc = LR_basileia.0003.desc
+	theme = realm
+	left_portrait = root
+	right_portrait = scope:lr_rival
+	trigger = { LR_royal_court_trigger = yes has_character_modifier = LR_b_unsettled scope:lr_rival ?= { is_alive = yes is_landed = yes liege = root has_claim_on = root.primary_title } }
+	option = {
+		name = LR_basileia.0003.a
+		scope:lr_rival = {
+			create_title_and_vassal_change = { type = independency save_scope_as = lr_secede add_claim_on_loss = no }
+			becomes_independent = { change = scope:lr_secede }
+			resolve_title_and_vassal_change = scope:lr_secede
+			if = {
+				limit = { is_independent_ruler = yes government_has_flag = government_is_hellenistic_government }
+				trigger_event = { on_action = LR_check_crown_succession days = 2 }
+			}
+		}
+		add_prestige = -300
+		remove_character_modifier = LR_b_unsettled
+		ai_chance = { base = 25 }
+	}
+	option = {
+		name = LR_basileia.0003.c
+		trigger = {
+			LR_is_kosmokrator_trigger = yes
+			has_title = title:h_hellenistic_empire
+			NOT = { exists = situation:LR_successor_wars }
+			any_held_title = { tier = tier_empire is_landless_type_title = no }
+			scope:lr_rival = { highest_held_title_tier >= tier_kingdom NOT = { root.diarch ?= this } }
+			any_vassal = {
+				count >= 2
+				highest_held_title_tier >= tier_kingdom
+				is_landed = yes
+				opinion = { target = root value < 0 }
+				NOT = { root.diarch ?= this }
+			}
+		}
+		custom_tooltip = LR_b_partition_tt
+		LR_b_partition_effect = yes
+		ai_chance = { base = 5 }
+	}
+	option = {
+		name = LR_basileia.0003.b
+		scope:lr_rival = {
+			start_war = { casus_belli = claim_cb target = root target_title = root.primary_title }
+		}
+		ai_chance = { base = 75 }
+	}
+}
+
+LR_basileia.0004 = {
+	type = character_event
+	title = LR_basileia.0004.t
+	desc = LR_basileia.0004.desc
+	theme = realm
+	left_portrait = root
+	
+	
+	option = {
+		name = LR_basileia.0004.a
+		random_realm_county = {
+			limit = { NOT = { has_county_modifier = LR_b_veterans } }
+			add_county_modifier = { modifier = LR_b_veterans years = 10 }
+		}
+		add_character_modifier = { modifier = LR_b_troops years = 5 }
+		ai_chance = { base = 35 }
+	}
+	option = {
+		name = LR_basileia.0004.b
+		capital_county = { add_county_modifier = { modifier = LR_b_city years = 10 } }
+		LR_greek_east_change_effect = { ADD = 1 }
+		ai_chance = { base = 30 }
+	}
+	option = {
+		name = LR_basileia.0004.c
+		trigger = { any_vassal = { culture != root.culture is_available_adult = yes } }
+		random_vassal = {
+			limit = { culture != root.culture is_available_adult = yes }
+			LR_promote_friend_effect = yes
+			culture = { change_cultural_acceptance = { target = root.culture value = 3 desc = LR_b_audience } }
+		}
+		ai_chance = { base = 35 }
+	}
+}

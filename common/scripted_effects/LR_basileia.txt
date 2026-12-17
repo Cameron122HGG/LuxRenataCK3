@@ -1,0 +1,288 @@
+﻿# Hellenistic royal institutions
+
+LR_promote_friend_effect = {
+	if = {
+		limit = { has_character_modifier = LR_b_rank_4 }
+		remove_character_modifier = LR_b_rank_4
+		add_character_modifier = LR_b_rank_5
+	}
+	else_if = {
+		limit = { has_character_modifier = LR_b_rank_3 }
+		remove_character_modifier = LR_b_rank_3
+		add_character_modifier = LR_b_rank_4
+	}
+	else_if = {
+		limit = { has_character_modifier = LR_b_rank_2 }
+		remove_character_modifier = LR_b_rank_2
+		add_character_modifier = LR_b_rank_3
+	}
+	else_if = {
+		limit = { has_character_modifier = LR_b_rank_1 }
+		remove_character_modifier = LR_b_rank_1
+		add_character_modifier = LR_b_rank_2
+	}
+	else_if = {
+		limit = { LR_royal_rank_holder_trigger = no }
+		add_character_modifier = LR_b_rank_1
+	}
+	set_variable = { name = LR_b_patron value = liege_or_court_owner.primary_title }
+}
+
+LR_vote_friend_effect = {
+	if = {
+		limit = { LR_b_council_backer_trigger = yes }
+		root = { change_variable = { name = LR_b_ayes add = 1 } }
+	}
+	else = { root = { change_variable = { name = LR_b_nays add = 1 } } }
+}
+
+LR_convene_synedrion_effect = {
+	set_variable = { name = LR_b_ayes value = 0 }
+	set_variable = { name = LR_b_nays value = 0 }
+	every_courtier = {
+		limit = { is_ruler = no LR_synedrion_member_trigger = yes }
+		LR_vote_friend_effect = yes
+	}
+	every_vassal = {
+		limit = { LR_synedrion_member_trigger = yes }
+		LR_vote_friend_effect = yes
+	}
+	trigger_event = LR_basileia.0001
+}
+
+LR_sync_royal_supply_effect = {
+	if = {
+		limit = {
+			is_landed = no
+			any_held_title = { LR_royal_command_title_trigger = yes has_variable = lr_military_site }
+		}
+		if = {
+			limit = { NOT = { has_character_modifier = LR_phrourion_supply_modifier } }
+			add_character_modifier = LR_phrourion_supply_modifier
+		}
+	}
+	else_if = {
+		limit = { has_character_modifier = LR_phrourion_supply_modifier }
+		remove_character_modifier = LR_phrourion_supply_modifier
+	}
+}
+
+LR_setup_strategos_effect = {
+	if = {
+		limit = { NOT = { has_government = hellenistic_basileia_government } top_liege ?= { LR_royal_court_trigger = yes } }
+		change_government = hellenistic_basileia_government
+	}
+	scope:title = {
+		if = {
+			limit = { NOT = { has_title_law = LR_strategos_succession_law } }
+			add_title_law = LR_strategos_succession_law
+		}
+	}
+	switch = {
+		trigger = scope:title
+		title:d_lr_agema = { LR_roman_command_garrison_effect = { TYPE = royal_greek_hoplites } }
+		title:d_lr_hetairoi = { LR_roman_command_garrison_effect = { TYPE = greek_hippeus_cavalry } }
+		title:d_lr_hypaspistai = { LR_roman_command_garrison_effect = { TYPE = royal_greek_hoplites } }
+		title:d_lr_pezhetairoi = { LR_roman_command_garrison_effect = { TYPE = pikemen_unit } }
+		title:d_lr_argyraspides = { LR_roman_command_garrison_effect = { TYPE = royal_greek_hoplites } }
+		title:d_lr_elephantes = { LR_roman_command_garrison_effect = { TYPE = iran_war_elephant } }
+		title:d_lr_nautikon = { LR_roman_command_garrison_effect = { TYPE = bowmen } }
+		title:d_lr_strategia_1 = { LR_roman_command_garrison_effect = { TYPE = greek_hippeus_cavalry } }
+		title:d_lr_strategia_2 = { LR_roman_command_garrison_effect = { TYPE = greek_hippeus_cavalry } }
+		title:d_lr_strategia_3 = { LR_roman_command_garrison_effect = { TYPE = greek_hippeus_cavalry } }
+		title:d_lr_strategia_4 = { LR_roman_command_garrison_effect = { TYPE = greek_hippeus_cavalry } }
+		title:d_lr_strategia_5 = { LR_roman_command_garrison_effect = { TYPE = greek_hippeus_cavalry } }
+		title:d_lr_strategia_6 = { LR_roman_command_garrison_effect = { TYPE = greek_hippeus_cavalry } }
+		title:d_lr_strategia_7 = { LR_roman_command_garrison_effect = { TYPE = greek_hippeus_cavalry } }
+		title:d_lr_strategia_8 = { LR_roman_command_garrison_effect = { TYPE = greek_hippeus_cavalry } }
+		title:d_lr_strategia_9 = { LR_roman_command_garrison_effect = { TYPE = greek_hippeus_cavalry } }
+		title:d_lr_strategia_10 = { LR_roman_command_garrison_effect = { TYPE = greek_hippeus_cavalry } }
+		title:d_lr_strategia_11 = { LR_roman_command_garrison_effect = { TYPE = greek_hippeus_cavalry } }
+		title:d_lr_strategia_12 = { LR_roman_command_garrison_effect = { TYPE = greek_hippeus_cavalry } }
+	}
+	trigger_event = { on_action = LR_refresh_command_leases days = 1 }
+}
+
+LR_b_check_shrine_effect = {
+	if = {
+		limit = {
+			primary_title.var:LR_b_shrine ?= dynasty
+			OR = { has_realm_law = LR_b_cult_2 has_realm_law = LR_b_cult_3 }
+		}
+		if = {
+			limit = { NOT = { has_character_modifier = LR_b_endowment } }
+			add_character_modifier = LR_b_endowment
+		}
+	}
+	else_if = {
+		limit = { has_character_modifier = LR_b_endowment }
+		remove_character_modifier = LR_b_endowment
+	}
+}
+
+# Root is the sovereign, scope:lr_province is the civil title. One transfer per call.
+LR_b_post_strategos_effect = {
+	clear_saved_scope = lr_command
+	if = {
+		limit = { NOT = { title:d_lr_strategia_1 = { is_title_created = yes } } }
+		title:d_lr_strategia_1 = { save_scope_as = lr_command }
+	}
+	else_if = {
+		limit = { NOT = { title:d_lr_strategia_2 = { is_title_created = yes } } }
+		title:d_lr_strategia_2 = { save_scope_as = lr_command }
+	}
+	else_if = {
+		limit = { NOT = { title:d_lr_strategia_3 = { is_title_created = yes } } }
+		title:d_lr_strategia_3 = { save_scope_as = lr_command }
+	}
+	else_if = {
+		limit = { NOT = { title:d_lr_strategia_4 = { is_title_created = yes } } }
+		title:d_lr_strategia_4 = { save_scope_as = lr_command }
+	}
+	else_if = {
+		limit = { NOT = { title:d_lr_strategia_5 = { is_title_created = yes } } }
+		title:d_lr_strategia_5 = { save_scope_as = lr_command }
+	}
+	else_if = {
+		limit = { NOT = { title:d_lr_strategia_6 = { is_title_created = yes } } }
+		title:d_lr_strategia_6 = { save_scope_as = lr_command }
+	}
+	else_if = {
+		limit = { NOT = { title:d_lr_strategia_7 = { is_title_created = yes } } }
+		title:d_lr_strategia_7 = { save_scope_as = lr_command }
+	}
+	else_if = {
+		limit = { NOT = { title:d_lr_strategia_8 = { is_title_created = yes } } }
+		title:d_lr_strategia_8 = { save_scope_as = lr_command }
+	}
+	else_if = {
+		limit = { NOT = { title:d_lr_strategia_9 = { is_title_created = yes } } }
+		title:d_lr_strategia_9 = { save_scope_as = lr_command }
+	}
+	else_if = {
+		limit = { NOT = { title:d_lr_strategia_10 = { is_title_created = yes } } }
+		title:d_lr_strategia_10 = { save_scope_as = lr_command }
+	}
+	else_if = {
+		limit = { NOT = { title:d_lr_strategia_11 = { is_title_created = yes } } }
+		title:d_lr_strategia_11 = { save_scope_as = lr_command }
+	}
+	else_if = {
+		limit = { NOT = { title:d_lr_strategia_12 = { is_title_created = yes } } }
+		title:d_lr_strategia_12 = { save_scope_as = lr_command }
+	}
+	if = {
+		limit = { exists = scope:lr_command scope:lr_province.holder ?= { LR_b_needs_strategos_trigger = yes } }
+		LR_fill_roman_command_effect = { LAW = LR_strategos_succession_law }
+		if = {
+			limit = { exists = scope:lr_command.holder }
+			scope:lr_command = { set_variable = { name = LR_b_province value = scope:lr_province } }
+			scope:lr_province = { set_variable = { name = LR_b_strategia value = scope:lr_command } }
+		}
+	}
+}
+
+LR_b_review_provinces_effect = {
+	if = {
+		limit = {
+			LR_is_kosmokrator_trigger = yes
+			any_vassal = { LR_b_needs_strategos_trigger = yes }
+			LR_b_vacant_command_trigger = yes
+			LR_has_landless_command_candidate_trigger = yes
+		}
+		random_vassal = {
+			limit = { LR_b_needs_strategos_trigger = yes }
+			primary_title = { save_scope_as = lr_province }
+		}
+		LR_b_post_strategos_effect = yes
+	}
+}
+
+LR_b_inspect_post_effect = {
+	save_scope_as = lr_inspected
+	if = {
+		limit = {
+			exists = holder
+			NOT = {
+				var:LR_b_province ?= {
+					var:LR_b_strategia ?= scope:lr_inspected
+					holder ?= { LR_b_divided_province_trigger = yes top_liege = scope:lr_inspected.holder.top_liege }
+				}
+			}
+		}
+		holder = { destroy_title = scope:lr_inspected }
+	}
+}
+
+LR_b_governor_order_effect = {
+	if = {
+		limit = {
+			has_government = hellenistic_basileia_government
+			vassal_contract_has_flag = meritocratic_military_appointment
+			NOT = { has_realm_law = meritocratic_military_appointment_succession_law }
+		}
+		add_realm_law_skip_effects = meritocratic_military_appointment_succession_law
+	}
+	else_if = {
+		limit = {
+			has_government = hellenistic_basileia_government
+			NOT = { vassal_contract_has_flag = meritocratic_military_appointment }
+			NOT = { has_realm_law = meritocratic_appointment_succession_law }
+		}
+		add_realm_law_skip_effects = meritocratic_appointment_succession_law
+	}
+	else_if = {
+		limit = {
+			has_government = alexandrian_administrative_government
+			can_have_appointment_succession_law_trigger = yes
+			NOT = { has_realm_law = appointment_succession_law }
+		}
+		add_realm_law_skip_effects = appointment_succession_law
+	}
+}
+
+LR_b_list_friend_effect = {
+	save_scope_as = lr_row
+	if = {
+		limit = { OR = { LR_royal_rank_holder_trigger = yes LR_is_kosmokratoria_philos_trigger = yes is_councillor_of = root } }
+		root = { add_to_variable_list = { name = LR_b_household target = scope:lr_row } }
+	}
+	if = {
+		limit = { LR_synedrion_member_trigger = yes }
+		root = { add_to_variable_list = { name = LR_b_friends target = scope:lr_row } }
+	}
+}
+
+LR_b_partition_effect = {
+	every_vassal = {
+		limit = {
+			is_landed = yes
+			highest_held_title_tier >= tier_kingdom
+			NOT = { has_title = title:e_argead_throne }
+			NOT = { root.diarch ?= this }
+			OR = { this = scope:lr_rival opinion = { target = root value < 0 } }
+		}
+		add_to_list = lr_b_departing
+	}
+	every_in_list = {
+		list = lr_b_departing
+		create_title_and_vassal_change = {
+			type = independency
+			save_scope_as = lr_b_separation
+			add_claim_on_loss = no
+		}
+		becomes_independent = { change = scope:lr_b_separation }
+		resolve_title_and_vassal_change = scope:lr_b_separation
+		if = {
+			limit = { is_independent_ruler = yes government_has_flag = government_is_hellenistic_government }
+			if = {
+				limit = { highest_held_title_tier < tier_empire }
+				change_government = alexandrian_dynastic_government
+			}
+			else = { trigger_event = { on_action = LR_check_crown_succession days = 2 } }
+		}
+	}
+	add_prestige = -600
+	remove_character_modifier = LR_b_unsettled
+	destroy_title = title:h_hellenistic_empire
+}

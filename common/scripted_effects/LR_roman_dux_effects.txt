@@ -88,7 +88,14 @@ LR_fill_roman_command_effect = {
 		resolve_title_and_vassal_change = scope:dux_change
 		# The commander takes the emperor's government: Roman Imperial, or Roman Autocratic in a regional empire
 		scope:new_dux = {
-			if = { # LR 2026-11-19: a Princeps' legate serves on the Principate, with a patrician seat (LR_principate_effects.txt)
+			if = {
+				limit = { scope:lr_command = { LR_royal_command_title_trigger = yes } }
+				if = {
+					limit = { NOT = { has_government = hellenistic_basileia_government } }
+					change_government = hellenistic_basileia_government
+				}
+			}
+			else_if = { # LR 2026-11-19: a Princeps' legate serves on the Principate, with a patrician seat (LR_principate_effects.txt)
 				limit = { root = { has_government = roman_principate_government } }
 				if = {
 					limit = { NOT = { has_government = roman_principate_government } }
@@ -133,6 +140,10 @@ LR_roman_dux_setup_effect = {
 			scope:title = { LR_landless_military_title_trigger = yes }
 		}
 		trigger_event = { on_action = LR_check_landed_commander days = 1 }
+	}
+	else_if = {
+		limit = { scope:title = { LR_royal_command_title_trigger = yes } }
+		LR_setup_strategos_effect = yes
 	}
 	else = { LR_setup_roman_command_holder_effect = yes }
 }

@@ -1,0 +1,194 @@
+﻿# Hellenistic royal institutions
+
+on_title_gain = {
+	on_actions = { LR_strategos_gain LR_basileia_accession }
+}
+
+LR_strategos_gain = {
+	trigger = { scope:title = { tier = tier_duchy LR_royal_command_title_trigger = yes } }
+	effect = { LR_roman_dux_setup_effect = yes }
+}
+
+LR_basileia_accession = {
+	trigger = {
+		scope:title = { tier >= tier_kingdom }
+		government_has_flag = government_is_hellenistic_basileia
+		is_independent_ruler = yes
+	}
+	effect = {
+		scope:title = { save_scope_as = lr_new_crown }
+		trigger_event = { on_action = LR_b_check_accession days = 3 }
+	}
+}
+
+LR_b_check_accession = {
+	trigger = {
+		is_alive = yes
+		LR_royal_court_trigger = yes
+		primary_title = scope:lr_new_crown
+	}
+	effect = {
+		LR_fill_empty_crown_succession_effect = yes
+		LR_b_check_shrine_effect = yes
+		if = {
+			limit = {
+				NOT = { exists = situation:LR_successor_wars }
+				NOT = { has_character_flag = LR_b_accession_checked }
+				primary_title = { has_variable = LR_b_established NOT = { var:LR_b_established ?= root } }
+				OR = { is_adult = no legitimacy_level < 3 has_character_modifier = LR_b_council_defiance }
+			}
+			add_character_flag = { flag = LR_b_accession_checked years = 5 }
+			random_vassal = {
+				limit = {
+					is_powerful_vassal = yes
+					is_landed = yes
+					is_available_adult = yes
+					opinion = { target = root value < 0 }
+				}
+				save_scope_as = lr_rival
+			}
+			if = {
+				limit = { exists = scope:lr_rival }
+				trigger_event = LR_basileia.0002
+			}
+		}
+		primary_title = { set_variable = { name = LR_b_established value = root } }
+	}
+}
+
+on_game_start_after_lobby = {
+	on_actions = { LR_b_seed_crowns }
+}
+
+LR_b_seed_crowns = {
+	effect = {
+		every_independent_ruler = {
+			limit = { government_has_flag = government_is_hellenistic_basileia }
+			if = {
+				limit = { has_title = title:h_hellenistic_empire has_title = title:e_argead_throne LR_basileia_regency_trigger = no }
+				title:h_hellenistic_empire = {
+					if = {
+						limit = { var:administrative_ui_special_title ?= title:e_argead_throne }
+						remove_variable = administrative_ui_special_title
+					}
+				}
+			}
+			save_scope_as = lr_founder
+			primary_title = { set_variable = { name = LR_b_established value = scope:lr_founder } }
+			trigger_event = { on_action = LR_b_annual days = 3 }
+		}
+	}
+}
+
+yearly_playable_pulse = {
+	on_actions = { LR_b_annual LR_b_rank_cleanup }
+}
+on_join_court = {
+	on_actions = { LR_b_rank_cleanup }
+}
+
+LR_b_rank_cleanup = {
+	trigger = {
+		has_variable = LR_b_patron
+		NOT = { var:LR_b_patron.holder ?= liege_or_court_owner }
+	}
+	effect = {
+		remove_variable = LR_b_patron
+		if = { limit = { has_character_modifier = LR_b_rank_1 } remove_character_modifier = LR_b_rank_1 }
+		if = { limit = { has_character_modifier = LR_b_rank_2 } remove_character_modifier = LR_b_rank_2 }
+		if = { limit = { has_character_modifier = LR_b_rank_3 } remove_character_modifier = LR_b_rank_3 }
+		if = { limit = { has_character_modifier = LR_b_rank_4 } remove_character_modifier = LR_b_rank_4 }
+		if = { limit = { has_character_modifier = LR_b_rank_5 } remove_character_modifier = LR_b_rank_5 }
+	}
+}
+
+LR_b_annual = {
+	trigger = { is_alive = yes LR_royal_court_trigger = yes }
+	effect = {
+		if = {
+			limit = { OR = { has_title = title:h_hellenistic_empire LR_is_kosmokrator_trigger = yes } }
+			LR_kosmokratoria_government_effect = yes
+		}
+		LR_fill_empty_crown_succession_effect = yes
+		LR_b_check_shrine_effect = yes
+		primary_title = { set_variable = { name = LR_b_established value = root } }
+		every_court_position_holder = {
+			limit = { LR_is_kosmokratoria_philos_trigger = yes LR_royal_rank_holder_trigger = no }
+			LR_promote_friend_effect = yes
+		}
+		LR_b_review_provinces_effect = yes
+	}
+}
+
+on_title_destroyed = {
+	on_actions = { LR_b_close_post }
+}
+LR_b_close_post = {
+	trigger = { scope:landed_title = { LR_regional_command_title_trigger = yes } }
+	effect = {
+		scope:landed_title = {
+			var:LR_b_province ?= {
+				if = {
+					limit = { var:LR_b_strategia ?= scope:landed_title }
+					remove_variable = LR_b_strategia
+				}
+			}
+			remove_variable = LR_b_province
+		}
+	}
+}
+yearly_global_pulse = {
+	on_actions = { LR_b_inspect_posts }
+}
+LR_b_inspect_posts = {
+	effect = {
+		title:d_lr_strategia_1 = { LR_b_inspect_post_effect = yes }
+		title:d_lr_strategia_2 = { LR_b_inspect_post_effect = yes }
+		title:d_lr_strategia_3 = { LR_b_inspect_post_effect = yes }
+		title:d_lr_strategia_4 = { LR_b_inspect_post_effect = yes }
+		title:d_lr_strategia_5 = { LR_b_inspect_post_effect = yes }
+		title:d_lr_strategia_6 = { LR_b_inspect_post_effect = yes }
+		title:d_lr_strategia_7 = { LR_b_inspect_post_effect = yes }
+		title:d_lr_strategia_8 = { LR_b_inspect_post_effect = yes }
+		title:d_lr_strategia_9 = { LR_b_inspect_post_effect = yes }
+		title:d_lr_strategia_10 = { LR_b_inspect_post_effect = yes }
+		title:d_lr_strategia_11 = { LR_b_inspect_post_effect = yes }
+		title:d_lr_strategia_12 = { LR_b_inspect_post_effect = yes }
+	}
+}
+
+on_government_change = {
+	on_actions = { LR_b_queue_governor }
+}
+on_title_gain = {
+	on_actions = { LR_b_queue_governor }
+}
+LR_b_queue_governor = {
+	trigger = { government_has_flag = government_is_hellenistic_government is_independent_ruler = no }
+	effect = { trigger_event = { on_action = LR_b_check_governor days = 2 } }
+}
+yearly_playable_pulse = {
+	on_actions = { LR_b_check_governor }
+}
+LR_b_check_governor = {
+	trigger = {
+		is_alive = yes
+		is_landed = yes
+		is_independent_ruler = no
+		government_has_flag = government_is_hellenistic_government
+		highest_held_title_tier >= tier_county
+		NOT = { vassal_contract_has_flag = locked_to_partition }
+		NOT = { has_title = title:e_argead_throne }
+		top_liege ?= { LR_royal_court_trigger = yes }
+	}
+	effect = { LR_b_governor_order_effect = yes }
+}
+
+LR_b_post_from_court = {
+	trigger = {
+		LR_royal_court_trigger = yes
+		scope:lr_province.holder.liege ?= root
+		LR_has_landless_command_candidate_trigger = yes
+	}
+	effect = { LR_b_post_strategos_effect = yes }
+}

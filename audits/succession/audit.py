@@ -47,7 +47,7 @@ def tree(s):
 def lawparts(k):return tuple(tree(field(R[k],x)) for x in ['should_start_with','can_keep','can_have','potential'])
 @lru_cache(None)
 def trig(k):return tree(T[k][0])
-def route(g,role='crown',tech=0,title='',ep3=True,unity='impassive',regent=False,visible=False,held=None):
+def route(g,role='crown',tech=0,title='',ep3=True,unity='impassive',regent=False,visible=False,held=None,argead=None):
  f=F[g];m=M[g];ind=role=='crown'
  flags={'government_is_republic'} if role!='crown' and m=='republic' else set()
  techs=['innovation_hereditary_rule','innovation_heraldry','innovation_primogeniture'][:tech]
@@ -73,8 +73,10 @@ def route(g,role='crown',tech=0,title='',ep3=True,unity='impassive',regent=False
    elif k=='has_innovation':ok=v in techs
    elif k=='has_house_unity_stage':ok=v==unity
    elif k=='vassal_contract_has_flag':ok=role=='military' and v.endswith('military_appointment')
-   elif k=='has_title':ok=v=='title:'+title
-   elif k=='exists':ok=v=='primary_title'
+   elif k=='current_date':ok=False
+   elif k=='has_title':ok=v=='title:'+title or (argead=='united' and v=='title:e_argead_throne')
+   elif k=='title:e_argead_throne' and argead:ok=True
+   elif k=='exists':ok=v=='primary_title' or (bool(argead) and v=='title:e_argead_throne.holder')
    elif k=='any_vassal_or_below':ok=regent
    elif k=='has_realm_law':ok=v==held
    elif k in ('has_variable','has_global_variable','has_character_flag','is_target_in_global_variable_list','any_vassal_or_below','has_cultural_parameter'):ok=False
@@ -154,7 +156,8 @@ print(len(rows),'succession laws;',len(calls),'explicit operations;',sum(map(len
 def profile(k):
  if k=='potentes_government':return 'Company succession. Rulers excluded. Vassal tests are synthetic.'
  if k=='roman_principate_government':return 'Senate election for assembly head. Non-heads under republics use appointments.'
- if k=='hellenistic_kosmokratoria_government':return 'Army acclamation. Argead regency is script-only. Check universal switch.'
+ if k=='hellenistic_kosmokratoria_government':return 'Army acclamation. Separate Kosmokratoria release gate. Split Argead regency by appointment.'
+ if k=='hellenistic_basileia_government':return 'Royal Designation. Merit appointments for governors. Separate Argead regency.'
  if k in ['roman_sekretocracy_government','roman_patriciate_government']:return 'Independent election. Subordinate governors normally convert to Thematic or Ducatus appointments.'
  if k in ['roman_thematic_government','roman_ducatus_government']:return 'Normally a vassal. Independence triggers dynastic normalization.'
  if k=='sacral_feudal_government':return 'Gaul. High Partition now covers Heraldry.'
@@ -212,6 +215,24 @@ print(len(custom),'custom governments;',len(tests),'ordinary scenarios;',sum(' |
 write_csv('profiles.csv',['Government','Role','Technology profile','Matching startup + eligibility','Also visible in UI'],tests)
 
 import subprocess
+# Cover each royal order with and without late inheritance innovations.
+for gov,order in [('hellenistic_basileia_government','LR_royal_designation_succession_law'),('hellenistic_kosmokratoria_government','kosmokratoria_acclamation_succession_law')]:
+ for tech in range(4):
+  assert route(gov,tech=tech,visible=True)==[order]
+  assert route(gov,tech=tech,held=order,visible=True)==[order]
+  for role in ('governor','military'):
+   assert route(gov,role,tech,visible=True)==['meritocratic_'+('military_' if role=='military' else '')+'appointment_succession_law']
+   assert not route(gov,role,tech,held=order)
+   assert route('alexandrian_administrative_government',role,tech,visible=True)==['appointment_succession_law']
+
+  assert route(gov,tech=tech,title='h_hellenistic_empire',argead='united')==[order]
+  assert not route(gov,title='h_hellenistic_empire',argead='split',held=order)
+  assert route(gov,title='h_hellenistic_empire',argead='split',held='LR_argead_regency_succession_law')
+  assert not route(gov,title='h_hellenistic_empire',argead='united',held='LR_argead_regency_succession_law')
+  for role in ('governor','military'):
+   assert not route(gov,role,tech,held='single_heir_succession_law')
+   assert not route('alexandrian_administrative_government',role,tech,held='single_heir_succession_law')
+
 def snapshot_files():
  paths=['common/laws/00_succession_laws.txt','common/laws/LR_roman_laws.txt','common/scripted_triggers/00_succession_triggers.txt','common/scripted_triggers/00_law_triggers.txt','common/scripted_triggers/10_tgp_japan_triggers.txt']
  for path in paths:
@@ -221,7 +242,7 @@ def snapshot_files():
    if k in T:T[k]=(b,Path(path),n)
  lawparts.cache_clear();trig.cache_clear()
 snapshot_files()
-for new in ('LR_palace_succession_law','LR_senatorial_succession_law'):
+for new in ('LR_palace_succession_law','LR_senatorial_succession_law','LR_royal_designation_succession_law'):
  R.pop(new,None)
 
 rows=[]
