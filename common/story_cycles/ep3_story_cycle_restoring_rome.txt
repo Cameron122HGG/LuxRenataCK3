@@ -1,0 +1,101 @@
+﻿# LR 2026-12-18: copy of vanilla 1.21.2 (Monad: LR owns the script it loads). Inert: LR switches this content off but keeps it loaded so LR's references resolve. Refresh on patch day.
+
+### Byzantine-focused Restore Rome Story Cycle
+### by Chad Uhl
+
+ep3_story_cycle_restoring_rome = {
+
+	on_setup = {
+		story_owner = {
+			trigger_event = {
+				id = ep3_roman_restoration.0001
+				days = 2
+			}
+		}
+	}
+
+	# Goes to whoever inherits the empire. If that isn't a player, the maintenance group below ends it the next day
+	on_owner_death = {
+		if = {
+			limit = {
+				story_owner = { has_title = title:h_roman_empire }
+				exists = title:h_roman_empire.current_heir
+			}
+			make_story_owner = title:h_roman_empire.current_heir
+			set_variable = roman_restoration_passed_on
+		}
+		else_if = {
+			limit = {
+				story_owner = { has_title = title:h_eastern_roman_empire }
+				exists = title:h_eastern_roman_empire.current_heir
+			}
+			make_story_owner = title:h_eastern_roman_empire.current_heir
+			set_variable = roman_restoration_passed_on
+		}
+		else_if = {
+			limit = {
+				story_owner = { has_title = title:e_byzantium }
+				exists = title:e_byzantium.current_heir
+			}
+			make_story_owner = title:e_byzantium.current_heir
+			set_variable = roman_restoration_passed_on
+		}
+	}
+
+	# Rome = New Game +
+	# aka ramp up difficulty
+	effect_group = {
+		days = 120
+		
+		trigger = {
+			story_owner = {
+				is_ai = no
+				is_roman_emperor_excluding_byzantium_trigger = yes
+			}
+			has_variable = roman_empire_hard_mode
+		}
+
+		triggered_effect = {
+			trigger = { always = yes }
+			effect = {
+				story_owner = {
+					trigger_event = { on_action = ep3_restored_rome_on_action }
+				}
+			}
+		}
+	}
+
+	#Maintenance group
+	effect_group = {
+		days = 1
+		trigger = {
+			OR = {
+				story_owner = { is_landed = no }
+				has_variable = roman_restoration_passed_on
+			}
+		}
+		first_valid = {
+			triggered_effect = {
+				trigger = {
+					story_owner = {
+						is_landed = yes
+						is_ai = no
+					}
+				}
+				effect = {
+					remove_variable = roman_restoration_passed_on
+				}
+			}
+			triggered_effect = {
+				trigger = { always = yes }
+				effect = {
+					#You went landless, or the empire went to an AI heir. Ending story prematurely.
+					story_owner = { save_scope_as = story_owner }
+					debug_log = "Roman Restoration invalidated"
+					debug_log_scopes = yes
+					end_story = yes
+				}
+			}
+		}
+	}
+}
