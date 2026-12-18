@@ -1,0 +1,255 @@
+﻿# LR 2026-12-17: copy of vanilla 1.21.2 (Monad: LR owns the script it loads). Refresh on patch day; LR changes are marked LR 2026-12-17.
+#On actions relating to Republic Contracts
+
+#############################################
+# ON ACTIONS FOR CREATING REPUBLIC CONTRACTS
+#############################################
+
+# Republic government
+spawn_republic_contract_on_action = {
+	# Select a random eligible contract to create
+	random_on_action = {
+		25 = gdp_patrician_artifact_auction
+		25 = gdp_patrician_collection_viewing
+	}
+}
+
+### GDP Republic Contracts
+# Patrician Artifact Auction
+gdp_patrician_artifact_auction = {
+	trigger = {
+		NOT = { has_character_flag = task_contract_cooldown_patrician_artifact_auction }
+		can_create_task_contract = { type_name = patrician_artifact_auction }
+		OR = {
+			liege ?= {
+				OR = {
+					republic_auction_rival_trigger = { CHARACTER = root }
+					any_vassal = {
+						republic_auction_rival_trigger = { CHARACTER = root }
+					}
+				}
+			}
+			any_vassal = {
+				republic_auction_rival_trigger = { CHARACTER = root }
+			}
+		}
+	}
+
+	effect = {
+		# Auctions are held in your home town
+		if = {
+			limit = { is_landed = yes }
+			capital_province = { save_scope_as = target_province }
+		}
+		else = {
+			domicile ?= {
+				domicile_location = { save_scope_as = target_province }
+			}
+		}
+
+		# Find a patrician from another house in the same republic to bid against
+		liege ?= {
+			if = {
+				limit = {
+					republic_auction_rival_trigger = { CHARACTER = root }
+				}
+				add_to_temporary_list = auction_rivals
+			}
+			every_vassal = {
+				limit = {
+					republic_auction_rival_trigger = { CHARACTER = root }
+				}
+				add_to_temporary_list = auction_rivals
+			}
+		}
+		every_vassal = {
+			limit = {
+				republic_auction_rival_trigger = { CHARACTER = root }
+			}
+			add_to_temporary_list = auction_rivals
+		}
+		random_in_list = {
+			list = auction_rivals
+			save_scope_as = auction_rival
+		}
+
+		select_republic_auction_artifact_effect = yes
+
+		if = {
+			limit = {
+				exists = scope:target_province
+				exists = scope:auction_rival
+				exists = scope:auction_category
+			}
+			if = {
+				limit = { scope:auction_rarity = 2 }
+				save_scope_value_as = {
+					name = republic_contract_tier
+					value = define:NTaskContract|MEDIUM_TASK_CONTRACT_TIER
+				}
+			}
+			else = {
+				save_scope_value_as = {
+					name = republic_contract_tier
+					value = define:NTaskContract|LOW_TASK_CONTRACT_TIER
+				}
+			}
+
+			# Your steward, or failing that a capable courtier, brings word of the auction
+			if = {
+				limit = { exists = cp:councillor_steward }
+				cp:councillor_steward = { save_scope_as = auction_informant }
+			}
+			else = {
+				ordered_courtier = {
+					limit = {
+						is_adult = yes
+						is_imprisoned = no
+					}
+					order_by = stewardship
+					save_scope_as = auction_informant
+				}
+			}
+
+			# Create the contract
+			if = {
+				limit = { exists = scope:auction_informant }
+				create_task_contract = {
+					task_contract_type = patrician_artifact_auction
+					task_contract_tier = scope:republic_contract_tier
+					location = scope:target_province
+					task_contract_employer = scope:auction_informant
+					save_scope_as = new_republic_contract
+				}
+			}
+			else = {
+				create_task_contract = {
+					task_contract_type = patrician_artifact_auction
+					task_contract_tier = scope:republic_contract_tier
+					location = scope:target_province
+					save_scope_as = new_republic_contract
+				}
+			}
+			scope:new_republic_contract ?= {
+				set_variable = { name = auction_rival value = scope:auction_rival }
+				set_variable = { name = auction_category value = scope:auction_category }
+				set_variable = { name = auction_rarity value = scope:auction_rarity }
+			}
+
+			# Set a cooldown
+			add_character_flag = {
+				flag = task_contract_cooldown_patrician_artifact_auction
+				years = 5
+			}
+
+			# General post-creation set up
+			manage_new_republic_contract_effect = yes
+		}
+	}
+}
+
+# Patrician Collection Viewing
+gdp_patrician_collection_viewing = {
+	trigger = {
+		NOT = { has_character_flag = task_contract_cooldown_patrician_collection_viewing }
+		can_create_task_contract = { type_name = patrician_collection_viewing }
+	}
+
+	effect = {
+		# The viewing is held at your home
+		if = {
+			limit = { is_landed = yes }
+			capital_province = { save_scope_as = target_province }
+		}
+		else = {
+			domicile ?= {
+				domicile_location = { save_scope_as = target_province }
+			}
+		}
+
+		# One guest who can offer a swap, and one more who has a collection of their own
+		liege ?= {
+			if = {
+				limit = {
+					republic_collection_swap_guest_trigger = { CHARACTER = root }
+				}
+				add_to_temporary_list = collection_swap_guests
+			}
+			every_vassal = {
+				limit = {
+					republic_collection_swap_guest_trigger = { CHARACTER = root }
+				}
+				add_to_temporary_list = collection_swap_guests
+			}
+		}
+		every_vassal = {
+			limit = {
+				republic_collection_swap_guest_trigger = { CHARACTER = root }
+			}
+			add_to_temporary_list = collection_swap_guests
+		}
+		random_in_list = {
+			list = collection_swap_guests
+			save_scope_as = collection_guest_1
+		}
+		liege ?= {
+			if = {
+				limit = {
+					this != scope:collection_guest_1
+					republic_collection_guest_trigger = { CHARACTER = root }
+				}
+				add_to_temporary_list = collection_guests
+			}
+			every_vassal = {
+				limit = {
+					this != scope:collection_guest_1
+					republic_collection_guest_trigger = { CHARACTER = root }
+				}
+				add_to_temporary_list = collection_guests
+			}
+		}
+		every_vassal = {
+			limit = {
+				this != scope:collection_guest_1
+				republic_collection_guest_trigger = { CHARACTER = root }
+			}
+			add_to_temporary_list = collection_guests
+		}
+		random_in_list = {
+			list = collection_guests
+			save_scope_as = collection_guest_2
+		}
+
+		if = {
+			limit = {
+				exists = scope:target_province
+				exists = scope:collection_guest_1
+				exists = scope:collection_guest_2
+			}
+			save_scope_value_as = {
+				name = republic_contract_tier
+				value = define:NTaskContract|LOW_TASK_CONTRACT_TIER
+			}
+			create_task_contract = {
+				task_contract_type = patrician_collection_viewing
+				task_contract_tier = scope:republic_contract_tier
+				location = scope:target_province
+				task_contract_employer = scope:collection_guest_1
+				save_scope_as = new_republic_contract
+			}
+			scope:new_republic_contract ?= {
+				set_variable = { name = collection_guest_1 value = scope:collection_guest_1 }
+				set_variable = { name = collection_guest_2 value = scope:collection_guest_2 }
+			}
+
+			# Set a cooldown
+			add_character_flag = {
+				flag = task_contract_cooldown_patrician_collection_viewing
+				years = 5
+			}
+
+			# General post-creation set up
+			manage_new_republic_contract_effect = yes
+		}
+	}
+}

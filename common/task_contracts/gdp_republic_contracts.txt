@@ -1,0 +1,262 @@
+﻿# LR 2026-12-17: copy of vanilla 1.21.2 (Monad: LR owns the script it loads). Refresh on patch day; LR changes are marked LR 2026-12-17.
+# Patrician Artifact Auction: bid against a rival patrician for a domicile artifact in your capital
+patrician_artifact_auction = {
+	group = republic_patrician_contract_group
+	icon = "gfx/interface/icons/trade/icon_trade_goods.dds"
+
+	valid_to_create = {
+		valid_republic_contract_trigger = yes
+		republic_auction_has_artifact_to_offer_trigger = yes
+	}
+
+	valid_to_keep = {
+		task_contract_taker = { valid_republic_contract_trigger = yes }
+		var:auction_rival ?= { is_alive = yes }
+		republic_auction_contract_still_valid_trigger = yes
+	}
+
+	valid_to_accept = {
+		valid_republic_contract_trigger = yes
+		republic_auction_has_artifact_to_offer_trigger = yes
+		custom_tooltip = {
+			text = has_active_republic_contract
+			NOT = {
+				any_character_active_contract = { has_task_contract_group = republic_patrician_contract_group }
+			}
+		}
+		is_available = yes
+	}
+
+	valid_to_continue = {
+		task_contract_taker = { valid_republic_contract_trigger = yes }
+		var:auction_rival ?= { is_alive = yes }
+	}
+
+	weight = {
+		value = 1
+	}
+
+	on_accepted = {
+		task_contract_taker = { play_sound_effect = "event:/DLC/EP3/SFX/UI/Contracts/ep3_ui_contracts_accept_contract" }
+		save_scope_as = task_contract
+		task_contract_taker ?= { trigger_event = gdp_republic_contract.0001 }
+	}
+
+	on_completed = {
+	}
+
+	on_invalidated = {
+		save_scope_as = task_contract
+		task_contract_taker ?= {
+			save_scope_as = task_contract_character
+			send_interface_message = {
+				type = event_generic_bad_with_text
+				title = republic_contract_invalidated_title
+				left_icon = scope:task_contract_character
+				desc = republic_contract_invalidated_desc
+				if = {
+					limit = { exists = scope:task_contract.var:auction_bid }
+					add_short_term_gold = scope:task_contract.var:auction_bid
+				}
+			}
+		}
+		republic_auction_cleanup_effect = { CONTRACT = scope:task_contract }
+	}
+
+	task_contract_reward = {
+		success = {
+			effect = {
+				save_scope_as = task_contract
+				task_contract_taker ?= {
+					custom_tooltip = patrician_artifact_auction_place_bid_tt
+					custom_tooltip = patrician_artifact_auction_success_tt
+					add_prestige = miniscule_prestige_gain
+				}
+				var:auction_rival ?= {
+					add_opinion = {
+						target = scope:task_contract.task_contract_taker
+						modifier = outbid_opinion
+						opinion = -10
+					}
+				}
+			}
+		}
+		won = {
+			visible = no
+			effect = {
+				task_contract_taker = { play_sound_effect = "event:/DLC/EP3/SFX/UI/Contracts/ep3_ui_contracts_success_on_contract" }
+				save_scope_as = task_contract
+				var:auction_artifact ?= { save_scope_as = auction_artifact }
+				task_contract_taker ?= {
+					add_prestige = miniscule_prestige_gain
+					if = {
+						limit = { exists = scope:auction_artifact }
+						custom_tooltip = gdp_republic_contract.0001.won_artifact_tt
+					}
+					hidden_effect = {
+						republic_auction_transfer_artifact_effect = {
+							CONTRACT = scope:task_contract
+							RECEIVER = scope:task_contract.task_contract_taker
+						}
+					}
+				}
+				var:auction_rival ?= {
+					add_opinion = {
+						target = scope:task_contract.task_contract_taker
+						modifier = outbid_opinion
+						opinion = -10
+					}
+				}
+				republic_auction_cleanup_effect = { CONTRACT = scope:task_contract }
+			}
+		}
+		lost = {
+			positive = no
+			effect = {
+				task_contract_taker = { play_sound_effect = "event:/DLC/EP3/SFX/UI/Contracts/ep3_ui_contracts_failure_on_contract" }
+				save_scope_as = task_contract
+				var:auction_rival ?= { save_scope_as = auction_rival }
+				var:auction_artifact ?= { save_scope_as = auction_artifact }
+				task_contract_taker ?= {
+					add_prestige = miniscule_prestige_loss
+					if = {
+						limit = { exists = scope:task_contract.var:auction_bid }
+						add_short_term_gold = {
+							value = scope:task_contract.var:auction_bid
+							multiply = 0.5
+						}
+					}
+					else = {
+						custom_tooltip = patrician_artifact_auction_lost_refund_tt
+					}
+					if = {
+						limit = { exists = scope:auction_artifact }
+						custom_tooltip = patrician_artifact_auction_lost_rival_gains_named_tt
+					}
+					else = {
+						custom_tooltip = patrician_artifact_auction_lost_rival_gains_tt
+					}
+				}
+				if = {
+					limit = {
+						exists = scope:auction_rival
+						exists = scope:auction_artifact
+					}
+					hidden_effect = {
+						republic_auction_transfer_artifact_effect = {
+							CONTRACT = scope:task_contract
+							RECEIVER = scope:auction_rival
+						}
+					}
+				}
+				republic_auction_cleanup_effect = { CONTRACT = scope:task_contract }
+			}
+		}
+		withdrawn = {
+			visible = no
+			effect = {
+				save_scope_as = task_contract
+				republic_auction_cleanup_effect = { CONTRACT = scope:task_contract }
+			}
+		}
+	}
+}
+
+# Patrician Collection Viewing: two patricians of your republic view your domicile artifacts, and may offer a swap
+patrician_collection_viewing = {
+	group = republic_patrician_contract_group
+	icon = "gfx/interface/icons/court_position_task_types/antiquarian_court_position_task_exibit_artifacts_merchant.dds"
+
+	valid_to_create = {
+		valid_republic_contract_trigger = yes
+		republic_collection_host_trigger = yes
+		republic_collection_has_guests_trigger = yes
+	}
+
+	valid_to_keep = {
+		task_contract_taker = {
+			valid_republic_contract_trigger = yes
+			republic_collection_host_trigger = yes
+			save_temporary_scope_as = collection_host_temp
+		}
+		var:collection_guest_1 ?= {
+			is_alive = yes
+			republic_collection_shares_any_rarity_trigger = { CHARACTER = scope:collection_host_temp }
+		}
+		var:collection_guest_2 ?= {
+			is_alive = yes
+			republic_has_domicile_artifact_trigger = yes
+		}
+	}
+
+	valid_to_accept = {
+		valid_republic_contract_trigger = yes
+		republic_collection_host_trigger = yes
+		republic_collection_has_guests_trigger = yes
+		custom_tooltip = {
+			text = patrician_collection_viewing_shared_rarity_tt
+			scope:employer ?= {
+				republic_collection_shares_any_rarity_trigger = { CHARACTER = root }
+			}
+		}
+		custom_tooltip = {
+			text = has_active_republic_contract
+			NOT = {
+				any_character_active_contract = { has_task_contract_group = republic_patrician_contract_group }
+			}
+		}
+		is_available = yes
+	}
+
+	valid_to_continue = {
+		task_contract_taker = { valid_republic_contract_trigger = yes }
+		var:collection_guest_1 ?= { is_alive = yes }
+		var:collection_guest_2 ?= { is_alive = yes }
+	}
+
+	weight = {
+		value = 1
+	}
+
+	on_accepted = {
+		task_contract_taker = { play_sound_effect = "event:/DLC/EP3/SFX/UI/Contracts/ep3_ui_contracts_accept_contract" }
+		save_scope_as = task_contract
+		task_contract_taker ?= { trigger_event = gdp_republic_contract.0101 }
+	}
+
+	on_completed = {
+	}
+
+	on_invalidated = {
+		task_contract_taker ?= {
+			save_scope_as = task_contract_character
+			send_interface_message = {
+				type = event_generic_bad_with_text
+				title = republic_contract_invalidated_title
+				left_icon = scope:task_contract_character
+				desc = republic_contract_invalidated_desc
+			}
+		}
+	}
+
+	task_contract_reward = {
+		success = {
+			effect = {
+				task_contract_taker ?= {
+					custom_tooltip = patrician_collection_viewing_swap_offer_tt
+					custom_tooltip = patrician_collection_viewing_sale_offer_tt
+					add_prestige = minor_prestige_gain
+				}
+			}
+		}
+		viewed = {
+			visible = no
+			effect = {
+				task_contract_taker = {
+					play_sound_effect = "event:/DLC/EP3/SFX/UI/Contracts/ep3_ui_contracts_success_on_contract"
+					add_prestige = minor_prestige_gain
+				}
+			}
+		}
+	}
+}

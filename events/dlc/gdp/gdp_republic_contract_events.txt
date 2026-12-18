@@ -1,0 +1,479 @@
+﻿# LR 2026-12-17: copy of vanilla 1.21.2 (Monad: LR owns the script it loads). Refresh on patch day; LR changes are marked LR 2026-12-17.
+namespace = gdp_republic_contract
+
+##################################################
+# PATRICIAN ARTIFACT AUCTION
+# 0001 - Intriguing cargo: choose your bid
+# 0002 - Intriguing cargo: won
+# 0003 - Intriguing cargo: lost
+##################################################
+
+# this = auction contract taker
+scripted_effect gdp_republic_contract_0001_pay_bid_effect = {
+	save_scope_value_as = {
+		name = auction_bid
+		value = republic_auction_bid_$LEVEL$_value
+	}
+	remove_short_term_gold = scope:auction_bid
+	scope:ongoing_contract = {
+		set_variable = {
+			name = auction_bid
+			value = scope:auction_bid
+		}
+	}
+}
+
+scripted_effect gdp_republic_contract_0001_won_tooltip_effect = {
+	show_as_tooltip = {
+		custom_tooltip = gdp_republic_contract.0001.won_artifact_tt
+		add_prestige = miniscule_prestige_gain
+		scope:auction_rival ?= {
+			add_opinion = {
+				target = root
+				modifier = outbid_opinion
+				opinion = -10
+			}
+		}
+	}
+}
+
+# this = auction contract taker. Pays outright and wins the auction without a duel.
+scripted_effect gdp_republic_contract_0001_buyout_effect = {
+	gdp_republic_contract_0001_pay_bid_effect = { LEVEL = $LEVEL$ }
+	gdp_republic_contract_0001_won_tooltip_effect = yes
+	trigger_event = gdp_republic_contract.0002
+}
+
+# this = auction contract taker. A $SKILL$ duel against the rival, starting from the bid's base win chance.
+scripted_effect gdp_republic_contract_0001_bid_effect = {
+	gdp_republic_contract_0001_pay_bid_effect = { LEVEL = $LEVEL$ }
+	duel = {
+		skill = $SKILL$
+		target = scope:auction_rival
+		0 = {
+			modifier = {
+				add = republic_auction_win_chance_$LEVEL$_value
+			}
+			compare_modifier = {
+				value = scope:duel_value
+				multiplier = 3.5
+				min = -49
+			}
+			modifier = {
+				add = {
+					value = republic_auction_rival_greed_value
+					multiply = -1
+				}
+			}
+			min = 5
+			desc = gdp_republic_contract.0001.won_tt
+			gdp_republic_contract_0001_won_tooltip_effect = yes
+			trigger_event = gdp_republic_contract.0002
+		}
+		100 = {
+			modifier = {
+				add = {
+					value = republic_auction_win_chance_$LEVEL$_value
+					multiply = -1
+				}
+			}
+			compare_modifier = {
+				value = scope:duel_value
+				multiplier = -3.5
+				min = -49
+			}
+			modifier = {
+				add = republic_auction_rival_greed_value
+			}
+			min = 5
+			desc = gdp_republic_contract.0001.lost_tt
+			show_as_tooltip = {
+				add_short_term_gold = {
+					value = scope:auction_bid
+					multiply = 0.5
+				}
+				add_prestige = miniscule_prestige_loss
+				if = {
+					limit = { exists = scope:auction_artifact }
+					custom_tooltip = patrician_artifact_auction_lost_rival_gains_named_tt
+				}
+				else = {
+					custom_tooltip = patrician_artifact_auction_lost_rival_gains_tt
+				}
+			}
+			trigger_event = gdp_republic_contract.0003
+		}
+	}
+}
+
+# Auction: choose your bid
+gdp_republic_contract.0001 = {
+	type = character_event
+	title = gdp_republic_contract.0001.t
+	desc = gdp_republic_contract.0001.desc
+	theme = trade
+	override_background = {
+		trigger = {
+			scope:auction_location ?= { geographical_region = mediteranean_coast }
+		}
+		reference = gdp_italian_market
+	}
+	override_background = { reference = market_crowd }
+
+	left_portrait = {
+		character = root
+		animation = betting
+		camera = camera_event_left
+	}
+	right_portrait = {
+		character = scope:auction_rival
+		animation = wedding_objection_start
+		camera = camera_event_very_left_fov35
+	}
+	artifact = {
+		trigger = { exists = scope:auction_artifact }
+		target = scope:auction_artifact
+		position = lower_center_portrait
+	}
+
+	trigger = {
+		any_character_active_contract = { has_task_contract_type = patrician_artifact_auction }
+	}
+
+	immediate = {
+		random_character_active_contract = {
+			limit = { has_task_contract_type = patrician_artifact_auction }
+			save_scope_as = ongoing_contract
+		}
+		scope:ongoing_contract = {
+			var:auction_rival = { save_scope_as = auction_rival }
+			task_contract_location = { save_scope_as = auction_location }
+		}
+		save_scope_value_as = {
+			name = auction_rarity
+			value = scope:ongoing_contract.var:auction_rarity
+		}
+
+		# A foreign trader holds the lot so it can be shown before bidding
+		hidden_effect = {
+			random_list = {
+				40 = {
+					random_county_in_region = {
+						region = world_middle_east
+						limit = { title_province = { republic_auction_exotic_origin_trigger = yes } }
+						save_scope_as = auction_origin
+					}
+				}
+				30 = {
+					random_county_in_region = {
+						region = world_africa
+						limit = { title_province = { republic_auction_exotic_origin_trigger = yes } }
+						save_scope_as = auction_origin
+					}
+				}
+				30 = {
+					random_county_in_region = {
+						region = world_india
+						limit = { title_province = { republic_auction_exotic_origin_trigger = yes } }
+						save_scope_as = auction_origin
+					}
+				}
+			}
+			if = {
+				limit = { NOT = { exists = scope:auction_origin } }
+				random_county_in_region = {
+					region = world_middle_east
+					save_scope_as = auction_origin
+				}
+			}
+			scope:auction_origin.title_province ?= { save_scope_as = creature_location }
+			create_character = {
+				template = merchant_template
+				culture = scope:auction_origin.culture
+				faith = scope:auction_origin.faith
+				rite = scope:auction_origin.rite
+				location = scope:auction_location
+				dynasty = none
+				save_scope_as = auction_seller
+				after_creation = { add_character_flag = created }
+			}
+			scope:ongoing_contract = {
+				set_variable = {
+					name = auction_seller
+					value = scope:auction_seller
+				}
+			}
+			scope:auction_seller = {
+				create_republic_auction_artifact_effect = { CONTRACT = scope:ongoing_contract }
+			}
+		}
+	}
+
+	# Lowball offer, backed by intimidating the rival
+	option = {
+		name = gdp_republic_contract.0001.a
+		trigger = {
+			has_trait = torturer
+			short_term_gold >= republic_auction_bid_intimidate_value
+		}
+		show_as_unavailable = {
+			has_trait = torturer
+		}
+		gdp_republic_contract_0001_bid_effect = { LEVEL = intimidate SKILL = intrigue }
+		ai_chance = {
+			base = 25
+			ai_value_modifier = {
+				ai_boldness = 0.5
+				ai_compassion = -0.5
+			}
+		}
+	}
+
+	# Low bid
+	option = {
+		name = gdp_republic_contract.0001.b
+		trigger = { short_term_gold >= republic_auction_bid_low_value }
+		show_as_unavailable = { always = yes }
+		gdp_republic_contract_0001_bid_effect = { LEVEL = low SKILL = stewardship }
+		ai_chance = {
+			base = 50
+			ai_value_modifier = { ai_greed = 0.5 }
+		}
+	}
+
+	# High bid, wins outright
+	option = {
+		name = gdp_republic_contract.0001.c
+		trigger = { short_term_gold >= republic_auction_bid_high_value }
+		show_as_unavailable = { always = yes }
+		gdp_republic_contract_0001_buyout_effect = { LEVEL = high }
+		ai_chance = {
+			base = 50
+			ai_value_modifier = { ai_greed = -0.5 }
+			modifier = {
+				short_term_gold >= {
+					value = republic_auction_bid_high_value
+					multiply = 3
+				}
+				factor = 2
+			}
+		}
+	}
+
+	# Opt out
+	option = {
+		name = gdp_republic_contract.0001.d
+		add_stress = miniscule_stress_loss
+		scope:auction_rival ?= {
+			add_opinion = {
+				target = root
+				modifier = grateful_opinion
+				opinion = 10
+			}
+		}
+		hidden_effect = {
+			scope:ongoing_contract = {
+				complete_task_contract = withdrawn
+			}
+		}
+		ai_chance = {
+			base = 5
+		}
+	}
+}
+
+# Auction won
+gdp_republic_contract.0002 = {
+	type = character_event
+	title = gdp_republic_contract.0002.t
+	desc = gdp_republic_contract.0002.desc
+	theme = trade
+	override_background = {
+		trigger = {
+			scope:auction_location ?= { geographical_region = mediteranean_coast }
+		}
+		reference = gdp_italian_market
+	}
+	override_background = { reference = market_crowd }
+
+	left_portrait = {
+		character = root
+		animation = happiness
+		camera = camera_event_left
+	}
+	right_portrait = {
+		character = scope:auction_rival
+		animation = anger
+		camera = camera_event_very_left_fov35
+	}
+	artifact = {
+		trigger = { exists = scope:auction_artifact }
+		target = scope:auction_artifact
+		position = lower_center_portrait
+	}
+
+	option = {
+		name = gdp_republic_contract.0002.a
+		scope:ongoing_contract = {
+			complete_task_contract = won
+		}
+	}
+}
+
+# Auction lost
+gdp_republic_contract.0003 = {
+	type = character_event
+	title = gdp_republic_contract.0003.t
+	desc = gdp_republic_contract.0003.desc
+	theme = trade
+	override_background = {
+		trigger = {
+			scope:auction_location ?= { geographical_region = mediteranean_coast }
+		}
+		reference = gdp_italian_market
+	}
+	override_background = { reference = market_crowd }
+
+	left_portrait = {
+		character = root
+		animation = disappointed
+		camera = camera_event_left
+	}
+	right_portrait = {
+		character = scope:auction_rival
+		animation = happiness
+		camera = camera_event_very_left_fov35
+	}
+	artifact = {
+		trigger = { exists = scope:auction_artifact }
+		target = scope:auction_artifact
+		position = lower_right_portrait
+	}
+
+	option = {
+		name = gdp_republic_contract.0003.a
+		scope:ongoing_contract = {
+			complete_task_contract = lost
+		}
+	}
+}
+
+##################################################
+# PATRICIAN Collectors' Conclave
+# 0101 - Guests view your collection for trade or purchase
+##################################################
+
+gdp_republic_contract.0101 = {
+	type = character_event
+	title = gdp_republic_contract.0101.t
+	desc = gdp_republic_contract.0101.desc
+	window = big_event_window
+	theme = merchant
+
+	left_portrait = {
+		character = root
+		animation = interested
+	}
+	center_portrait = {
+		character = scope:collection_guest_2
+		animation = betting
+		camera = camera_event_right_crowner_crowning
+	}
+	right_portrait = {
+		character = scope:collection_guest_1
+		animation = debating	
+	}
+	artifact = {
+		trigger = { exists = scope:collection_wanted_artifact }
+		target = scope:collection_wanted_artifact
+		position = lower_left_portrait
+	}
+	artifact = {
+		trigger = { exists = scope:collection_offered_artifact }
+		target = scope:collection_offered_artifact
+		position = lower_center_portrait
+	}
+
+	trigger = {
+		any_character_active_contract = { has_task_contract_type = patrician_collection_viewing }
+	}
+
+	immediate = {
+		random_character_active_contract = {
+			limit = { has_task_contract_type = patrician_collection_viewing }
+			save_scope_as = ongoing_contract
+		}
+		scope:ongoing_contract = {
+			var:collection_guest_1 = { save_scope_as = collection_guest_1 }
+			var:collection_guest_2 = { save_scope_as = collection_guest_2 }
+		}
+		republic_collection_pick_swap_effect = yes
+		save_scope_value_as = {
+			name = collection_sale_price
+			value = republic_collection_sale_price_value
+		}
+	}
+
+	# Swap with the first guest
+	option = {
+		name = gdp_republic_contract.0101.a
+		trigger = {
+			exists = scope:collection_wanted_artifact
+			exists = scope:collection_offered_artifact
+		}
+		custom_tooltip = gdp_republic_contract.0101.give_artifact_tt
+		custom_tooltip = gdp_republic_contract.0101.gain_artifact_tt
+		hidden_effect = {
+			republic_collection_swap_effect = yes
+		}
+		scope:ongoing_contract = {
+			complete_task_contract = viewed
+		}
+		ai_chance = {
+			base = 50
+		}
+	}
+
+	# Sell to the second guest
+	option = {
+		name = gdp_republic_contract.0101.b
+		trigger = {
+			exists = scope:collection_wanted_artifact
+			custom_tooltip = {
+				text = gdp_republic_contract.0101.buyer_can_afford_tt
+				scope:collection_guest_2 = { short_term_gold >= scope:collection_sale_price }
+			}
+		}
+		show_as_unavailable = { exists = scope:collection_wanted_artifact }
+		custom_tooltip = gdp_republic_contract.0101.sell_artifact_tt
+		show_as_tooltip = {
+			scope:collection_guest_2 = {
+				pay_short_term_gold = {
+					target = root
+					gold = scope:collection_sale_price
+				}
+			}
+		}
+		hidden_effect = {
+			republic_collection_sell_effect = yes
+		}
+		scope:ongoing_contract = {
+			complete_task_contract = viewed
+		}
+		ai_chance = {
+			base = 50
+			ai_value_modifier = { ai_greed = 0.5 }
+		}
+	}
+
+	# Keep your collection as it is
+	option = {
+		name = gdp_republic_contract.0101.c
+		scope:ongoing_contract = {
+			complete_task_contract = viewed
+		}
+		ai_chance = {
+			base = 25
+		}
+	}
+}

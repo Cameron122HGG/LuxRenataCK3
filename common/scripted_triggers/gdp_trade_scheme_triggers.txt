@@ -1,0 +1,148 @@
+﻿# LR 2026-12-17: copy of vanilla 1.21.2 (Monad: LR owns the script it loads). Refresh on patch day; LR changes are marked LR 2026-12-17.
+##################################################
+# Trade Scheme Triggers
+# Keyed off profit trade routes rather than off any particular government, so
+# new trade governments pick the schemes up for free.
+##################################################
+
+gdp_is_trade_ruler_trigger = {
+	government_allows = profit_trade_routes
+}
+
+### Improve Trade Routes
+
+# Shared by all three improve schemes, which are gated identically.
+gdp_improve_trade_scheme_valid_trigger = {
+	gdp_is_trade_ruler_trigger = yes
+	is_adult = yes
+	is_imprisoned = no
+	is_incapable = no
+	custom_tooltip = {
+		text = gdp_improve_trade_routes_needs_route_tt
+		any_trade_route = { count >= 1 }
+	}
+}
+
+### Disrupt Trade Routes
+
+# Trade route scope
+# any_character_in_market only lists characters who own an active route in that market
+gdp_trade_route_shares_market_with_trigger = {
+	any_trade_market_on_route = {
+		any_character_in_market = { this = $CHARACTER$ }
+	}
+}
+
+gdp_disrupt_trade_routes_scheme_owner_valid_trigger = {
+	is_available_quick = {
+		adult = yes
+		imprisoned = no
+		incapable = no
+	}
+	gdp_is_trade_ruler_trigger = yes
+}
+
+gdp_disrupt_trade_routes_scheme_target_valid_trigger = {
+	NOT = { this = $SCHEME_OWNER$ }
+	gdp_is_trade_ruler_trigger = yes
+	custom_tooltip = {
+		text = gdp_disrupt_trade_routes_target_needs_route_tt
+		any_trade_route = { count >= 1 }
+	}
+}
+
+### Current Situation trade competition
+# For the trade competition items in merchant_actions.txt and gdp_republic_actions.txt. root is the player throughout.
+
+# this = character trading in one of root's markets. Distribution routes and root's own house do not count, as for profit rivals.
+gdp_trade_competitor_candidate_trigger = {
+	gdp_is_trade_ruler_trigger = yes
+	NOT = { house ?= root.house }
+}
+
+# this = trade market on one of root's routes, scope:trade_competitor_temp = competitor. Saves the market as scope:player_market_temp
+gdp_trade_competitor_contests_market_trigger = {
+	save_temporary_scope_as = player_market_temp
+	NOT = { gdp_market_monopoly_blocks_competition_trigger = { ROUTE_OWNER = root } }
+	scope:trade_competitor_temp = {
+		potential_trade_rival = {
+			target = root
+			trade_market = scope:player_market_temp
+		}
+	}
+}
+
+gdp_trade_competition_action_unimportant_trigger = {
+	OR = {
+		has_any_moderate_good_relationship_with_character_trigger = { CHARACTER = scope:recipient }
+		is_allied_to = scope:recipient
+		is_in_same_trade_league_as_trigger = { TARGET_CHARACTER = scope:recipient }
+	}
+}
+
+# this = competitor. Competes with root over the primary good of a profit route that is below capacity or has secondary goods, so more of the primary good would fit
+gdp_trade_competitor_limits_route_trigger = {
+	save_temporary_scope_as = trade_competitor_temp
+	root = {
+		any_trade_route = {
+			is_profit_route = yes
+			OR = {
+				current_capacity < max_capacity
+				any_traded_good = { count > 1 }
+			}
+			primary_trade_good ?= { save_temporary_scope_as = route_good_temp }
+			any_trade_market_on_route = {
+				gdp_trade_competitor_contests_market_trigger = yes
+				scope:trade_competitor_temp = {
+					potential_trade_rival = {
+						target = root
+						trade_market = scope:player_market_temp
+						trade_good_type = scope:route_good_temp
+					}
+				}
+			}
+		}
+	}
+}
+
+# this = duchy of a market root trades in. As action_can_construct_trade_posts, but no site is free and root could steal a post
+gdp_steal_trade_post_duchy_trigger = {
+	NOR = {
+		any_de_jure_county = {
+			NOT = { exists = county_trade_post_province }
+			holder ?= { in_diplomatic_range = root }
+		}
+		any_de_jure_county = {
+			any_county_province = {
+				exists = trade_post_district
+				trade_post_owner ?= root
+			}
+		}
+	}
+	any_de_jure_county = {
+		county_trade_post_province ?= { gdp_stealable_trade_post_province_trigger = yes }
+	}
+}
+
+# this = province holding a county's trade post. Copies the target checks of start_steal_trade_post_interaction, keep them in sync
+gdp_stealable_trade_post_province_trigger = {
+	exists = trade_post_district
+	trade_post_owner ?= {
+		this != root
+		NOT = { house ?= root.house }
+		gdp_is_patrician_trigger = yes
+		save_temporary_scope_as = trade_post_owner_temp
+	}
+	county.holder ?= { in_diplomatic_range = root }
+	trigger_if = {
+		limit = { root.highest_liege_matching_rule:uses_assembly ?= scope:trade_post_owner_temp }
+		NOT = { this = scope:trade_post_owner_temp.capital_province }
+	}
+	root = {
+		can_start_scheme = {
+			type = steal_trade_post
+			target_character = scope:trade_post_owner_temp
+		}
+		NOT = { is_at_war_with = scope:trade_post_owner_temp }
+	}
+}

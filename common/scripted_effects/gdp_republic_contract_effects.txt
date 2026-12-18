@@ -1,0 +1,350 @@
+﻿# LR 2026-12-17: copy of vanilla 1.21.2 (Monad: LR owns the script it loads). Refresh on patch day; LR changes are marked LR 2026-12-17.
+##################################################
+# REPUBLIC CONTRACTS - EFFECTS
+##################################################
+
+# spawn_republic_contract_effect
+# manage_new_republic_contract_effect
+# select_republic_auction_artifact_effect
+# create_republic_auction_artifact_effect
+# republic_auction_transfer_artifact_effect
+# republic_auction_cleanup_effect
+# republic_collection_pick_swap_effect
+# republic_collection_pick_swap_at_rarity_effect
+# republic_collection_sell_effect
+# republic_collection_swap_effect
+
+# this = republic ruler or patrician who receives the contract
+spawn_republic_contract_effect = {
+	save_scope_as = republic_contract_taker
+	trigger_event = {
+		on_action = spawn_republic_contract_on_action
+	}
+}
+
+# Setup for new contract
+manage_new_republic_contract_effect = {
+	if = {
+		limit = { exists = scope:target_province }
+		if = {
+			limit = {
+				NOT = { has_character_flag = republic_contract_frequency_cooldown }
+			}
+			add_character_flag = { flag = republic_contract_frequency_cooldown years = 3 }
+		}
+		send_interface_message = {
+			type = msg_merchant_contracts
+			title = msg_republic_contract_appear.t
+			desc = msg_republic_contract_appear.desc
+			right_icon = scope:target_province.county
+		}
+	}
+	if = {
+		limit = {
+			is_ai = yes
+			exists = scope:new_republic_contract
+		}
+		accept_task_contract = scope:new_republic_contract
+	}
+}
+
+# this = auction contract taker
+# Saves scope:auction_rarity (1 = common, 2 = masterwork) and scope:auction_category (flag:library, flag:curio or flag:creature)
+select_republic_auction_artifact_effect = {
+	if = {
+		limit = { republic_auction_has_any_free_slot_trigger = yes }
+		save_scope_value_as = {
+			name = auction_rarity
+			value = 1
+		}
+	}
+	else = {
+		save_scope_value_as = {
+			name = auction_rarity
+			value = 2
+		}
+	}
+	random_list = {
+		10 = {
+			trigger = {
+				republic_auction_category_offered_trigger = {
+					TYPE = library
+					RARITY = scope:auction_rarity
+				}
+			}
+			save_scope_value_as = {
+				name = auction_category
+				value = flag:library
+			}
+		}
+		10 = {
+			trigger = {
+				republic_auction_category_offered_trigger = {
+					TYPE = curio
+					RARITY = scope:auction_rarity
+				}
+			}
+			save_scope_value_as = {
+				name = auction_category
+				value = flag:curio
+			}
+		}
+		10 = {
+			trigger = {
+				republic_auction_category_offered_trigger = {
+					TYPE = creature
+					RARITY = scope:auction_rarity
+				}
+			}
+			save_scope_value_as = {
+				name = auction_category
+				value = flag:creature
+			}
+		}
+	}
+}
+
+# this = auction seller, who holds the artifact until the auction is decided
+# Reads var:auction_category and var:auction_rarity from $CONTRACT$ and saves the artifact as var:auction_artifact on it.
+# Auction artifacts never go above masterwork.
+create_republic_auction_artifact_effect = {
+	save_scope_as = auction_seller
+	if = {
+		limit = { $CONTRACT$.var:auction_rarity = 2 }
+		set_artifact_rarity_masterwork = yes
+	}
+	else = {
+		set_artifact_rarity_common = yes
+	}
+	if = {
+		limit = { $CONTRACT$.var:auction_category = flag:library }
+		create_library_artifact_effect = {
+			OWNER = scope:auction_seller
+			CREATOR = scope:auction_seller
+			SUBJECT = flag:no
+			TOPIC = flag:no
+		}
+		scope:newly_created_artifact ?= { save_scope_as = auction_artifact }
+	}
+	else_if = {
+		limit = { $CONTRACT$.var:auction_category = flag:curio }
+		# The trinket pool picks its tier from quality alone, and only the mid tier yields masterwork trinkets
+		if = {
+			limit = { $CONTRACT$.var:auction_rarity = 2 }
+			save_scope_value_as = {
+				name = quality
+				value = 50
+			}
+		}
+		create_curio_artifact_effect = {
+			OWNER = scope:auction_seller
+			CREATOR = scope:auction_seller
+		}
+		scope:new_trinket ?= { save_scope_as = auction_artifact }
+	}
+	else_if = {
+		limit = { $CONTRACT$.var:auction_category = flag:creature }
+		# Creatures come from the trader's homeland (scope:creature_location), not the auction town
+		if = {
+			limit = { exists = scope:creature_location }
+			random_list = {
+				8 = {
+					luxury_contract_standard_creature_effect = { PROVINCE = scope:creature_location }
+				}
+				2 = {
+					luxury_contract_dangerous_creature_effect = { PROVINCE = scope:creature_location }
+				}
+			}
+		}
+		create_creature_artifact_effect = {
+			OWNER = scope:auction_seller
+			CREATOR = scope:auction_seller
+		}
+		scope:newly_created_artifact ?= { save_scope_as = auction_artifact }
+	}
+	hidden_effect = {
+		scope:auction_artifact ?= {
+			if = {
+				limit = {
+					$CONTRACT$.var:auction_rarity = 2
+					NOT = { rarity = masterwork }
+				}
+				set_artifact_rarity = masterwork
+			}
+			else_if = {
+				limit = {
+					$CONTRACT$.var:auction_rarity = 1
+					NOT = { rarity = common }
+				}
+				set_artifact_rarity = common
+			}
+			$CONTRACT$ = {
+				set_variable = {
+					name = auction_artifact
+					value = scope:auction_artifact
+				}
+			}
+		}
+		clear_saved_scope = quality
+		clear_saved_scope = wealth
+	}
+}
+
+# Hands the auctioned artifact from the seller to $RECEIVER$
+republic_auction_transfer_artifact_effect = {
+	$CONTRACT$.var:auction_artifact ?= {
+		if = {
+			limit = { artifact_type = creature }
+			set_variable = {
+				name = og_owner
+				value = $CONTRACT$.var:auction_seller
+			}
+		}
+		set_owner = {
+			target = $RECEIVER$
+			history = {
+				type = purchased
+				actor = $CONTRACT$.var:auction_seller
+				recipient = $RECEIVER$
+				location = $RECEIVER$.location
+			}
+		}
+		reforge_transferred_artifact_effect = { RECEIVER = $RECEIVER$ }
+	}
+}
+
+# Destroys the artifact if nobody bought it and removes the temporary seller
+republic_auction_cleanup_effect = {
+	hidden_effect = {
+		if = {
+			limit = {
+				exists = $CONTRACT$.var:auction_artifact
+				exists = $CONTRACT$.var:auction_seller
+				$CONTRACT$.var:auction_artifact.artifact_owner ?= $CONTRACT$.var:auction_seller
+			}
+			destroy_artifact = $CONTRACT$.var:auction_artifact
+		}
+		$CONTRACT$.var:auction_seller ?= {
+			silent_disappearance_effect = yes
+		}
+	}
+}
+
+# this = collection host. Needs scope:collection_guest_1.
+# The swap is for domicile artifacts of the highest rarity that both of you have.
+# Saves scope:collection_wanted_artifact and scope:collection_offered_artifact
+republic_collection_pick_swap_effect = {
+	if = {
+		limit = {
+			republic_collection_shares_rarity_trigger = { CHARACTER = scope:collection_guest_1 RARITY = illustrious }
+		}
+		republic_collection_pick_swap_at_rarity_effect = { RARITY = illustrious }
+	}
+	else_if = {
+		limit = {
+			republic_collection_shares_rarity_trigger = { CHARACTER = scope:collection_guest_1 RARITY = famed }
+		}
+		republic_collection_pick_swap_at_rarity_effect = { RARITY = famed }
+	}
+	else_if = {
+		limit = {
+			republic_collection_shares_rarity_trigger = { CHARACTER = scope:collection_guest_1 RARITY = masterwork }
+		}
+		republic_collection_pick_swap_at_rarity_effect = { RARITY = masterwork }
+	}
+	else_if = {
+		limit = {
+			republic_collection_shares_rarity_trigger = { CHARACTER = scope:collection_guest_1 RARITY = common }
+		}
+		republic_collection_pick_swap_at_rarity_effect = { RARITY = common }
+	}
+}
+
+republic_collection_pick_swap_at_rarity_effect = {
+	random_equipped_character_artifact = {
+		limit = {
+			republic_is_domicile_artifact_trigger = yes
+			rarity = $RARITY$
+		}
+		save_scope_as = collection_wanted_artifact
+	}
+	scope:collection_guest_1 = {
+		random_equipped_character_artifact = {
+			limit = {
+				republic_is_domicile_artifact_trigger = yes
+				rarity = $RARITY$
+			}
+			save_scope_as = collection_offered_artifact
+		}
+	}
+}
+
+# this = collection host. Sells scope:collection_wanted_artifact to scope:collection_guest_2 for scope:collection_sale_price
+republic_collection_sell_effect = {
+	save_scope_as = collection_host
+	scope:collection_guest_2 = {
+		pay_short_term_gold = {
+			target = scope:collection_host
+			gold = scope:collection_sale_price
+		}
+	}
+	scope:collection_wanted_artifact = {
+		if = {
+			limit = { artifact_type = creature }
+			set_variable = {
+				name = og_owner
+				value = scope:collection_host
+			}
+		}
+		set_owner = {
+			target = scope:collection_guest_2
+			history = {
+				type = purchased
+				actor = scope:collection_host
+				recipient = scope:collection_guest_2
+			}
+		}
+		reforge_transferred_artifact_effect = { RECEIVER = scope:collection_guest_2 }
+	}
+}
+
+# this = collection host. Swaps scope:collection_wanted_artifact for scope:collection_offered_artifact with scope:collection_guest_1
+republic_collection_swap_effect = {
+	save_scope_as = collection_host
+	scope:collection_wanted_artifact = {
+		if = {
+			limit = { artifact_type = creature }
+			set_variable = {
+				name = og_owner
+				value = scope:collection_host
+			}
+		}
+		set_owner = {
+			target = scope:collection_guest_1
+			history = {
+				type = given
+				actor = scope:collection_host
+				recipient = scope:collection_guest_1
+			}
+		}
+		reforge_transferred_artifact_effect = { RECEIVER = scope:collection_guest_1 }
+	}
+	scope:collection_offered_artifact = {
+		if = {
+			limit = { artifact_type = creature }
+			set_variable = {
+				name = og_owner
+				value = scope:collection_guest_1
+			}
+		}
+		set_owner = {
+			target = scope:collection_host
+			history = {
+				type = given
+				actor = scope:collection_guest_1
+				recipient = scope:collection_host
+			}
+		}
+		reforge_transferred_artifact_effect = { RECEIVER = scope:collection_host }
+	}
+}

@@ -1,0 +1,50 @@
+﻿# LR 2026-12-17: copy of vanilla 1.21.2 (Monad: LR owns the script it loads). Refresh on patch day; LR changes are marked LR 2026-12-17.
+##################################################
+# Currency Triggers
+# Shared by the currency custom localization in gdp_custom_loc.txt.
+# "Realm" checks the character, their top liege, their suzerain and their suzerain's top liege.
+# "Local" checks the character's location instead, falling back to the realm check where there is no local culture (e.g. at sea).
+##################################################
+
+# Character scope
+gdp_currency_realm_has_cultural_pillar_trigger = {
+	OR = {
+		culture = { has_cultural_pillar = $PILLAR$ }
+		top_liege.culture = { has_cultural_pillar = $PILLAR$ }
+		suzerain.culture ?= { has_cultural_pillar = $PILLAR$ }
+		suzerain.top_liege.culture ?= { has_cultural_pillar = $PILLAR$ }
+	}
+}
+
+# Character scope
+gdp_currency_local_has_cultural_pillar_trigger = {
+	trigger_if = {
+		limit = { exists = location.culture }
+		location.culture = { has_cultural_pillar = $PILLAR$ }
+	}
+	trigger_else = {
+		gdp_currency_realm_has_cultural_pillar_trigger = { PILLAR = $PILLAR$ }
+	}
+}
+
+# Character scope
+gdp_currency_realm_has_religion_trigger = {
+	OR = {
+		religion = religion:$RELIGION$
+		top_liege = { religion = religion:$RELIGION$ }
+		suzerain ?= { religion = religion:$RELIGION$ }
+		suzerain.top_liege ?= { religion = religion:$RELIGION$ }
+	}
+}
+
+# Character scope
+# Keyed on location.culture like the cultural pillar check, so both fall back to the realm together
+gdp_currency_local_has_religion_trigger = {
+	trigger_if = {
+		limit = { exists = location.culture }
+		location.faith.religion ?= religion:$RELIGION$
+	}
+	trigger_else = {
+		gdp_currency_realm_has_religion_trigger = { RELIGION = $RELIGION$ }
+	}
+}

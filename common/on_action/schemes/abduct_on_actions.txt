@@ -1,0 +1,120 @@
+﻿# LR 2026-12-17: copy of vanilla 1.21.2 (Monad: LR owns the script it loads). Refresh on patch day; LR changes are marked LR 2026-12-17.
+abduct_setup = {
+	first_valid_on_action = {
+		standard_abduct_method_setup
+	}
+}
+
+
+
+standard_abduct_method_setup = {
+	random_events = {
+		100 = abduct_outcome.1001 # Seize from the roadside
+		100 = abduct_outcome.1002 # On the Way
+		100 = abduct_outcome.1003 # Unwelcome Guests
+	}
+}
+
+abduct_succeeded = {
+	# Picks out the correct success event depending on setup.
+	trigger = { exists = scope:scheme }
+	first_valid = {
+		abduct_outcome.2001 #Seized Roadside
+		abduct_outcome.2002 #On the Way
+		abduct_outcome.2003 #Unwelcome Guests
+	}
+	effect = {
+		scope:owner = {
+			random = { # chance of inspiring a knight to become eligible for scoundrel accolade
+				chance = 2
+				modifier = {
+					factor = accolade_progress # scales with accolade progress
+				}
+				modifier = { # must have an eligible knight
+					NOT = {
+						any_knight = {
+							can_unlock_accolade_attribute_trigger = {
+								ATTRIBUTE = scoundrel
+							}
+						}
+					}
+					factor = 0
+				}
+				save_scope_as = accolade_liege
+				set_variable = {
+					name = accolade_progress
+					value = 0
+				}
+				random_knight = {
+					limit = {
+						can_unlock_accolade_attribute_trigger = {
+							ATTRIBUTE = scoundrel
+						}
+					}
+					weight = {
+						base = 1
+						modifier = {
+							add = 50
+							is_acclaimed = yes
+						}
+					}
+					save_scope_as = accolade_knight
+				}
+				send_interface_message = {
+					type = msg_accolade_eligibility
+					title = accolade_scoundrel_unlock.t
+					left_icon = scope:accolade_knight
+					right_icon = scope:accolade_liege
+					custom_tooltip = accolade_scoundrel_unlock.tt
+					scope:accolade_knight = {
+						set_variable = {
+							name = scoundrel_attribute_unlock
+							value = yes
+						}
+					}	
+				}
+			}
+		}
+	}
+}
+
+abduct_failed = {
+	# Picks out the correct failure event depending on setup/save.
+	trigger = {
+		exists = scope:scheme
+	}
+	first_valid = {
+		abduct_outcome.4001 #Seized Roadside
+		abduct_outcome.4002 #On the Way
+		abduct_outcome.4003 #Unwelcome Guests
+	}
+}
+
+abduct_ongoing = {
+	# Events that can happen while planning to abduct someone. (shared with murder)
+	trigger = {
+		scope:scheme ?= { exists = scheme_owner }
+	}
+	random_on_action = {
+		chance_to_happen = 10
+		300 = 0
+		100 = generic_intrigue_agents_ongoing
+		100 = generic_intrigue_target_ongoing
+		100 = generic_intrigue_owner_ongoing
+		100 = generic_intrigue_other_ongoing
+		100 = generic_intrigue_lifestyle_ongoing
+		100 = abduct_specific_ongoing
+	}
+}
+
+abduct_specific_ongoing = {
+	trigger = {
+		scope:scheme ?= { exists = scheme_owner }
+	}
+	random_events = {
+		200 = 0
+		300 = intrigue_scheme_ongoing.4001	# Agent in charge of children
+		300 = intrigue_scheme_ongoing.4002	# Child is gullible
+		200 = intrigue_scheme_ongoing.4003	# Agent has second thoughts
+	}
+}
