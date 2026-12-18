@@ -31,75 +31,80 @@ LR_world_situations_start_effect = {
 		}
 		LR_hw_update_effect = yes
 	}
+	if = { # LR 12-17: off for now (LR_greek_east_switch_triggers.txt)
+		limit = { LR_greek_east_enabled_trigger = yes }
+		LR_ge_start_effect = yes # LR 2026-12-17: the Contest for the Greek East, while both sides have a contender
+	}
 }
 
-# The old Eastern Anarchy, started by the Roman World's East entering Anarchy; each of its regions in a phase of its own
-LR_start_eastern_anarchy_effect = {
-	start_situation = {
-		type = LR_eastern_anarchy
-		start_phase = situation_phase_eastern_anarchy_peace
-	}
-	situation:LR_eastern_anarchy = {
-		every_situation_sub_region = {
-			random_list = {
-				4 = { } # Stay in the Uneasy Peace
-				2 = { change_phase = { phase = situation_phase_eastern_anarchy_tension } }
-				1 = { change_phase = { phase = situation_phase_eastern_anarchy_war } }
-			}
-		}
-	}
-}
+# LR 12-17 (Cameron: "Take the recommendation"): LR_start_eastern_anarchy_effect removed with the Eastern Anarchy situation;
+# the Struggle for the Sacred Palace's Anarchy of the Themes phase carries it.
 
 # ---------- Roman World ----------
-# Sets Pax Romana and Anarchy from the state of the empire, and leaves them when that state ends. None scope.
+# Sets Pax Romana, Decayed Rule and Anarchy from the state of the empire, and leaves them when that state ends. None scope.
+# LR 12-17: a half with no restored emperor is in Decayed Rule while an independent decayed Roman emperor rules from it, else Anarchy.
 LR_rw_update_effect = {
 	situation:LR_roman_world ?= {
 		situation_sub_region:rw_west = {
 			if = {
-				limit = { exists = title:h_roman_empire.holder }
+				limit = { OR = { exists = title:h_roman_empire.holder exists = title:h_roman_republic.holder } } # LR 12-17 audit: Republic twin
 				if = {
 					limit = { NOT = { sub_region_current_phase = rw_pax } }
 					change_phase = { phase = rw_pax }
 				}
 			}
 			else_if = {
-				limit = { NOT = { LR_rw_west_has_emperor_trigger = yes } }
+				limit = { LR_rw_west_has_emperor_trigger = yes }
 				if = {
-					limit = { NOT = { sub_region_current_phase = rw_anarchy } }
-					change_phase = { phase = rw_anarchy }
+					limit = { sub_region_current_phase = rw_pax }
+					change_phase = { phase = rw_imperium } # Rome cleaved (or fallen with the halves still ruled)
+				}
+				else_if = {
+					limit = { OR = { sub_region_current_phase = rw_anarchy sub_region_current_phase = rw_decayed_rule } }
+					change_phase = { phase = rw_restoration }
 				}
 			}
 			else_if = {
-				limit = { sub_region_current_phase = rw_pax }
-				change_phase = { phase = rw_imperium } # Rome cleaved (or fallen with the halves still ruled)
+				limit = { LR_rw_decayed_rule_trigger = { HALF = wre } } # LR 12-17: Decayed Rule
+				if = {
+					limit = { NOT = { sub_region_current_phase = rw_decayed_rule } }
+					change_phase = { phase = rw_decayed_rule }
+				}
 			}
 			else_if = {
-				limit = { sub_region_current_phase = rw_anarchy }
-				change_phase = { phase = rw_restoration }
+				limit = { NOT = { sub_region_current_phase = rw_anarchy } }
+				change_phase = { phase = rw_anarchy }
 			}
 		}
 		situation_sub_region:rw_east = {
 			if = {
-				limit = { exists = title:h_roman_empire.holder }
+				limit = { OR = { exists = title:h_roman_empire.holder exists = title:h_roman_republic.holder } } # LR 12-17 audit: Republic twin
 				if = {
 					limit = { NOT = { sub_region_current_phase = rw_pax } }
 					change_phase = { phase = rw_pax }
 				}
 			}
 			else_if = {
-				limit = { NOT = { LR_rw_east_has_emperor_trigger = yes } }
+				limit = { LR_rw_east_has_emperor_trigger = yes }
 				if = {
-					limit = { NOT = { sub_region_current_phase = rw_anarchy } }
-					change_phase = { phase = rw_anarchy }
+					limit = { sub_region_current_phase = rw_pax }
+					change_phase = { phase = rw_imperium } # Rome cleaved (or fallen with the halves still ruled)
+				}
+				else_if = {
+					limit = { OR = { sub_region_current_phase = rw_anarchy sub_region_current_phase = rw_decayed_rule } }
+					change_phase = { phase = rw_restoration }
 				}
 			}
 			else_if = {
-				limit = { sub_region_current_phase = rw_pax }
-				change_phase = { phase = rw_imperium } # Rome cleaved (or fallen with the halves still ruled)
+				limit = { LR_rw_decayed_rule_trigger = { HALF = ere } } # LR 12-17: Decayed Rule
+				if = {
+					limit = { NOT = { sub_region_current_phase = rw_decayed_rule } }
+					change_phase = { phase = rw_decayed_rule }
+				}
 			}
 			else_if = {
-				limit = { sub_region_current_phase = rw_anarchy }
-				change_phase = { phase = rw_restoration }
+				limit = { NOT = { sub_region_current_phase = rw_anarchy } }
+				change_phase = { phase = rw_anarchy }
 			}
 		}
 	}
@@ -112,16 +117,40 @@ LR_rw_yearly_effect = {
 	# west: catalysts from the emperor's state
 		if = {
 			limit = { LR_rw_west_has_emperor_trigger = yes }
+			# LR 12-17 audit: the same crowns as LR_rw_west_has_emperor_trigger, in its order
 			if = {
-				limit = { exists = title:h_roman_empire.holder }
+				limit = { title:h_roman_empire.holder ?= { is_independent_ruler = yes } }
 				title:h_roman_empire.holder = { save_scope_as = rw_emperor }
 			}
 			else_if = {
-				limit = { exists = title:h_western_roman_empire.holder }
+				limit = { title:h_roman_republic.holder ?= { is_independent_ruler = yes } }
+				title:h_roman_republic.holder = { save_scope_as = rw_emperor }
+			}
+			else_if = {
+				limit = { title:h_western_roman_empire.holder ?= { is_independent_ruler = yes } }
 				title:h_western_roman_empire.holder = { save_scope_as = rw_emperor }
 			}
-			else = {
-				title:e_western_roman_empire.de_jure_liege.holder ?= { save_scope_as = rw_emperor }
+			else_if = {
+				limit = { title:h_western_roman_republic.holder ?= { is_independent_ruler = yes } }
+				title:h_western_roman_republic.holder = { save_scope_as = rw_emperor }
+			}
+			else_if = {
+				limit = { title:e_western_roman_empire ?= { has_variable = LR_court_active de_jure_liege.holder ?= { is_independent_ruler = yes } } }
+				title:e_western_roman_empire.de_jure_liege.holder = { save_scope_as = rw_emperor }
+			}
+			else_if = {
+				limit = { title:e_western_roman_republic ?= { has_variable = LR_court_active de_jure_liege.holder ?= { is_independent_ruler = yes } } }
+				title:e_western_roman_republic.de_jure_liege.holder = { save_scope_as = rw_emperor }
+			}
+			else = { # LR 12-17: a regional emperor ruling from this half (the oldest, if several)
+				ordered_independent_ruler = {
+					limit = {
+						is_minor_roman_emperor_trigger = yes
+						capital_province ?= { geographical_region = custom_theodosian_wre }
+					}
+					order_by = age
+					save_scope_as = rw_emperor
+				}
 			}
 			situation:LR_roman_world = { situation_sub_region:rw_west = {
 				if = {
@@ -130,6 +159,7 @@ LR_rw_yearly_effect = {
 				}
 				if = {
 					limit = {
+						scope:rw_emperor = { is_major_roman_emperor_trigger = yes } # LR 12-17: a regional emperor's capital is his own, not Rome or Constantinople
 						NOT = {
 							title:c_roma_urbs.holder ?= {
 								OR = {
@@ -158,16 +188,40 @@ LR_rw_yearly_effect = {
 		# east: catalysts from the emperor's state
 		if = {
 			limit = { LR_rw_east_has_emperor_trigger = yes }
+			# LR 12-17 audit: the same crowns as LR_rw_east_has_emperor_trigger, in its order
 			if = {
-				limit = { exists = title:h_roman_empire.holder }
+				limit = { title:h_roman_empire.holder ?= { is_independent_ruler = yes } }
 				title:h_roman_empire.holder = { save_scope_as = rw_emperor }
 			}
 			else_if = {
-				limit = { exists = title:h_eastern_roman_empire.holder }
+				limit = { title:h_roman_republic.holder ?= { is_independent_ruler = yes } }
+				title:h_roman_republic.holder = { save_scope_as = rw_emperor }
+			}
+			else_if = {
+				limit = { title:h_eastern_roman_empire.holder ?= { is_independent_ruler = yes } }
 				title:h_eastern_roman_empire.holder = { save_scope_as = rw_emperor }
 			}
-			else = {
-				title:e_eastern_roman_empire.de_jure_liege.holder ?= { save_scope_as = rw_emperor }
+			else_if = {
+				limit = { title:h_eastern_roman_republic.holder ?= { is_independent_ruler = yes } }
+				title:h_eastern_roman_republic.holder = { save_scope_as = rw_emperor }
+			}
+			else_if = {
+				limit = { title:e_eastern_roman_empire ?= { has_variable = LR_court_active de_jure_liege.holder ?= { is_independent_ruler = yes } } }
+				title:e_eastern_roman_empire.de_jure_liege.holder = { save_scope_as = rw_emperor }
+			}
+			else_if = {
+				limit = { title:e_eastern_roman_republic ?= { has_variable = LR_court_active de_jure_liege.holder ?= { is_independent_ruler = yes } } }
+				title:e_eastern_roman_republic.de_jure_liege.holder = { save_scope_as = rw_emperor }
+			}
+			else = { # LR 12-17: a regional emperor ruling from this half (the oldest, if several)
+				ordered_independent_ruler = {
+					limit = {
+						is_minor_roman_emperor_trigger = yes
+						capital_province ?= { geographical_region = custom_theodosian_ere }
+					}
+					order_by = age
+					save_scope_as = rw_emperor
+				}
 			}
 			situation:LR_roman_world = { situation_sub_region:rw_east = {
 				if = {
@@ -176,6 +230,7 @@ LR_rw_yearly_effect = {
 				}
 				if = {
 					limit = {
+						scope:rw_emperor = { is_major_roman_emperor_trigger = yes } # LR 12-17: a regional emperor's capital is his own, not Rome or Constantinople
 						NOT = {
 							title:c_byzantion.holder ?= {
 								OR = {
@@ -240,6 +295,17 @@ LR_hw_update_effect = {
 		title:h_ptolemaic_empire.holder ?= { if = { limit = { NOT = { is_in_list = LR_hw_line_rulers } } add_to_temporary_list = LR_hw_line_rulers } }
 		title:e_seleukid_great_kingdom.holder ?= { if = { limit = { NOT = { is_in_list = LR_hw_line_rulers } } add_to_temporary_list = LR_hw_line_rulers } }
 		title:h_seleukid_empire.holder ?= { if = { limit = { NOT = { is_in_list = LR_hw_line_rulers } } add_to_temporary_list = LR_hw_line_rulers } }
+		# LR 12-17 (Cameron: "Count them"): the decayed Diadochi realms are lines too
+		title:e_kassandreia.holder ?= { if = { limit = { NOT = { is_in_list = LR_hw_line_rulers } } add_to_temporary_list = LR_hw_line_rulers } }
+		title:e_antigoneia.holder ?= { if = { limit = { NOT = { is_in_list = LR_hw_line_rulers } } add_to_temporary_list = LR_hw_line_rulers } }
+		title:e_seleukis.holder ?= { if = { limit = { NOT = { is_in_list = LR_hw_line_rulers } } add_to_temporary_list = LR_hw_line_rulers } }
+		title:e_alexandreia.holder ?= { if = { limit = { NOT = { is_in_list = LR_hw_line_rulers } } add_to_temporary_list = LR_hw_line_rulers } }
+		title:e_lysimacheia.holder ?= { if = { limit = { NOT = { is_in_list = LR_hw_line_rulers } } add_to_temporary_list = LR_hw_line_rulers } }
+		title:e_pergamon.holder ?= { if = { limit = { NOT = { is_in_list = LR_hw_line_rulers } } add_to_temporary_list = LR_hw_line_rulers } }
+		title:e_pontos.holder ?= { if = { limit = { NOT = { is_in_list = LR_hw_line_rulers } } add_to_temporary_list = LR_hw_line_rulers } }
+		title:e_baktra.holder ?= { if = { limit = { NOT = { is_in_list = LR_hw_line_rulers } } add_to_temporary_list = LR_hw_line_rulers } }
+		title:e_mazaka.holder ?= { if = { limit = { NOT = { is_in_list = LR_hw_line_rulers } } add_to_temporary_list = LR_hw_line_rulers } }
+		title:e_ekbatana.holder ?= { if = { limit = { NOT = { is_in_list = LR_hw_line_rulers } } add_to_temporary_list = LR_hw_line_rulers } }
 		if = {
 			limit = { any_in_list = { list = LR_hw_line_rulers any_war_enemy = { is_in_list = LR_hw_line_rulers } } }
 			set_global_variable = { name = LR_hw_last_successor_war value = current_year }
@@ -308,76 +374,99 @@ LR_hw_catalyst_effect = {
 
 # ---------- Greek East meter ----------
 # 0 = the Greek East looks to Rome, 100 = to the diadochi (start 30). None scope.
+# LR 12-17 (Cameron: "Only during contest"): every change, the one-off jumps included (hegemony founded, Rome restored,
+# satrapy provincialised or restored), applies only while the Contest for the Greek East runs or both sides have a contender.
 LR_greek_east_change_effect = {
 	if = {
-		limit = { NOT = { has_global_variable = LR_greek_east } }
-		set_global_variable = { name = LR_greek_east value = 30 }
+		limit = {
+			LR_greek_east_enabled_trigger = yes # LR 12-17: off for now
+			OR = {
+				exists = situation:LR_greek_east
+				LR_ge_contest_live_trigger = yes
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_variable = LR_greek_east } }
+			set_global_variable = { name = LR_greek_east value = 30 }
+		}
+		change_global_variable = { name = LR_greek_east add = $ADD$ }
+		clamp_global_variable = { name = LR_greek_east min = 0 max = 100 }
 	}
-	change_global_variable = { name = LR_greek_east add = $ADD$ }
-	clamp_global_variable = { name = LR_greek_east min = 0 max = 100 }
 }
 
-# Yearly: drift from who holds Constantinople, Alexandria and Antioch, and the pull of the meter's ends. None scope.
+# Yearly: drift from who holds Constantinople, Alexandria and Antioch, then the Contest for the Greek East. None scope.
+# LR 2026-12-17 (Cameron): the meter drifts only while both a Roman and a Hellenistic contender exist; the contest
+# (LR_greek_east_effects.txt, tools/greek_east) adds the main situations' pull, sets its phase, and its end phases
+# fire the old catalysts (was: fired here at 20 or below and 80 or above, at every start).
 LR_greek_east_yearly_effect = {
-	title:c_byzantion.holder.top_liege ?= {
+	if = { # LR 12-17: off for now (LR_greek_east_switch_triggers.txt)
+		limit = { LR_greek_east_enabled_trigger = yes }
 		if = {
-			limit = { is_restored_roman_emperor_trigger = yes }
-			LR_greek_east_change_effect = { ADD = -1 }
-		}
-		else_if = {
-			limit = {
-				OR = {
-					culture ?= { has_cultural_pillar = heritage_hellenistic }
-					LR_holds_diadochi_line_title_trigger = yes
+			limit = { LR_ge_contest_live_trigger = yes }
+			title:c_byzantion.holder.top_liege ?= {
+				if = {
+					limit = { is_restored_roman_emperor_trigger = yes }
+					LR_greek_east_change_effect = { ADD = -1 }
+				}
+				else_if = {
+					limit = { is_decayed_roman_emperor_trigger = yes } # LR 12-17 (Cameron: "At half strength"): a decayed Roman crown pulls too
+					LR_greek_east_change_effect = { ADD = -0.5 }
+				}
+				else_if = {
+					limit = {
+						OR = {
+							culture ?= { has_cultural_pillar = heritage_hellenistic }
+							LR_holds_diadochi_line_title_trigger = yes
+						}
+					}
+					LR_greek_east_change_effect = { ADD = 1 }
 				}
 			}
-			LR_greek_east_change_effect = { ADD = 1 }
-		}
-	}
-	title:c_alexandria.holder.top_liege ?= {
-		if = {
-			limit = { is_restored_roman_emperor_trigger = yes }
-			LR_greek_east_change_effect = { ADD = -1 }
-		}
-		else_if = {
-			limit = {
-				OR = {
-					culture ?= { has_cultural_pillar = heritage_hellenistic }
-					LR_holds_diadochi_line_title_trigger = yes
+			title:c_alexandria.holder.top_liege ?= {
+				if = {
+					limit = { is_restored_roman_emperor_trigger = yes }
+					LR_greek_east_change_effect = { ADD = -1 }
+				}
+				else_if = {
+					limit = { is_decayed_roman_emperor_trigger = yes } # LR 12-17 (Cameron: "At half strength"): a decayed Roman crown pulls too
+					LR_greek_east_change_effect = { ADD = -0.5 }
+				}
+				else_if = {
+					limit = {
+						OR = {
+							culture ?= { has_cultural_pillar = heritage_hellenistic }
+							LR_holds_diadochi_line_title_trigger = yes
+						}
+					}
+					LR_greek_east_change_effect = { ADD = 1 }
 				}
 			}
-			LR_greek_east_change_effect = { ADD = 1 }
-		}
-	}
-	title:c_antiocheia.holder.top_liege ?= {
-		if = {
-			limit = { is_restored_roman_emperor_trigger = yes }
-			LR_greek_east_change_effect = { ADD = -1 }
-		}
-		else_if = {
-			limit = {
-				OR = {
-					culture ?= { has_cultural_pillar = heritage_hellenistic }
-					LR_holds_diadochi_line_title_trigger = yes
+			title:c_antiocheia.holder.top_liege ?= {
+				if = {
+					limit = { is_restored_roman_emperor_trigger = yes }
+					LR_greek_east_change_effect = { ADD = -1 }
+				}
+				else_if = {
+					limit = { is_decayed_roman_emperor_trigger = yes } # LR 12-17 (Cameron: "At half strength"): a decayed Roman crown pulls too
+					LR_greek_east_change_effect = { ADD = -0.5 }
+				}
+				else_if = {
+					limit = {
+						OR = {
+							culture ?= { has_cultural_pillar = heritage_hellenistic }
+							LR_holds_diadochi_line_title_trigger = yes
+						}
+					}
+					LR_greek_east_change_effect = { ADD = 1 }
 				}
 			}
-			LR_greek_east_change_effect = { ADD = 1 }
 		}
+		LR_ge_yearly_effect = yes
+		LR_ge_catalysts_effect = yes
 	}
-	if = {
-		limit = {
-			has_global_variable = LR_greek_east
-			global_var:LR_greek_east <= 20
-		}
-		situation:LR_roman_world ?= { situation_sub_region:rw_east = { trigger_sub_region_catalyst = catalyst_rw_greek_east_roman } }
-		LR_hw_catalyst_effect = { CATALYST = catalyst_hw_greek_east_roman }
-	}
-	else_if = {
-		limit = {
-			has_global_variable = LR_greek_east
-			global_var:LR_greek_east >= 80
-		}
-		situation:LR_roman_world ?= { situation_sub_region:rw_east = { trigger_sub_region_catalyst = catalyst_rw_greek_east_hellenic } }
-		LR_hw_catalyst_effect = { CATALYST = catalyst_hw_greek_east_hellenic }
+	else_if = { # a contest from an older save ends
+		limit = { exists = situation:LR_greek_east }
+		situation:LR_greek_east = { end_situation = yes }
+		remove_global_variable ?= LR_ge_missing_years
 	}
 }

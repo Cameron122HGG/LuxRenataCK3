@@ -24,22 +24,57 @@ LR_rw_is_emperor_of_half_trigger = {
 			}
 		}
 		has_title = title:h_roman_republic # LR 2026-12-09: Republic twin
+		AND = { # LR 12-17 (Cameron: "By capital's half"): a regional emperor rules the half his capital lies in
+			is_minor_roman_emperor_trigger = yes
+			OR = {
+				AND = {
+					scope:situation_sub_region = { situation_sub_region_has_county = title:c_roma_urbs }
+					capital_province ?= { geographical_region = custom_theodosian_wre }
+				}
+				AND = {
+					scope:situation_sub_region = { situation_sub_region_has_county = title:c_byzantion }
+					capital_province ?= { geographical_region = custom_theodosian_ere }
+				}
+			}
+		}
 	}
 }
 
 # None scope: the West / East has an independent restored emperor
 LR_rw_west_has_emperor_trigger = {
-	OR = {
+	OR = { # LR 12-17 audit: the Republic twins count, and a court only while in force
 		title:h_roman_empire.holder ?= { is_independent_ruler = yes }
+		title:h_roman_republic.holder ?= { is_independent_ruler = yes }
 		title:h_western_roman_empire.holder ?= { is_independent_ruler = yes }
-		title:e_western_roman_empire.de_jure_liege.holder ?= { is_independent_ruler = yes }
+		title:h_western_roman_republic.holder ?= { is_independent_ruler = yes }
+		title:e_western_roman_empire ?= { has_variable = LR_court_active de_jure_liege.holder ?= { is_independent_ruler = yes } }
+		title:e_western_roman_republic ?= { has_variable = LR_court_active de_jure_liege.holder ?= { is_independent_ruler = yes } }
+		any_independent_ruler = { # LR 12-17: an independent regional emperor whose capital lies in this half
+			is_minor_roman_emperor_trigger = yes
+			capital_province ?= { geographical_region = custom_theodosian_wre }
+		}
 	}
 }
 LR_rw_east_has_emperor_trigger = {
-	OR = {
+	OR = { # LR 12-17 audit: the Republic twins count, and a court only while in force
 		title:h_roman_empire.holder ?= { is_independent_ruler = yes }
+		title:h_roman_republic.holder ?= { is_independent_ruler = yes }
 		title:h_eastern_roman_empire.holder ?= { is_independent_ruler = yes }
-		title:e_eastern_roman_empire.de_jure_liege.holder ?= { is_independent_ruler = yes }
+		title:h_eastern_roman_republic.holder ?= { is_independent_ruler = yes }
+		title:e_eastern_roman_empire ?= { has_variable = LR_court_active de_jure_liege.holder ?= { is_independent_ruler = yes } }
+		title:e_eastern_roman_republic ?= { has_variable = LR_court_active de_jure_liege.holder ?= { is_independent_ruler = yes } }
+		any_independent_ruler = { # LR 12-17: an independent regional emperor whose capital lies in this half
+			is_minor_roman_emperor_trigger = yes
+			capital_province ?= { geographical_region = custom_theodosian_ere }
+		}
+	}
+}
+
+# None scope (12-17): an independent decayed Roman emperor rules from the half (HALF = wre / ere). Used for Decayed Rule.
+LR_rw_decayed_rule_trigger = {
+	any_independent_ruler = {
+		is_decayed_roman_emperor_trigger = yes
+		capital_province ?= { geographical_region = custom_theodosian_$HALF$ }
 	}
 }
 
@@ -81,10 +116,19 @@ LR_rw_pax_romana_war_ban_trigger = {
 	trigger_if = {
 		limit = {
 			exists = scope:defender
-			exists = title:h_roman_empire.holder
 			scope:attacker ?= { LR_rw_capital_in_phase_trigger = { PHASE = rw_pax } }
-			scope:attacker.top_liege ?= title:h_roman_empire.holder
-			scope:defender.top_liege ?= title:h_roman_empire.holder
+			OR = { # LR 12-17 audit: a united Republic keeps the peace too
+				AND = {
+					exists = title:h_roman_empire.holder
+					scope:attacker.top_liege ?= title:h_roman_empire.holder
+					scope:defender.top_liege ?= title:h_roman_empire.holder
+				}
+				AND = {
+					exists = title:h_roman_republic.holder
+					scope:attacker.top_liege ?= title:h_roman_republic.holder
+					scope:defender.top_liege ?= title:h_roman_republic.holder
+				}
+			}
 		}
 		custom_tooltip = {
 			text = LR_rw_pax_romana_war_ban_tt

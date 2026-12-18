@@ -1,0 +1,123 @@
+﻿# LR 2026-12-17: court crown fallbacks (LR_court_artifact_fallbacks_plan_1217.md).
+# Used by the fallback assets of crown_court in common/artifacts/visuals/00_court_artifacts.txt.
+# Same scope as an artifact visual trigger: root is the owner, scope:owner is set.
+
+# Yes when any of crown_court's own (vanilla) assets has a passing trigger.
+# Keep this in step with those assets: a fallback must only fire when nothing else does.
+LR_crown_court_has_style_trigger = {
+	OR = {
+		AND = { # Fate of Iberia
+			has_dlc_feature = the_fate_of_iberia
+			OR = {
+				artifact_use_iberian_muslim_unit_visuals_trigger = yes
+				artifact_use_iberian_christian_unit_visuals_trigger = yes
+			}
+		}
+		scope:owner = { # Eastern Roman, empire and up
+			culture = {
+				OR = {
+					has_cultural_pillar = heritage_byzantine
+					has_cultural_pillar = heritage_caucasian
+					has_cultural_pillar = heritage_syriac
+					has_cultural_pillar = heritage_hellenistic
+				}
+			}
+			highest_held_title_tier >= tier_empire
+		}
+		scope:owner = { # Eastern Roman, kingdom and below
+			culture = {
+				OR = {
+					has_cultural_pillar = heritage_byzantine
+					has_cultural_pillar = heritage_caucasian
+					has_cultural_pillar = heritage_syriac
+					has_cultural_pillar = heritage_hellenistic
+					has_cultural_pillar = heritage_sino_hellenic
+					has_cultural_pillar = heritage_indo_hellenic
+				}
+			}
+			highest_held_title_tier <= tier_kingdom
+		}
+		AND = { # Abbasid
+			has_dlc = "Fashion of the Abbasid Court"
+			scope:owner = {
+				OR = {
+					culture = { has_cultural_pillar = heritage_arabic }
+					culture = { has_cultural_pillar = heritage_iranian }
+					culture = { has_cultural_pillar = heritage_turkic }
+					culture = { has_cultural_pillar = heritage_berber }
+				}
+			}
+		}
+		AND = { # Holy Roman Empire
+			has_dlc = "Garments of the Holy Roman Empire"
+			scope:owner = {
+				OR = {
+					culture = { has_cultural_pillar = heritage_frankish }
+					culture = { has_cultural_pillar = heritage_latin }
+					culture = { has_cultural_pillar = heritage_central_germanic }
+					culture = { has_cultural_pillar = heritage_west_germanic }
+					culture = { has_cultural_pillar = heritage_west_slavic }
+				}
+			}
+		}
+		artifact_use_indian_building_visuals_trigger = yes
+		artifact_use_mena_building_visuals_trigger = yes
+		artifact_use_iranian_building_visuals_trigger = yes
+		AND = { # Western and Mediterranean, not Byzantine
+			OR = {
+				artifact_use_western_building_visuals_trigger = yes
+				artifact_use_mediterranean_building_visuals_trigger = yes
+			}
+			scope:owner = {
+				culture = {
+					NOR = {
+						has_cultural_pillar = heritage_byzantine
+						has_cultural_pillar = heritage_caucasian
+						has_cultural_pillar = heritage_syriac
+					}
+				}
+			}
+		}
+		AND = { # Northern Lords
+			has_dlc_feature = the_northern_lords
+			artifact_use_northern_unit_visuals_trigger = yes
+		}
+		artifact_use_mongol_unit_visuals_trigger = yes
+		artifact_use_african_unit_visuals_trigger = yes
+		AND = {
+			artifact_use_chinese_unit_visuals_trigger = yes
+			scope:owner = { highest_held_title_tier >= tier_empire }
+		}
+		AND = {
+			artifact_use_japanese_unit_visuals_trigger = yes
+			scope:owner = { highest_held_title_tier >= tier_empire }
+		}
+		AND = {
+			artifact_use_southeast_asian_unit_visuals_trigger = yes
+			scope:owner = { highest_held_title_tier >= tier_kingdom }
+		}
+	}
+}
+
+# Yes for the rulers who should get the Western crowns when nothing else fits:
+# Iberian Christians without Fate of Iberia, northern units without Northern Lords.
+LR_crown_court_western_fallback_trigger = {
+	NOT = { LR_crown_court_has_style_trigger = yes }
+	OR = {
+		AND = {
+			NOT = { has_dlc_feature = the_fate_of_iberia }
+			artifact_use_iberian_christian_unit_visuals_trigger = yes
+		}
+		AND = {
+			NOT = { has_dlc_feature = the_northern_lords }
+			artifact_use_northern_unit_visuals_trigger = yes
+		}
+	}
+}
+
+# Yes for Iberian Muslims without Fate of Iberia when nothing else fits (the MENA crowns).
+LR_crown_court_mena_fallback_trigger = {
+	NOT = { LR_crown_court_has_style_trigger = yes }
+	NOT = { has_dlc_feature = the_fate_of_iberia }
+	artifact_use_iberian_muslim_unit_visuals_trigger = yes
+}

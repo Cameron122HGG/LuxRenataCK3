@@ -35,8 +35,20 @@ on_title_lost = {
 
 # root = the new or old holder, scope:title = the title
 LR_tsm_on_title_change = {
+	# LR 2026-12-17 (Cameron: "Fix the rule view staleness"): was any set title. Now only a change the rule view can show:
+	# the map is on the rule view (a view switch repaints anyway), and the title is a duchy, kingdom or empire (the tiers
+	# the refresh reads, never h_) that has de jure counties in this game.
 	trigger = {
-		scope:title ?= { has_variable = LR_tsm_set }
+		situation:LR_title_set_map ?= { LR_tsm_view_is_rule_trigger = yes }
+		scope:title ?= {
+			has_variable = LR_tsm_set
+			OR = {
+				tier = tier_duchy
+				tier = tier_kingdom
+				tier = tier_empire
+			}
+			any_in_de_jure_hierarchy = { tier = tier_county }
+		}
 	}
 	effect = {
 		LR_tsm_mark_dirty_effect = yes

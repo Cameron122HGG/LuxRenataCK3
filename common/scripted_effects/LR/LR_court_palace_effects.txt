@@ -1,0 +1,794 @@
+﻿# LR Imperial Court palaces (tools/imperial_court/gen_court_palaces.py, 2026-12-17). GENERATED - edit the generator.
+
+# Any scope. Opens palace PALACE (county COUNTY) as a court of COURT, KIND = primary or secondary. With
+# scope:lr_palace_ruler saved (a declaring emperor), the holders of the displaced titles resent the ruler.
+LR_palace_open_effect = {
+	clear_saved_scope = lr_palace_home_duchy
+	title:$COUNTY$ = { save_scope_as = lr_palace_county }
+	title:k_lr_palatium_$PALACE$ = { save_scope_as = lr_palace_city }
+	title:$COUNTY$ = {
+		set_variable = { name = LR_palace_city value = title:k_lr_palatium_$PALACE$ }
+		if = {
+			limit = {
+				exists = de_jure_liege
+				NOT = { de_jure_liege ?= title:d_lr_palatium_$PALACE$ }
+			}
+			set_variable = { name = LR_palace_home_duchy value = de_jure_liege }
+			de_jure_liege = { save_scope_as = lr_palace_home_duchy }
+		}
+	}
+	LR_palace_displace_effect = yes
+	scope:lr_palace_home_duchy ?= { LR_palace_displace_title_effect = yes }
+	title:$COUNTY$ = { set_de_jure_liege_title = title:d_lr_palatium_$PALACE$ }
+	title:d_lr_palatium_$PALACE$ = { set_de_jure_liege_title = title:k_lr_palatium_$PALACE$ }
+	title:k_lr_palatium_$PALACE$ = {
+		set_de_jure_liege_title = title:$COURT$
+		set_variable = LR_palace_open
+		set_variable = { name = LR_palace_county value = title:$COUNTY$ }
+		set_variable = { name = LR_palace_duchy value = title:d_lr_palatium_$PALACE$ }
+		set_variable = LR_palace_$KIND$
+		if = {
+			limit = { NOT = { is_target_in_global_variable_list = { name = LR_open_palaces target = this } } }
+			add_to_global_variable_list = { name = LR_open_palaces target = this }
+		}
+	}
+	LR_roman_court_names_after_palace_effect = yes
+}
+
+# Title scope (a City, k_lr_palatium_*): closes the court; the county goes home and the displaced capitals come back
+LR_palace_close_effect = {
+	save_scope_as = lr_palace_city
+	if = {
+		limit = { exists = var:LR_palace_county }
+		var:LR_palace_county = {
+			save_scope_as = lr_palace_county
+			if = {
+				limit = { exists = var:LR_palace_home_duchy }
+				set_de_jure_liege_title = var:LR_palace_home_duchy
+				remove_variable = LR_palace_home_duchy
+			}
+			remove_variable = LR_palace_city
+		}
+		every_in_list = {
+			variable = LR_palace_displaced
+			limit = { var:LR_admin_home_capital ?= scope:lr_palace_county }
+			set_capital_county = scope:lr_palace_county
+			remove_variable = LR_admin_home_capital
+		}
+	}
+	clear_variable_list = LR_palace_displaced
+	remove_variable = LR_palace_open
+	remove_variable = LR_palace_primary
+	remove_variable = LR_palace_secondary
+	remove_variable = LR_palace_county
+	remove_variable = LR_palace_duchy
+	remove_variable = LR_roman_half
+	remove_list_global_variable = { name = LR_open_palaces target = this }
+	LR_roman_court_names_after_palace_effect = yes
+}
+
+# Title scope (an administrative title whose capital is scope:lr_palace_county): remember the old capital, note the
+# title on the City and anger its holder (when a ruler declared the court). The caller then sets the new capital.
+LR_palace_mark_displaced_effect = {
+	if = {
+		limit = { NOT = { exists = var:LR_admin_home_capital } }
+		set_variable = { name = LR_admin_home_capital value = scope:lr_palace_county }
+	}
+	scope:lr_palace_city = { add_to_variable_list = { name = LR_palace_displaced target = prev } }
+	if = {
+		limit = {
+			exists = scope:lr_palace_ruler
+			exists = holder
+			NOT = { holder = scope:lr_palace_ruler }
+		}
+		holder = { add_opinion = { target = scope:lr_palace_ruler modifier = LR_moved_out_for_court_opinion } }
+	}
+}
+
+# Title scope: the most prosperous county left in the title becomes its capital (1.21 counties have prosperity)
+LR_palace_backup_by_development_effect = {
+	ordered_de_jure_county = {
+		limit = { NOT = { has_variable = LR_palace_city } }
+		order_by = prosperity_level
+		save_scope_as = lr_palace_backup
+	}
+	if = {
+		limit = { exists = scope:lr_palace_backup }
+		set_capital_county = scope:lr_palace_backup
+		clear_saved_scope = lr_palace_backup
+	}
+}
+
+# Title scope: an uncurated title (the palace's own duchy) whose capital is the palace
+LR_palace_displace_title_effect = {
+	if = {
+		limit = { title_capital_county ?= scope:lr_palace_county }
+		LR_palace_mark_displaced_effect = yes
+		LR_palace_backup_by_development_effect = yes
+	}
+}
+
+# Any scope: every administrative title whose capital is the palace scope:lr_palace_county moves to its backup
+LR_palace_displace_effect = {
+	if = {
+		limit = { scope:lr_palace_county = title:c_roma_urbs }
+		title:e_praetorian_prefecture_italia = {
+			if = {
+				limit = { title_capital_county ?= scope:lr_palace_county }
+				LR_palace_mark_displaced_effect = yes
+				if = {
+					limit = { title:c_lombardia = { LR_palace_backup_ok_trigger = { TITLE = e_praetorian_prefecture_italia } } }
+					set_capital_county = title:c_lombardia
+				}
+				else_if = {
+					limit = { title:c_ravenna = { LR_palace_backup_ok_trigger = { TITLE = e_praetorian_prefecture_italia } } }
+					set_capital_county = title:c_ravenna
+				}
+				else = { LR_palace_backup_by_development_effect = yes }
+			}
+		}
+		title:k_diocese_italia_suburbicaria = {
+			if = {
+				limit = { title_capital_county ?= scope:lr_palace_county }
+				LR_palace_mark_displaced_effect = yes
+				if = {
+					limit = { title:c_capua = { LR_palace_backup_ok_trigger = { TITLE = k_diocese_italia_suburbicaria } } }
+					set_capital_county = title:c_capua
+				}
+				else_if = {
+					limit = { title:c_napoli = { LR_palace_backup_ok_trigger = { TITLE = k_diocese_italia_suburbicaria } } }
+					set_capital_county = title:c_napoli
+				}
+				else = { LR_palace_backup_by_development_effect = yes }
+			}
+		}
+	}
+	else_if = {
+		limit = { scope:lr_palace_county = title:c_lombardia }
+		title:k_diocese_italia_annonaria = {
+			if = {
+				limit = { title_capital_county ?= scope:lr_palace_county }
+				LR_palace_mark_displaced_effect = yes
+				if = {
+					limit = { title:c_ravenna = { LR_palace_backup_ok_trigger = { TITLE = k_diocese_italia_annonaria } } }
+					set_capital_county = title:c_ravenna
+				}
+				else_if = {
+					limit = { title:c_aquileia = { LR_palace_backup_ok_trigger = { TITLE = k_diocese_italia_annonaria } } }
+					set_capital_county = title:c_aquileia
+				}
+				else = { LR_palace_backup_by_development_effect = yes }
+			}
+		}
+	}
+	else_if = {
+		limit = { scope:lr_palace_county = title:c_szerem }
+		title:e_praetorian_prefecture_illyricum = {
+			if = {
+				limit = { title_capital_county ?= scope:lr_palace_county }
+				LR_palace_mark_displaced_effect = yes
+				if = {
+					limit = { title:c_thessalonika = { LR_palace_backup_ok_trigger = { TITLE = e_praetorian_prefecture_illyricum } } }
+					set_capital_county = title:c_thessalonika
+				}
+				else_if = {
+					limit = { title:c_sredets = { LR_palace_backup_ok_trigger = { TITLE = e_praetorian_prefecture_illyricum } } }
+					set_capital_county = title:c_sredets
+				}
+				else = { LR_palace_backup_by_development_effect = yes }
+			}
+		}
+		title:k_diocese_illyricum = {
+			if = {
+				limit = { title_capital_county ?= scope:lr_palace_county }
+				LR_palace_mark_displaced_effect = yes
+				LR_palace_backup_by_development_effect = yes
+			}
+		}
+		title:k_diocese_noricum = {
+			if = {
+				limit = { title_capital_county ?= scope:lr_palace_county }
+				LR_palace_mark_displaced_effect = yes
+				LR_palace_backup_by_development_effect = yes
+			}
+		}
+		title:k_diocese_pannonia = {
+			if = {
+				limit = { title_capital_county ?= scope:lr_palace_county }
+				LR_palace_mark_displaced_effect = yes
+				LR_palace_backup_by_development_effect = yes
+			}
+		}
+	}
+	else_if = {
+		limit = { scope:lr_palace_county = title:c_antiocheia }
+		title:e_praetorian_prefecture_oriens = {
+			if = {
+				limit = { title_capital_county ?= scope:lr_palace_county }
+				LR_palace_mark_displaced_effect = yes
+				if = {
+					limit = { title:c_edessa = { LR_palace_backup_ok_trigger = { TITLE = e_praetorian_prefecture_oriens } } }
+					set_capital_county = title:c_edessa
+				}
+				else_if = {
+					limit = { title:c_homs = { LR_palace_backup_ok_trigger = { TITLE = e_praetorian_prefecture_oriens } } }
+					set_capital_county = title:c_homs
+				}
+				else = { LR_palace_backup_by_development_effect = yes }
+			}
+		}
+		title:k_diocese_syria = {
+			if = {
+				limit = { title_capital_county ?= scope:lr_palace_county }
+				LR_palace_mark_displaced_effect = yes
+				if = {
+					limit = { title:c_homs = { LR_palace_backup_ok_trigger = { TITLE = k_diocese_syria } } }
+					set_capital_county = title:c_homs
+				}
+				else_if = {
+					limit = { title:c_edessa = { LR_palace_backup_ok_trigger = { TITLE = k_diocese_syria } } }
+					set_capital_county = title:c_edessa
+				}
+				else = { LR_palace_backup_by_development_effect = yes }
+			}
+		}
+	}
+	else_if = {
+		limit = { scope:lr_palace_county = title:c_ravenna }
+		title:e_magisterium_italia = {
+			if = {
+				limit = { title_capital_county ?= scope:lr_palace_county }
+				LR_palace_mark_displaced_effect = yes
+				if = {
+					limit = { title:c_lombardia = { LR_palace_backup_ok_trigger = { TITLE = e_magisterium_italia } } }
+					set_capital_county = title:c_lombardia
+				}
+				else = { LR_palace_backup_by_development_effect = yes }
+			}
+		}
+	}
+	else_if = {
+		limit = { scope:lr_palace_county = title:c_ile_de_france }
+		title:k_diocese_lugdunensis = {
+			if = {
+				limit = { title_capital_county ?= scope:lr_palace_county }
+				LR_palace_mark_displaced_effect = yes
+				if = {
+					limit = { title:c_lyon = { LR_palace_backup_ok_trigger = { TITLE = k_diocese_lugdunensis } } }
+					set_capital_county = title:c_lyon
+				}
+				else = { LR_palace_backup_by_development_effect = yes }
+			}
+		}
+	}
+	else_if = {
+		limit = { scope:lr_palace_county = title:c_thessalonika }
+		title:e_praetorian_prefecture_macedonia = {
+			if = {
+				limit = { title_capital_county ?= scope:lr_palace_county }
+				LR_palace_mark_displaced_effect = yes
+				if = {
+					limit = { title:c_sredets = { LR_palace_backup_ok_trigger = { TITLE = e_praetorian_prefecture_macedonia } } }
+					set_capital_county = title:c_sredets
+				}
+				else_if = {
+					limit = { title:c_dyrrachion = { LR_palace_backup_ok_trigger = { TITLE = e_praetorian_prefecture_macedonia } } }
+					set_capital_county = title:c_dyrrachion
+				}
+				else = { LR_palace_backup_by_development_effect = yes }
+			}
+		}
+		title:k_diocese_macedonia = {
+			if = {
+				limit = { title_capital_county ?= scope:lr_palace_county }
+				LR_palace_mark_displaced_effect = yes
+				if = {
+					limit = { title:c_dyrrachion = { LR_palace_backup_ok_trigger = { TITLE = k_diocese_macedonia } } }
+					set_capital_county = title:c_dyrrachion
+				}
+				else = { LR_palace_backup_by_development_effect = yes }
+			}
+		}
+		title:k_diocese_moesia = {
+			if = {
+				limit = { title_capital_county ?= scope:lr_palace_county }
+				LR_palace_mark_displaced_effect = yes
+				if = {
+					limit = { title:c_naissus = { LR_palace_backup_ok_trigger = { TITLE = k_diocese_moesia } } }
+					set_capital_county = title:c_naissus
+				}
+				else_if = {
+					limit = { title:c_sredets = { LR_palace_backup_ok_trigger = { TITLE = k_diocese_moesia } } }
+					set_capital_county = title:c_sredets
+				}
+				else = { LR_palace_backup_by_development_effect = yes }
+			}
+		}
+	}
+	else_if = {
+		limit = { scope:lr_palace_county = title:c_lyon }
+		title:e_praetorian_prefecture_gallia = {
+			if = {
+				limit = { title_capital_county ?= scope:lr_palace_county }
+				LR_palace_mark_displaced_effect = yes
+				if = {
+					limit = { title:c_trier = { LR_palace_backup_ok_trigger = { TITLE = e_praetorian_prefecture_gallia } } }
+					set_capital_county = title:c_trier
+				}
+				else_if = {
+					limit = { title:c_arles = { LR_palace_backup_ok_trigger = { TITLE = e_praetorian_prefecture_gallia } } }
+					set_capital_county = title:c_arles
+				}
+				else = { LR_palace_backup_by_development_effect = yes }
+			}
+		}
+	}
+	else_if = {
+		limit = { scope:lr_palace_county = title:c_alexandria }
+		title:e_praetorian_prefecture_aegyptus = {
+			if = {
+				limit = { title_capital_county ?= scope:lr_palace_county }
+				LR_palace_mark_displaced_effect = yes
+				LR_palace_backup_by_development_effect = yes
+			}
+		}
+		title:k_diocese_aegyptus = {
+			if = {
+				limit = { title_capital_county ?= scope:lr_palace_county }
+				LR_palace_mark_displaced_effect = yes
+				LR_palace_backup_by_development_effect = yes
+			}
+		}
+	}
+	else_if = {
+		limit = { scope:lr_palace_county = title:c_middlesex }
+		title:e_praetorian_prefecture_britannia = {
+			if = {
+				limit = { title_capital_county ?= scope:lr_palace_county }
+				LR_palace_mark_displaced_effect = yes
+				if = {
+					limit = { title:c_north_riding = { LR_palace_backup_ok_trigger = { TITLE = e_praetorian_prefecture_britannia } } }
+					set_capital_county = title:c_north_riding
+				}
+				else = { LR_palace_backup_by_development_effect = yes }
+			}
+		}
+		title:k_diocese_britannia = {
+			if = {
+				limit = { title_capital_county ?= scope:lr_palace_county }
+				LR_palace_mark_displaced_effect = yes
+				if = {
+					limit = { title:c_north_riding = { LR_palace_backup_ok_trigger = { TITLE = k_diocese_britannia } } }
+					set_capital_county = title:c_north_riding
+				}
+				else = { LR_palace_backup_by_development_effect = yes }
+			}
+		}
+	}
+	else_if = {
+		limit = { scope:lr_palace_county = title:c_tunis }
+		title:e_magisterium_africa = {
+			if = {
+				limit = { title_capital_county ?= scope:lr_palace_county }
+				LR_palace_mark_displaced_effect = yes
+				if = {
+					limit = { title:c_constantine = { LR_palace_backup_ok_trigger = { TITLE = e_magisterium_africa } } }
+					set_capital_county = title:c_constantine
+				}
+				else_if = {
+					limit = { title:c_mahdiya = { LR_palace_backup_ok_trigger = { TITLE = e_magisterium_africa } } }
+					set_capital_county = title:c_mahdiya
+				}
+				else = { LR_palace_backup_by_development_effect = yes }
+			}
+		}
+		title:e_praetorian_prefecture_africa = {
+			if = {
+				limit = { title_capital_county ?= scope:lr_palace_county }
+				LR_palace_mark_displaced_effect = yes
+				if = {
+					limit = { title:c_constantine = { LR_palace_backup_ok_trigger = { TITLE = e_praetorian_prefecture_africa } } }
+					set_capital_county = title:c_constantine
+				}
+				else_if = {
+					limit = { title:c_mahdiya = { LR_palace_backup_ok_trigger = { TITLE = e_praetorian_prefecture_africa } } }
+					set_capital_county = title:c_mahdiya
+				}
+				else = { LR_palace_backup_by_development_effect = yes }
+			}
+		}
+		title:k_diocese_africa = {
+			if = {
+				limit = { title_capital_county ?= scope:lr_palace_county }
+				LR_palace_mark_displaced_effect = yes
+				if = {
+					limit = { title:c_constantine = { LR_palace_backup_ok_trigger = { TITLE = k_diocese_africa } } }
+					set_capital_county = title:c_constantine
+				}
+				else_if = {
+					limit = { title:c_mahdiya = { LR_palace_backup_ok_trigger = { TITLE = k_diocese_africa } } }
+					set_capital_county = title:c_mahdiya
+				}
+				else = { LR_palace_backup_by_development_effect = yes }
+			}
+		}
+	}
+	else_if = {
+		limit = { scope:lr_palace_county = title:c_toledo }
+		title:e_praetorian_prefecture_hispania = {
+			if = {
+				limit = { title_capital_county ?= scope:lr_palace_county }
+				LR_palace_mark_displaced_effect = yes
+				if = {
+					limit = { title:c_merida = { LR_palace_backup_ok_trigger = { TITLE = e_praetorian_prefecture_hispania } } }
+					set_capital_county = title:c_merida
+				}
+				else_if = {
+					limit = { title:c_cordoba = { LR_palace_backup_ok_trigger = { TITLE = e_praetorian_prefecture_hispania } } }
+					set_capital_county = title:c_cordoba
+				}
+				else = { LR_palace_backup_by_development_effect = yes }
+			}
+		}
+	}
+	else_if = {
+		limit = { scope:lr_palace_county = title:c_merida }
+		title:k_diocese_hispania = {
+			if = {
+				limit = { title_capital_county ?= scope:lr_palace_county }
+				LR_palace_mark_displaced_effect = yes
+				if = {
+					limit = { title:c_toledo = { LR_palace_backup_ok_trigger = { TITLE = k_diocese_hispania } } }
+					set_capital_county = title:c_toledo
+				}
+				else_if = {
+					limit = { title:c_cordoba = { LR_palace_backup_ok_trigger = { TITLE = k_diocese_hispania } } }
+					set_capital_county = title:c_cordoba
+				}
+				else = { LR_palace_backup_by_development_effect = yes }
+			}
+		}
+	}
+}
+
+# Any scope. Closes the courts of crowns gone out of force, keeps each palace county in its City, and opens the
+# Primary Courts of every court in force (and not folded into united Rome's).
+LR_palace_sync_effect = {
+	clear_saved_scope = lr_palace_ruler
+	every_in_global_list = {
+		variable = LR_open_palaces
+		limit = { NOT = { de_jure_liege ?= { has_variable = LR_court_active } } }
+		LR_palace_close_effect = yes
+	}
+	every_in_global_list = {
+		variable = LR_open_palaces
+		limit = { exists = var:LR_palace_county exists = var:LR_palace_duchy }
+		save_scope_as = lr_palace_city
+		var:LR_palace_county = {
+			if = {
+				limit = { NOT = { de_jure_liege ?= scope:lr_palace_city.var:LR_palace_duchy } }
+				set_de_jure_liege_title = scope:lr_palace_city.var:LR_palace_duchy
+			}
+		}
+	}
+	if = {
+		limit = {
+			title:e_roman_empire = {
+				has_variable = LR_court_active
+				NOT = { has_variable = LR_court_folded_into }
+				exists = de_jure_liege.holder
+			}
+			title:k_lr_palatium_roma = { NOT = { has_variable = LR_palace_open } }
+		}
+		LR_palace_open_effect = { PALACE = roma COUNTY = c_roma_urbs COURT = e_roman_empire KIND = primary }
+	}
+	if = {
+		limit = {
+			title:e_roman_empire = {
+				has_variable = LR_court_active
+				NOT = { has_variable = LR_court_folded_into }
+				exists = de_jure_liege.holder
+			}
+			title:k_lr_palatium_constantinopolis = { NOT = { has_variable = LR_palace_open } }
+		}
+		LR_palace_open_effect = { PALACE = constantinopolis COUNTY = c_byzantion COURT = e_roman_empire KIND = primary }
+	}
+	if = {
+		limit = {
+			title:e_roman_republic = {
+				has_variable = LR_court_active
+				NOT = { has_variable = LR_court_folded_into }
+				exists = de_jure_liege.holder
+			}
+			title:k_lr_palatium_roma = { NOT = { has_variable = LR_palace_open } }
+		}
+		LR_palace_open_effect = { PALACE = roma COUNTY = c_roma_urbs COURT = e_roman_republic KIND = primary }
+	}
+	if = {
+		limit = {
+			title:e_roman_republic = {
+				has_variable = LR_court_active
+				NOT = { has_variable = LR_court_folded_into }
+				exists = de_jure_liege.holder
+			}
+			title:k_lr_palatium_constantinopolis = { NOT = { has_variable = LR_palace_open } }
+		}
+		LR_palace_open_effect = { PALACE = constantinopolis COUNTY = c_byzantion COURT = e_roman_republic KIND = primary }
+	}
+	if = {
+		limit = {
+			title:e_western_roman_empire = {
+				has_variable = LR_court_active
+				NOT = { has_variable = LR_court_folded_into }
+				exists = de_jure_liege.holder
+			}
+			title:k_lr_palatium_roma = { NOT = { has_variable = LR_palace_open } }
+		}
+		LR_palace_open_effect = { PALACE = roma COUNTY = c_roma_urbs COURT = e_western_roman_empire KIND = primary }
+	}
+	if = {
+		limit = {
+			title:e_western_roman_republic = {
+				has_variable = LR_court_active
+				NOT = { has_variable = LR_court_folded_into }
+				exists = de_jure_liege.holder
+			}
+			title:k_lr_palatium_roma = { NOT = { has_variable = LR_palace_open } }
+		}
+		LR_palace_open_effect = { PALACE = roma COUNTY = c_roma_urbs COURT = e_western_roman_republic KIND = primary }
+	}
+	if = {
+		limit = {
+			title:e_eastern_roman_empire = {
+				has_variable = LR_court_active
+				NOT = { has_variable = LR_court_folded_into }
+				exists = de_jure_liege.holder
+			}
+			title:k_lr_palatium_constantinopolis = { NOT = { has_variable = LR_palace_open } }
+		}
+		LR_palace_open_effect = { PALACE = constantinopolis COUNTY = c_byzantion COURT = e_eastern_roman_empire KIND = primary }
+	}
+	if = {
+		limit = {
+			title:e_eastern_roman_republic = {
+				has_variable = LR_court_active
+				NOT = { has_variable = LR_court_folded_into }
+				exists = de_jure_liege.holder
+			}
+			title:k_lr_palatium_constantinopolis = { NOT = { has_variable = LR_palace_open } }
+		}
+		LR_palace_open_effect = { PALACE = constantinopolis COUNTY = c_byzantion COURT = e_eastern_roman_republic KIND = primary }
+	}
+	if = {
+		limit = {
+			title:e_gallic_empire = {
+				has_variable = LR_court_active
+				NOT = { has_variable = LR_court_folded_into }
+				exists = de_jure_liege.holder
+			}
+			title:k_lr_palatium_treveri = { NOT = { has_variable = LR_palace_open } }
+		}
+		LR_palace_open_effect = { PALACE = treveri COUNTY = c_trier COURT = e_gallic_empire KIND = primary }
+	}
+	if = {
+		limit = {
+			title:e_gallic_republic = {
+				has_variable = LR_court_active
+				NOT = { has_variable = LR_court_folded_into }
+				exists = de_jure_liege.holder
+			}
+			title:k_lr_palatium_treveri = { NOT = { has_variable = LR_palace_open } }
+		}
+		LR_palace_open_effect = { PALACE = treveri COUNTY = c_trier COURT = e_gallic_republic KIND = primary }
+	}
+	if = {
+		limit = {
+			title:e_palmyrene_empire = {
+				has_variable = LR_court_active
+				NOT = { has_variable = LR_court_folded_into }
+				exists = de_jure_liege.holder
+			}
+			title:k_lr_palatium_palmyra = { NOT = { has_variable = LR_palace_open } }
+		}
+		LR_palace_open_effect = { PALACE = palmyra COUNTY = c_palmyra COURT = e_palmyrene_empire KIND = primary }
+	}
+	if = {
+		limit = {
+			title:e_palmyrene_republic = {
+				has_variable = LR_court_active
+				NOT = { has_variable = LR_court_folded_into }
+				exists = de_jure_liege.holder
+			}
+			title:k_lr_palatium_palmyra = { NOT = { has_variable = LR_palace_open } }
+		}
+		LR_palace_open_effect = { PALACE = palmyra COUNTY = c_palmyra COURT = e_palmyrene_republic KIND = primary }
+	}
+	if = {
+		limit = {
+			title:e_britannic_empire = {
+				has_variable = LR_court_active
+				NOT = { has_variable = LR_court_folded_into }
+				exists = de_jure_liege.holder
+			}
+			title:k_lr_palatium_londinium = { NOT = { has_variable = LR_palace_open } }
+		}
+		LR_palace_open_effect = { PALACE = londinium COUNTY = c_middlesex COURT = e_britannic_empire KIND = primary }
+	}
+	if = {
+		limit = {
+			title:e_britannic_republic = {
+				has_variable = LR_court_active
+				NOT = { has_variable = LR_court_folded_into }
+				exists = de_jure_liege.holder
+			}
+			title:k_lr_palatium_londinium = { NOT = { has_variable = LR_palace_open } }
+		}
+		LR_palace_open_effect = { PALACE = londinium COUNTY = c_middlesex COURT = e_britannic_republic KIND = primary }
+	}
+	if = {
+		limit = {
+			title:e_southern_roman_empire = {
+				has_variable = LR_court_active
+				NOT = { has_variable = LR_court_folded_into }
+				exists = de_jure_liege.holder
+			}
+			title:k_lr_palatium_carthago = { NOT = { has_variable = LR_palace_open } }
+		}
+		LR_palace_open_effect = { PALACE = carthago COUNTY = c_tunis COURT = e_southern_roman_empire KIND = primary }
+	}
+	if = {
+		limit = {
+			title:e_southern_roman_republic = {
+				has_variable = LR_court_active
+				NOT = { has_variable = LR_court_folded_into }
+				exists = de_jure_liege.holder
+			}
+			title:k_lr_palatium_carthago = { NOT = { has_variable = LR_palace_open } }
+		}
+		LR_palace_open_effect = { PALACE = carthago COUNTY = c_tunis COURT = e_southern_roman_republic KIND = primary }
+	}
+	if = {
+		limit = {
+			title:e_hispanic_empire = {
+				has_variable = LR_court_active
+				NOT = { has_variable = LR_court_folded_into }
+				exists = de_jure_liege.holder
+			}
+			title:k_lr_palatium_emerita = { NOT = { has_variable = LR_palace_open } }
+		}
+		LR_palace_open_effect = { PALACE = emerita COUNTY = c_merida COURT = e_hispanic_empire KIND = primary }
+	}
+	if = {
+		limit = {
+			title:e_hispanic_republic = {
+				has_variable = LR_court_active
+				NOT = { has_variable = LR_court_folded_into }
+				exists = de_jure_liege.holder
+			}
+			title:k_lr_palatium_emerita = { NOT = { has_variable = LR_palace_open } }
+		}
+		LR_palace_open_effect = { PALACE = emerita COUNTY = c_merida COURT = e_hispanic_republic KIND = primary }
+	}
+}
+
+# Character (a ruler of a court): counts their declared courts and their cap (1 at an Imperial rank, 2 at a
+# Universal rank, plus one for each Caesar of their Imperial College)
+LR_palace_recount_effect = {
+	save_scope_as = lr_palace_counted
+	set_variable = { name = LR_secondary_courts value = 0 }
+	set_variable = { name = LR_palace_court_cap value = 0 }
+	if = { limit = { LR_province_rank_universal_trigger = yes } change_variable = { name = LR_palace_court_cap add = 2 } }
+	else_if = { limit = { LR_province_rank_imperial_trigger = yes } change_variable = { name = LR_palace_court_cap add = 1 } }
+	confederation ?= {
+		every_confederation_member = {
+			limit = { has_trait = caesar }
+			scope:lr_palace_counted = { change_variable = { name = LR_palace_court_cap add = 1 } }
+		}
+	}
+	every_in_global_list = {
+		variable = LR_open_palaces
+		limit = {
+			has_variable = LR_palace_secondary
+			de_jure_liege ?= { de_jure_liege ?= { holder ?= scope:lr_palace_counted } }
+		}
+		scope:lr_palace_counted = { change_variable = { name = LR_secondary_courts add = 1 } }
+	}
+}
+
+# Character (a ruler of a court), yearly: upkeep of the declared courts, and the realm minds a ruler far from the
+# Primary Court
+LR_palace_yearly_ruler_effect = {
+	LR_palace_recount_effect = yes
+	if = {
+		limit = { LR_palace_upkeep_value > 0 }
+		if = {
+			limit = { has_treasury = yes }
+			add_treasury = { value = LR_palace_upkeep_value multiply = -1 }
+		}
+		else = { add_gold = { value = LR_palace_upkeep_value multiply = -1 } }
+	}
+	if = {
+		limit = { has_character_modifier = LR_court_far_from_primary_modifier }
+		remove_character_modifier = LR_court_far_from_primary_modifier
+	}
+	if = {
+		limit = { LR_palace_at_primary_court_trigger = no }
+		add_character_modifier = { modifier = LR_court_far_from_primary_modifier years = 1 }
+	}
+}
+
+# Any scope, yearly: sync, then each ruler of a court in force
+LR_palace_yearly_effect = {
+	LR_palace_sync_effect = yes
+	if = {
+		limit = { title:e_roman_empire = { has_variable = LR_court_active NOT = { has_variable = LR_court_folded_into } } }
+		title:e_roman_empire.de_jure_liege.holder ?= { LR_palace_yearly_ruler_effect = yes }
+	}
+	if = {
+		limit = { title:e_roman_republic = { has_variable = LR_court_active NOT = { has_variable = LR_court_folded_into } } }
+		title:e_roman_republic.de_jure_liege.holder ?= { LR_palace_yearly_ruler_effect = yes }
+	}
+	if = {
+		limit = { title:e_western_roman_empire = { has_variable = LR_court_active NOT = { has_variable = LR_court_folded_into } } }
+		title:e_western_roman_empire.de_jure_liege.holder ?= { LR_palace_yearly_ruler_effect = yes }
+	}
+	if = {
+		limit = { title:e_western_roman_republic = { has_variable = LR_court_active NOT = { has_variable = LR_court_folded_into } } }
+		title:e_western_roman_republic.de_jure_liege.holder ?= { LR_palace_yearly_ruler_effect = yes }
+	}
+	if = {
+		limit = { title:e_eastern_roman_empire = { has_variable = LR_court_active NOT = { has_variable = LR_court_folded_into } } }
+		title:e_eastern_roman_empire.de_jure_liege.holder ?= { LR_palace_yearly_ruler_effect = yes }
+	}
+	if = {
+		limit = { title:e_eastern_roman_republic = { has_variable = LR_court_active NOT = { has_variable = LR_court_folded_into } } }
+		title:e_eastern_roman_republic.de_jure_liege.holder ?= { LR_palace_yearly_ruler_effect = yes }
+	}
+	if = {
+		limit = { title:e_gallic_empire = { has_variable = LR_court_active NOT = { has_variable = LR_court_folded_into } } }
+		title:e_gallic_empire.de_jure_liege.holder ?= { LR_palace_yearly_ruler_effect = yes }
+	}
+	if = {
+		limit = { title:e_gallic_republic = { has_variable = LR_court_active NOT = { has_variable = LR_court_folded_into } } }
+		title:e_gallic_republic.de_jure_liege.holder ?= { LR_palace_yearly_ruler_effect = yes }
+	}
+	if = {
+		limit = { title:e_palmyrene_empire = { has_variable = LR_court_active NOT = { has_variable = LR_court_folded_into } } }
+		title:e_palmyrene_empire.de_jure_liege.holder ?= { LR_palace_yearly_ruler_effect = yes }
+	}
+	if = {
+		limit = { title:e_palmyrene_republic = { has_variable = LR_court_active NOT = { has_variable = LR_court_folded_into } } }
+		title:e_palmyrene_republic.de_jure_liege.holder ?= { LR_palace_yearly_ruler_effect = yes }
+	}
+	if = {
+		limit = { title:e_britannic_empire = { has_variable = LR_court_active NOT = { has_variable = LR_court_folded_into } } }
+		title:e_britannic_empire.de_jure_liege.holder ?= { LR_palace_yearly_ruler_effect = yes }
+	}
+	if = {
+		limit = { title:e_britannic_republic = { has_variable = LR_court_active NOT = { has_variable = LR_court_folded_into } } }
+		title:e_britannic_republic.de_jure_liege.holder ?= { LR_palace_yearly_ruler_effect = yes }
+	}
+	if = {
+		limit = { title:e_southern_roman_empire = { has_variable = LR_court_active NOT = { has_variable = LR_court_folded_into } } }
+		title:e_southern_roman_empire.de_jure_liege.holder ?= { LR_palace_yearly_ruler_effect = yes }
+	}
+	if = {
+		limit = { title:e_southern_roman_republic = { has_variable = LR_court_active NOT = { has_variable = LR_court_folded_into } } }
+		title:e_southern_roman_republic.de_jure_liege.holder ?= { LR_palace_yearly_ruler_effect = yes }
+	}
+	if = {
+		limit = { title:e_hispanic_empire = { has_variable = LR_court_active NOT = { has_variable = LR_court_folded_into } } }
+		title:e_hispanic_empire.de_jure_liege.holder ?= { LR_palace_yearly_ruler_effect = yes }
+	}
+	if = {
+		limit = { title:e_hispanic_republic = { has_variable = LR_court_active NOT = { has_variable = LR_court_folded_into } } }
+		title:e_hispanic_republic.de_jure_liege.holder ?= { LR_palace_yearly_ruler_effect = yes }
+	}
+}
+
+# Any scope: the court names follow their palace (a hidden event per affected ruler gives the rename a root)
+LR_roman_court_names_after_palace_effect = {
+	scope:lr_palace_city ?= {
+		de_jure_liege ?= { de_jure_liege ?= { holder ?= { trigger_event = LR_imperial_court.0002 } } }
+	}
+}

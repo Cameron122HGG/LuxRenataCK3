@@ -13,12 +13,15 @@ pam_adorcism_curse_target_is_living_adult_trigger = {
 pam_adorcism_curse_target_is_valid_trigger = {
 	$TARGET$ ?= {
 		pam_adorcism_curse_target_is_living_adult_trigger = yes
-		OR = {
-			has_relation_rival = $ACTOR$
-			has_relation_nemesis = $ACTOR$
-			$ACTOR$ = {
-				any_war_enemy = {
-					this = $TARGET$
+		custom_tooltip = { # LR 2026-12-17: tiger tooltip tip (OR in a failures-only trigger)
+			text = LR_pam_curse_target_hostile_tt
+			OR = {
+				has_relation_rival = $ACTOR$
+				has_relation_nemesis = $ACTOR$
+				$ACTOR$ = {
+					any_war_enemy = {
+						this = $TARGET$
+					}
 				}
 			}
 		}
@@ -44,45 +47,45 @@ pam_adorcism_has_available_curse_target_trigger = {
 rite_has_pre_scripted_liturgical_language_trigger = {
 	OR = {
 		faith = faith:catholic
-		this = rite:roman_rite
-		this = rite:ambrosian_rite
-		this = rite:beneventan_rite
-		this = rite:mozarabic_church
-		this = rite:carolingian_christianity
+		this = rite:catholic_rome
+		this = rite:catholic_milan
+		this = rite:catholic_benevento
+		this = rite:catholic_toledo
+		this = rite:catholic_aachen
 		faith = faith:orthodox
-		this = rite:byzantine_rite
-		this = rite:insular_celtic
-		this = rite:ethiopian_rite
-		this = rite:armenian_rite
-		this = rite:coptic_rite
+		this = rite:orthodox_constantinople
+		this = rite:catholic_iona
+		this = rite:miaphysitism_aksum
+		this = rite:armenian_apostolic_dvin
+		this = rite:miaphysitism_alexandria
 	}
 }
 
 # These are founding-see rites in rite scope, not map-wide or ordinary swap traditions
 pam_rite_is_regional_trigger = {
 	OR = {
-		this = rite:insular_celtic
-		this = rite:georgian_rite
-		this = rite:ambrosian_rite
-		this = rite:beneventan_rite
-		this = rite:mozarabic_church
-		this = rite:carolingian_christianity
-		this = rite:slavic_rite
-		this = rite:coptic_rite
-		this = rite:antiochian_rite
-		this = rite:ethiopian_rite
-		this = rite:armenian_rite
+		this = rite:catholic_iona
+		this = rite:orthodox_mtskheta
+		this = rite:catholic_milan
+		this = rite:catholic_benevento
+		this = rite:catholic_toledo
+		this = rite:catholic_aachen
+		this = rite:cyrillian_ohrid
+		this = rite:miaphysitism_alexandria
+		this = rite:miaphysitism_antioch
+		this = rite:miaphysitism_aksum
+		this = rite:armenian_apostolic_dvin
 	}
 }
 
 pam_latin_as_liturgical_language_trigger = {
 	OR = {
 		faith = faith:catholic
-		this = rite:roman_rite
-		this = rite:ambrosian_rite
-		this = rite:beneventan_rite
-		this = rite:mozarabic_church
-		this = rite:carolingian_christianity
+		this = rite:catholic_rome
+		this = rite:catholic_milan
+		this = rite:catholic_benevento
+		this = rite:catholic_toledo
+		this = rite:catholic_aachen
 		AND = {
 			rite_has_pre_scripted_liturgical_language_trigger = no
 			head_of_rite.culture ?= {
@@ -98,7 +101,7 @@ pam_latin_as_liturgical_language_trigger = {
 pam_greek_as_liturgical_language_trigger = {
 	OR = {
 		faith = faith:orthodox
-		this = rite:byzantine_rite
+		this = rite:orthodox_constantinople
 		AND = {
 			rite_has_pre_scripted_liturgical_language_trigger = no
 			head_of_rite.culture ?= {
@@ -113,7 +116,7 @@ pam_greek_as_liturgical_language_trigger = {
 
 pam_irish_as_liturgical_language_trigger = {
 	OR = {
-		this = rite:insular_celtic
+		this = rite:catholic_iona
 		AND = {
 			rite_has_pre_scripted_liturgical_language_trigger = no
 			head_of_rite.culture ?= {
@@ -128,7 +131,7 @@ pam_irish_as_liturgical_language_trigger = {
 
 pam_ethiopic_as_liturgical_language_trigger = {
 	OR = {
-		this = rite:ethiopian_rite
+		this = rite:miaphysitism_aksum
 		AND = {
 			rite_has_pre_scripted_liturgical_language_trigger = no
 			head_of_rite.culture ?= {
@@ -143,7 +146,7 @@ pam_ethiopic_as_liturgical_language_trigger = {
 
 pam_armenian_as_liturgical_language_trigger = {
 	OR = {
-		this = rite:armenian_rite
+		this = rite:armenian_apostolic_dvin
 		AND = {
 			rite_has_pre_scripted_liturgical_language_trigger = no
 			head_of_rite.culture ?= {
@@ -233,7 +236,7 @@ pam_can_pick_great_schism_stance_trigger = {
 		exists = var:schism_competitor_rite
 	}
 	is_ruler = yes
-	faith = faith:christian_faith
+	faith = faith:chalcedonian
 }
 
 # pam_save_schism_head_of_faith_effect saves the see first, then we run in character scope
@@ -245,7 +248,7 @@ pam_schism_can_seat_head_of_faith_trigger = {
 }
 
 pam_is_ecumenical_patriarch_trigger = {
-	faith = faith:christian_faith
+	faith = faith:chalcedonian
 	exists = faith.religious_head
 	this = faith.religious_head
 	OR = {
@@ -259,11 +262,11 @@ pam_schism_stance_supports_rite_trigger = {
 	OR = {
 		AND = {
 			var:pam_schism_stance ?= flag:mainline
-			faith:christian_faith.main_rite ?= rite:$RITE$
+			faith:chalcedonian.main_rite ?= rite:$RITE$
 		}
 		AND = {
 			var:pam_schism_stance ?= flag:competitor
-			faith:christian_faith.main_rite ?= rite:$OTHER_RITE$
+			faith:chalcedonian.main_rite ?= rite:$OTHER_RITE$
 		}
 	}
 }
@@ -272,7 +275,7 @@ pam_schism_is_chalcedonian_trigger = {
 	OR = {
 		faith = scope:schism_western_faith
 		faith = scope:schism_eastern_faith
-		faith = faith:christian_faith
+		faith = faith:chalcedonian
 	}
 }
 
@@ -293,12 +296,12 @@ pam_ecumenical_council_rite_delegate_trigger = {
 pam_is_head_of_schism_pair_rite_trigger = {
 	OR = {
 		AND = {
-			rite = rite:roman_rite
-			rite:roman_rite.head_of_rite ?= this
+			rite = rite:catholic_rome
+			rite:catholic_rome.head_of_rite ?= this
 		}
 		AND = {
-			rite = rite:byzantine_rite
-			rite:byzantine_rite.head_of_rite ?= this
+			rite = rite:orthodox_constantinople
+			rite:orthodox_constantinople.head_of_rite ?= this
 		}
 	}
 }
@@ -1777,13 +1780,11 @@ claim_valid_faith_subordinate_trigger = {
 clergy_claim_title_responsibility_trigger = {
 	OR = {
 		#Clerical region overlaps
-		AND = {
-			any_held_title = {
-				has_clerical_region = yes
-				any_county_in_clerical_region = {
-					any_this_title_or_de_jure_above = {
-						holder ?= scope:recipient
-					}
+		any_held_title = {
+			has_clerical_region = yes
+			any_county_in_clerical_region = {
+				any_this_title_or_de_jure_above = {
+					holder ?= scope:recipient
 				}
 			}
 		}
@@ -2057,48 +2058,51 @@ pam_rite_sway_adjacent_diocese_trigger = {
 
 # We put quick checks first and leave the bordering realm scan last, behind a capital distance check
 pam_rite_sway_clergy_reach_trigger = {
-	OR = {
-		custom_tooltip = {
-			text = sway_ruler_to_my_rite_interaction_flock_reach_tt
-			OR = {
-				$RECIPIENT$ = {
-					superior ?= $ACTOR$
-				}
-				trigger_if = {
-					limit = { $RECIPIENT$ = { is_ruler = yes } }
-					$RECIPIENT$.capital_county.clerical_region_title.holder ?= $ACTOR$
-				}
-				trigger_else = {
-					$RECIPIENT$.location.county.clerical_region_title.holder ?= $ACTOR$
-				}
-			}
-		}
-		custom_tooltip = {
-			text = sway_ruler_to_my_rite_interaction_prelate_reach_tt
-			pam_rite_sway_peer_prelate_lane_trigger = {
-				ACTOR = $ACTOR$
-				RECIPIENT = $RECIPIENT$
-			}
-		}
-		custom_tooltip = {
-			text = sway_ruler_to_my_rite_interaction_liege_reach_tt
-			pam_rite_sway_liege_lane_trigger = {
-				ACTOR = $ACTOR$
-				RECIPIENT = $RECIPIENT$
-			}
-		}
-		custom_tooltip = {
-			text = sway_ruler_to_my_rite_interaction_border_reach_tt
-			# A landless recipient has no capital county for the distance pre-gate to measure
-			exists = $RECIPIENT$.capital_county
-			$ACTOR$.capital_county ?= {
-				squared_distance = {
-					target = $RECIPIENT$.capital_county
-					value <= squared_distance_large
+	custom_tooltip = { # LR 2026-12-17: tiger tooltip tip (OR in a failures-only trigger)
+		text = LR_pam_rite_sway_reach_tt
+		OR = {
+			custom_tooltip = {
+				text = sway_ruler_to_my_rite_interaction_flock_reach_tt
+				OR = {
+					$RECIPIENT$ = {
+						superior ?= $ACTOR$
+					}
+					trigger_if = {
+						limit = { $RECIPIENT$ = { is_ruler = yes } }
+						$RECIPIENT$.capital_county.clerical_region_title.holder ?= $ACTOR$
+					}
+					trigger_else = {
+						$RECIPIENT$.location.county.clerical_region_title.holder ?= $ACTOR$
+					}
 				}
 			}
-			$ACTOR$ = {
-				any_neighboring_realm_owner = { this = $RECIPIENT$ }
+			custom_tooltip = {
+				text = sway_ruler_to_my_rite_interaction_prelate_reach_tt
+				pam_rite_sway_peer_prelate_lane_trigger = {
+					ACTOR = $ACTOR$
+					RECIPIENT = $RECIPIENT$
+				}
+			}
+			custom_tooltip = {
+				text = sway_ruler_to_my_rite_interaction_liege_reach_tt
+				pam_rite_sway_liege_lane_trigger = {
+					ACTOR = $ACTOR$
+					RECIPIENT = $RECIPIENT$
+				}
+			}
+			custom_tooltip = {
+				text = sway_ruler_to_my_rite_interaction_border_reach_tt
+				# A landless recipient has no capital county for the distance pre-gate to measure
+				exists = $RECIPIENT$.capital_county
+				$ACTOR$.capital_county ?= {
+					squared_distance = {
+						target = $RECIPIENT$.capital_county
+						value <= squared_distance_large
+					}
+				}
+				$ACTOR$ = {
+					any_neighboring_realm_owner = { this = $RECIPIENT$ }
+				}
 			}
 		}
 	}
@@ -3199,7 +3203,7 @@ pam_catholic_hof_weak_papal_state_control_trigger = {
 					NOR = {
 						has_doctrine = special_doctrine_ecumenical_christian
 						this = faith:catholic
-						this = faith:christian_faith
+						this = faith:chalcedonian
 					}
 				}
 			}
@@ -3437,6 +3441,7 @@ pam_church_event_background_is_grand_western_trigger = {
 	current_year >= 6130
 	trigger_if = {
 		limit = {
+			exists = scope:activity # LR 2026-12-17: same test; tiger strict-scopes
 			scope:activity.activity_location ?= {
 				faith.religion = religion:christianity_religion
 			}
@@ -3447,6 +3452,7 @@ pam_church_event_background_is_grand_western_trigger = {
 	}
 	trigger_else_if = {
 		limit = {
+			exists = scope:activity # LR 2026-12-17: same test; tiger strict-scopes
 			exists = scope:activity.activity_host
 		}
 		scope:activity.activity_host.rite = {
@@ -3480,6 +3486,7 @@ pam_church_event_background_is_grand_western_pre_gothic_trigger = {
 	current_year < 6130
 	trigger_if = {
 		limit = {
+			exists = scope:activity # LR 2026-12-17: same test; tiger strict-scopes
 			scope:activity.activity_location ?= {
 				faith.religion = religion:christianity_religion
 			}
@@ -3490,6 +3497,7 @@ pam_church_event_background_is_grand_western_pre_gothic_trigger = {
 	}
 	trigger_else_if = {
 		limit = {
+			exists = scope:activity # LR 2026-12-17: same test; tiger strict-scopes
 			exists = scope:activity.activity_host
 		}
 		scope:activity.activity_host.rite = {
@@ -3523,6 +3531,7 @@ pam_church_event_background_is_grand_western_pre_gothic_trigger = {
 pam_church_event_background_is_grand_eastern_trigger = {
 	trigger_if = {
 		limit = {
+			exists = scope:activity # LR 2026-12-17: same test; tiger strict-scopes
 			scope:activity.activity_location ?= {
 				faith.religion = religion:christianity_religion
 			}
@@ -3533,6 +3542,7 @@ pam_church_event_background_is_grand_eastern_trigger = {
 	}
 	trigger_else_if = {
 		limit = {
+			exists = scope:activity # LR 2026-12-17: same test; tiger strict-scopes
 			exists = scope:activity.activity_host
 		}
 		scope:activity.activity_host.rite = {
@@ -4303,25 +4313,28 @@ saeculum_obscurum_clergy_would_marry_trigger = {
 		has_trait = chaste
 		has_trait = celibate
 	}
-	OR = {
-		# Strict personality/actions
-		has_trait = lustful
-		has_trait = seducer
-		has_trait = rakish
-		any_relation = { type = lover }
-		is_deviant_trigger = yes
-		rite = { trait_is_virtue_rite = lustful }
-		any_personal_tenet = {
-			OR = {
-				this = tenet:tenet_carnal_exaltation
-				this = tenet:tenet_hedonistic
-				this = tenet:tenet_polyamory
-				this = tenet:tenet_sacred_childbirth
-				this = tenet:tenet_be_fruitful_and_multiply
+	custom_tooltip = { # LR 2026-12-17: tiger tooltip tip (OR in a failures-only trigger)
+		text = LR_pam_clergy_would_marry_tt
+		OR = {
+			# Strict personality/actions
+			has_trait = lustful
+			has_trait = seducer
+			has_trait = rakish
+			any_relation = { type = lover }
+			is_deviant_trigger = yes
+			rite = { trait_is_virtue_rite = lustful }
+			any_personal_tenet = {
+				OR = {
+					this = tenet:tenet_carnal_exaltation
+					this = tenet:tenet_hedonistic
+					this = tenet:tenet_polyamory
+					this = tenet:tenet_sacred_childbirth
+					this = tenet:tenet_be_fruitful_and_multiply
+				}
 			}
+			# General vibes
+			saeculum_obscurum_clergy_marry_ai_value_trigger = yes
 		}
-		# General vibes
-		saeculum_obscurum_clergy_marry_ai_value_trigger = yes
 	}
 }
 
@@ -5302,13 +5315,11 @@ incite_war_ai_invalidation_trigger = {
 		$SECONDARY$ = {
 			has_relation_best_friend = scope:puppet_or_actor
 		}
-		AND = {
-			$SECONDARY$ = {
-				target_is_liege_or_above = scope:puppet_or_actor
-				has_dread_level_towards = {
-					target = scope:puppet_or_actor
-					level >= 2
-				}
+		$SECONDARY$ = {
+			target_is_liege_or_above = scope:puppet_or_actor
+			has_dread_level_towards = {
+				target = scope:puppet_or_actor
+				level >= 2
 			}
 		}
 	}
@@ -5394,11 +5405,14 @@ pam_demand_church_succession_cs_candidate_trigger = {
 pam_request_white_peace_enemy_trigger = {
 	is_ruler = yes
 	religion = religion:christianity_religion
-	OR = {
-		rite ?= scope:puppet_or_actor.rite
-		faith ?= scope:puppet_or_actor.faith
-		religious_head_or_challenger ?= {
-			scope:puppet_or_actor.religious_head_or_challenger ?= this
+	custom_tooltip = { # LR 2026-12-17: tiger tooltip tip (OR in a failures-only trigger)
+		text = LR_pam_shares_faith_tt
+		OR = {
+			rite ?= scope:puppet_or_actor.rite
+			faith ?= scope:puppet_or_actor.faith
+			religious_head_or_challenger ?= {
+				scope:puppet_or_actor.religious_head_or_challenger ?= this
+			}
 		}
 	}
 	NOR = {
@@ -5419,17 +5433,13 @@ pam_request_white_peace_war_with_enemy_trigger = {
 		using_cb = directed_great_holy_war
 	}
 	OR = {
-		AND = {
-			casus_belli = {
-				primary_attacker = scope:puppet_or_actor
-				primary_defender = $ENEMY$
-			}
+		casus_belli = {
+			primary_attacker = scope:puppet_or_actor
+			primary_defender = $ENEMY$
 		}
-		AND = {
-			casus_belli = {
-				primary_defender = scope:puppet_or_actor
-				primary_attacker = $ENEMY$
-			}
+		casus_belli = {
+			primary_defender = scope:puppet_or_actor
+			primary_attacker = $ENEMY$
 		}
 	}
 }
@@ -5626,12 +5636,10 @@ monastic_lease_can_be_suborned_trigger = {
 				}
 			}
 		}
-		AND = {
-			county.holder.rite ?= {
-				this = $ORDER$.leader.rite
-				NOT = {
-					scope:lessee.rite ?= this
-				}
+		county.holder.rite ?= {
+			this = $ORDER$.leader.rite
+			NOT = {
+				scope:lessee.rite ?= this
 			}
 		}
 	}
@@ -6855,38 +6863,41 @@ piety_support_trigger = {
 		text = comparable_piety_to_recipient_req_tt
 		piety_level >= scope:recipient.piety_level
 	}
-	OR = {
-		has_trait = saint
-		has_trait = herald
-		has_trait = saoshyant
-		has_trait = paragon
-		has_trait = savior
-		has_trait = crusader_king
-		has_trait = divine_blood
-		has_trait = faith_warrior
-		has_trait = theologian
-		has_trait = zealous
-		custom_tooltip = {
-			text = you_are_head_of_faith_req_tt
-			trigger_if = {
-				limit = { exists = scope:recipient.faith.religious_head }
-				this = scope:recipient.faith.religious_head
+	custom_tooltip = { # LR 2026-12-17: tiger tooltip tip (OR in a failures-only trigger)
+		text = LR_pam_piety_support_tt
+		OR = {
+			has_trait = saint
+			has_trait = herald
+			has_trait = saoshyant
+			has_trait = paragon
+			has_trait = savior
+			has_trait = crusader_king
+			has_trait = divine_blood
+			has_trait = faith_warrior
+			has_trait = theologian
+			has_trait = zealous
+			custom_tooltip = {
+				text = you_are_head_of_faith_req_tt
+				trigger_if = {
+					limit = { exists = scope:recipient.faith.religious_head }
+					this = scope:recipient.faith.religious_head
+				}
 			}
-		}
-		custom_tooltip = {
-			text = pilgrim_xp_req_tt
-			has_trait = pilgrim
-			has_trait_xp = {
-				trait = pilgrim
-				value >= 50
+			custom_tooltip = {
+				text = pilgrim_xp_req_tt
+				has_trait = pilgrim
+				has_trait_xp = {
+					trait = pilgrim
+					value >= 50
+				}
 			}
-		}
-		custom_tooltip = {
-			text = scholar_xp_req_tt
-			has_trait = lifestyle_scholar
-			has_trait_xp = {
-				trait = lifestyle_scholar
-				value >= 50
+			custom_tooltip = {
+				text = scholar_xp_req_tt
+				has_trait = lifestyle_scholar
+				has_trait_xp = {
+					trait = lifestyle_scholar
+					value >= 50
+				}
 			}
 		}
 	}
@@ -6952,13 +6963,16 @@ friendly_support_base_trigger = {
 		}
 	}
 	scope:actor = {
-		OR = {
-			has_relation_friend = scope:recipient
-			is_close_family_of = scope:recipient
-			has_relation_soulmate = scope:recipient
-			is_spouse_of = scope:recipient
-			has_relation_blood_brother = scope:recipient
-			has_relation_ward = scope:recipient
+		custom_tooltip = { # LR 2026-12-17: tiger tooltip tip (OR in a failures-only trigger)
+			text = LR_pam_friendly_support_tt
+			OR = {
+				has_relation_friend = scope:recipient
+				is_close_family_of = scope:recipient
+				has_relation_soulmate = scope:recipient
+				is_spouse_of = scope:recipient
+				has_relation_blood_brother = scope:recipient
+				has_relation_ward = scope:recipient
+			}
 		}
 	}
 }
@@ -6984,6 +6998,28 @@ lunacy_support_trigger = {
 		ai_rationality <= low_positive_ai_value
 		ai_sociability <= low_positive_ai_value
 		ai_boldness <= low_positive_ai_value
+		custom_tooltip = { # LR 2026-12-17: tiger tooltip tip (OR in a failures-only trigger)
+			text = LR_pam_lunacy_support_ai_tt
+			OR = {
+				custom_tooltip = {
+					text = witch_secret_unlock_tt
+					any_secret = {
+						type = secret_witch
+					}
+				}
+				has_trait = witch
+				has_trait = schemer
+				has_trait = torturer
+				ai_compassion <= high_negative_ai_value
+			}
+		}
+	}
+
+	scope:recipient = {
+		intrigue < mediocre_skill_rating
+	}
+	custom_tooltip = { # LR 2026-12-17: tiger tooltip tip (OR in a failures-only trigger)
+		text = LR_pam_lunacy_support_tt
 		OR = {
 			custom_tooltip = {
 				text = witch_secret_unlock_tt
@@ -6993,46 +7029,33 @@ lunacy_support_trigger = {
 			}
 			has_trait = witch
 			has_trait = schemer
+			has_trait = lifestyle_herbalist
 			has_trait = torturer
-			ai_compassion <= high_negative_ai_value
-		}
-	}
-
-	scope:recipient = {
-		intrigue < mediocre_skill_rating
-	}
-	OR = {
-		custom_tooltip = {
-			text = witch_secret_unlock_tt
-			any_secret = {
-				type = secret_witch
-			}
-		}
-		has_trait = witch
-		has_trait = schemer
-		has_trait = lifestyle_herbalist
-		has_trait = torturer
-		custom_tooltip = {
-			text = high_trickster_xp_unlock_tt
-			has_trait = gallowsbait
-			has_trait_xp = {
-				trait = gallowsbait
-				track = trickster
-				value >= 40
+			custom_tooltip = {
+				text = high_trickster_xp_unlock_tt
+				has_trait = gallowsbait
+				has_trait_xp = {
+					trait = gallowsbait
+					track = trickster
+					value >= 40
+				}
 			}
 		}
 	}
 	scope:recipient = {
-		OR = {
-			has_trait = eccentric
-			has_trait = lunatic
-			has_trait = possessed
-			has_trait = drunkard
-			has_trait = hashishiyah
-			has_trait = withering_mind
-			has_trait = ergotism
-			has_trait = bubonic_plague
-			is_adult = no
+		custom_tooltip = { # LR 2026-12-17: tiger tooltip tip (OR in a failures-only trigger)
+			text = LR_pam_lunacy_recipient_tt
+			OR = {
+				has_trait = eccentric
+				has_trait = lunatic
+				has_trait = possessed
+				has_trait = drunkard
+				has_trait = hashishiyah
+				has_trait = withering_mind
+				has_trait = ergotism
+				has_trait = bubonic_plague
+				is_adult = no
+			}
 		}
 	}
 }

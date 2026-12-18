@@ -266,6 +266,7 @@ change_tournament_score = {
 
 	on_accept = {
 		scope:recipient = {
+			if = { limit = { exists = scope:activity } } # LR 2026-12-17: does nothing; tells tiger the scope may be set (strict-scopes)
 			if = {
 				limit = { scope:score_massive = yes }
 				activity_tournament_change_contestant_score_effect = { SCORE = increase_massive }
@@ -1486,6 +1487,7 @@ add_artifact_interaction = {
 				switch = {
 					trigger = yes
 					scope:weapon = {
+						if = { limit = { exists = scope:artifact } } # LR 2026-12-17: does nothing; tells tiger the scope may be set (strict-scopes)
 						create_artifact_weapon_effect = {
 							OWNER = scope:owner
 							CREATOR = scope:dummy_gender
@@ -1652,7 +1654,7 @@ add_artifact_interaction = {
 						}
 						scope:new_artifact_scope = {
 							set_variable = debug_badge
-							set_variable = is_pilgrim_badge
+							set_variable = { name = is_pilgrim_badge value = flag:yes } # LR 2026-12-17: was a bare flag; vanilla's badges store flag:yes
 							set_variable = {
 								name = pilgrim_badge_location
 								value = scope:badge_location.title_province
@@ -1681,6 +1683,7 @@ add_artifact_interaction = {
 						random_list = {
 							10 = {
 								random_dummy_gender_effect = yes
+								if = { limit = { exists = scope:artifact } } # LR 2026-12-17: does nothing; tells tiger the scope may be set (strict-scopes)
 								create_artifact_weapon_effect = {
 									OWNER = scope:owner
 									CREATOR = scope:dummy_gender
@@ -1829,6 +1832,7 @@ give_trade_post_interaction = {
 	is_highlighted = { always = yes }
 
 	on_accept = {
+		if = { limit = { exists = scope:target } } # LR 2026-12-17: does nothing; tells tiger the scope may be set (strict-scopes)
 		scope:target = {
 			set_trade_post_district_owner = scope:recipient
 		}
@@ -3194,6 +3198,7 @@ debug_make_laamp = {
 				limit = { is_ruler = yes }
 				depose = yes
 			}
+			if = { limit = { exists = scope:host } } # LR 2026-12-17: does nothing; tells tiger the scope may be set (strict-scopes)
 			create_landless_adventurer_title_effect = {
 				REASON = flag:voluntary
 				FLAVOR_CHAR = scope:recipient
@@ -3213,20 +3218,22 @@ debug_make_merchant = {
 
 	is_shown = { 
 		debug_only = yes 
-		# Is not HOF
-		custom_tooltip = {
-			text = become_landless_adventurer_decision_hof_tt
-			trigger_if = {
-				limit = {
-					exists = religious_head_title.holder
+		scope:recipient = { # LR 2026-12-17: vanilla tested these on root, which an interaction does not have; the recipient is meant
+			# Is not HOF
+			custom_tooltip = {
+				text = become_landless_adventurer_decision_hof_tt
+				trigger_if = {
+					limit = {
+						exists = faith.religious_head_title.holder # LR 2026-12-17: was religious_head_title.holder (a faith link)
+					}
+					faith.religious_head_title.holder != scope:recipient
 				}
-				faith.religious_head_title.holder != scope:recipient
 			}
-		}
-		# Must be a house head
-		custom_tooltip = {
-			text = become_merchant_decision_house_head_tt
-			is_house_head = yes
+			# Must be a house head
+			custom_tooltip = {
+				text = become_merchant_decision_house_head_tt
+				is_house_head = yes
+			}
 		}
 		NOT = {
 			scope:recipient = {

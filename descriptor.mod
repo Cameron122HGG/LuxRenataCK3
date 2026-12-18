@@ -4,6 +4,7 @@ tags={
 }
 name="Lux Renata Dev"
 replace_path="common/bookmarks"
+replace_path="common/bookmark_portraits"
 replace_path="common/dynasties"
 replace_path="common/dynasty_houses"
 replace_path="common/landed_titles"

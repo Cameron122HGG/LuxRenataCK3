@@ -1,0 +1,179 @@
+﻿# LR Imperial Court regency (tools/imperial_court/gen_court_regency.py, 2026-12-17). GENERATED - edit the generator.
+
+# A minister of the court makes a weak emperor a figurehead (step 2)
+LR_court_seize_regency_decision = {
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/LR_temp_roman_court.dds"
+	}
+	decision_group_type = roman
+	sort_order = 120
+	ai_check_interval = 120
+	desc = LR_court_seize_regency_decision_desc
+	selection_tooltip = LR_court_seize_regency_decision_tooltip
+	confirm_text = LR_court_seize_regency_decision_confirm
+	is_shown = {
+		is_ruler = no
+		is_adult = yes
+		LR_court_minister_trigger = yes
+		top_liege = { LR_in_court_regency_trigger = no LR_court_regent_ruler_trigger = no }
+	}
+	is_valid = {
+		custom_tooltip = {
+			text = LR_court_seize_regency_weak_tt
+			top_liege = { LR_court_emperor_weak_trigger = yes }
+		}
+		custom_tooltip = {
+			text = LR_court_seize_regency_strong_tt
+			LR_court_minister_strong_trigger = yes
+		}
+		custom_tooltip = {
+			text = LR_court_seize_regency_free_tt
+			top_liege = { OR = { has_active_diarchy = no has_diarchy_type = regency } }
+		}
+	}
+	is_valid_showing_failures_only = {
+		is_imprisoned = no
+		is_incapable = no
+	}
+	cost = {
+		prestige = 500
+	}
+	effect = {
+		save_scope_as = lr_court_regent
+		top_liege = {
+			add_opinion = { target = scope:lr_court_regent modifier = LR_court_made_figurehead_opinion }
+			LR_court_regency_start_effect = { SWING = 50 }
+		}
+	}
+	ai_potential = {
+		OR = { has_trait = ambitious has_trait = arrogant has_trait = callous }
+	}
+	ai_will_do = { base = 20 }
+}
+
+# The emperor dismisses the court regent (step 2 to 0)
+LR_court_dismiss_regent_decision = {
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/LR_temp_roman_court.dds"
+	}
+	decision_group_type = roman
+	sort_order = 121
+	ai_check_interval = 120
+	desc = LR_court_dismiss_regent_decision_desc
+	selection_tooltip = LR_court_dismiss_regent_decision_tooltip
+	confirm_text = LR_court_dismiss_regent_decision_confirm
+	is_shown = {
+		is_ruler = yes
+		LR_in_court_regency_trigger = yes
+	}
+	is_valid = {
+		custom_tooltip = {
+			text = LR_court_dismiss_regent_swing_tt
+			diarchy_swing < 75
+		}
+		is_adult = yes
+	}
+	is_valid_showing_failures_only = {
+		is_imprisoned = no
+		is_incapable = no
+	}
+	cost = {
+		prestige = 300
+	}
+	effect = {
+		diarch ?= { save_scope_as = lr_court_regent }
+		end_diarchy = yes
+		add_legitimacy = minor_legitimacy_loss
+		scope:lr_court_regent ?= { add_opinion = { target = root modifier = LR_court_dismissed_regent_opinion } }
+	}
+	ai_potential = {
+		diarchy_swing < 60
+	}
+	ai_will_do = { base = 50 }
+}
+
+# The court regent takes the crown and leaves the emperor his court (step 2 to 3)
+LR_court_assume_rule_decision = {
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/LR_temp_roman_court.dds"
+	}
+	decision_group_type = roman
+	sort_order = 122
+	ai_check_interval = 120
+	desc = LR_court_assume_rule_decision_desc
+	selection_tooltip = LR_court_assume_rule_decision_tooltip
+	confirm_text = LR_court_assume_rule_decision_confirm
+	is_shown = {
+		is_adult = yes
+		liege ?= { LR_in_court_regency_trigger = yes diarch ?= root }
+	}
+	is_valid = {
+		custom_tooltip = {
+			text = LR_court_assume_rule_swing_tt
+			liege = { diarchy_swing >= 90 }
+		}
+	}
+	is_valid_showing_failures_only = {
+		is_imprisoned = no
+		is_incapable = no
+		is_at_war = no
+	}
+	cost = {
+		prestige = 1000
+	}
+	effect = {
+		liege = { save_scope_as = lr_figurehead }
+		custom_tooltip = LR_court_assume_rule_effect_tt
+		hidden_effect = { LR_court_regent_rule_effect = yes }
+	}
+	ai_potential = {
+		OR = { has_trait = ambitious has_trait = arrogant }
+	}
+	ai_will_do = { base = 25 }
+}
+
+# The figurehead takes back the crown (step 3 to 0)
+LR_court_restore_augustus_decision = {
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/LR_temp_roman_court.dds"
+	}
+	decision_group_type = roman
+	sort_order = 123
+	ai_check_interval = 120
+	desc = LR_court_restore_augustus_decision_desc
+	selection_tooltip = LR_court_restore_augustus_decision_tooltip
+	confirm_text = LR_court_restore_augustus_decision_confirm
+	is_shown = {
+		LR_is_court_figurehead_trigger = yes
+	}
+	is_valid = {
+		custom_tooltip = {
+			text = LR_court_restore_augustus_tt
+			liege ?= {
+				LR_court_regent_ruler_trigger = yes
+				OR = {
+					is_imprisoned = yes
+					is_incapable = yes
+					prev = { has_strong_hook = prev }
+					opinion = { target = prev value >= 60 }
+				}
+			}
+		}
+	}
+	is_valid_showing_failures_only = {
+		is_adult = yes
+		is_imprisoned = no
+		is_incapable = no
+	}
+	cost = {
+		prestige = 500
+	}
+	effect = {
+		custom_tooltip = LR_court_restore_augustus_effect_tt
+		hidden_effect = { liege = { every_held_title = { limit = { has_variable = LR_crown_regent } LR_court_restore_augustus_effect = yes } } }
+	}
+	ai_potential = {
+		always = yes
+	}
+	ai_will_do = { base = 100 }
+}

@@ -1,0 +1,35 @@
+﻿# LR civilization screen guide (tools/civ_screens/build.py, 2026-12-17). GENERATED - edit the config.
+# None scope: starts the data situation if missing
+LR_civ_guide_ensure_effect = {
+	if = {
+		limit = { NOT = { exists = situation:LR_civ_guide } }
+		start_situation = {
+			type = LR_civ_guide
+			start_phase = LR_civ_guide_data
+		}
+		situation:LR_civ_guide ?= { set_variable = LR_civ_dirty } # built on the first opening
+	}
+}
+
+# None scope: the lists are stale; the next opening rebuilds them
+LR_civ_guide_mark_dirty_effect = {
+	situation:LR_civ_guide ?= { set_variable = LR_civ_dirty }
+}
+
+# Situation scope: rebuilds the lists the window reads (a few dozen titles, no counties)
+LR_civ_guide_rebuild_effect = {
+	save_scope_as = LR_civ_sit
+	remove_variable = LR_civ_dirty
+	set_variable = LR_civ_built
+}
+
+# Root: the player opening the screen. Rebuilds stale lists, then the viewer's own road and rows.
+LR_civ_guide_open_effect = {
+	LR_civ_guide_ensure_effect = yes
+	save_scope_as = LR_civ_viewer
+	situation:LR_civ_guide ?= {
+		if = { limit = { OR = { has_variable = LR_civ_dirty NOT = { has_variable = LR_civ_built } } } LR_civ_guide_rebuild_effect = yes }
+	}
+}
+
+# Root: the claimant. The honours of milestone k on the road shown, once per dynasty.

@@ -1,0 +1,148 @@
+﻿# LR Imperial Court dethroning (tools/imperial_court/gen_court_dethrone.py, 2026-12-17). GENERATED - edit the generator.
+
+# Character (a regent ruler): lists the crowns they hold under regent rule (lr_purple_crowns) and saves the
+# figurehead (the holder of their courts) as scope:lr_figurehead
+LR_court_dethrone_prepare_effect = {
+	save_scope_as = lr_court_regent
+	every_held_title = { limit = { has_variable = LR_crown_regent } add_to_list = lr_purple_crowns }
+	every_in_list = {
+		list = lr_purple_crowns
+		random_in_de_jure_hierarchy = {
+			continue = { tier >= tier_empire }
+			limit = { LR_is_court_title_trigger = yes has_variable = LR_court_regent_rule exists = holder }
+			holder = { save_scope_as = lr_figurehead }
+		}
+	}
+}
+
+# Character (the dethroned Augustus)
+LR_court_dethroned_effect = {
+	if = { limit = { has_trait = augustus } remove_trait = augustus }
+	if = { limit = { has_character_modifier = LR_court_figurehead_modifier } remove_character_modifier = LR_court_figurehead_modifier }
+	add_character_modifier = { modifier = LR_court_dethroned_modifier years = 20 }
+	every_in_list = { list = lr_purple_crowns save_temporary_scope_as = lr_purple_crown prev = { add_pressed_claim = scope:lr_purple_crown } }
+}
+
+# Character (a regent ruler): Take the Purple
+LR_court_take_purple_effect = {
+	LR_court_dethrone_prepare_effect = yes
+	primary_title.title_confederation ?= { save_scope_as = lr_purple_college }
+	every_in_list = {
+		list = lr_purple_crowns
+		remove_variable = LR_crown_regent
+		clear_variable_list = LR_regency_vassals
+		every_in_de_jure_hierarchy = {
+			continue = { tier >= tier_empire }
+			limit = { has_variable = LR_court_regent_rule }
+			remove_variable = LR_court_regent_rule
+		}
+	}
+	scope:lr_figurehead ?= { LR_court_dethroned_effect = yes }
+	LR_court_sync_all_holders_effect = yes # the courts follow the crown to the new Augustus
+	if = { limit = { has_character_modifier = LR_court_regent_ruler_modifier } remove_character_modifier = LR_court_regent_ruler_modifier }
+	add_legitimacy = major_legitimacy_loss
+	add_character_modifier = { modifier = LR_court_usurper_modifier years = 20 }
+	scope:lr_purple_college ?= {
+		every_confederation_member = {
+			limit = { has_trait = caesar NOT = { this = scope:lr_court_regent } LR_court_caesar_consents_trigger = no }
+			save_temporary_scope_as = lr_purple_caesar
+			every_in_list = { list = lr_purple_crowns save_temporary_scope_as = lr_purple_crown scope:lr_purple_caesar = { add_pressed_claim = scope:lr_purple_crown } }
+		}
+		change_cohesion = -25
+	}
+	every_vassal = {
+		limit = { LR_court_minister_trigger = yes }
+		add_opinion = { target = scope:lr_court_regent modifier = LR_court_usurper_opinion }
+	}
+	LR_court_dethrone_fate_event_effect = yes
+}
+
+# Character (a regent ruler), scope:recipient the puppet: Make an Emperor
+LR_court_make_emperor_effect = {
+	LR_court_dethrone_prepare_effect = yes
+	scope:lr_figurehead ?= {
+		every_held_title = { limit = { LR_is_court_title_trigger = yes } add_to_list = lr_puppet_courts }
+	}
+	create_title_and_vassal_change = { type = granted save_scope_as = lr_puppet_change add_claim_on_loss = no }
+	every_in_list = {
+		list = lr_puppet_courts
+		change_title_holder = { holder = scope:recipient change = scope:lr_puppet_change }
+	}
+	scope:recipient = {
+		if = {
+			limit = { NOT = { liege ?= scope:lr_court_regent } }
+			change_liege = { liege = scope:lr_court_regent change = scope:lr_puppet_change }
+		}
+	}
+	resolve_title_and_vassal_change = scope:lr_puppet_change
+	scope:lr_figurehead ?= { LR_court_dethroned_effect = yes }
+	scope:recipient = {
+		add_character_modifier = LR_court_figurehead_modifier
+		add_opinion = { target = scope:lr_court_regent modifier = LR_court_made_puppet_opinion }
+	}
+	add_legitimacy = medium_legitimacy_loss
+	primary_title.title_confederation ?= { change_cohesion = -10 }
+	LR_court_dethrone_fate_event_effect = yes
+}
+
+# Character (the dethroner): choose the fallen Augustus's fate
+LR_court_dethrone_fate_event_effect = {
+	if = {
+		limit = { exists = scope:lr_figurehead scope:lr_figurehead = { is_alive = yes } }
+		scope:lr_figurehead = { save_scope_as = lr_dethroned }
+		trigger_event = LR_court_dethrone.0001
+	}
+}
+
+# Character (the dethroned Augustus), scope:lr_court_regent the dethroner
+LR_court_dethroned_spared_effect = {
+	add_opinion = { target = scope:lr_court_regent modifier = LR_court_spared_opinion }
+}
+
+LR_court_dethroned_monastery_effect = {
+	save_scope_as = lr_tonsured
+	every_claim = { limit = { LR_is_court_crown_title_trigger = yes } add_to_list = lr_tonsured_claims }
+	every_in_list = { list = lr_tonsured_claims scope:lr_tonsured = { remove_claim = prev } }
+	every_close_family_member = {
+		limit = { NOT = { this = scope:lr_court_regent } }
+		add_opinion = { target = scope:lr_court_regent modifier = LR_court_tonsured_kin_opinion }
+	}
+	add_opinion = { target = scope:lr_court_regent modifier = forced_taking_vows }
+	simplified_clergy_effect = { RECIPIENT = scope:lr_tonsured } # vanilla: devoted, deposed, divorced
+	add_character_modifier = { modifier = LR_court_tonsured_modifier years = 30 }
+	scope:lr_court_regent = {
+		add_tyranny = minor_tyranny_gain
+		add_legitimacy = minor_legitimacy_gain
+	}
+}
+
+LR_court_dethroned_blinding_effect = {
+	save_scope_as = lr_blinded
+	save_scope_as = recipient # vanilla's blinding effects read scope:recipient and scope:puppet_or_actor
+	scope:lr_court_regent = { save_scope_as = puppet_or_actor }
+	every_claim = { limit = { LR_is_court_crown_title_trigger = yes } add_to_list = lr_blinded_claims }
+	every_in_list = { list = lr_blinded_claims scope:lr_blinded = { remove_claim = prev } }
+	blind_castrate_and_disfigure_effect = yes # vanilla: stress and dread
+	torture_blind_castrate_disfigure_opinion_effect = { VERB = blinded } # vanilla: the victim's and others' opinions
+	every_close_family_member = {
+		limit = { NOT = { this = scope:lr_court_regent } }
+		add_opinion = { target = scope:lr_court_regent modifier = LR_court_blinded_kin_opinion }
+	}
+	add_trait = blind
+	if = { limit = { is_ruler = yes } depose = yes }
+	add_character_modifier = LR_court_blinded_augustus_modifier
+	scope:lr_court_regent = { add_tyranny = major_tyranny_gain }
+	random = { chance = 16 death = { death_reason = death_wounds killer = scope:lr_court_regent } }
+}
+
+LR_court_dethroned_exile_effect = {
+	every_close_family_member = {
+		limit = { NOT = { this = scope:lr_court_regent } }
+		add_opinion = { target = scope:lr_court_regent modifier = LR_court_exiled_kin_opinion }
+	}
+	add_opinion = { target = scope:lr_court_regent modifier = LR_court_exiled_opinion }
+	if = { limit = { is_ruler = yes } depose = yes }
+	add_character_modifier = { modifier = LR_court_exiled_augustus_modifier years = 30 }
+	select_and_move_to_pool_effect = yes
+	scope:lr_court_regent = { add_tyranny = medium_tyranny_gain }
+}

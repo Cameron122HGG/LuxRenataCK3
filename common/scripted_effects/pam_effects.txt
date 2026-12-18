@@ -86,7 +86,7 @@ create_appropriate_relic_artifact_effect = {
 			create_artifact_sculpture_religious_effect = { OWNER = $OWNER$ CREATOR = $CREATOR$ }
 		}
 		scope:newly_created_artifact = {
-			set_variable = relic # Adds the Relic flag
+			set_variable = { name = relic value = flag:relic } # Adds the Relic flag # LR 2026-12-17: was a bare set_variable (yes); other code stores flags here
 			if = { # Makes a regular domicile curio if lux contract
 				limit = {
 					scope:task_contract.task_contract_taker ?= { government_has_flag = government_is_merchant }
@@ -1173,8 +1173,7 @@ on_personal_tenet_gain_secret_gain_effect = {
 			title = on_personal_tenet_gain_secret_gain_effect_tt
 			left_icon = root
 			add_secret = {
-				type = secret_forbidden_personal_tenet
-				target = this
+				type = secret_forbidden_personal_tenet # LR 2026-12-17: target = this dropped; the secret type never reads a target
 			}
 			if = {
 				limit = { exists = var:tenet_evangelized_by }
@@ -4994,6 +4993,7 @@ pam_the_christian_church_humiliation_war_catalyst_effect = {
 # Clergy has a child
 pam_the_christian_church_clergy_has_child_catalyst_effect = {
 	$CHARACTER$ = {
+		save_scope_as = pam_clergy_parent # LR 2026-12-17: the catalysts below named $CHARACTER$, which is the situation when CHARACTER = this
 		if = {
 			limit = {
 				has_pam_dlc_trigger = yes
@@ -5011,7 +5011,7 @@ pam_the_christian_church_clergy_has_child_catalyst_effect = {
 				situation:the_christian_church = {
 					trigger_situation_catalyst = {
 						catalyst = catalyst_the_christian_church_head_of_faith_has_child
-						character = $CHARACTER$
+						character = scope:pam_clergy_parent
 					}
 				}
 			}
@@ -5019,7 +5019,7 @@ pam_the_christian_church_clergy_has_child_catalyst_effect = {
 				situation:the_christian_church = {
 					trigger_situation_catalyst = {
 						catalyst = catalyst_clergy_has_child
-						character = $CHARACTER$
+						character = scope:pam_clergy_parent
 					}
 				}
 			}
@@ -7288,7 +7288,7 @@ pam_bull_notify_faith_rulers_effect = {
 
 # Chalcedonian saints carry over to Catholic and Orthodox when the Great Schism splits the church.
 pam_copy_chalcedonian_saints_to_schism_faiths_effect = {
-	faith:christian_faith = {
+	faith:chalcedonian = {
 		every_saint = {
 			save_temporary_scope_as = chalcedonian_saint
 			faith:catholic = {
@@ -7309,7 +7309,7 @@ pam_copy_chalcedonian_saints_to_schism_faiths_effect = {
 
 # Holy sites added before the Great Schism go to whichever church holds their clerical region
 pam_copy_chalcedonian_added_holy_sites_to_schism_faiths_effect = {
-	faith:christian_faith = {
+	faith:chalcedonian = {
 		every_holy_site = {
 			limit = {
 				NOR = {
@@ -7357,7 +7357,7 @@ pam_apply_great_schism_creation_effect = {
 	}
 	situation:the_christian_church.var:schism_mainline_rite = { save_scope_as = schism_mainline_rite }
 	if = {
-		limit = { scope:schism_mainline_rite = rite:roman_rite }
+		limit = { scope:schism_mainline_rite = rite:catholic_rome }
 		faith:catholic = { save_scope_as = schism_mainline_faith }
 		faith:orthodox = { save_scope_as = schism_competitor_faith }
 	}
@@ -7371,25 +7371,25 @@ pam_apply_great_schism_creation_effect = {
 		title:k_papal_state.holder ?= {
 			if = {
 				limit = {
-					faith = faith:christian_faith
-					rite != rite:roman_rite
+					faith = faith:chalcedonian
+					rite != rite:catholic_rome
 				}
-				set_character_rite = rite:roman_rite
+				set_character_rite = rite:catholic_rome
 			}
 		}
 		title:k_orthodox.holder ?= {
 			if = {
 				limit = {
-					faith = faith:christian_faith
-					rite != rite:byzantine_rite
+					faith = faith:chalcedonian
+					rite != rite:orthodox_constantinople
 				}
-				set_character_rite = rite:byzantine_rite
+				set_character_rite = rite:orthodox_constantinople
 			}
 		}
 	}
 	custom_tooltip = {
 		text = pam_create_great_schism_effect_tt
-		faith:christian_faith = {
+		faith:chalcedonian = {
 			save_scope_as = old_rite
 			every_faith_rite = {
 				limit = { rite_has_doctrine = doctrine_no_head }
@@ -7402,7 +7402,7 @@ pam_apply_great_schism_creation_effect = {
 		faith:orthodox = { 
 			set_religious_head_title = title:k_orthodox
 		}
-		rite:roman_rite = {
+		rite:catholic_rome = {
 			save_scope_as = roman_rite
 			set_can_convert_to_rite = yes
 			set_parent_faith = {
@@ -7411,10 +7411,10 @@ pam_apply_great_schism_creation_effect = {
 				include_derived = yes
 			}
 		}
-		rite:insular_celtic = {
+		rite:catholic_iona = {
 			set_can_convert_to_rite = yes
 			if = {
-				limit = { faith = faith:christian_faith }
+				limit = { faith = faith:chalcedonian }
 				set_parent_faith = {
 					target = faith:catholic
 					main = no
@@ -7422,10 +7422,10 @@ pam_apply_great_schism_creation_effect = {
 				}
 			}
 		}
-		rite:mozarabic_church = {
+		rite:catholic_toledo = {
 			set_can_convert_to_rite = yes
 			if = {
-				limit = { faith = faith:christian_faith }
+				limit = { faith = faith:chalcedonian }
 				set_parent_faith = {
 					target = faith:catholic
 					main = no
@@ -7433,10 +7433,10 @@ pam_apply_great_schism_creation_effect = {
 				}
 			}
 		}
-		rite:ambrosian_rite = {
+		rite:catholic_milan = {
 			set_can_convert_to_rite = yes
 			if = {
-				limit = { faith = faith:christian_faith }
+				limit = { faith = faith:chalcedonian }
 				set_parent_faith = {
 					target = faith:catholic
 					main = no
@@ -7444,7 +7444,7 @@ pam_apply_great_schism_creation_effect = {
 				}
 			}
 		}
-		rite:byzantine_rite = {
+		rite:orthodox_constantinople = {
 			save_scope_as = byzantine_rite
 			set_can_convert_to_rite = yes
 			set_parent_faith = {
@@ -7453,10 +7453,10 @@ pam_apply_great_schism_creation_effect = {
 				include_derived = yes
 			}
 		}
-		rite:georgian_rite = {
+		rite:orthodox_mtskheta = {
 			set_can_convert_to_rite = yes
 			if = {
-				limit = { faith = faith:christian_faith }
+				limit = { faith = faith:chalcedonian }
 				set_parent_faith = {
 					target = faith:orthodox
 					main = no
@@ -7464,22 +7464,22 @@ pam_apply_great_schism_creation_effect = {
 				}
 			}
 		}
-		rite:slavic_rite = {
+		rite:cyrillian_ohrid = {
 			set_can_convert_to_rite = yes
 			if = {
-				limit = { faith = faith:christian_faith }
+				limit = { faith = faith:chalcedonian }
 				set_parent_faith = {
-					target = faith:slavic_christian_faith # LR 2026-12-09 (user): the Slavic church is its own faith after the schism (was faith:orthodox, main = no); matches history/faiths/00_christianity.txt
+					target = faith:cyrillian # LR 2026-12-09 (user): the Slavic church is its own faith after the schism (was faith:orthodox, main = no); matches history/faiths/00_christianity.txt
 					main = yes
 					include_derived = yes
 				}
 			}
 		}
-		rite:carolingian_christianity = {
+		rite:catholic_aachen = {
 			set_can_convert_to_rite = no
 			set_rite_enabled = no
 			if = {
-				limit = { faith = faith:christian_faith }
+				limit = { faith = faith:chalcedonian }
 				set_parent_faith = {
 					target = faith:catholic
 					main = no
@@ -7487,11 +7487,11 @@ pam_apply_great_schism_creation_effect = {
 				}
 			}
 		}
-		rite:beneventan_rite = {
+		rite:catholic_benevento = {
 			set_can_convert_to_rite = no
 			set_rite_enabled = no
 			if = {
-				limit = { faith = faith:christian_faith }
+				limit = { faith = faith:chalcedonian }
 				set_parent_faith = {
 					target = faith:catholic
 					main = no
@@ -7499,13 +7499,13 @@ pam_apply_great_schism_creation_effect = {
 				}
 			}
 		}
-		faith:christian_faith.main_rite = {
+		faith:chalcedonian.main_rite = {
 			set_can_convert_to_rite = no
 			set_rite_enabled = no
 		}
 		struggle:iberian_struggle ?= {
-			set_faith_as_involved = rite:mozarabic_church.faith
-			set_faith_as_uninvolved = faith:christian_faith
+			set_faith_as_involved = rite:catholic_toledo.faith
+			set_faith_as_uninvolved = faith:chalcedonian
 		}
 	}
 	show_as_tooltip = {
@@ -7524,7 +7524,7 @@ pam_apply_great_schism_creation_effect = {
 						var:pam_schism_stance ?= flag:competitor
 					}
 					OR = {
-						faith = faith:christian_faith
+						faith = faith:chalcedonian
 						faith = scope:schism_mainline_faith
 						faith = scope:schism_competitor_faith
 					}
@@ -7549,7 +7549,7 @@ pam_apply_great_schism_creation_effect = {
 				}
 			}
 		}
-		faith:christian_faith = {
+		faith:chalcedonian = {
 			every_clerical_elector_title = {
 				add_to_list = pam_schism_cardinalates
 			}
@@ -7563,12 +7563,12 @@ pam_apply_great_schism_creation_effect = {
 						OR = {
 							faith = faith:catholic
 							AND = {
-								faith = faith:christian_faith
+								faith = faith:chalcedonian
 								OR = {
-									rite = rite:roman_rite
-									rite = rite:insular_celtic
-									rite = rite:mozarabic_church
-									rite = rite:ambrosian_rite
+									rite = rite:catholic_rome
+									rite = rite:catholic_iona
+									rite = rite:catholic_toledo
+									rite = rite:catholic_milan
 								}
 							}
 						}
@@ -7589,7 +7589,7 @@ pam_apply_great_schism_creation_effect = {
 				}
 			}
 		}
-		faith:christian_faith = { remove_doctrine = special_doctrine_has_clerical_electors }
+		faith:chalcedonian = { remove_doctrine = special_doctrine_has_clerical_electors }
 		# Catholicism starts with a College so AI clergy do not spam the Pope to fill vacancies
 		faith:catholic = { pam_seed_cardinals_effect = yes }
 		pam_copy_chalcedonian_saints_to_schism_faiths_effect = yes
@@ -7749,14 +7749,14 @@ pam_mend_great_schism_reward_effect = {
 pam_save_schism_head_of_faith_effect = {
 	if = {
 		limit = {
-			rite = rite:byzantine_rite
+			rite = rite:orthodox_constantinople
 			exists = title:d_et_ohrid.holder
 		}
 		title:d_et_ohrid = { save_scope_as = new_head_of_faith_title }
 	}
 	else_if = {
 		limit = {
-			rite = rite:byzantine_rite
+			rite = rite:orthodox_constantinople
 			exists = title:k_orthodox.holder
 		}
 		title:k_orthodox = { save_scope_as = new_head_of_faith_title }
@@ -7774,7 +7774,7 @@ pam_schism_seat_head_of_faith_effect = {
 		limit = { exists = scope:new_head_of_faith_title }
 		custom_tooltip = {
 			text = pam_schism_seat_head_of_faith_tt
-			faith:christian_faith = {
+			faith:chalcedonian = {
 				if = {
 					limit = { NOT = { has_doctrine = doctrine_spiritual_head } }
 					change_doctrine = doctrine_spiritual_head
@@ -10354,7 +10354,7 @@ pam_incite_holy_war_effect = {
 				}
 			}
 		}
-		else = {
+		else_if = { # LR 2026-12-17: was else with a limit
 			limit = {
 				any_character_situation = {
 					situation_type = the_christian_church
@@ -12339,19 +12339,19 @@ pam_update_schism_rite_variables_effect = {
 			}
 		}
 		if = {
-			limit = { faith:christian_faith.main_rite ?= rite:roman_rite }
-			set_variable = { name = schism_mainline_rite value = rite:roman_rite }
-			set_variable = { name = schism_competitor_rite value = rite:byzantine_rite }
+			limit = { faith:chalcedonian.main_rite ?= rite:catholic_rome }
+			set_variable = { name = schism_mainline_rite value = rite:catholic_rome }
+			set_variable = { name = schism_competitor_rite value = rite:orthodox_constantinople }
 		}
 		else_if = {
-			limit = { faith:christian_faith.main_rite ?= rite:byzantine_rite }
-			set_variable = { name = schism_mainline_rite value = rite:byzantine_rite }
-			set_variable = { name = schism_competitor_rite value = rite:roman_rite }
+			limit = { faith:chalcedonian.main_rite ?= rite:orthodox_constantinople }
+			set_variable = { name = schism_mainline_rite value = rite:orthodox_constantinople }
+			set_variable = { name = schism_competitor_rite value = rite:catholic_rome }
 		}
 		else_if = {
 			limit = { NOT = { has_variable = schism_mainline_rite } }
-			set_variable = { name = schism_mainline_rite value = rite:roman_rite }
-			set_variable = { name = schism_competitor_rite value = rite:byzantine_rite }
+			set_variable = { name = schism_mainline_rite value = rite:catholic_rome }
+			set_variable = { name = schism_competitor_rite value = rite:orthodox_constantinople }
 		}
 	}
 }
@@ -12450,7 +12450,7 @@ pam_schism_county_conversion_progress_effect = {
 			rite != scope:old_rite
 			pam_schism_rite_in_pair_trigger = { RITE = scope:old_rite }
 			any_county_holy_site = {
-				any_holy_site_faith = { this = faith:christian_faith }
+				any_holy_site_faith = { this = faith:chalcedonian }
 			}
 		}
 		if = {
@@ -12497,7 +12497,7 @@ pam_fire_great_schism_start_event_effect = {
 		every_situation_participant = {
 			limit = {
 				is_ruler = yes
-				faith = faith:christian_faith
+				faith = faith:chalcedonian
 			}
 			trigger_event = pam_the_christian_church.0060
 		}

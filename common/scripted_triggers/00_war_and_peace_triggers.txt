@@ -620,31 +620,34 @@ can_be_warrior_trigger = {
 		incapable = no
 	}
 	is_ceremonial_liege = no
-	OR = {
-		can_be_combatant_based_on_gender_trigger = { ARMY_OWNER = $ARMY_OWNER$ }
-		AND = {
-			$ARMY_OWNER$.culture = { has_cultural_parameter = high_prowess_ignores_knight_restrictions }
-			prowess >= 10
-		}
-		# Japan Onna-musha
-		trigger_if = {
-			limit = {
-				#not for admin
-				$ARMY_OWNER$ = {
-					NOT = {
-						government_has_mechanic = administrative
+	custom_tooltip = { # LR 2026-12-17: tiger tooltip (an OR in a failures-only trigger); one line in place of vanilla's list
+		text = LR_can_be_warrior_combatant_tt
+		OR = {
+			can_be_combatant_based_on_gender_trigger = { ARMY_OWNER = $ARMY_OWNER$ }
+			AND = {
+				$ARMY_OWNER$.culture = { has_cultural_parameter = high_prowess_ignores_knight_restrictions }
+				prowess >= 10
+			}
+			# Japan Onna-musha
+			trigger_if = {
+				limit = {
+					#not for admin
+					$ARMY_OWNER$ = {
+						NOT = {
+							government_has_mechanic = administrative
+						}
+						culture = { has_cultural_parameter = non_admin_close_family_non_martial_gender_knights_in_defensive_wars }
 					}
 					culture = { has_cultural_parameter = non_admin_close_family_non_martial_gender_knights_in_defensive_wars }
 				}
-				culture = { has_cultural_parameter = non_admin_close_family_non_martial_gender_knights_in_defensive_wars }
-			}
-			AND = {
-				$ARMY_OWNER$ = { is_at_war_as_defender = yes }
-				OR = {
-					is_spouse_of = $ARMY_OWNER$
-					AND = {
-						is_close_family_of = $ARMY_OWNER$
-						is_married = no
+				AND = {
+					$ARMY_OWNER$ = { is_at_war_as_defender = yes }
+					OR = {
+						$ARMY_OWNER$ = { is_spouse_of = prev } # LR 2026-12-17: was is_spouse_of = $ARMY_OWNER$; same test, and no `this` target when a caller passes ARMY_OWNER = this
+						AND = {
+							$ARMY_OWNER$ = { is_close_family_of = prev } # LR 2026-12-17: same as above
+							is_married = no
+						}
 					}
 				}
 			}

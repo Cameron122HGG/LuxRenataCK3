@@ -6,6 +6,17 @@ on_game_start_after_lobby = {
 }
 
 LR_sacred_palace_start = {
+	# LR 12-17 (audit E8): the January start waits for the collapse whatever order the after-lobby on_actions run in
+	# (was: relied on LR_byz_collapse_start setting LR_byz_collapse_running first)
+	trigger = {
+		NOR = {
+			AND = {
+				current_date < 6066.9.26
+				exists = title:h_byzantium.holder
+			}
+			exists = global_var:LR_byz_collapse_running
+		}
+	}
 	effect = {
 		LR_sacred_palace_try_start_effect = yes
 	}
@@ -35,8 +46,12 @@ LR_sacred_palace_on_title_gain = {
 		if = {
 			limit = {
 				scope:title = {
-					tier >= tier_county
-					title_capital_county ?= { title_province = { geographical_region = custom_eastern_roman_imperial_core } }
+					# LR 12-17 (audit E3): land only: a county, not a noble family title or a court ministry or other office
+					# (was tier >= county, so every minister appointment pushed back toward the Palace)
+					tier = tier_county
+					is_noble_family_title = no
+					LR_is_roman_office_title_trigger = no
+					title_province ?= { geographical_region = custom_eastern_roman_imperial_core }
 				}
 				exists = house
 				is_target_in_global_variable_list = { name = LR_palace_houses target = root.house }
@@ -55,6 +70,19 @@ yearly_global_pulse = {
 
 LR_sacred_palace_yearly = {
 	effect = {
+		# LR 12-17 (audit E1): a January collapse chain that stalled (its emperor died, or lost h_byzantium mid-way) no
+		# longer blocks the struggle for good
+		if = {
+			limit = {
+				exists = global_var:LR_byz_collapse_running
+				OR = {
+					NOT = { exists = title:h_byzantium.holder }
+					current_date >= 6067.3.1
+				}
+			}
+			remove_global_variable = LR_byz_collapse_running
+			LR_sacred_palace_try_start_effect = yes
+		}
 		if = {
 			limit = {
 				exists = struggle:LR_sacred_palace_struggle

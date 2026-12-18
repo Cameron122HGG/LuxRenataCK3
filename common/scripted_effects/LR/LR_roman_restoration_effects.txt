@@ -225,6 +225,8 @@ LR_restore_roman_empire_effect = {
 	save_scope_as = great_emperor
 	every_player = { trigger_event = { id = LR_world_great.0021 days = 1 } }
 	# LR great events END
+	# LR 2026-12-17 (Cameron: "Fold the halves in"): the half courts fold into the Imperial Court of Rome
+	LR_roman_union_check_effect = yes
 }
 
 
@@ -379,12 +381,20 @@ LR_cleave_give_title_effect = {
 
 # Two Augusti
 LR_cleave_empire_full_inner_effect = {
+	# LR 2026-12-17 (Cameron: "Fold the halves in"): the dioceses of the Imperial Court of Rome go back to their half courts first
+	hidden_effect = {
+		LR_roman_union_unfold_effect = { UNITED = e_roman_empire WEST = e_western_roman_empire EAST = e_eastern_roman_empire }
+	}
 	# Every empire under Rome goes to the half that holds most of its counties; the two Roman Empires go to their own half
 	hidden_effect = {
 		title:h_roman_empire = {
 			every_in_de_jure_hierarchy = {
 				continue = { tier = tier_hegemony }
-				limit = { tier = tier_empire }
+				limit = {
+					tier = tier_empire
+					NOT = { this = title:e_roman_empire } # 12-17: out of force, stays with Rome
+					NOT = { this = title:e_roman_republic }
+				}
 				if = {
 					limit = {
 						OR = {

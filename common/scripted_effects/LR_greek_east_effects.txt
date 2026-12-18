@@ -1,0 +1,109 @@
+﻿# LR Contest for the Greek East (tools/greek_east/gen_greek_east.py, 2026-12-17). GENERATED - edit the generator.
+
+# Yearly (from LR_greek_east_yearly_effect, after the meter's own drift): the main situations' pull on the meter,
+# then start, end or phase the contest. None scope.
+LR_ge_yearly_effect = {
+	if = {
+		limit = { LR_ge_contest_live_trigger = yes }
+		remove_global_variable ?= LR_ge_missing_years
+		# the Roman World's East
+		if = {
+			limit = {
+				situation:LR_roman_world ?= { situation_sub_region:rw_east ?= { OR = { sub_region_current_phase = rw_imperium sub_region_current_phase = rw_restoration sub_region_current_phase = rw_pax } } }
+			}
+			LR_greek_east_change_effect = { ADD = -1 }
+		}
+		else_if = {
+			limit = {
+				situation:LR_roman_world ?= { situation_sub_region:rw_east ?= { OR = { sub_region_current_phase = rw_crisis sub_region_current_phase = rw_anarchy } } }
+			}
+			LR_greek_east_change_effect = { ADD = 1 }
+		}
+		# the Hellenistic World (its sub-regions share one phase), or the Successor Wars' Partition
+		if = {
+			limit = {
+				situation:LR_hellenistic_world ?= { situation_sub_region:hw_hellas ?= { OR = { sub_region_current_phase = hw_hegemony sub_region_current_phase = hw_revival } } }
+			}
+			LR_greek_east_change_effect = { ADD = 1 }
+		}
+		else_if = {
+			limit = {
+				situation:LR_hellenistic_world ?= { situation_sub_region:hw_hellas ?= { OR = { sub_region_current_phase = hw_twilight sub_region_current_phase = hw_wars } } }
+			}
+			LR_greek_east_change_effect = { ADD = -1 }
+		}
+		else_if = {
+			limit = {
+				situation:LR_successor_wars ?= { any_situation_sub_region = { sub_region_current_phase = sw_collapse } }
+			}
+			LR_greek_east_change_effect = { ADD = 1 }
+		}
+		LR_ge_start_effect = yes
+	}
+	# a side without a contender: the contest ends after 10 years
+	else_if = {
+		limit = { exists = situation:LR_greek_east }
+		change_global_variable = { name = LR_ge_missing_years add = 1 }
+		if = {
+			limit = { global_var:LR_ge_missing_years >= 10 }
+			remove_global_variable = LR_ge_missing_years
+			situation:LR_greek_east = { end_situation = yes }
+		}
+	}
+	else = {
+		remove_global_variable ?= LR_ge_missing_years
+	}
+}
+
+# Game start and yearly: start the contest while both sides have a contender (All Under Heaven, like the two main
+# situations), then set its phase. None scope.
+LR_ge_start_effect = {
+	if = {
+		limit = {
+			LR_ge_contest_live_trigger = yes
+			has_dlc_feature = all_under_heaven
+			NOT = { exists = situation:LR_greek_east }
+		}
+		start_situation = {
+			type = LR_greek_east
+			start_phase = ge_contested
+		}
+	}
+	LR_ge_set_phase_effect = yes
+}
+
+# The contest's end phases pull the two main situations, as the bare meter did before. None scope.
+LR_ge_catalysts_effect = {
+	situation:LR_greek_east ?= {
+		if = {
+			limit = { situation_sub_region:ge_greek_east = { sub_region_current_phase = ge_rome } }
+			situation:LR_roman_world ?= { situation_sub_region:rw_east = { trigger_sub_region_catalyst = catalyst_rw_greek_east_roman } }
+			LR_hw_catalyst_effect = { CATALYST = catalyst_hw_greek_east_roman }
+		}
+		else_if = {
+			limit = { situation_sub_region:ge_greek_east = { sub_region_current_phase = ge_successors } }
+			situation:LR_roman_world ?= { situation_sub_region:rw_east = { trigger_sub_region_catalyst = catalyst_rw_greek_east_hellenic } }
+			LR_hw_catalyst_effect = { CATALYST = catalyst_hw_greek_east_hellenic }
+		}
+	}
+}
+
+# Sets the contest's phase from the meter. None scope.
+LR_ge_set_phase_effect = {
+	situation:LR_greek_east ?= {
+		situation_sub_region:ge_greek_east = {
+			if = {
+				limit = { global_var:LR_greek_east <= 20 }
+				if = { limit = { NOT = { sub_region_current_phase = ge_rome } } change_phase = { phase = ge_rome } }
+			}
+			else_if = {
+				limit = { global_var:LR_greek_east >= 80 }
+				if = { limit = { NOT = { sub_region_current_phase = ge_successors } } change_phase = { phase = ge_successors } }
+			}
+			else_if = {
+				limit = { NOT = { sub_region_current_phase = ge_contested } }
+				change_phase = { phase = ge_contested }
+			}
+		}
+	}
+}

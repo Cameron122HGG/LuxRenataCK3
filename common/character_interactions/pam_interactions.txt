@@ -3768,7 +3768,7 @@ sway_vassal_to_my_rite_interaction = {
 			add = -40
 			scope:puppet_or_actor = {
 				is_clergy = yes
-				rite = rite:mozarabic_church
+				rite = rite:catholic_toledo
 			}
 			scope:recipient.rite = scope:recipient.faith.main_rite
 		}
@@ -4392,7 +4392,7 @@ sway_ruler_to_my_rite_interaction = {
 			add = -40
 			scope:puppet_or_actor = {
 				is_clergy = yes
-				rite = rite:mozarabic_church
+				rite = rite:catholic_toledo
 			}
 			scope:recipient.rite = scope:recipient.faith.main_rite
 		}
@@ -4593,11 +4593,11 @@ pam_sway_schism_stance_interaction = {
 			OR = {
 				AND = {
 					scope:actor.var:pam_schism_stance ?= flag:mainline
-					scope:recipient.rite = faith:christian_faith.main_rite
+					scope:recipient.rite = faith:chalcedonian.main_rite
 				}
 				AND = {
 					scope:actor.var:pam_schism_stance ?= flag:competitor
-					NOT = { scope:recipient.rite = faith:christian_faith.main_rite }
+					NOT = { scope:recipient.rite = faith:chalcedonian.main_rite }
 				}
 			}
 		}
@@ -4607,11 +4607,11 @@ pam_sway_schism_stance_interaction = {
 			OR = {
 				AND = {
 					scope:actor.var:pam_schism_stance ?= flag:mainline
-					NOT = { scope:recipient.rite = faith:christian_faith.main_rite }
+					NOT = { scope:recipient.rite = faith:chalcedonian.main_rite }
 				}
 				AND = {
 					scope:actor.var:pam_schism_stance ?= flag:competitor
-					scope:recipient.rite = faith:christian_faith.main_rite
+					scope:recipient.rite = faith:chalcedonian.main_rite
 				}
 			}
 		}
@@ -4630,12 +4630,12 @@ pam_sway_schism_stance_interaction = {
 			desc = pam_sway_schism_stance_tenet_aligned_reason
 			OR = {
 				AND = {
-					scope:actor = { pam_schism_stance_supports_rite_trigger = { RITE = byzantine_rite OTHER_RITE = roman_rite } }
-					scope:recipient = { pam_has_personal_tenet_of_rite_trigger = { RITE = byzantine_rite } }
+					scope:actor = { pam_schism_stance_supports_rite_trigger = { RITE = orthodox_constantinople OTHER_RITE = catholic_rome } }
+					scope:recipient = { pam_has_personal_tenet_of_rite_trigger = { RITE = orthodox_constantinople } }
 				}
 				AND = {
-					scope:actor = { pam_schism_stance_supports_rite_trigger = { RITE = roman_rite OTHER_RITE = byzantine_rite } }
-					scope:recipient = { pam_has_personal_tenet_of_rite_trigger = { RITE = roman_rite } }
+					scope:actor = { pam_schism_stance_supports_rite_trigger = { RITE = catholic_rome OTHER_RITE = orthodox_constantinople } }
+					scope:recipient = { pam_has_personal_tenet_of_rite_trigger = { RITE = catholic_rome } }
 				}
 			}
 		}
@@ -4644,12 +4644,12 @@ pam_sway_schism_stance_interaction = {
 			desc = pam_sway_schism_stance_tenet_opposed_reason
 			OR = {
 				AND = {
-					scope:actor = { NOT = { pam_schism_stance_supports_rite_trigger = { RITE = byzantine_rite OTHER_RITE = roman_rite } } }
-					scope:recipient = { pam_has_personal_tenet_of_rite_trigger = { RITE = byzantine_rite } }
+					scope:actor = { NOT = { pam_schism_stance_supports_rite_trigger = { RITE = orthodox_constantinople OTHER_RITE = catholic_rome } } }
+					scope:recipient = { pam_has_personal_tenet_of_rite_trigger = { RITE = orthodox_constantinople } }
 				}
 				AND = {
-					scope:actor = { NOT = { pam_schism_stance_supports_rite_trigger = { RITE = roman_rite OTHER_RITE = byzantine_rite } } }
-					scope:recipient = { pam_has_personal_tenet_of_rite_trigger = { RITE = roman_rite } }
+					scope:actor = { NOT = { pam_schism_stance_supports_rite_trigger = { RITE = catholic_rome OTHER_RITE = orthodox_constantinople } } }
+					scope:recipient = { pam_has_personal_tenet_of_rite_trigger = { RITE = catholic_rome } }
 				}
 			}
 		}
@@ -9206,7 +9206,7 @@ ecclesiastic_grant_claim_interaction = {
 		}
 		modifier = {
 			scope:secondary_recipient ?= {
-				this = scope:puppet_or_actor.religious_head
+				this = scope:puppet_or_actor.faith.religious_head # LR 2026-12-17: was .religious_head on a character (always false)
 			}
 			scope:target.tier < tier_duchy
 			factor = 0
@@ -9398,6 +9398,7 @@ buy_ecclesiastical_title_interaction = {
 				use_hook = scope:recipient
 			}
 		}
+		if = { limit = { exists = scope:capital_county } } # LR 2026-12-17: does nothing; tells tiger the scope may be set (strict-scopes)
 		pam_buy_ecclesiastical_title_interaction_effect = yes
 	}
 
@@ -10920,7 +10921,7 @@ ecclesiastic_transfer_land_interaction = {
 		}
 		modifier = {
 			scope:secondary_recipient ?= {
-				this = scope:actor.religious_head
+				this = scope:actor.faith.religious_head # LR 2026-12-17: was .religious_head on a character (always false)
 			}
 			scope:target.tier < tier_duchy
 			factor = 0
@@ -12572,6 +12573,7 @@ ecclesiastic_incite_holy_war_interaction = {
 			faith = {
 				every_faith_ruler = {
 					limit = {
+						trigger_if = { limit = { exists = scope:attacker exists = scope:defender } always = yes } # LR 2026-12-17: does nothing; tells tiger the scope may be set (strict-scopes)
 						valid_holy_war_incited_attacker_trigger = { RECIPIENT = scope:recipient }
 					}
 					add_to_list = characters
@@ -12632,6 +12634,7 @@ ecclesiastic_incite_holy_war_interaction = {
 				text = no_valid_sponsored_holy_war_attacker_tt
 				faith = {
 					any_faith_ruler = {
+						trigger_if = { limit = { exists = scope:attacker exists = scope:defender } always = yes } # LR 2026-12-17: does nothing; tells tiger the scope may be set (strict-scopes)
 						valid_holy_war_incited_attacker_trigger = { RECIPIENT = scope:recipient }
 					}
 				}
@@ -12843,6 +12846,7 @@ ecclesiastic_incite_holy_war_attacker_interaction = {
 			custom_tooltip = {
 				text = ecclesiastic_incite_holy_war_attacker_interaction_invalid_pair_tt
 				scope:recipient = {
+					trigger_if = { limit = { exists = scope:attacker exists = scope:defender } always = yes } # LR 2026-12-17: does nothing; tells tiger the scope may be set (strict-scopes)
 					valid_holy_war_incited_attacker_trigger = { RECIPIENT = scope:secondary_recipient }
 				}
 			}
@@ -14017,6 +14021,7 @@ ecclesiastic_incite_claim_war_interaction = {
 
 	can_be_picked_title = {
 		scope:target = {
+			trigger_if = { limit = { exists = scope:attacker exists = scope:defender } always = yes } # LR 2026-12-17: does nothing; tells tiger the scope may be set (strict-scopes)
 			incite_claim_war_title_can_be_picked_trigger = { RECIPIENT = scope:recipient SECONDARY = scope:secondary_recipient }
 		}
 	}
@@ -14061,6 +14066,7 @@ ecclesiastic_incite_claim_war_interaction = {
 		trigger_if = {
 			limit = { exists = scope:secondary_recipient }
 			scope:secondary_recipient = {
+				trigger_if = { limit = { exists = scope:attacker exists = scope:defender } always = yes } # LR 2026-12-17: does nothing; tells tiger the scope may be set (strict-scopes)
 				claim_war_incited_attacker_can_be_picked_trigger = { RECIPIENT = scope:recipient }
 			}
 		}
@@ -14072,6 +14078,7 @@ ecclesiastic_incite_claim_war_interaction = {
 				text = no_valid_sponsored_claim_war_attacker_tt
 				scope:puppet_or_actor.faith = {
 					any_faith_ruler = {
+						trigger_if = { limit = { exists = scope:attacker exists = scope:defender } always = yes } # LR 2026-12-17: does nothing; tells tiger the scope may be set (strict-scopes)
 						valid_claim_war_incited_attacker_trigger = { RECIPIENT = scope:recipient }
 					}
 				}
@@ -14221,6 +14228,7 @@ ecclesiastic_incite_claim_war_attacker_interaction = {
 									}
 								}
 								scope:recipient = {
+									trigger_if = { limit = { exists = scope:attacker } always = yes } # LR 2026-12-17: does nothing; tells tiger the scope may be set (strict-scopes)
 									valid_claim_war_incited_attacker_trigger = { RECIPIENT = scope:defender }
 								}
 							}
@@ -14258,6 +14266,7 @@ ecclesiastic_incite_claim_war_attacker_interaction = {
 		trigger_if = {
 			limit = { exists = scope:secondary_recipient }
 			scope:recipient = {
+				trigger_if = { limit = { exists = scope:attacker exists = scope:defender } always = yes } # LR 2026-12-17: does nothing; tells tiger the scope may be set (strict-scopes)
 				claim_war_incited_attacker_can_be_picked_trigger = { RECIPIENT = scope:secondary_recipient }
 			}
 		}
@@ -14269,6 +14278,7 @@ ecclesiastic_incite_claim_war_attacker_interaction = {
 		custom_tooltip = {
 			text = ecclesiastic_incite_claim_war_attacker_interaction_invalid_target_tt
 			scope:target = {
+				trigger_if = { limit = { exists = scope:attacker exists = scope:defender } always = yes } # LR 2026-12-17: does nothing; tells tiger the scope may be set (strict-scopes)
 				incite_claim_war_title_is_valid_target_trigger = { RECIPIENT = scope:secondary_recipient SECONDARY = scope:recipient }
 			}
 		}
@@ -14282,6 +14292,7 @@ ecclesiastic_incite_claim_war_attacker_interaction = {
 			exists = scope:secondary_recipient
 			exists = scope:target
 			scope:target = {
+				trigger_if = { limit = { exists = scope:attacker exists = scope:defender } always = yes } # LR 2026-12-17: does nothing; tells tiger the scope may be set (strict-scopes)
 				incite_claim_war_title_can_be_picked_trigger = { RECIPIENT = scope:secondary_recipient SECONDARY = scope:recipient }
 			}
 		}
@@ -14296,6 +14307,7 @@ ecclesiastic_incite_claim_war_attacker_interaction = {
 						trigger = {
 							any_claim = {
 								tier = tier_kingdom
+								trigger_if = { limit = { exists = scope:attacker exists = scope:defender } always = yes } # LR 2026-12-17: does nothing; tells tiger the scope may be set (strict-scopes)
 								incite_claim_war_title_can_be_picked_trigger = { RECIPIENT = scope:secondary_recipient SECONDARY = scope:recipient }
 							}
 						}
@@ -14310,6 +14322,7 @@ ecclesiastic_incite_claim_war_attacker_interaction = {
 						random_claim = {
 							limit = {
 								tier = tier_kingdom
+								trigger_if = { limit = { exists = scope:attacker exists = scope:defender } always = yes } # LR 2026-12-17: does nothing; tells tiger the scope may be set (strict-scopes)
 								incite_claim_war_title_can_be_picked_trigger = { RECIPIENT = scope:secondary_recipient SECONDARY = scope:recipient }
 							}
 							save_scope_as = target
@@ -14319,12 +14332,14 @@ ecclesiastic_incite_claim_war_attacker_interaction = {
 						trigger = {
 							any_claim = {
 								tier = tier_duchy
+								trigger_if = { limit = { exists = scope:attacker exists = scope:defender } always = yes } # LR 2026-12-17: does nothing; tells tiger the scope may be set (strict-scopes)
 								incite_claim_war_title_can_be_picked_trigger = { RECIPIENT = scope:secondary_recipient SECONDARY = scope:recipient }
 							}
 						}
 						random_claim = {
 							limit = {
 								tier = tier_duchy
+								trigger_if = { limit = { exists = scope:attacker exists = scope:defender } always = yes } # LR 2026-12-17: does nothing; tells tiger the scope may be set (strict-scopes)
 								incite_claim_war_title_can_be_picked_trigger = { RECIPIENT = scope:secondary_recipient SECONDARY = scope:recipient }
 							}
 							save_scope_as = target
@@ -14334,6 +14349,7 @@ ecclesiastic_incite_claim_war_attacker_interaction = {
 						trigger = {
 							any_claim = {
 								tier = tier_county
+								trigger_if = { limit = { exists = scope:attacker exists = scope:defender } always = yes } # LR 2026-12-17: does nothing; tells tiger the scope may be set (strict-scopes)
 								incite_claim_war_title_can_be_picked_trigger = { RECIPIENT = scope:secondary_recipient SECONDARY = scope:recipient }
 							}
 						}
@@ -14348,6 +14364,7 @@ ecclesiastic_incite_claim_war_attacker_interaction = {
 						random_claim = {
 							limit = {
 								tier = tier_county
+								trigger_if = { limit = { exists = scope:attacker exists = scope:defender } always = yes } # LR 2026-12-17: does nothing; tells tiger the scope may be set (strict-scopes)
 								incite_claim_war_title_can_be_picked_trigger = { RECIPIENT = scope:secondary_recipient SECONDARY = scope:recipient }
 							}
 							save_scope_as = target
@@ -29368,7 +29385,7 @@ ecclesiastical_de_jure_shifting_grant_interaction = {
 			scope:target ?= {
 				any_de_jure_county = {
 					this = scope:puppet_or_actor.capital_county
-					scope:puppet_or_actor.culture = capital_county.culture
+					scope:puppet_or_actor.culture = culture # LR 2026-12-17: was capital_county.culture inside a county (always false)
 				}
 			}
 			factor = 0.1
@@ -30048,7 +30065,7 @@ seek_communion_interaction = {
 		scope:recipient = {
 			OR = {
 				faith = faith:catholic
-				faith = faith:christian_faith
+				faith = faith:chalcedonian
 			}
 			any_held_title = { is_head_of_faith = yes }
 		}

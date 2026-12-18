@@ -1,6 +1,8 @@
-﻿# LR 2026-12-17 (Cameron): the Roman Imperial Court titles are never held (see
-# common/scripted_triggers/LR_court_title_triggers.txt). A court is put in force under its crown and follows the crown's
-# holder through the de jure link, so it never passes through succession, claims or usurpation.
+﻿# LR 2026-12-17 (Cameron): the Roman Imperial Court titles organise the administration under their crown (see
+# common/scripted_triggers/LR_court_title_triggers.txt). A court is put in force under its crown and belongs to the
+# crown's holder through the de jure link. Court plan version 2 (Cameron, 12-17, LR_court_regency_and_seat_plan_1217.md):
+# the crown's holder also HOLDS the court title again (LR_court_sync_holder_effect), so the emperor keeps it as a
+# figurehead under regent rule until formally dethroned. Courts still cannot be created, usurped or claimed.
 
 # Any scope. Saves scope:lr_court_hegemony = the hegemony COURT normally sits under (its own line's crown).
 LR_court_save_hegemony_effect = {
@@ -12,12 +14,14 @@ LR_court_save_hegemony_effect = {
 	else_if = { limit = { title:$COURT$ = { this = title:e_gallic_republic } } title:h_gallic_republic = { save_scope_as = lr_court_hegemony } }
 	else_if = { limit = { title:$COURT$ = { this = title:e_palmyrene_empire } } title:h_palmyrene_empire = { save_scope_as = lr_court_hegemony } }
 	else_if = { limit = { title:$COURT$ = { this = title:e_palmyrene_republic } } title:h_palmyrene_republic = { save_scope_as = lr_court_hegemony } }
-	else_if = { limit = { title:$COURT$ = { this = title:e_brittanic_empire } } title:h_brittanic_empire = { save_scope_as = lr_court_hegemony } }
-	else_if = { limit = { title:$COURT$ = { this = title:e_brittanic_republic } } title:h_brittanic_republic = { save_scope_as = lr_court_hegemony } }
+	else_if = { limit = { title:$COURT$ = { this = title:e_britannic_empire } } title:h_britannic_empire = { save_scope_as = lr_court_hegemony } }
+	else_if = { limit = { title:$COURT$ = { this = title:e_britannic_republic } } title:h_britannic_republic = { save_scope_as = lr_court_hegemony } }
 	else_if = { limit = { title:$COURT$ = { this = title:e_southern_roman_empire } } title:h_southern_roman_empire = { save_scope_as = lr_court_hegemony } }
 	else_if = { limit = { title:$COURT$ = { this = title:e_southern_roman_republic } } title:h_southern_roman_republic = { save_scope_as = lr_court_hegemony } }
 	else_if = { limit = { title:$COURT$ = { this = title:e_hispanic_empire } } title:h_hispanic_empire = { save_scope_as = lr_court_hegemony } }
 	else_if = { limit = { title:$COURT$ = { this = title:e_hispanic_republic } } title:h_hispanic_republic = { save_scope_as = lr_court_hegemony } }
+	else_if = { limit = { title:$COURT$ = { this = title:e_roman_empire } } title:h_roman_empire = { save_scope_as = lr_court_hegemony } } # 12-17 united Rome
+	else_if = { limit = { title:$COURT$ = { this = title:e_roman_republic } } title:h_roman_republic = { save_scope_as = lr_court_hegemony } }
 }
 
 # Any scope. Puts COURT in force under CROWN (a title scope, e.g. title:h_gallic_empire or root.primary_title).
@@ -29,6 +33,8 @@ LR_court_activate_effect = {
 			set_variable = LR_court_active
 		}
 	}
+	LR_court_sync_holder_effect = { COURT = $COURT$ } # 12-17 plan v2: the crown's holder holds the court
+	LR_palace_sync_effect = yes # 12-17 plan v2 phase 2: the court's Primary Court opens (LR_court_palace_effects.txt)
 }
 
 # Any scope. Takes COURT out of force (its Republic or Empire twin replaced it).
@@ -39,6 +45,8 @@ LR_court_deactivate_effect = {
 			remove_variable = LR_court_active
 		}
 	}
+	LR_court_sync_holder_effect = { COURT = $COURT$ } # 12-17 plan v2: a court out of force is destroyed
+	LR_palace_sync_effect = yes # 12-17 plan v2 phase 2: its palaces close (their counties go home)
 }
 
 # Root: a ruler who now holds the crown of COURT's line. Puts COURT in force under the Roman hegemony root rules: their
@@ -60,6 +68,7 @@ LR_court_take_effect = {
 		}
 		LR_court_activate_effect = { COURT = $COURT$ CROWN = scope:lr_court_hegemony }
 	}
+	LR_roman_union_check_effect = yes # 12-17: a half court taken under a united crown folds into its court
 }
 
 # Game start: a court whose crown is held at the bookmark is in force (the title histories used to give the court
@@ -73,12 +82,17 @@ LR_court_titles_game_start_effect = {
 	LR_court_game_start_one_effect = { COURT = e_gallic_republic }
 	LR_court_game_start_one_effect = { COURT = e_palmyrene_empire }
 	LR_court_game_start_one_effect = { COURT = e_palmyrene_republic }
-	LR_court_game_start_one_effect = { COURT = e_brittanic_empire }
-	LR_court_game_start_one_effect = { COURT = e_brittanic_republic }
+	LR_court_game_start_one_effect = { COURT = e_britannic_empire }
+	LR_court_game_start_one_effect = { COURT = e_britannic_republic }
 	LR_court_game_start_one_effect = { COURT = e_southern_roman_empire }
 	LR_court_game_start_one_effect = { COURT = e_southern_roman_republic }
 	LR_court_game_start_one_effect = { COURT = e_hispanic_empire }
 	LR_court_game_start_one_effect = { COURT = e_hispanic_republic }
+	LR_court_game_start_one_effect = { COURT = e_roman_empire } # 12-17 united Rome
+	LR_court_game_start_one_effect = { COURT = e_roman_republic }
+	LR_roman_union_check_effect = yes # 12-17: the half courts under a held united crown fold into its court
+	LR_court_sync_all_holders_effect = yes # 12-17 plan v2: each court in force goes to its crown's holder
+	LR_palace_sync_effect = yes # 12-17 plan v2 phase 2: the Primary Courts of the courts in force
 }
 
 LR_court_game_start_one_effect = {
@@ -89,6 +103,78 @@ LR_court_game_start_one_effect = {
 		}
 		title:$COURT$ = { set_variable = LR_court_active }
 	}
+}
+
+# LR 2026-12-17 (Cameron, court plan version 2): the crown's holder holds the court. Any scope.
+# In force with its crown (a hegemony) held: COURT goes to the crown's holder (granted away, split off by partition or
+# left with a dead holder's other heir, it comes back). Under regent rule (title variable LR_court_regent_rule, set by
+# the regency ladder) the figurehead emperor keeps it and nothing changes. Out of force, or with its crown unheld: a
+# held court is destroyed (the title only; its de jure land stays).
+LR_court_sync_holder_effect = {
+	title:$COURT$ = {
+		if = {
+			limit = { has_variable = LR_court_regent_rule }
+		}
+		else_if = {
+			limit = {
+				has_variable = LR_court_active
+				exists = de_jure_liege.holder
+				de_jure_liege = { tier = tier_hegemony }
+			}
+			if = {
+				limit = { NOT = { holder ?= de_jure_liege.holder } }
+				save_scope_as = lr_court_sync_title
+				de_jure_liege.holder = { get_title = scope:lr_court_sync_title }
+			}
+		}
+		else_if = {
+			limit = { exists = holder }
+			save_scope_as = lr_court_sync_title
+			holder = { destroy_title = scope:lr_court_sync_title }
+		}
+	}
+}
+
+# Any scope. LR_court_sync_holder_effect for every court (game start, on title gain, yearly).
+LR_court_sync_all_holders_effect = {
+	LR_court_sync_holder_effect = { COURT = e_western_roman_empire }
+	LR_court_sync_holder_effect = { COURT = e_western_roman_republic }
+	LR_court_sync_holder_effect = { COURT = e_eastern_roman_empire }
+	LR_court_sync_holder_effect = { COURT = e_eastern_roman_republic }
+	LR_court_sync_holder_effect = { COURT = e_gallic_empire }
+	LR_court_sync_holder_effect = { COURT = e_gallic_republic }
+	LR_court_sync_holder_effect = { COURT = e_palmyrene_empire }
+	LR_court_sync_holder_effect = { COURT = e_palmyrene_republic }
+	LR_court_sync_holder_effect = { COURT = e_britannic_empire }
+	LR_court_sync_holder_effect = { COURT = e_britannic_republic }
+	LR_court_sync_holder_effect = { COURT = e_southern_roman_empire }
+	LR_court_sync_holder_effect = { COURT = e_southern_roman_republic }
+	LR_court_sync_holder_effect = { COURT = e_hispanic_empire }
+	LR_court_sync_holder_effect = { COURT = e_hispanic_republic }
+	LR_court_sync_holder_effect = { COURT = e_roman_empire }
+	LR_court_sync_holder_effect = { COURT = e_roman_republic }
+}
+
+# LR 12-17 (decayed struggles audit W1): a decayed empire (e_spqr, e_byzantium, ...) stays with its decayed crown's holder,
+# as the restored courts do; inheritance could split them (h_spqr has acclamation succession, e_spqr none). Any scope.
+LR_decayed_court_sync_holder_effect = {
+	if = {
+		limit = {
+			exists = title:$CROWN$.holder
+			exists = title:$COURT$.holder
+			NOT = { title:$COURT$.holder = title:$CROWN$.holder }
+		}
+		title:$CROWN$.holder = { get_title = title:$COURT$ }
+	}
+}
+LR_decayed_court_sync_all_holders_effect = {
+	LR_decayed_court_sync_holder_effect = { CROWN = h_spqr COURT = e_spqr }
+	LR_decayed_court_sync_holder_effect = { CROWN = h_byzantium COURT = e_byzantium }
+	LR_decayed_court_sync_holder_effect = { CROWN = h_tadmor COURT = e_tadmor }
+	LR_decayed_court_sync_holder_effect = { CROWN = h_syagria COURT = e_syagria }
+	LR_decayed_court_sync_holder_effect = { CROWN = h_constantinid COURT = e_constantinid }
+	LR_decayed_court_sync_holder_effect = { CROWN = h_lepcis COURT = e_lepcis }
+	LR_decayed_court_sync_holder_effect = { CROWN = h_emerita COURT = e_emerita }
 }
 
 # Root: a ruler of the line. Every court in force under a crown root holds runs the title effect EFFECT (no parameters).
@@ -102,10 +188,170 @@ LR_every_owned_court_title_effect = {
 	if = { limit = { LR_holds_court_title_trigger = { TITLE = e_gallic_republic } } title:e_gallic_republic = { $EFFECT$ = yes } }
 	if = { limit = { LR_holds_court_title_trigger = { TITLE = e_palmyrene_empire } } title:e_palmyrene_empire = { $EFFECT$ = yes } }
 	if = { limit = { LR_holds_court_title_trigger = { TITLE = e_palmyrene_republic } } title:e_palmyrene_republic = { $EFFECT$ = yes } }
-	if = { limit = { LR_holds_court_title_trigger = { TITLE = e_brittanic_empire } } title:e_brittanic_empire = { $EFFECT$ = yes } }
-	if = { limit = { LR_holds_court_title_trigger = { TITLE = e_brittanic_republic } } title:e_brittanic_republic = { $EFFECT$ = yes } }
+	if = { limit = { LR_holds_court_title_trigger = { TITLE = e_britannic_empire } } title:e_britannic_empire = { $EFFECT$ = yes } }
+	if = { limit = { LR_holds_court_title_trigger = { TITLE = e_britannic_republic } } title:e_britannic_republic = { $EFFECT$ = yes } }
 	if = { limit = { LR_holds_court_title_trigger = { TITLE = e_southern_roman_empire } } title:e_southern_roman_empire = { $EFFECT$ = yes } }
 	if = { limit = { LR_holds_court_title_trigger = { TITLE = e_southern_roman_republic } } title:e_southern_roman_republic = { $EFFECT$ = yes } }
 	if = { limit = { LR_holds_court_title_trigger = { TITLE = e_hispanic_empire } } title:e_hispanic_empire = { $EFFECT$ = yes } }
 	if = { limit = { LR_holds_court_title_trigger = { TITLE = e_hispanic_republic } } title:e_hispanic_republic = { $EFFECT$ = yes } }
+	if = { limit = { LR_holds_court_title_trigger = { TITLE = e_roman_empire } } title:e_roman_empire = { $EFFECT$ = yes } }
+	if = { limit = { LR_holds_court_title_trigger = { TITLE = e_roman_republic } } title:e_roman_republic = { $EFFECT$ = yes } }
+}
+
+# LR 2026-12-17 (Cameron: "Fold the halves in"). united Rome has its own court, e_roman_empire under h_roman_empire
+# (e_roman_republic under h_roman_republic). While the united crown is held the half courts are folded into it:
+# their de jure vassals (the dioceses) go under the united court, each marked with its half (title variable
+# LR_roman_half = flag:west/east), and the half court carries LR_court_folded_into = the united court. The half
+# courts stay in force under the united crown with no land of their own, so "holds the Western court" still means
+# "rules the West" (LR_holds_court_title_trigger is unchanged). Splitting Rome unfolds them: each diocese goes back to
+# its half, a diocese gained while united by the Theodosian line (custom_theodosian_ere).
+# Any scope. Idempotent: called on gaining a united crown, at game start, after diocese moves and yearly.
+LR_roman_union_check_effect = {
+	LR_roman_union_fold_effect = { CROWN = h_roman_empire UNITED = e_roman_empire WEST = e_western_roman_empire EAST = e_eastern_roman_empire }
+	LR_roman_union_fold_effect = { CROWN = h_roman_republic UNITED = e_roman_republic WEST = e_western_roman_republic EAST = e_eastern_roman_republic }
+	LR_palace_sync_effect = yes # 12-17 plan v2 phase 2: the Cities follow the fold (as de jure vassals); open/close the rest
+}
+
+# Any scope. With CROWN held, UNITED is in force under it and every half court under CROWN is folded into it.
+# With CROWN unheld, a UNITED still in force is unfolded into WEST and EAST.
+LR_roman_union_fold_effect = {
+	if = {
+		limit = { exists = title:$CROWN$.holder }
+		if = {
+			limit = {
+				title:$UNITED$ = {
+					OR = {
+						NOT = { has_variable = LR_court_active }
+						NOT = { de_jure_liege ?= title:$CROWN$ }
+					}
+				}
+			}
+			LR_court_activate_effect = { COURT = $UNITED$ CROWN = title:$CROWN$ }
+		}
+		LR_roman_union_fold_half_effect = { CROWN = $CROWN$ UNITED = $UNITED$ HALF = e_western_roman_empire SIDE = west }
+		LR_roman_union_fold_half_effect = { CROWN = $CROWN$ UNITED = $UNITED$ HALF = e_western_roman_republic SIDE = west }
+		LR_roman_union_fold_half_effect = { CROWN = $CROWN$ UNITED = $UNITED$ HALF = e_eastern_roman_empire SIDE = east }
+		LR_roman_union_fold_half_effect = { CROWN = $CROWN$ UNITED = $UNITED$ HALF = e_eastern_roman_republic SIDE = east }
+	}
+	else_if = {
+		limit = { title:$UNITED$ = { has_variable = LR_court_active } }
+		LR_roman_union_unfold_effect = { UNITED = $UNITED$ WEST = $WEST$ EAST = $EAST$ }
+	}
+}
+
+# Any scope. Folds the half court HALF (side SIDE) into UNITED when it is in force under CROWN.
+LR_roman_union_fold_half_effect = {
+	if = {
+		limit = {
+			title:$HALF$ = {
+				has_variable = LR_court_active
+				de_jure_liege ?= title:$CROWN$
+			}
+		}
+		title:$HALF$ = {
+			set_variable = { name = LR_court_folded_into value = title:$UNITED$ }
+			every_in_de_jure_hierarchy = {
+				continue = { this = title:$HALF$ }
+				limit = { NOT = { this = title:$HALF$ } }
+				add_to_temporary_list = LR_union_fold_$HALF$
+			}
+		}
+		every_in_list = {
+			list = LR_union_fold_$HALF$
+			set_variable = { name = LR_roman_half value = flag:$SIDE$ }
+			set_de_jure_liege_title = title:$UNITED$
+		}
+		# 12-17: the half's Imperial Court (Reorganize our Imperium) moves to the united court, which takes the residence
+		# name; the half keeps LR_imperial_court_folded (LR_roman_court_holds_<line>_trigger counts it) and its plain name
+		if = {
+			limit = { title:$HALF$ = { has_variable = LR_imperial_court } }
+			title:$HALF$ = {
+				remove_variable = LR_imperial_court
+				set_variable = LR_imperial_court_folded
+			}
+			title:$UNITED$ = {
+				if = {
+					limit = { NOT = { has_variable = LR_imperial_court } }
+					set_variable = LR_imperial_court
+				}
+			}
+			LR_roman_union_rename_effect = { TITLE = $HALF$ }
+			title:$CROWN$.holder = { trigger_event = LR_imperial_court.0002 } # renames the court and sets the residence modifier with the holder as root (this runs from on_actions with no root)
+		}
+	}
+}
+
+# Any scope. Renames TITLE (a court) for its current state: the Imperial Court, Senate, administration or plain name.
+LR_roman_union_rename_effect = {
+	title:$TITLE$ = {
+		if = {
+			limit = { LR_roman_named_title_trigger = yes }
+			LR_roman_title_names_force_refresh_effect = yes
+		}
+	}
+}
+
+# Any scope. UNITED's de jure vassals go back to their half court (WEST or EAST); UNITED goes out of force.
+# Called by the cleave (LR_cleave_empire_full_inner_effect) while the united crown still stands.
+LR_roman_union_unfold_effect = {
+	title:$UNITED$ = {
+		every_in_de_jure_hierarchy = {
+			continue = { this = title:$UNITED$ }
+			limit = { NOT = { this = title:$UNITED$ } }
+			add_to_temporary_list = LR_union_unfold_$UNITED$
+		}
+	}
+	every_in_list = {
+		list = LR_union_unfold_$UNITED$
+		if = {
+			limit = {
+				OR = {
+					var:LR_roman_half ?= flag:east
+					AND = {
+						NOT = { has_variable = LR_roman_half }
+						any_de_jure_county = {
+							percent >= 0.5
+							title_province = { geographical_region = custom_theodosian_ere }
+						}
+					}
+				}
+			}
+			set_de_jure_liege_title = title:$EAST$
+		}
+		else = {
+			set_de_jure_liege_title = title:$WEST$
+		}
+		if = {
+			limit = { has_variable = LR_roman_half }
+			remove_variable = LR_roman_half
+		}
+	}
+	title:$UNITED$ = {
+		if = {
+			limit = { has_variable = LR_imperial_court }
+			remove_variable = LR_imperial_court
+		}
+	}
+	LR_roman_union_clear_folded_effect = { HALF = e_western_roman_empire }
+	LR_roman_union_clear_folded_effect = { HALF = e_western_roman_republic }
+	LR_roman_union_clear_folded_effect = { HALF = e_eastern_roman_empire }
+	LR_roman_union_clear_folded_effect = { HALF = e_eastern_roman_republic }
+	LR_court_deactivate_effect = { COURT = $UNITED$ }
+	LR_roman_union_rename_effect = { TITLE = $UNITED$ }
+}
+
+# Any scope. HALF is no longer folded; an Imperial Court it had before the fold comes back to it.
+LR_roman_union_clear_folded_effect = {
+	title:$HALF$ = {
+		if = {
+			limit = { has_variable = LR_court_folded_into }
+			remove_variable = LR_court_folded_into
+		}
+		if = {
+			limit = { has_variable = LR_imperial_court_folded }
+			remove_variable = LR_imperial_court_folded
+			set_variable = LR_imperial_court
+		}
+	}
+	LR_roman_union_rename_effect = { TITLE = $HALF$ }
 }

@@ -1741,13 +1741,16 @@ window = {
 
 							# LR 2026-12-16 (user): GRADUS rank icon under the domain count, one icon per rank (0 outside the ladder, 1 Plain .. 5 Universal)
 							# tools/gradus_window/build_gradus_rank_icons.py writes the icons and the LR_gradus_rank_tier script value.
-							# Every landed ruler shows their rank; only the player's own opens the GRADUS window (gui/LR_gradus_window.gui).
+							# Every landed ruler shows their rank; only the player's own opens the guide's GRADUS tab (12-17; gui/LR_gradus_window.gui is no longer opened).
 							button_normal = {
 								name = "lr_gradus_button"
 								visible = "[Character.HasLandedTitles]"
 								size = { 38 38 }
 								enabled = "[Character.IsLocalPlayer]"
-								onclick = "[GetVariableSystem.Toggle( 'lr_gradus_window' )]"
+								# LR 2026-12-17 (Cameron): opens the Lux Renata Guide on its GRADUS tab (tools/civ_screens/civs/guide.py), not the old GRADUS window
+								onclick = "[GetVariableSystem.Set( 'LR_civ_tab_guide', 'gradus' )]"
+								onclick = "[GetScriptedGui( 'LR_civ_guide_open' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+								onclick = "[GetVariableSystem.Set( 'LR_civ_screen', 'guide' )]"
 								tooltip = "[SelectLocalization( Character.IsLocalPlayer, 'LR_GRADUS_BUTTON_TT', 'LR_GRADUS_RANK_ICON_TT' )]"
 								using = tooltip_se
 
@@ -1785,6 +1788,27 @@ window = {
 									visible = "[GreaterThan_CFixedPoint( Character.MakeScope.ScriptValue( 'LR_gradus_rank_tier' ), '(CFixedPoint)4' )]"
 									size = { 100% 100% }
 									texture = "gfx/interface/icons/lr_gradus/rank_5.dds"
+								}
+							}
+							# LR 2026-12-17 (Cameron): the Cults screen (tools/civ_screens/civs/cults.py) under the rank icon, for the player's own character
+							button_normal = {
+								name = "lr_cults_button"
+								visible = "[Character.IsLocalPlayer]"
+								size = { 38 38 }
+								onclick = "[GetScriptedGui( 'LR_civ_cults_open' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+								onclick = "[GetVariableSystem.Set( 'LR_civ_screen', 'cults' )]"
+								tooltip = "LR_CIV_CULTS_BUTTON_TT"
+								using = tooltip_se
+
+								icon = {
+									visible = "[Character.MakeScope.Var( 'patron_god' ).IsSet]"
+									size = { 100% 100% }
+									texture = "[GetCultureInnovationType( Concatenate( Character.MakeScope.Var( 'patron_god' ).GetFlagKey, '_icon' ) ).GetIcon]"
+								}
+								icon = {
+									visible = "[Not( Character.MakeScope.Var( 'patron_god' ).IsSet )]"
+									size = { 100% 100% }
+									texture = "gfx/interface/icons/flat_icons/piety.dds"
 								}
 							}
 						}

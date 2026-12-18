@@ -1,0 +1,109 @@
+﻿# LR Contest for the Greek East (tools/greek_east/gen_greek_east.py, 2026-12-17). GENERATED - edit the generator.
+# Unique. Runs while both a Roman and a Hellenistic contender exist (LR_ge_yearly_effect); one sub-region, the lands
+# around Constantinople, Alexandria and Antioch. Its phase is set each year from the Greek East meter.
+LR_greek_east = {
+	is_unique = yes
+	gui_window_name = "window_situation"
+	gui_participation_window_name = "window_situation_participation"
+	illustration = "gfx/interface/illustrations/decisions/ep3_decision_roman_restoration.dds"
+	situation_group_type = major
+	map_mode = sub_regions
+
+	sub_regions = {
+		ge_greek_east = {
+			map_color = rgb { 150 80 170 }
+			geographical_regions = { custom_roman_thracia custom_roman_asia custom_roman_syria custom_roman_aegyptus }
+		}
+	}
+
+	participant_groups = {
+		ge_romans = {
+			icon = "gfx/interface/icons/dynastic_cycle/dynastic_cycle_group_emperor.dds"
+			require_realm_in_sub_region = yes
+			is_character_valid = { is_landed = yes LR_ge_roman_side_trigger = yes }
+			map_color = hsv { 0.95 0.8 0.7 }
+		}
+		ge_successors = {
+			icon = "gfx/interface/icons/dynastic_cycle/dynastic_cycle_group_pro.dds"
+			require_realm_in_sub_region = yes
+			is_character_valid = { is_landed = yes LR_ge_roman_side_trigger = no LR_ge_hellenic_side_trigger = yes }
+			map_color = hsv { 0.6 0.7 0.7 }
+		}
+		ge_cities = {
+			icon = "gfx/interface/icons/dynastic_cycle/dynastic_cycle_group_independent.dds"
+			require_capital_in_sub_region = yes
+			is_character_valid = {
+				is_landed = yes
+				LR_ge_roman_side_trigger = no
+				LR_ge_hellenic_side_trigger = no
+				OR = {
+					has_title = title:c_byzantion
+					has_title = title:c_alexandria
+					has_title = title:c_antiocheia
+				}
+			}
+			map_color = hsv { 0.15 0.5 0.7 }
+		}
+	}
+
+	start_phase = ge_contested
+
+	phases = {
+		ge_rome = {
+			icon = "gfx/interface/icons/dynastic_cycle/dynastic_cycle_phase_advancement.dds"
+			illustration = "gfx/interface/illustrations/event_story/tgp_dynastic_cycle_stability.dds"
+			future_phases = {
+				ge_contested = { takeover_type = untyped } # set by LR_ge_set_phase_effect
+				ge_successors = { takeover_type = untyped } # set by LR_ge_set_phase_effect
+			}
+			modifier_sets = {
+				LR_ge_rome_effects = {
+					icon = "gfx/interface/icons/situations/situation_modifier_character.dds"
+					ge_romans = {
+						character_modifier = {
+							monthly_legitimacy_add = 0.1
+							general_opinion = 5
+						}
+					}
+					ge_successors = {
+						character_modifier = {
+							monthly_legitimacy_add = -0.05
+						}
+					}
+				}
+			}
+		}
+		ge_contested = {
+			icon = "gfx/interface/icons/dynastic_cycle/dynastic_cycle_phase_instability.dds"
+			illustration = "gfx/interface/illustrations/event_story/tgp_dynastic_cycle_corruption.dds"
+			future_phases = {
+				ge_rome = { takeover_type = untyped } # set by LR_ge_set_phase_effect
+				ge_successors = { takeover_type = untyped } # set by LR_ge_set_phase_effect
+			}
+		}
+		ge_successors = {
+			icon = "gfx/interface/icons/dynastic_cycle/dynastic_cycle_phase_advancement.dds"
+			illustration = "gfx/interface/illustrations/event_story/tgp_dynastic_cycle_stability.dds"
+			future_phases = {
+				ge_rome = { takeover_type = untyped } # set by LR_ge_set_phase_effect
+				ge_contested = { takeover_type = untyped } # set by LR_ge_set_phase_effect
+			}
+			modifier_sets = {
+				LR_ge_successors_effects = {
+					icon = "gfx/interface/icons/situations/situation_modifier_character.dds"
+					ge_successors = {
+						character_modifier = {
+							monthly_legitimacy_add = 0.1
+							general_opinion = 5
+						}
+					}
+					ge_romans = {
+						character_modifier = {
+							monthly_legitimacy_add = -0.05
+						}
+					}
+				}
+			}
+		}
+	}
+}

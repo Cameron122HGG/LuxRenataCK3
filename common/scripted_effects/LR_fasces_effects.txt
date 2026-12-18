@@ -5,6 +5,8 @@ LR_fasces_try_start_effect = {
 	if = {
 		limit = {
 			NOT = { exists = struggle:LR_fasces_struggle }
+			NOT = { exists = global_var:LR_fasces_won } # LR 12-17 (audit): won, waiting for an ending
+			LR_roman_universal_road_open_trigger = yes # LR 12-17 (audit W4): no struggle without a reachable ending; the Restore Roman Administration fallback is the road then
 			OR = {
 				title:h_spqr.holder ?= { LR_fasces_patriciate_ruler_trigger = yes }
 				title:e_spqr.holder ?= { LR_fasces_patriciate_ruler_trigger = yes }
@@ -36,6 +38,7 @@ LR_fasces_flag_rulers_effect = {
 # Global: end the struggle
 LR_fasces_end_effect = {
 	struggle:LR_fasces_struggle ?= { end_struggle = yes }
+	remove_global_variable ?= LR_fasces_won # LR 12-17 (audit)
 }
 
 # root = the Patriciate ruler. The decayed West becomes the Western Roman Empire at the hegemony tier, through the
@@ -79,14 +82,21 @@ LR_fasces_dominate_ending_effect = {
 # root = the Patriciate ruler: the Res Publica. The decayed hegemony is dissolved, the ruler becomes a republic and
 # restores the Western Roman Republic (LR_restore_roman_republic_effect, as the Republic's own decision).
 LR_fasces_res_publica_ending_effect = {
-	if = {
-		limit = { has_title = title:h_spqr }
-		destroy_title = title:h_spqr
-	}
 	change_government = republic_government
 	if = {
 		limit = { NOT = { title:e_western_roman_republic = { LR_court_held_trigger = yes } } }
 		LR_restore_roman_republic_effect = { HALF = western COUNT = wre }
+	}
+	# LR 12-17 (audit W3): e_spqr's kingdoms go to the Republic's court and e_spqr is retired, as the Principate and
+	# Dominate endings retire it into the Imperial Court (was: only h_spqr destroyed, e_spqr left beside the Republic)
+	if = {
+		limit = { has_title = title:e_spqr }
+		LR_transfer_empire_title_effect = { OLD = e_spqr NEW = e_western_roman_republic }
+	}
+	LR_retire_decayed_roman_hegemonies_effect = yes
+	if = { # the retire effect needs h_western_roman_empire; without it h_spqr is dissolved as before
+		limit = { has_title = title:h_spqr }
+		destroy_title = title:h_spqr
 	}
 	add_prestige = major_prestige_gain
 	LR_fasces_end_effect = yes

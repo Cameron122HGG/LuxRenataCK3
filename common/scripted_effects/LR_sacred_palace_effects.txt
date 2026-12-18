@@ -6,12 +6,38 @@ LR_sacred_palace_try_start_effect = {
 	if = {
 		limit = {
 			NOT = { exists = struggle:LR_sacred_palace_struggle }
+			NOT = { exists = global_var:LR_sacred_palace_won } # LR 12-17 (audit): won, waiting for an ending
 			NOT = { exists = global_var:LR_byz_collapse_running }
 			LR_sacred_palace_ruler_exists_trigger = yes
 		}
-		start_struggle = {
-			struggle_type = LR_sacred_palace_struggle
-			start_phase = struggle_sacred_palace_phase_palace
+		# LR 12-17 (Cameron: "Take the recommendation", option D): in January, leaning on the themes and the client kings
+		# (LR_byz_collapse.0001) starts the struggle in the Anarchy of the Themes; else the Palace Ascendant
+		if = {
+			limit = { global_var:LR_byz_collapse_path ?= flag:themes }
+			start_struggle = {
+				struggle_type = LR_sacred_palace_struggle
+				start_phase = struggle_sacred_palace_phase_themes
+			}
+		}
+		else = {
+			start_struggle = {
+				struggle_type = LR_sacred_palace_struggle
+				start_phase = struggle_sacred_palace_phase_palace
+			}
+		}
+		# each client king who broke away early (LR_byz_collapse.0002) pushes toward the Anarchy of the Themes
+		title:e_byzantium.holder ?= { save_temporary_scope_as = LR_byz_broke_emperor }
+		if = {
+			limit = {
+				exists = global_var:LR_byz_clients_broken
+				exists = scope:LR_byz_broke_emperor
+			}
+			while = {
+				limit = { global_var:LR_byz_clients_broken > 0 }
+				LR_sacred_palace_catalyst_effect = { CATALYST = catalyst_LR_byz_client_broke CHARACTER = LR_byz_broke_emperor }
+				change_global_variable = { name = LR_byz_clients_broken add = -1 }
+			}
+			remove_global_variable = LR_byz_clients_broken
 		}
 		LR_sacred_palace_ruler_event_effect = { EVENT = LR_sacred_palace.0001 }
 	}
@@ -20,6 +46,7 @@ LR_sacred_palace_try_start_effect = {
 # Global: end the struggle
 LR_sacred_palace_end_effect = {
 	struggle:LR_sacred_palace_struggle ?= { end_struggle = yes }
+	remove_global_variable ?= LR_sacred_palace_won # LR 12-17 (audit)
 }
 
 # Global: the Sekretocracy ruler(s) are marked as having mastered the Palace (for later content and the GRADUS window)

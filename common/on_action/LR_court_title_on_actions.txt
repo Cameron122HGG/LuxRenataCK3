@@ -7,3 +7,53 @@ on_game_start = {
 LR_court_titles_on_game_start = {
 	effect = { LR_court_titles_game_start_effect = yes }
 }
+
+# 12-17 court plan version 2: the crown's holder holds the court. A court gained by anyone else (a grant, partition, a
+# second heir) goes back to its crown's holder; a crown gained brings its court along (LR_court_sync_holder_effect).
+on_title_gain = {
+	on_actions = { LR_court_titles_on_title_gain }
+}
+yearly_global_pulse = {
+	on_actions = { LR_court_titles_yearly }
+}
+LR_court_titles_on_title_gain = {
+	trigger = {
+		scope:title = {
+			OR = {
+				tier = tier_hegemony
+				LR_is_court_title_trigger = yes
+			}
+		}
+	}
+	effect = {
+		LR_court_sync_all_holders_effect = yes
+		LR_palace_recount_effect = yes # 12-17 phase 2: root's court cap and declared courts (LR_court_palace_effects.txt)
+	}
+}
+LR_court_titles_yearly = {
+	effect = {
+		LR_court_sync_all_holders_effect = yes
+		LR_decayed_court_sync_all_holders_effect = yes # LR 12-17 (audit W1)
+	}
+}
+# LR 12-17 (decayed struggles audit W1): a decayed crown or empire changing hands brings the other along
+on_title_gain = {
+	on_actions = { LR_decayed_courts_on_title_gain }
+}
+LR_decayed_courts_on_title_gain = {
+	trigger = {
+		scope:title = {
+			OR = {
+				LR_is_decayed_roman_crown_trigger = yes
+				this = title:e_spqr
+				this = title:e_byzantium
+				this = title:e_tadmor
+				this = title:e_syagria
+				this = title:e_constantinid
+				this = title:e_lepcis
+				this = title:e_emerita
+			}
+		}
+	}
+	effect = { LR_decayed_court_sync_all_holders_effect = yes }
+}

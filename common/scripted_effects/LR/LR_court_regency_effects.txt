@@ -1,0 +1,164 @@
+﻿# LR Imperial Court regency (tools/imperial_court/gen_court_regency.py, 2026-12-17). GENERATED - edit the generator.
+
+# Character (the emperor): scope:lr_court_regent becomes regent in the court regency at swing SWING
+LR_court_regency_start_effect = {
+	if = { limit = { has_active_diarchy = yes } end_diarchy = yes }
+	designate_diarch = scope:lr_court_regent
+	try_start_diarchy = LR_court_regency_diarchy
+	set_diarch = scope:lr_court_regent
+	set_diarchy_swing = $SWING$
+}
+
+# Character (the regent): takes the crown from their liege scope:lr_figurehead, who keeps the court titles (step 3)
+LR_court_regent_rule_effect = {
+	save_scope_as = lr_court_regent
+	scope:lr_figurehead = {
+		if = { limit = { has_active_diarchy = yes } end_diarchy = yes }
+		every_held_title = {
+			limit = { LR_is_court_title_trigger = yes }
+			set_variable = LR_court_regent_rule
+		}
+		every_held_title = {
+			limit = { LR_is_court_crown_title_trigger = yes }
+			add_to_list = lr_regency_crowns
+		}
+		every_vassal = {
+			limit = { NOT = { this = scope:lr_court_regent } }
+			add_to_list = lr_regency_vassals
+		}
+	}
+	create_title_and_vassal_change = { type = usurped save_scope_as = lr_regency_change add_claim_on_loss = no }
+	becomes_independent = { change = scope:lr_regency_change }
+	every_in_list = {
+		list = lr_regency_crowns
+		set_variable = { name = LR_crown_regent value = scope:lr_court_regent }
+		save_scope_as = lr_regency_crown
+		every_in_list = {
+			list = lr_regency_vassals
+			scope:lr_regency_crown = { add_to_variable_list = { name = LR_regency_vassals target = prev } }
+		}
+		change_title_holder = { holder = scope:lr_court_regent change = scope:lr_regency_change }
+	}
+	every_in_list = {
+		list = lr_regency_vassals
+		change_liege = { liege = scope:lr_court_regent change = scope:lr_regency_change }
+	}
+	scope:lr_figurehead = { change_liege = { liege = scope:lr_court_regent change = scope:lr_regency_change } }
+	resolve_title_and_vassal_change = scope:lr_regency_change
+	add_character_modifier = LR_court_regent_ruler_modifier
+	scope:lr_figurehead = { add_character_modifier = LR_court_figurehead_modifier }
+}
+
+# Title (a crown under regent rule): the crown and the vassals the regent took go back to the figurehead (the holder
+# of its court), who rules again. With no figurehead left, the regent simply keeps the crown and its courts.
+LR_court_restore_augustus_effect = {
+	save_scope_as = lr_restore_crown
+	holder = { save_scope_as = lr_court_regent }
+	clear_saved_scope = lr_figurehead
+	random_in_de_jure_hierarchy = {
+		continue = { tier >= tier_empire }
+		limit = { LR_is_court_title_trigger = yes has_variable = LR_court_regent_rule exists = holder }
+		holder = { save_scope_as = lr_figurehead }
+	}
+	remove_variable = LR_crown_regent
+	if = {
+		limit = { exists = scope:lr_figurehead NOT = { scope:lr_figurehead = scope:lr_court_regent } }
+		create_title_and_vassal_change = { type = returned save_scope_as = lr_restore_change add_claim_on_loss = no }
+		scope:lr_figurehead = { becomes_independent = { change = scope:lr_restore_change } }
+		change_title_holder = { holder = scope:lr_figurehead change = scope:lr_restore_change }
+		every_in_list = {
+			variable = LR_regency_vassals
+			limit = { liege ?= scope:lr_court_regent }
+			change_liege = { liege = scope:lr_figurehead change = scope:lr_restore_change }
+		}
+		scope:lr_court_regent = {
+			if = {
+				limit = { is_alive = yes is_ruler = yes NOT = { any_held_title = { tier = tier_hegemony } } }
+				change_liege = { liege = scope:lr_figurehead change = scope:lr_restore_change }
+			}
+		}
+		resolve_title_and_vassal_change = scope:lr_restore_change
+		scope:lr_figurehead = {
+			every_held_title = { limit = { has_variable = LR_court_regent_rule } remove_variable = LR_court_regent_rule }
+			if = { limit = { has_character_modifier = LR_court_figurehead_modifier } remove_character_modifier = LR_court_figurehead_modifier }
+		}
+	}
+	else = {
+		every_in_de_jure_hierarchy = {
+			continue = { tier >= tier_empire }
+			limit = { has_variable = LR_court_regent_rule }
+			remove_variable = LR_court_regent_rule
+		}
+	}
+	clear_variable_list = LR_regency_vassals
+	scope:lr_court_regent = {
+		if = { limit = { has_character_modifier = LR_court_regent_ruler_modifier } remove_character_modifier = LR_court_regent_ruler_modifier }
+	}
+	LR_court_sync_all_holders_effect = yes
+}
+
+# Character (a crown holder), yearly: a vanilla regent who will not step down becomes a court regent (step 1 to 2);
+# under regent rule the Imperial College frays
+LR_court_regency_yearly_ruler_effect = {
+	if = {
+		limit = {
+			has_active_diarchy = yes
+			has_diarchy_type = regency
+			is_adult = yes
+			is_incapable = no
+			diarchy_swing >= 50
+			exists = diarch
+		}
+		diarch = { save_scope_as = lr_court_regent }
+		LR_court_regency_start_effect = { SWING = 60 }
+		trigger_event = LR_court_regency.0001
+	}
+	if = {
+		limit = { LR_court_regent_ruler_trigger = yes }
+		primary_title.title_confederation ?= { change_cohesion = -6 }
+	}
+}
+
+# Any scope, yearly
+LR_court_regency_yearly_effect = {
+	title:h_roman_empire.holder ?= { LR_court_regency_yearly_ruler_effect = yes }
+	title:h_roman_republic.holder ?= { LR_court_regency_yearly_ruler_effect = yes }
+	title:h_western_roman_empire.holder ?= { LR_court_regency_yearly_ruler_effect = yes }
+	title:h_western_roman_republic.holder ?= { LR_court_regency_yearly_ruler_effect = yes }
+	title:h_eastern_roman_empire.holder ?= { LR_court_regency_yearly_ruler_effect = yes }
+	title:h_eastern_roman_republic.holder ?= { LR_court_regency_yearly_ruler_effect = yes }
+	title:h_gallic_empire.holder ?= { LR_court_regency_yearly_ruler_effect = yes }
+	title:h_gallic_republic.holder ?= { LR_court_regency_yearly_ruler_effect = yes }
+	title:h_palmyrene_empire.holder ?= { LR_court_regency_yearly_ruler_effect = yes }
+	title:h_palmyrene_republic.holder ?= { LR_court_regency_yearly_ruler_effect = yes }
+	title:h_britannic_empire.holder ?= { LR_court_regency_yearly_ruler_effect = yes }
+	title:h_britannic_republic.holder ?= { LR_court_regency_yearly_ruler_effect = yes }
+	title:h_southern_roman_empire.holder ?= { LR_court_regency_yearly_ruler_effect = yes }
+	title:h_southern_roman_republic.holder ?= { LR_court_regency_yearly_ruler_effect = yes }
+	title:h_hispanic_empire.holder ?= { LR_court_regency_yearly_ruler_effect = yes }
+	title:h_hispanic_republic.holder ?= { LR_court_regency_yearly_ruler_effect = yes }
+}
+
+# Root gains a crown (on_title_gain, scope:title). A crown under regent rule taken by anyone but its regent goes back
+# to the figurehead; a crown with a bequeathed regent puts a minor or incapable heir under that regent.
+LR_court_regency_on_crown_gain_effect = {
+	if = {
+		limit = {
+			scope:title = { has_variable = LR_crown_regent }
+			NOT = { scope:title.var:LR_crown_regent = root }
+		}
+		scope:title = { LR_court_restore_augustus_effect = yes }
+	}
+	else_if = {
+		limit = { scope:title = { has_variable = LR_court_bequest_regent } }
+		scope:title.var:LR_court_bequest_regent = { save_scope_as = lr_court_regent }
+		scope:title = { remove_variable = LR_court_bequest_regent }
+		if = {
+			limit = {
+				OR = { is_adult = no is_incapable = yes }
+				scope:lr_court_regent = { is_alive = yes LR_court_minister_trigger = yes top_liege = root }
+			}
+			LR_court_regency_start_effect = { SWING = 50 }
+		}
+	}
+}
