@@ -9,7 +9,7 @@ def common(directory):
     return read(f"common/{directory}/LR_basileia.txt")
 
 files = [*Path("common").rglob("LR_basileia.txt"), Path("gui/LR_basileia.gui"),
-         Path("events/LR_basileia_events.txt")]
+         Path("events/LR/hellenistic/LR_basileia_events.txt")]
 for path in files:
     depth = 0
     for line in read(path).splitlines():
@@ -23,7 +23,7 @@ assert len(set(titles)) == len(titles) == 19
 effects = common("scripted_effects")
 triggers = common("scripted_triggers")
 laws = common("laws")
-loc = read("localization/english/LR_basileia_l_english.yml")
+loc = read("localization/english/hellenistic/LR_basileia_l_english.yml")
 lease = read("common/on_action/LR_roman_military_leases.txt")
 decisions = common("decisions/Lux Renata/00_Culture/Hellenistic")
 for title in titles:
