@@ -1,0 +1,94 @@
+﻿# LR 2026-12-19: the Persian set on the Roman standard (tools/persian_standard/build_persian_standard.py).
+
+# Any scope. While Eranshahr is held by an independent ruler, the Sasanian court goes to him and sits de jure under it.
+# With the crown unheld the court is destroyed, as a Roman court is.
+LR_persian_court_sync_effect = {
+	if = {
+		limit = {
+			exists = title:h_eranshahr.holder
+			title:h_eranshahr.holder = { is_independent_ruler = yes } # the engine strips an empire title from a vassal
+		}
+		if = {
+			limit = { NOT = { title:e_sassanid = { de_jure_liege ?= title:h_eranshahr } } }
+			title:e_sassanid = { set_de_jure_liege_title = title:h_eranshahr }
+		}
+		if = {
+			limit = { NOT = { title:e_sassanid.holder ?= title:h_eranshahr.holder } }
+			title:h_eranshahr.holder = { get_title = title:e_sassanid }
+		}
+	}
+	else_if = {
+		limit = {
+			NOT = { exists = title:h_eranshahr.holder }
+			exists = title:e_sassanid.holder
+		}
+		title:e_sassanid.holder = { destroy_title = title:e_sassanid }
+	}
+}
+
+# Root has just won scope:title by war or usurpation: if it is the court, he takes the crown too.
+LR_persian_court_take_crown_effect = {
+	if = {
+		limit = {
+			scope:title = title:e_sassanid
+			exists = title:h_eranshahr.holder
+			NOT = { title:h_eranshahr.holder = root }
+		}
+		get_title = title:h_eranshahr
+	}
+}
+
+# Root: a ruler founding or re-laying a kust. The kust goes under Eranshahr while root holds it, as a strategia goes under
+# the Arche's crown (LR_hellenistic_strategia_set_crown_effect).
+# Usage: LR_persian_kust_set_crown_effect = { KUST = e_kust_nemroz }
+LR_persian_kust_set_crown_effect = {
+	if = {
+		limit = { has_title = title:h_eranshahr }
+		title:$KUST$ = { set_de_jure_liege_title = title:h_eranshahr }
+	}
+}
+
+# Root: a new holder of Eranshahr. Every kust with de jure land comes under the crown.
+LR_persian_kusts_to_crown_effect = {
+	LR_persian_kust_set_crown_effect = { KUST = e_kust_abaxtar }
+	LR_persian_kust_set_crown_effect = { KUST = e_kust_xwarwaran }
+	LR_persian_kust_set_crown_effect = { KUST = e_kust_nemroz }
+	LR_persian_kust_set_crown_effect = { KUST = e_kust_xwarasan }
+}
+
+# Restoring a shahr on the core-themes standard (LR_core_theme_effects.txt). Root: the restorer.
+# Before the re-lay: the kingdoms root holds that have land go into the temporary list LR_sh_old_kingdoms.
+LR_persian_shahr_before_relay_effect = {
+	every_held_title = {
+		limit = {
+			tier = tier_kingdom
+			any_de_jure_county = { always = yes }
+		}
+		add_to_temporary_list = LR_sh_old_kingdoms
+	}
+}
+
+# After the re-lay. Each unheld tasug of SHAHR goes to the vassal (duke or higher) whose sub-realm holds the most of its
+# counties, else to root (LR_hellenistic_grant_hyparchy_effect); kingdoms of LR_sh_old_kingdoms left without land are
+# destroyed (not root's primary title, not a Persian set title).
+LR_persian_shahr_after_relay_effect = {
+	title:$SHAHR$ = {
+		every_in_de_jure_hierarchy = {
+			limit = {
+				tier = tier_duchy
+				NOT = { exists = holder }
+			}
+			LR_hellenistic_grant_hyparchy_effect = yes
+		}
+	}
+	every_in_list = {
+		list = LR_sh_old_kingdoms
+		limit = {
+			holder ?= root
+			NOT = { any_de_jure_county = { always = yes } }
+			NOT = { this = root.primary_title }
+			NOT = { LR_title_set_persian_member_trigger = yes }
+		}
+		root = { destroy_title = prev }
+	}
+}
