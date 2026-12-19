@@ -4,7 +4,14 @@
 # (e.g. on becoming someone's vassal); Lux Renata history never uses them. Replace them with the same tier of the realm's
 # group (the top liege's), or failing that the group of the ruler's culture (its government tradition).
 LR_replace_vanilla_default_government_effect = {
-	if = {
+	if = { # LR 2026-12-19: vanilla administrative vassals of a Politeia top liege (Vanilla World) take Politeia
+		limit = {
+			has_government = administrative_government
+			top_liege ?= { government_has_flag = government_is_politeia }
+		}
+		change_government = politeia_government
+	}
+	else_if = {
 		limit = { has_government = administrative_government }
 		# LR 2026-11-18 mixed-group realms (option B): no administrative vassal in a realm whose top liege is not
 		# administrative. It goes feudal and is normalized again (the feudal branch picks its culture's group).
@@ -299,10 +306,19 @@ LR_replace_vanilla_default_government_effect = {
 # Run at game start and whenever a government changes, so decisions and events can keep setting the plain government.
 # LR 2026-12-16 command governments (tools/command_governments): the commanders first; the rest leaves a commander alone
 LR_normalize_dynastic_government_effect = {
-	LR_command_government_effect = yes
-	if = {
-		limit = { NOT = { government_has_flag = government_is_lr_command } }
-		LR_normalize_dynastic_government_body_effect = yes
+	if = { # LR 2026-12-19: the Vanilla World's Politeia stands outside GRADUS; its administrative vassals take it too
+		limit = { LR_politeia_realm_trigger = yes }
+		if = {
+			limit = { NOT = { government_has_flag = government_is_politeia } }
+			change_government = politeia_government
+		}
+	}
+	else = {
+		LR_command_government_effect = yes
+		if = {
+			limit = { NOT = { government_has_flag = government_is_lr_command } }
+			LR_normalize_dynastic_government_body_effect = yes
+		}
 	}
 }
 
