@@ -1,0 +1,152 @@
+﻿# LR 2026-12-19: a strategia founded by an Arche goes under the Arche's own crown, as an exarchate goes under the
+# Roman ruler's crown (LR_exarchate_set_crown_effect). Root: the founder. Usage: LR_hellenistic_strategia_set_crown_effect = { STRATEGIA = e_strategia_x }
+LR_hellenistic_strategia_set_crown_effect = {
+	if = {
+		limit = { has_title = title:h_hellenistic_empire }
+		title:$STRATEGIA$ = { set_de_jure_liege_title = title:h_hellenistic_empire }
+	}
+	else_if = {
+		limit = { has_title = title:h_argead_empire }
+		title:$STRATEGIA$ = { set_de_jure_liege_title = title:h_argead_empire }
+	}
+	else_if = {
+		limit = { has_title = title:h_antigonid_empire }
+		title:$STRATEGIA$ = { set_de_jure_liege_title = title:h_antigonid_empire }
+	}
+	else_if = {
+		limit = { has_title = title:h_antipatrid_empire }
+		title:$STRATEGIA$ = { set_de_jure_liege_title = title:h_antipatrid_empire }
+	}
+	else_if = {
+		limit = { has_title = title:h_attalid_empire }
+		title:$STRATEGIA$ = { set_de_jure_liege_title = title:h_attalid_empire }
+	}
+	else_if = {
+		limit = { has_title = title:h_eumenid_empire }
+		title:$STRATEGIA$ = { set_de_jure_liege_title = title:h_eumenid_empire }
+	}
+	else_if = {
+		limit = { has_title = title:h_graeco_bactrian_empire }
+		title:$STRATEGIA$ = { set_de_jure_liege_title = title:h_graeco_bactrian_empire }
+	}
+	else_if = {
+		limit = { has_title = title:h_lysimachid_empire }
+		title:$STRATEGIA$ = { set_de_jure_liege_title = title:h_lysimachid_empire }
+	}
+	else_if = {
+		limit = { has_title = title:h_mithridatid_empire }
+		title:$STRATEGIA$ = { set_de_jure_liege_title = title:h_mithridatid_empire }
+	}
+	else_if = {
+		limit = { has_title = title:h_peithonid_empire }
+		title:$STRATEGIA$ = { set_de_jure_liege_title = title:h_peithonid_empire }
+	}
+	else_if = {
+		limit = { has_title = title:h_ptolemaic_empire }
+		title:$STRATEGIA$ = { set_de_jure_liege_title = title:h_ptolemaic_empire }
+	}
+	else_if = {
+		limit = { has_title = title:h_seleukid_empire }
+		title:$STRATEGIA$ = { set_de_jure_liege_title = title:h_seleukid_empire }
+	}
+	else = {
+		title:$STRATEGIA$ = { set_de_jure_liege_title = title:h_hellenistic_empire }
+	}
+}
+
+
+# LR 2026-12-19: restoring a satrapy on the core-themes standard (LR_core_theme_effects.txt). Root: the restorer.
+# Before the re-lay: the kingdoms root holds that have land go into the temporary list LR_hy_old_kingdoms.
+LR_hellenistic_satrapy_before_relay_effect = {
+	every_held_title = {
+		limit = {
+			tier = tier_kingdom
+			any_de_jure_county = { always = yes }
+		}
+		add_to_temporary_list = LR_hy_old_kingdoms
+	}
+}
+
+# After the re-lay. Each unheld hyparchy of SATRAPY goes to the vassal (duke or higher) whose sub-realm holds the most of
+# its counties, else to root; kingdoms of LR_hy_old_kingdoms left without land are destroyed (not root's primary title,
+# not a Hellenistic set title).
+LR_hellenistic_satrapy_after_relay_effect = {
+	title:$SATRAPY$ = {
+		every_in_de_jure_hierarchy = {
+			limit = {
+				tier = tier_duchy
+				NOT = { exists = holder }
+			}
+			LR_hellenistic_grant_hyparchy_effect = yes
+		}
+	}
+	every_in_list = {
+		list = LR_hy_old_kingdoms
+		limit = {
+			holder ?= root
+			NOT = { any_de_jure_county = { always = yes } }
+			NOT = { this = root.primary_title }
+			NOT = { LR_title_set_hellenistic_member_trigger = yes }
+		}
+		root = { destroy_title = prev }
+	}
+}
+
+# Title scope: an unheld hyparchy; root: the restorer.
+LR_hellenistic_grant_hyparchy_effect = {
+	save_scope_as = LR_hy_title
+	root = {
+		clear_saved_scope = LR_hy_receiver
+		every_vassal = {
+			limit = { highest_held_title_tier >= tier_duchy }
+			save_temporary_scope_as = LR_hy_candidate
+			set_variable = { name = LR_hy_share value = 0 }
+			scope:LR_hy_title = {
+				every_de_jure_county = {
+					limit = {
+						holder ?= {
+							OR = {
+								this = scope:LR_hy_candidate
+								target_is_liege_or_above = scope:LR_hy_candidate
+							}
+						}
+					}
+					scope:LR_hy_candidate = { change_variable = { name = LR_hy_share add = 1 } }
+				}
+			}
+		}
+		ordered_vassal = {
+			limit = {
+				has_variable = LR_hy_share
+				var:LR_hy_share >= 1
+			}
+			order_by = var:LR_hy_share
+			save_scope_as = LR_hy_receiver
+		}
+		every_vassal = {
+			limit = { has_variable = LR_hy_share }
+			remove_variable = LR_hy_share
+		}
+		create_title_and_vassal_change = {
+			type = created
+			save_scope_as = LR_hy_change
+			add_claim_on_loss = no
+		}
+		scope:LR_hy_title = {
+			if = {
+				limit = { exists = scope:LR_hy_receiver }
+				change_title_holder = {
+					holder = scope:LR_hy_receiver
+					change = scope:LR_hy_change
+				}
+			}
+			else = {
+				change_title_holder = {
+					holder = root
+					change = scope:LR_hy_change
+				}
+			}
+		}
+		resolve_title_and_vassal_change = scope:LR_hy_change
+	}
+}

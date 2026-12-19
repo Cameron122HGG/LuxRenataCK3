@@ -1,0 +1,65 @@
+﻿# LR 2026-12-19: Kosmokratoria Hellenization. Fired by LR_kosmokratoria_found_polis_decision the same day: the
+# Kosmokrator picks one of the three most prosperous counties of the realm that are not yet poleis.
+namespace = LR_hellenization
+
+LR_hellenization.0001 = {
+	type = character_event
+	title = LR_hellenization.0001.t
+	desc = LR_hellenization.0001.desc
+	theme = realm
+	left_portrait = {
+		character = root
+		animation = personality_rational
+	}
+
+	immediate = {
+		ordered_sub_realm_county = {
+			limit = { LR_hellenization_county_candidate_trigger = yes }
+			order_by = prosperity_level
+			position = 0
+			save_scope_as = polis_1
+		}
+		ordered_sub_realm_county = {
+			limit = { LR_hellenization_county_candidate_trigger = yes }
+			order_by = prosperity_level
+			position = 1
+			save_scope_as = polis_2
+		}
+		ordered_sub_realm_county = {
+			limit = { LR_hellenization_county_candidate_trigger = yes }
+			order_by = prosperity_level
+			position = 2
+			save_scope_as = polis_3
+		}
+		scope:polis_1 ?= { LR_hellenization_save_culture_effect = { NAME = polis_culture_1 } }
+		scope:polis_2 ?= { LR_hellenization_save_culture_effect = { NAME = polis_culture_2 } }
+		scope:polis_3 ?= { LR_hellenization_save_culture_effect = { NAME = polis_culture_3 } }
+	}
+
+	option = { # found the polis in the richest candidate county
+		name = LR_hellenization.0001.a
+		trigger = { exists = scope:polis_1 }
+		LR_found_hellenistic_polis_effect = { COUNTY = scope:polis_1 CULTURE = scope:polis_culture_1 }
+		ai_chance = { base = 100 }
+	}
+
+	option = { # found the polis in the second candidate county
+		name = LR_hellenization.0001.b
+		trigger = { exists = scope:polis_2 }
+		LR_found_hellenistic_polis_effect = { COUNTY = scope:polis_2 CULTURE = scope:polis_culture_2 }
+		ai_chance = { base = 50 }
+	}
+
+	option = { # found the polis in the third candidate county
+		name = LR_hellenization.0001.c
+		trigger = { exists = scope:polis_3 }
+		LR_found_hellenistic_polis_effect = { COUNTY = scope:polis_3 CULTURE = scope:polis_culture_3 }
+		ai_chance = { base = 25 }
+	}
+
+	option = { # no candidate left (the realm changed since the decision)
+		name = LR_hellenization.0001.d
+		trigger = { NOT = { exists = scope:polis_1 } }
+		ai_chance = { base = 1 }
+	}
+}
