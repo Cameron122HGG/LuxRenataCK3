@@ -95,17 +95,56 @@ LR_roman_title_names_refresh_lr_effect = {
 }
 
 # scope = a Roman title. LR 2026-12-18: in the Vanilla World (LR_vanilla_world_trigger) h_byzantium and e_byzantium keep
-# vanilla's names (Byzantine Empire, its loc there); every other Roman title is named as in LR's world.
+# their own names there; every other Roman title is named as in LR's world. LR 2026-12-19: h_byzantium takes the Byzantine
+# name game rule (name_of_byzantium); e_byzantium keeps its Vanilla World loc, the Imperial Court of Constantinople.
 LR_roman_title_names_refresh_effect = {
 	if = {
 		limit = {
 			LR_vanilla_world_trigger = yes
 			OR = { this = title:h_byzantium this = title:e_byzantium }
 		}
-		reset_title_name = yes
 		if = { limit = { has_variable = LR_roman_title_name } remove_variable = LR_roman_title_name }
+		if = {
+			limit = { this = title:h_byzantium }
+			LR_vw_byzantium_rule_name_effect = yes
+		}
+		else = { reset_title_name = yes }
 	}
 	else = { LR_roman_title_names_refresh_lr_effect = yes }
+}
+
+# scope = h_byzantium in the Vanilla World: named by the name_of_byzantium rule; the default and dynamic settings keep its
+# own name (Byzantine Empire)
+LR_vw_byzantium_rule_name_effect = {
+	if = {
+		limit = { has_game_rule = eastern_rome_name_of_byzantium }
+		set_title_name = h_eastern_roman_empire
+	}
+	else_if = {
+		limit = { has_game_rule = eastern_rome_name_latin_of_byzantium }
+		set_title_name = h_eastern_roman_empire_latin
+	}
+	else_if = {
+		limit = { has_game_rule = roman_empire_name_of_byzantium }
+		set_title_name = h_roman_empire
+	}
+	else_if = {
+		limit = { has_game_rule = roman_empire_name_latin_of_byzantium }
+		set_title_name = h_roman_empire_unified_latin
+	}
+	else_if = {
+		limit = { has_game_rule = romania_name_of_byzantium }
+		set_title_name = h_romania_empire
+	}
+	else_if = {
+		limit = { has_game_rule = empire_of_the_greeks_name_of_byzantium }
+		set_title_name = h_empire_of_the_greeks
+	}
+	else_if = {
+		limit = { has_game_rule = rhomaion_name_of_byzantium }
+		set_title_name = h_rhomaion
+	}
+	else = { reset_title_name = yes }
 }
 
 # scope = a Roman title that forces a new name next refresh
