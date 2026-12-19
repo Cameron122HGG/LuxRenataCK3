@@ -1,0 +1,568 @@
+﻿# LR 2026-12-19: Restore the core themes (tools/exarchates/gen_core_themes.py). Generated: edit the tool.
+
+# Title scope (a catepanate), reads root. Under its exarchate once that is restored, else under the restorer's
+# own court. Under a united crown the court is the united one and the catepanate is marked as the East's, so the
+# cleave sends it to the Eastern court (LR_roman_union_unfold_effect).
+LR_core_theme_place_catepanate_effect = {
+	if = {
+		limit = { exists = title:$EXARCHATE$.holder }
+		set_de_jure_liege_title = title:$EXARCHATE$
+	}
+	else_if = {
+		limit = { root = { has_title = title:h_roman_empire } }
+		set_de_jure_liege_title = title:e_roman_empire
+		set_variable = { name = LR_roman_half value = flag:east }
+	}
+	else_if = {
+		limit = { root = { has_title = title:h_roman_republic } }
+		set_de_jure_liege_title = title:e_roman_republic
+		set_variable = { name = LR_roman_half value = flag:east }
+	}
+	else_if = {
+		limit = {
+			root = {
+				OR = {
+					has_title = title:h_eastern_roman_empire
+					LR_holds_court_title_trigger = { TITLE = e_eastern_roman_empire }
+				}
+			}
+		}
+		set_de_jure_liege_title = title:e_eastern_roman_empire
+	}
+	else_if = {
+		limit = {
+			root = {
+				OR = {
+					has_title = title:h_eastern_roman_republic
+					LR_holds_court_title_trigger = { TITLE = e_eastern_roman_republic }
+				}
+			}
+		}
+		set_de_jure_liege_title = title:e_eastern_roman_republic
+	}
+	else = {
+		set_de_jure_liege_title = title:e_byzantium
+	}
+}
+
+# Character scope (root, the restorer). TITLE goes to root if nobody holds it.
+LR_core_theme_grant_root_effect = {
+	if = {
+		limit = { NOT = { exists = title:$TITLE$.holder } }
+		create_title_and_vassal_change = {
+			type = created
+			save_scope_as = LR_ct_change
+			add_claim_on_loss = no
+		}
+		title:$TITLE$ = {
+			change_title_holder = {
+				holder = root
+				change = scope:LR_ct_change
+			}
+		}
+		resolve_title_and_vassal_change = scope:LR_ct_change
+	}
+}
+
+# Character scope (root). An unheld THEME goes to the vassal (duke or higher) whose sub-realm holds the most of
+# its de jure counties, else to root.
+LR_core_theme_grant_theme_effect = {
+	if = {
+		limit = { NOT = { exists = title:$THEME$.holder } }
+		clear_saved_scope = LR_ct_receiver
+		every_vassal = {
+			limit = { highest_held_title_tier >= tier_duchy }
+			save_temporary_scope_as = LR_ct_candidate
+			set_variable = { name = LR_ct_share value = 0 }
+			title:$THEME$ = {
+				every_de_jure_county = {
+					limit = {
+						holder ?= {
+							OR = {
+								this = scope:LR_ct_candidate
+								target_is_liege_or_above = scope:LR_ct_candidate
+							}
+						}
+					}
+					scope:LR_ct_candidate = { change_variable = { name = LR_ct_share add = 1 } }
+				}
+			}
+		}
+		ordered_vassal = {
+			limit = {
+				has_variable = LR_ct_share
+				var:LR_ct_share >= 1
+			}
+			order_by = var:LR_ct_share
+			save_scope_as = LR_ct_receiver
+		}
+		every_vassal = {
+			limit = { has_variable = LR_ct_share }
+			remove_variable = LR_ct_share
+		}
+		create_title_and_vassal_change = {
+			type = created
+			save_scope_as = LR_ct_change
+			add_claim_on_loss = no
+		}
+		title:$THEME$ = {
+			if = {
+				limit = { exists = scope:LR_ct_receiver }
+				change_title_holder = {
+					holder = scope:LR_ct_receiver
+					change = scope:LR_ct_change
+				}
+			}
+			else = {
+				change_title_holder = {
+					holder = root
+					change = scope:LR_ct_change
+				}
+			}
+		}
+		resolve_title_and_vassal_change = scope:LR_ct_change
+	}
+}
+
+# Character scope (root). Kingdoms in the list LR_ct_old_kingdoms (the de jure kingdoms of the re-laid counties,
+# taken before the re-lay) that root holds and that have no de jure county left are destroyed.
+LR_core_theme_destroy_emptied_kingdoms_effect = {
+	every_in_list = {
+		list = LR_ct_old_kingdoms
+		limit = {
+			holder ?= root
+			NOT = { any_de_jure_county = { always = yes } }
+			NOT = { this = root.primary_title }
+			NOT = { LR_title_set_themes_member_trigger = yes }
+		}
+		root = { destroy_title = prev }
+	}
+}
+
+# Character scope (root). The Catepanate of Macedonia: 52 counties, 8 themes.
+LR_core_theme_restore_macedonia_effect = {
+	every_county_in_region = {
+		region = LR_area_catepanate_macedonia
+		kingdom ?= { add_to_temporary_list = LR_ct_old_kingdoms }
+	}
+	title:c_acarnania = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_nikopolis } }
+	title:c_achaia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_peloponnesos } }
+	title:c_aetolia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_nikopolis } }
+	title:c_antipatreia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_dyrrachion } }
+	title:c_arbanon = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_dyrrachion } }
+	title:c_arcadia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_peloponnesos } }
+	title:c_argolis = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_peloponnesos } }
+	title:c_attica = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_hellas } }
+	title:c_avlonas = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_dyrrachion } }
+	title:c_boeotia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_hellas } }
+	title:c_cephalonia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_kephallenia } }
+	title:c_chalkidike = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_macedonia } }
+	title:c_corfu = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_kephallenia } }
+	title:c_debar = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_bulgaria } }
+	title:c_delphi = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_hellas } }
+	title:c_demetrias = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_hellas } }
+	title:c_dyrrachion = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_dyrrachion } }
+	title:c_edonis = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_strymon } }
+	title:c_elis = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_peloponnesos } }
+	title:c_epeiros = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_nikopolis } }
+	title:c_eretria = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_hellas } }
+	title:c_euboea = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_hellas } }
+	title:c_histaiotis = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_hellas } }
+	title:c_korinthos = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_peloponnesos } }
+	title:c_laconia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_peloponnesos } }
+	title:c_locris = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_hellas } }
+	title:c_megara = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_hellas } }
+	title:c_messenia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_peloponnesos } }
+	title:c_metzovo = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_nikopolis } }
+	title:c_mosynopolis = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_strymon } }
+	title:c_mygdonia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_macedonia } }
+	title:c_naissus = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_bulgaria } }
+	title:c_neopatras = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_hellas } }
+	title:c_nicopolis = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_nikopolis } }
+	title:c_ohrid = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_bulgaria } }
+	title:c_pella = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_macedonia } }
+	title:c_perrhaebia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_hellas } }
+	title:c_philippoi = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_strymon } }
+	title:c_phocis = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_hellas } }
+	title:c_pieria = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_macedonia } }
+	title:c_pirin = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_bulgaria } }
+	title:c_serres = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_strymon } }
+	title:c_skopje = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_bulgaria } }
+	title:c_sredets = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_bulgaria } }
+	title:c_stageira = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_macedonia } }
+	title:c_strumica = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_bulgaria } }
+	title:c_thesprotis = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_nikopolis } }
+	title:c_thessalia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_hellas } }
+	title:c_thessaliotis = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_hellas } }
+	title:c_thessalonika = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_macedonia } }
+	title:c_velbazhd = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_bulgaria } }
+	title:c_veria = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_macedonia } }
+	title:d_medieval_theme_bulgaria = { set_de_jure_liege_title = title:k_medieval_catepanate_macedonia }
+	title:d_medieval_theme_dyrrachion = { set_de_jure_liege_title = title:k_medieval_catepanate_macedonia }
+	title:d_medieval_theme_hellas = { set_de_jure_liege_title = title:k_medieval_catepanate_macedonia }
+	title:d_medieval_theme_kephallenia = { set_de_jure_liege_title = title:k_medieval_catepanate_macedonia }
+	title:d_medieval_theme_macedonia = { set_de_jure_liege_title = title:k_medieval_catepanate_macedonia }
+	title:d_medieval_theme_nikopolis = { set_de_jure_liege_title = title:k_medieval_catepanate_macedonia }
+	title:d_medieval_theme_peloponnesos = { set_de_jure_liege_title = title:k_medieval_catepanate_macedonia }
+	title:d_medieval_theme_strymon = { set_de_jure_liege_title = title:k_medieval_catepanate_macedonia }
+	title:k_medieval_catepanate_macedonia = { LR_core_theme_place_catepanate_effect = { EXARCHATE = e_medieval_exarchate_europa } }
+	LR_core_theme_grant_root_effect = { TITLE = k_medieval_catepanate_macedonia }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_bulgaria }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_dyrrachion }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_hellas }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_kephallenia }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_macedonia }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_nikopolis }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_peloponnesos }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_strymon }
+	LR_core_theme_destroy_emptied_kingdoms_effect = yes
+	LR_roman_union_check_effect = yes # a catepanate filed under a half court folds with the dioceses
+}
+
+# Character scope (root). The Catepanate of Thrace: 21 counties, 4 themes.
+LR_core_theme_restore_thrace_effect = {
+	every_county_in_region = {
+		region = LR_area_catepanate_thrace
+		kingdom ?= { add_to_temporary_list = LR_ct_old_kingdoms }
+	}
+	title:c_adrianopolis = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_makedonia } }
+	title:c_aenus = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_makedonia } }
+	title:c_aytos = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_makedonia } }
+	title:c_beroe = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_philippopolis } }
+	title:c_bizye = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_thrace } }
+	title:c_brysis = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_thrace } }
+	title:c_byzantion = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_thrace } }
+	title:c_constanta = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_paristrion } }
+	title:c_dorostorum = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_paristrion } }
+	title:c_kalliopolis = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_thrace } }
+	title:c_kran = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_philippopolis } }
+	title:c_mesembria = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_makedonia } }
+	title:c_nikopolis = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_paristrion } }
+	title:c_perinthos = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_thrace } }
+	title:c_philippopolis = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_philippopolis } }
+	title:c_rhodopes = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_philippopolis } }
+	title:c_selymbria = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_thrace } }
+	title:c_sozopolis = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_makedonia } }
+	title:c_turnovo = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_paristrion } }
+	title:c_vratsa = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_paristrion } }
+	title:c_zherkovo = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_philippopolis } }
+	title:d_medieval_theme_makedonia = { set_de_jure_liege_title = title:k_medieval_catepanate_thrace }
+	title:d_medieval_theme_paristrion = { set_de_jure_liege_title = title:k_medieval_catepanate_thrace }
+	title:d_medieval_theme_philippopolis = { set_de_jure_liege_title = title:k_medieval_catepanate_thrace }
+	title:d_medieval_theme_thrace = { set_de_jure_liege_title = title:k_medieval_catepanate_thrace }
+	title:k_medieval_catepanate_thrace = { LR_core_theme_place_catepanate_effect = { EXARCHATE = e_medieval_exarchate_europa } }
+	LR_core_theme_grant_root_effect = { TITLE = k_medieval_catepanate_thrace }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_makedonia }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_paristrion }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_philippopolis }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_thrace }
+	LR_core_theme_destroy_emptied_kingdoms_effect = yes
+	LR_roman_union_check_effect = yes # a catepanate filed under a half court folds with the dioceses
+}
+
+# Character scope (root). The Catepanate of Iberia: 21 counties, 5 themes.
+LR_core_theme_restore_iberia_effect = {
+	every_county_in_region = {
+		region = LR_area_catepanate_iberia
+		kingdom ?= { add_to_temporary_list = LR_ct_old_kingdoms }
+	}
+	title:c_abkhazia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_iberia } }
+	title:c_acampse = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_iberia } }
+	title:c_apahunik = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_vaspurakan } }
+	title:c_bagrewand = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_ani } }
+	title:c_dvin = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_ani } }
+	title:c_guria = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_iberia } }
+	title:c_hayk = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_ani } }
+	title:c_hereti = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_iberia } }
+	title:c_kakheti = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_iberia } }
+	title:c_kartli = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_iberia } }
+	title:c_khachen = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_ani } }
+	title:c_klarjeti = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_iberia } }
+	title:c_lori = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_iberia } }
+	title:c_odishi = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_iberia } }
+	title:c_suenik = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_ani } }
+	title:c_svaneti = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_iberia } }
+	title:c_tbilisi = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_iberia } }
+	title:c_theodosiopolis = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_theodosiopolis } }
+	title:c_turuberan = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_taron } }
+	title:c_vanand = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_ani } }
+	title:c_vaspurakan = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_vaspurakan } }
+	title:d_medieval_theme_ani = { set_de_jure_liege_title = title:k_medieval_catepanate_iberia }
+	title:d_medieval_theme_iberia = { set_de_jure_liege_title = title:k_medieval_catepanate_iberia }
+	title:d_medieval_theme_taron = { set_de_jure_liege_title = title:k_medieval_catepanate_iberia }
+	title:d_medieval_theme_theodosiopolis = { set_de_jure_liege_title = title:k_medieval_catepanate_iberia }
+	title:d_medieval_theme_vaspurakan = { set_de_jure_liege_title = title:k_medieval_catepanate_iberia }
+	title:k_medieval_catepanate_iberia = { LR_core_theme_place_catepanate_effect = { EXARCHATE = e_medieval_exarchate_anatolia } }
+	LR_core_theme_grant_root_effect = { TITLE = k_medieval_catepanate_iberia }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_ani }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_iberia }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_taron }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_theodosiopolis }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_vaspurakan }
+	LR_core_theme_destroy_emptied_kingdoms_effect = yes
+	LR_roman_union_check_effect = yes # a catepanate filed under a half court folds with the dioceses
+}
+
+# Character scope (root). The Catepanate of Mesopotamia: 5 counties, 3 themes.
+LR_core_theme_restore_mesopotamia_effect = {
+	every_county_in_region = {
+		region = LR_area_catepanate_mesopotamia
+		kingdom ?= { add_to_temporary_list = LR_ct_old_kingdoms }
+	}
+	title:c_ablastha = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_lykandos } }
+	title:c_balu = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_mesopotamia } }
+	title:c_camacha = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_mesopotamia } }
+	title:c_melitene = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_melitene } }
+	title:c_mesopotamia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_mesopotamia } }
+	title:d_medieval_theme_lykandos = { set_de_jure_liege_title = title:k_medieval_catepanate_mesopotamia }
+	title:d_medieval_theme_melitene = { set_de_jure_liege_title = title:k_medieval_catepanate_mesopotamia }
+	title:d_medieval_theme_mesopotamia = { set_de_jure_liege_title = title:k_medieval_catepanate_mesopotamia }
+	title:k_medieval_catepanate_mesopotamia = { LR_core_theme_place_catepanate_effect = { EXARCHATE = e_medieval_exarchate_anatolia } }
+	LR_core_theme_grant_root_effect = { TITLE = k_medieval_catepanate_mesopotamia }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_lykandos }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_melitene }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_mesopotamia }
+	LR_core_theme_destroy_emptied_kingdoms_effect = yes
+	LR_roman_union_check_effect = yes # a catepanate filed under a half court folds with the dioceses
+}
+
+# Character scope (root). The Catepanate of Asia: 72 counties, 11 themes.
+LR_core_theme_restore_asia_effect = {
+	every_county_in_region = {
+		region = LR_area_catepanate_asia
+		kingdom ?= { add_to_temporary_list = LR_ct_old_kingdoms }
+	}
+	title:c_abydos = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_aegean } }
+	title:c_adramyttion = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_thrakesion } }
+	title:c_aeolis = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_samos } }
+	title:c_amorion = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_anatolikon } }
+	title:c_andros = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_aegean } }
+	title:c_apollonia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_opsikion } }
+	title:c_attaleia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_kibyrrhaiotai } }
+	title:c_attalia_lydica = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_thrakesion } }
+	title:c_bythinion = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_boukellarion } }
+	title:c_caria = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_kibyrrhaiotai } }
+	title:c_chalcedon = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_optimatoi } }
+	title:c_chandax = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_crete } }
+	title:c_chania = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_crete } }
+	title:c_chios = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_samos } }
+	title:c_chonae = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_thrakesion } }
+	title:c_cnidos = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_kibyrrhaiotai } }
+	title:c_cremna = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_kibyrrhaiotai } }
+	title:c_famagusta = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_cyprus } }
+	title:c_galatia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_boukellarion } }
+	title:c_galatia_salutaris = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_anatolikon } }
+	title:c_gordium = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_anatolikon } }
+	title:c_hadrianeia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_thrakesion } }
+	title:c_hadrianopolis = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_boukellarion } }
+	title:c_halikarnassos = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_kibyrrhaiotai } }
+	title:c_honorias = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_boukellarion } }
+	title:c_ikonion = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_anatolikon } }
+	title:c_ionia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_thrakesion } }
+	title:c_isauria = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_anatolikon } }
+	title:c_kabaleia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_kibyrrhaiotai } }
+	title:c_korakesion = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_seleukeia } }
+	title:c_kos = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_samos } }
+	title:c_kotyaion = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_opsikion } }
+	title:c_kyzikos = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_opsikion } }
+	title:c_laranda = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_anatolikon } }
+	title:c_lemnos = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_aegean } }
+	title:c_lesbos = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_aegean } }
+	title:c_lycaonia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_anatolikon } }
+	title:c_lycia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_kibyrrhaiotai } }
+	title:c_maeonia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_thrakesion } }
+	title:c_mellos = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_aegean } }
+	title:c_miletus = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_thrakesion } }
+	title:c_mistea = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_anatolikon } }
+	title:c_mopsopia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_kibyrrhaiotai } }
+	title:c_mysia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_opsikion } }
+	title:c_naxos = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_aegean } }
+	title:c_nicosia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_cyprus } }
+	title:c_nikaea = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_opsikion } }
+	title:c_nikomedia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_optimatoi } }
+	title:c_ninike = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_seleukeia } }
+	title:c_pacatiana = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_thrakesion } }
+	title:c_pamphylia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_kibyrrhaiotai } }
+	title:c_pergamon = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_thrakesion } }
+	title:c_phaselis = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_kibyrrhaiotai } }
+	title:c_philomelium = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_anatolikon } }
+	title:c_pisidia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_anatolikon } }
+	title:c_prusa = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_opsikion } }
+	title:c_prusias = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_optimatoi } }
+	title:c_rhodos = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_kibyrrhaiotai } }
+	title:c_samos = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_samos } }
+	title:c_sardes = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_thrakesion } }
+	title:c_sebaste = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_thrakesion } }
+	title:c_seleucia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_seleukeia } }
+	title:c_selge = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_kibyrrhaiotai } }
+	title:c_skyros = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_aegean } }
+	title:c_soloi = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_seleukeia } }
+	title:c_sozopolis_pisidia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_anatolikon } }
+	title:c_synaos = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_thrakesion } }
+	title:c_tectosagia_galatia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_boukellarion } }
+	title:c_telmessos = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_kibyrrhaiotai } }
+	title:c_thera = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_aegean } }
+	title:c_thyatira = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_thrakesion } }
+	title:c_troas = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_opsikion } }
+	title:d_medieval_theme_aegean = { set_de_jure_liege_title = title:k_medieval_catepanate_asia }
+	title:d_medieval_theme_anatolikon = { set_de_jure_liege_title = title:k_medieval_catepanate_asia }
+	title:d_medieval_theme_boukellarion = { set_de_jure_liege_title = title:k_medieval_catepanate_asia }
+	title:d_medieval_theme_crete = { set_de_jure_liege_title = title:k_medieval_catepanate_asia }
+	title:d_medieval_theme_cyprus = { set_de_jure_liege_title = title:k_medieval_catepanate_asia }
+	title:d_medieval_theme_kibyrrhaiotai = { set_de_jure_liege_title = title:k_medieval_catepanate_asia }
+	title:d_medieval_theme_opsikion = { set_de_jure_liege_title = title:k_medieval_catepanate_asia }
+	title:d_medieval_theme_optimatoi = { set_de_jure_liege_title = title:k_medieval_catepanate_asia }
+	title:d_medieval_theme_samos = { set_de_jure_liege_title = title:k_medieval_catepanate_asia }
+	title:d_medieval_theme_seleukeia = { set_de_jure_liege_title = title:k_medieval_catepanate_asia }
+	title:d_medieval_theme_thrakesion = { set_de_jure_liege_title = title:k_medieval_catepanate_asia }
+	title:k_medieval_catepanate_asia = { LR_core_theme_place_catepanate_effect = { EXARCHATE = e_medieval_exarchate_anatolia } }
+	LR_core_theme_grant_root_effect = { TITLE = k_medieval_catepanate_asia }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_aegean }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_anatolikon }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_boukellarion }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_crete }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_cyprus }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_kibyrrhaiotai }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_opsikion }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_optimatoi }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_samos }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_seleukeia }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_thrakesion }
+	LR_core_theme_destroy_emptied_kingdoms_effect = yes
+	LR_roman_union_check_effect = yes # a catepanate filed under a half court folds with the dioceses
+}
+
+# Character scope (root). The Catepanate of Pontus: 33 counties, 7 themes.
+LR_core_theme_restore_pontus_effect = {
+	every_county_in_region = {
+		region = LR_area_catepanate_pontus
+		kingdom ?= { add_to_temporary_list = LR_ct_old_kingdoms }
+	}
+	title:c_amastris = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_paphlagonia } }
+	title:c_azysia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_sebasteia } }
+	title:c_byzerene = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_chaldia } }
+	title:c_camisene = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_koloneia } }
+	title:c_cappadocia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_cappadocia } }
+	title:c_cerasus = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_chaldia } }
+	title:c_chaldia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_chaldia } }
+	title:c_charsianon = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_charsianon } }
+	title:c_colonea = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_koloneia } }
+	title:c_dasmenda = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_armeniakon } }
+	title:c_domanitis = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_armeniakon } }
+	title:c_gangra = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_paphlagonia } }
+	title:c_garsauria = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_cappadocia } }
+	title:c_gazelonitis = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_armeniakon } }
+	title:c_helenopontus = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_armeniakon } }
+	title:c_ionopolis = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_paphlagonia } }
+	title:c_kaisereia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_charsianon } }
+	title:c_kimiatene = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_paphlagonia } }
+	title:c_kyzistra = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_charsianon } }
+	title:c_lower_galatia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_charsianon } }
+	title:c_nicopolis_armenia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_koloneia } }
+	title:c_phanaroia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_armeniakon } }
+	title:c_pimolisene = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_armeniakon } }
+	title:c_polemonium = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_chaldia } }
+	title:c_pompeiopolis = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_paphlagonia } }
+	title:c_satala = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_koloneia } }
+	title:c_sebasteia = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_sebasteia } }
+	title:c_sebastopolis = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_sebasteia } }
+	title:c_sinope = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_armeniakon } }
+	title:c_soanda = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_cappadocia } }
+	title:c_trebizond = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_chaldia } }
+	title:c_trocmi = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_charsianon } }
+	title:c_zelitis = { LR_exarchate_relay_county_effect = { THEME = d_medieval_theme_armeniakon } }
+	title:d_medieval_theme_armeniakon = { set_de_jure_liege_title = title:k_medieval_catepanate_pontus }
+	title:d_medieval_theme_cappadocia = { set_de_jure_liege_title = title:k_medieval_catepanate_pontus }
+	title:d_medieval_theme_chaldia = { set_de_jure_liege_title = title:k_medieval_catepanate_pontus }
+	title:d_medieval_theme_charsianon = { set_de_jure_liege_title = title:k_medieval_catepanate_pontus }
+	title:d_medieval_theme_koloneia = { set_de_jure_liege_title = title:k_medieval_catepanate_pontus }
+	title:d_medieval_theme_paphlagonia = { set_de_jure_liege_title = title:k_medieval_catepanate_pontus }
+	title:d_medieval_theme_sebasteia = { set_de_jure_liege_title = title:k_medieval_catepanate_pontus }
+	title:k_medieval_catepanate_pontus = { LR_core_theme_place_catepanate_effect = { EXARCHATE = e_medieval_exarchate_anatolia } }
+	LR_core_theme_grant_root_effect = { TITLE = k_medieval_catepanate_pontus }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_armeniakon }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_cappadocia }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_chaldia }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_charsianon }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_koloneia }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_paphlagonia }
+	LR_core_theme_grant_theme_effect = { THEME = d_medieval_theme_sebasteia }
+	LR_core_theme_destroy_emptied_kingdoms_effect = yes
+	LR_roman_union_check_effect = yes # a catepanate filed under a half court folds with the dioceses
+}
+
+# Character scope (root). The Exarchate of Europa: its catepanates leave the court for it, and it sits
+# under root's crown (LR_exarchate_set_crown_effect).
+LR_core_theme_raise_europa_effect = {
+	title:k_medieval_catepanate_thrace = {
+		if = {
+			limit = { any_de_jure_county = { always = yes } }
+			set_de_jure_liege_title = title:e_medieval_exarchate_europa
+			if = {
+				limit = { has_variable = LR_roman_half }
+				remove_variable = LR_roman_half
+			}
+		}
+	}
+	title:k_medieval_catepanate_macedonia = {
+		if = {
+			limit = { any_de_jure_county = { always = yes } }
+			set_de_jure_liege_title = title:e_medieval_exarchate_europa
+			if = {
+				limit = { has_variable = LR_roman_half }
+				remove_variable = LR_roman_half
+			}
+		}
+	}
+	title:e_medieval_exarchate_europa = { LR_exarchate_set_crown_effect = yes }
+	LR_exarchate_grant_effect = { EXARCHATE = e_medieval_exarchate_europa }
+	LR_roman_union_check_effect = yes
+}
+
+# Character scope (root). The Exarchate of Anatolia: its catepanates leave the court for it, and it sits
+# under root's crown (LR_exarchate_set_crown_effect).
+LR_core_theme_raise_anatolia_effect = {
+	title:k_medieval_catepanate_asia = {
+		if = {
+			limit = { any_de_jure_county = { always = yes } }
+			set_de_jure_liege_title = title:e_medieval_exarchate_anatolia
+			if = {
+				limit = { has_variable = LR_roman_half }
+				remove_variable = LR_roman_half
+			}
+		}
+	}
+	title:k_medieval_catepanate_pontus = {
+		if = {
+			limit = { any_de_jure_county = { always = yes } }
+			set_de_jure_liege_title = title:e_medieval_exarchate_anatolia
+			if = {
+				limit = { has_variable = LR_roman_half }
+				remove_variable = LR_roman_half
+			}
+		}
+	}
+	title:k_medieval_catepanate_iberia = {
+		if = {
+			limit = { any_de_jure_county = { always = yes } }
+			set_de_jure_liege_title = title:e_medieval_exarchate_anatolia
+			if = {
+				limit = { has_variable = LR_roman_half }
+				remove_variable = LR_roman_half
+			}
+		}
+	}
+	title:k_medieval_catepanate_mesopotamia = {
+		if = {
+			limit = { any_de_jure_county = { always = yes } }
+			set_de_jure_liege_title = title:e_medieval_exarchate_anatolia
+			if = {
+				limit = { has_variable = LR_roman_half }
+				remove_variable = LR_roman_half
+			}
+		}
+	}
+	title:e_medieval_exarchate_anatolia = { LR_exarchate_set_crown_effect = yes }
+	LR_exarchate_grant_effect = { EXARCHATE = e_medieval_exarchate_anatolia }
+	LR_roman_union_check_effect = yes
+}
