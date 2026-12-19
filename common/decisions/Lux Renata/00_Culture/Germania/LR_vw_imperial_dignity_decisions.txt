@@ -1,0 +1,52 @@
+﻿# LR 2026-12-19: the Carolingian crown in name only, vanilla world only (LR_vanilla_world_867_proposal_1219.md).
+# The emperor calls each Karling king to acknowledge him: one who agrees becomes his tributary, one who refuses can be
+# made one by war (LR_enforce_imperial_dignity_cb). Costs and cooldown are provisional.
+LR_enforce_imperial_dignity_decision = {
+	picture = { reference = "gfx/interface/illustrations/decisions/decision_realm.dds" }
+	decision_group_type = major
+	ai_check_interval = 60
+	desc = LR_enforce_imperial_dignity_decision_desc
+	selection_tooltip = LR_enforce_imperial_dignity_decision_tooltip
+	confirm_text = LR_enforce_imperial_dignity_decision_confirm
+	cooldown = { years = 10 }
+	cost = { prestige = 500 }
+	is_shown = {
+		LR_vanilla_world_trigger = yes
+		has_title = title:h_carolingian
+	}
+	is_valid = {
+		is_independent_ruler = yes
+		custom_tooltip = {
+			text = LR_enforce_imperial_dignity_seat_tt
+			LR_imperial_dignity_seat_trigger = yes
+		}
+		custom_tooltip = {
+			text = LR_enforce_imperial_dignity_kings_tt
+			save_temporary_scope_as = emperor
+			any_independent_ruler = {
+				LR_imperial_dignity_target_trigger = yes
+				NOT = { scope:emperor = { is_target_in_variable_list = { name = LR_dignity_refusers target = prev } } }
+			}
+		}
+	}
+	is_valid_showing_failures_only = {
+		is_imprisoned = no
+		is_available_adult = yes
+		is_at_war = no
+	}
+	effect = {
+		save_scope_as = emperor
+		custom_tooltip = LR_enforce_imperial_dignity_effect_tt
+		hidden_effect = {
+			every_independent_ruler = {
+				limit = {
+					LR_imperial_dignity_target_trigger = yes
+					NOT = { scope:emperor = { is_target_in_variable_list = { name = LR_dignity_refusers target = prev } } }
+				}
+				trigger_event = LR_imperial_dignity.0001
+			}
+		}
+	}
+	ai_potential = { always = yes }
+	ai_will_do = { base = 50 }
+}

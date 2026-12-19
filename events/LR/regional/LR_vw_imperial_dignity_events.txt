@@ -1,0 +1,63 @@
+﻿# LR 2026-12-19: the Carolingian crown in name only, vanilla world only (LR_vanilla_world_867_proposal_1219.md).
+namespace = LR_imperial_dignity
+
+# Root: a Karling king. scope:emperor: the holder of h_carolingian.
+LR_imperial_dignity.0001 = {
+	type = character_event
+	title = LR_imperial_dignity.0001.t
+	desc = LR_imperial_dignity.0001.desc
+	theme = diplomacy
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:emperor animation = idle }
+	immediate = { save_scope_as = king }
+	option = { # acknowledge him
+		name = LR_imperial_dignity.0001.a
+		start_tributary_interaction_effect = {
+			TRIBUTARY = root
+			SUZERAIN = scope:emperor
+		}
+		scope:emperor = { trigger_event = LR_imperial_dignity.0002 }
+		ai_chance = {
+			base = 40
+			modifier = { add = 40 opinion = { target = scope:emperor value >= 50 } }
+			modifier = { add = 30 scope:emperor.realm_size > root.realm_size }
+		}
+	}
+	option = { # refuse
+		name = LR_imperial_dignity.0001.b
+		add_prestige = minor_prestige_value
+		scope:emperor = {
+			add_to_variable_list = { name = LR_dignity_refusers target = root }
+			trigger_event = LR_imperial_dignity.0003
+		}
+		ai_chance = { base = 60 }
+	}
+}
+
+# Root: the emperor. scope:king acknowledged him.
+LR_imperial_dignity.0002 = {
+	type = character_event
+	title = LR_imperial_dignity.0002.t
+	desc = LR_imperial_dignity.0002.desc
+	theme = diplomacy
+	left_portrait = { character = root animation = happiness }
+	right_portrait = { character = scope:king animation = idle }
+	option = {
+		name = LR_imperial_dignity.0002.a
+		add_prestige = medium_prestige_value
+	}
+}
+
+# Root: the emperor. scope:king refused: the emperor may now enforce his claim by war.
+LR_imperial_dignity.0003 = {
+	type = character_event
+	title = LR_imperial_dignity.0003.t
+	desc = LR_imperial_dignity.0003.desc
+	theme = diplomacy
+	left_portrait = { character = root animation = anger }
+	right_portrait = { character = scope:king animation = idle }
+	option = {
+		name = LR_imperial_dignity.0003.a
+		custom_tooltip = LR_imperial_dignity.0003.tt
+	}
+}
