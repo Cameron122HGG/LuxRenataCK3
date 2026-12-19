@@ -1,0 +1,221 @@
+# LR 2026-12-18: copy of the 1.21.2 engine base (jomini) (Monad: LR owns the files it loads). Refresh on patch day with tools/vanilla_port/port.py.
+vbox = {
+	name = "session_recorder_dockable"
+	visible = "[CommandRecorder.OnFrameUpdate]"
+
+	layoutpolicy_horizontal = expanding
+	layoutpolicy_vertical = expanding
+
+	vbox_command_recording_controls = {}
+
+	hbox = {
+		layoutpolicy_horizontal = expanding
+		layoutpolicy_vertical = expanding
+
+		vbox_recorded_commands_list = {}
+
+		vbox_the_selected_recorded_command = {}
+
+		vbox_no_selected_recorded_command = {}
+	}
+
+}
+
+types CommandRecorderTypes {
+
+	type vbox_command_recording_controls = vbox {
+		name = "controls"
+
+		layoutpolicy_horizontal = expanding
+		layoutpolicy_vertical = fixed
+
+		hbox = {
+			name = "recording_controls"
+
+			minimumsize = { 0 24 }
+
+			dockable_button = {
+				visible = "[Not( CommandRecorder.IsRecording )]"
+				layoutpolicy_horizontal = expanding
+				size = { 100 24 }
+				raw_text = "Record"
+				onclick = "[ExecuteConsoleCommand( 'CommandRecorder.Start' )]"
+				tintcolor = { 0.5 1 0 0.8 }
+			}
+
+			dockable_button  = {
+				visible = "[CommandRecorder.IsRecording]"
+				layoutpolicy_horizontal = expanding
+				size = { 100 24 }
+				raw_text = "Stop"
+				onclick = "[ExecuteConsoleCommand( 'CommandRecorder.Stop' )]"
+				tintcolor = { 1 0.25 0 0.8 }
+			}
+
+			dockable_button = {
+				layoutpolicy_horizontal = expanding
+				size = { 100 24 }
+				raw_text = "Dump"
+				onclick = "[ExecuteConsoleCommand( 'CommandRecorder.Dump' )]"
+				tintcolor = { 0.9 0.9 0.5 0.8 }
+			}
+
+			dockable_button = {
+				layoutpolicy_horizontal = expanding
+				size = { 100 24 }
+				raw_text = "Clear"
+				onclick = "[ExecuteConsoleCommand( 'CommandRecorder.Clear' )]"
+				tintcolor = { 0 0.5 1 0.8 }
+			}
+		}
+
+		hbox = {
+			name = "inbox_controls"
+
+			layoutpolicy_horizontal = expanding
+			minimumsize = { 0 24 }
+
+			text_single = {
+				raw_text = "Inbox size:"
+			}
+
+			spacer = { size = { 8 8 } }
+
+			text_single = {
+				text = "[CommandRecorder.GetInboxSize]"
+			}
+
+			expand = {}
+
+			text_single = {
+				raw_text = "Num commands:"
+			}
+
+			spacer = { size = { 8 8 } }
+
+			text_single = {
+				text = "[CommandRecorder.GetNumRecordedCommands]"
+			}
+
+		}
+	}
+
+	type vbox_recorded_commands_list = vbox {
+		layoutpolicy_horizontal = expanding
+		layoutpolicy_vertical = expanding
+		maximumsize = { 256 -1 }
+
+
+
+		scrollarea = {
+			name = "recorded_commands_list_scrollarea"
+
+			layoutpolicy_horizontal = preferred
+			layoutpolicy_vertical = expanding
+
+			scrollbarpolicy_horizontal = always_off
+			scrollbarpolicy_vertical = always_on
+			scrollbar_vertical = { using = editor_vertical_scrollbar }
+
+			scrollwidget = {
+				flowcontainer = {
+					name = "recorded_commands_list"
+					layoutpolicy_horizontal = expanding
+					layoutpolicy_vertical = expanding
+					direction = vertical
+
+					datamodel = "[CommandRecorder.GetRecordedCommands]"
+
+					item = {
+						recorded_command_list_item = {}
+					}
+				}
+			}
+		}
+	}
+
+	type recorded_command_list_item = button_group {
+		onclick = "[CommandRecorderDockable.SelectItemAtIndex( PdxGuiWidget.GetIndexInDataModel )]"
+
+		hbox = {
+			name = "Recorded_command_item"
+
+			layoutpolicy_horizontal = expanding
+			margin = { 4 8 }
+
+			text_single = {
+				text = "[PdxGuiWidget.GetIndexInDataModel]"
+			}
+
+			spacer = { size = { 8 8 } }
+
+			text_single = {
+				text = "[RecordedCommand.GetToken]"
+			}
+
+			expand = {}
+		}
+	}
+
+	type vbox_the_selected_recorded_command = vbox {
+		name = "selected_command"
+		visible = "[CommandRecorderDockable.HasSelectedItem]"
+
+		datacontext = "[CommandRecorder.GetRecordedCommandAtIndex( CommandRecorderDockable.GetSelectedItemIndex )]"
+
+		layoutpolicy_horizontal = expanding
+		layoutpolicy_vertical = expanding
+
+		minimumsize = { 0 256 }
+
+		text_single = {
+			visible = "[CommandRecorderDockable.HasSelectedItem]"
+			text = "[CommandRecorderDockable.GetSelectedItemIndex]"
+		}
+
+		text_single = {
+			visible = "[CommandRecorderDockable.HasSelectedItem]"
+			text = "[CommandRecorder.GetRecordedCommandAtIndex( CommandRecorderDockable.GetSelectedItemIndex ).GetToken]"
+		}
+
+		scrollarea = {
+			name = "recorded_commands_list_scrollarea"
+
+			layoutpolicy_horizontal = preferred
+			layoutpolicy_vertical = expanding
+
+			scrollbarpolicy_horizontal = always_off
+			scrollbarpolicy_vertical = always_on
+			scrollbar_vertical = { using = editor_vertical_scrollbar }
+
+			scrollwidget = {
+				textbox = {
+					layoutpolicy_horizontal = expanding
+					layoutpolicy_vertical = expanding
+					margin = { 4 4 }
+					autoresize = yes
+
+					text = "[RecordedCommand.GetPayload]"
+				}
+			}
+		}
+	}
+
+	type vbox_no_selected_recorded_command = vbox {
+		name = "no_selected_command"
+		visible = "[Not( CommandRecorderDockable.HasSelectedItem )]"
+
+		layoutpolicy_horizontal = expanding
+		layoutpolicy_vertical = fixed
+		minimumsize = { 0 48 }
+
+		text_single = {
+			raw_text = "Please select a command."
+		}
+
+		text_single = {
+			visible = "[CommandRecorderDockable.HasSelectedItem]"
+			text = "[CommandRecorder.GetRecordedCommandAtIndex( CommandRecorderDockable.GetSelectedItemIndex ).GetToken]"
+		}
+	}
+}

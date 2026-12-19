@@ -183,7 +183,7 @@ for k in sorted(G):
    assert result and ui,(k,role,tech,result,ui)
    tests.append([k,role,tech,keys(result),keys(ui)])
 assert route('roman_dominate_government',title='h_eastern_roman_empire',held='acclamation_succession_law',visible=True)
-for gov,law,titles in [('roman_sekretocracy_government','LR_palace_succession_law',['e_byzantium','h_byzantium','e_tadmor']),('roman_patriciate_government','LR_senatorial_succession_law',['e_spqr','h_spqr','e_syagria','e_emerita','e_lepcis','e_constantinid'])]:
+for gov,law,titles in [('roman_sekretocracy_government','LR_palace_succession_law',['e_byzantium','h_byzantium','e_tadmor']),('roman_patriciate_government','LR_senatorial_succession_law',['e_warlord_roma','h_spqr','e_syagria','e_emerita','e_lepcis','e_constantinid'])]:
  for title,tech in itertools.product(titles,range(4)):
   assert route(gov,title=title,tech=tech,visible=True)==[law]
   assert route(gov,title=title,tech=tech,held=law,visible=True)==[law]

@@ -1,0 +1,179 @@
+﻿# LR 2026-12-18: copy of vanilla 1.21.2 (Monad: LR owns the files it loads). Refresh on patch day with tools/vanilla_port/port.py.
+window = {
+	name = "district_building_icons_window"
+	parentanchor = center
+	size = { 1260 900 }
+	layer = windows_layer
+	filter_mouse = all
+	alwaystransparent = no
+
+	using = Window_Background
+	using = Window_Decoration
+	using = Window_Movable
+
+	vbox = {
+		using = Window_Margins
+
+		header_pattern = {
+			layoutpolicy_horizontal = expanding
+
+			blockoverride "header_text"
+			{
+				raw_text = "District and Building Icons"
+			}
+
+			blockoverride "button_close"
+			{
+				onclick = "[ExecuteConsoleCommand( 'gui.clearwidgets district_building_icons_window' )]"
+			}
+		}
+
+		scrollbox = {
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = expanding
+			size = { 0 0 }
+
+			blockoverride "scrollbox_content"
+			{
+				text_label_left = {
+					layoutpolicy_horizontal = expanding
+
+					raw_text = "Districts with buildings"
+				}
+
+				vbox = {
+					layoutpolicy_horizontal = expanding
+					spacing = 4
+					datamodel = "[GetAllDistrictTypes]"
+
+					item = {
+						hbox = {
+							visible = "[Not( IsDataModelEmpty( DistrictType.GetBuildingTypes ) )]"
+							layoutpolicy_horizontal = expanding
+							margin = { 8 8 }
+							spacing = 12
+
+							background = {
+								using = Background_Area
+							}
+
+							vbox = {
+								layoutpolicy_vertical = expanding
+
+								hbox = {
+									spacing = 12
+
+									button_standard = {
+										size = { 64 64 }
+
+										tooltipwidget = {
+											using = DistrictTypeTooltip
+										}
+
+										widget_district_with_background = {
+											size = { 100% 100% }
+											alwaystransparent = yes
+
+											blockoverride "icon_district_modify"
+											{
+												size = { 56 56 }
+											}
+										}
+									}
+
+									vbox = {
+										spacing = 4
+
+										text_single = {
+											size = { 260 24 }
+
+											text = "[DistrictType.GetNameNoTooltip]"
+											align = left|nobaseline
+											autoresize = no
+											using = Font_Size_Medium
+										}
+
+										text_single = {
+											size = { 260 20 }
+
+											text = "[DistrictType.GetKey]"
+											align = left|nobaseline
+											default_format = "#weak"
+											autoresize = no
+										}
+									}
+								}
+
+								expand = {}
+							}
+
+							flowcontainer = {
+								wrap_count = 14
+								datamodel = "[DistrictType.GetBuildingTypes]"
+
+								item = {
+									widget = {
+										size = { 54 54 }
+
+										raw_tooltip = "[BuildingType.GetNameNoTooltip] ([BuildingType.GetKey])"
+
+										background = {
+											using = Background_Area
+										}
+
+										icon_building = {
+											parentanchor = center
+											size = { 46 46 }
+											texture = "[BuildingType.GetTypeIcon]"
+											alwaystransparent = yes
+										}
+									}
+								}
+							}
+
+							expand = {}
+						}
+					}
+				}
+
+				text_label_left = {
+					layoutpolicy_horizontal = expanding
+
+					raw_text = "Single-building districts"
+				}
+
+				hbox = {
+					layoutpolicy_horizontal = expanding
+
+					flowcontainer = {
+						ignoreinvisible = yes
+						spacing = 4
+						wrap_count = 16
+						datamodel = "[GetAllDistrictTypes]"
+
+						item = {
+							button_standard = {
+								visible = "[IsDataModelEmpty( DistrictType.GetBuildingTypes )]"
+								size = { 64 64 }
+
+								raw_tooltip = "[DistrictType.GetNameNoTooltip] ([DistrictType.GetKey])"
+
+								widget_district_with_background = {
+									size = { 100% 100% }
+									alwaystransparent = yes
+
+									blockoverride "icon_district_modify"
+									{
+										size = { 56 56 }
+									}
+								}
+							}
+						}
+					}
+
+					expand = {}
+				}
+			}
+		}
+	}
+}
