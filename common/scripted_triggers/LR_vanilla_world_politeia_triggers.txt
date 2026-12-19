@@ -1,6 +1,32 @@
 ﻿# LR 2026-12-19: the Vanilla World's Politeia (common/governments/LR_vanilla_world_politeia_government.txt)
 
 # Character: rules on Politeia, or is an administrative vassal of a Politeia top liege (who takes Politeia too)
+# Character: a vassal in a Politeia realm whose primary title is a Themes set title: takes the Thematic government
+LR_politeia_wants_thematic_trigger = {
+	top_liege != this
+	LR_has_dynastic_governments_dlc_trigger = yes # roman_thematic_government's own DLC gate
+	primary_title ?= {
+		tier >= tier_duchy
+		LR_title_set_themes_member_trigger = yes
+	}
+}
+
+# Character: an administrative vassal of a Politeia top liege on the wrong government (on_title_gain and yearly checks)
+LR_politeia_vassal_mismatch_trigger = {
+	LR_politeia_realm_trigger = yes
+	top_liege != this
+	OR = {
+		AND = {
+			LR_politeia_wants_thematic_trigger = yes
+			NOT = { has_government = roman_thematic_government }
+		}
+		AND = {
+			LR_politeia_wants_thematic_trigger = no
+			NOT = { government_has_flag = government_is_politeia }
+		}
+	}
+}
+
 LR_politeia_realm_trigger = {
 	OR = {
 		government_has_flag = government_is_politeia
