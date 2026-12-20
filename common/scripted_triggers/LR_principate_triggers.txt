@@ -121,10 +121,15 @@ LR_has_roman_evolution_dlc_trigger = {
 # LR 2026-11-19: the Princeps' ministers (LR_principate_ministry_positions.txt); a copy of LR_can_be_roman_minister_trigger
 LR_can_be_principate_minister_trigger = {
 	can_be_councillor_basics_trigger = yes
-	# Has to be a Principate ruler (a governor or legate) or a non-ruler
+	# Non-rulers, Principate rulers and compatible ranks in the same realm
 	OR = {
 		is_ruler = no
 		government_has_flag = government_is_principate
+		AND = {
+			$COURT_OWNER$ = { government_has_flag = government_is_principate }
+			top_liege = $COURT_OWNER$.top_liege
+			LR_gradus_succession_match_trigger = { HOLDER = $COURT_OWNER$ }
+		}
 	}
 	# Gender is based on laws of the liege
 	OR = {
@@ -339,8 +344,7 @@ LR_principate_office_shown_trigger = {
 	highest_held_title_tier >= tier_empire
 }
 
-# LR 2026-11-19: root = a candidate for one of the Princeps' offices. As vanilla's court office checks, plus: not a ruler of
-# another government (a Principate governor or legate may serve), and within the liege's gender law.
+# LR 2026-11-19: root = a candidate for one of the Princeps' offices. As vanilla's court office checks, plus: a compatible government for rulers and within the liege's gender law.
 LR_principate_office_validity_trigger = {
 	base_court_position_validity_trigger = { EMPLOYER = $EMPLOYER$ }
 	custom_tooltip = {
@@ -353,6 +357,11 @@ LR_principate_office_validity_trigger = {
 	OR = {
 		is_ruler = no
 		government_has_flag = government_is_principate
+		AND = {
+			$EMPLOYER$ = { government_has_flag = government_is_principate }
+			top_liege = $EMPLOYER$.top_liege
+			LR_gradus_succession_match_trigger = { HOLDER = $EMPLOYER$ }
+		}
 	}
 	OR = {
 		has_variable = can_be_councillor_override

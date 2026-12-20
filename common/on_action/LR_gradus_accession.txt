@@ -1,0 +1,203 @@
+﻿# Record the outgoing ruler's secondary titles before partition. Each heir
+# can have a different primary title after succession. Only the original seat
+# carries an inferred rank. Title-specific rules still run for all heirs.
+on_death = { on_actions = { LR_mark_partition_titles } }
+LR_mark_partition_titles = {
+	trigger = {
+		is_ruler = yes
+		exists = primary_title
+		OR = {
+			government_has_mechanic = administrative
+			government_has_flag = government_is_principate
+			government_has_flag = government_is_mandala_group
+		}
+	}
+	effect = {
+		every_held_title = {
+			limit = {
+				tier >= tier_county
+				this != root.primary_title
+				is_landless_type_title = no
+				is_noble_family_title = no
+			}
+			set_variable = { name = LR_partition_from value = root days = 3 }
+		}
+	}
+}
+
+on_title_gain = { on_actions = { LR_queue_gradus_accession } }
+LR_queue_gradus_accession = {
+	trigger = {
+		scope:title = {
+			tier >= tier_county
+			is_landless_type_title = no
+			is_noble_family_title = no
+		}
+		OR = {
+			scope:title = { has_variable = LR_accession_serial }
+			LR_gradus_accession_candidate_trigger = yes
+		}
+	}
+	effect = {
+		# Advance even for a grant or conquest that supersedes an earlier queue.
+		scope:title = {
+			save_scope_as = LR_incoming_title
+			save_scope_value_as = {
+				name = LR_incoming_serial
+				value = {
+					value = 1
+					if = {
+						limit = { has_variable = LR_accession_serial }
+						add = var:LR_accession_serial
+					}
+				}
+			}
+			set_variable = { name = LR_accession_serial value = scope:LR_incoming_serial days = 3 }
+		}
+		if = {
+			limit = {
+				LR_gradus_accession_candidate_trigger = yes
+			}
+			save_scope_value_as = { name = LR_incoming_rank value = flag:LR_no_incoming_rank }
+			if = {
+				limit = {
+					exists = scope:previous_holder
+					scope:previous_holder != this
+					scope:previous_holder != top_liege
+					NAND = {
+						scope:transfer_type ?= flag:inheritance
+						scope:title.var:LR_partition_from ?= scope:previous_holder
+					}
+					OR = {
+						is_independent_ruler = yes
+						scope:previous_holder = { is_independent_ruler = no }
+						scope:transfer_type ?= flag:appointment_succession
+					}
+					LR_gradus_succession_match_trigger = { HOLDER = scope:previous_holder }
+				}
+				scope:previous_holder = { LR_capture_accession_rank_effect = yes }
+			}
+			trigger_event = { on_action = LR_finish_gradus_accession days = 1 }
+		}
+	}
+}
+
+LR_finish_gradus_accession = {
+	trigger = {
+		is_alive = yes
+		is_ruler = yes
+		scope:LR_incoming_title ?= primary_title
+		scope:LR_incoming_title.holder ?= this
+		exists = scope:LR_incoming_serial
+		scope:LR_incoming_title = {
+			has_variable = LR_accession_serial
+			var:LR_accession_serial = scope:LR_incoming_serial
+		}
+	}
+	effect = {
+		# A grant made after the transfer already records the new seat.
+		if = {
+			limit = { LR_commission_higher_seat_trigger = yes }
+			LR_recall_commission_effect = yes
+		}
+		# Retire expired personal authority before selecting a permanent rank.
+		if = {
+			limit = { LR_commission_needs_review_trigger = yes }
+			LR_normalize_dynastic_government_effect = yes
+		}
+		if = {
+			limit = {
+				exists = scope:LR_incoming_rank
+				scope:LR_incoming_rank != flag:LR_no_incoming_rank
+				LR_captured_rank_compatible_trigger = yes
+				NOT = { government_has_flag = government_is_lr_delegated_office }
+				NOT = { government_has_flag = government_is_lr_command }
+				NOT = { has_government = roman_thematic_government }
+				NOT = { has_government = roman_ducatus_government }
+			}
+			LR_apply_accession_rank_effect = yes
+		}
+		LR_normalize_dynastic_government_effect = yes
+		if = {
+			limit = { is_independent_ruler = yes government_has_mechanic = administrative }
+			LR_fill_empty_crown_succession_effect = yes
+		}
+		if = {
+			limit = { is_independent_ruler = yes }
+			LR_check_direct_commissions_effect = yes
+		}
+	}
+}
+
+on_title_lost = { on_actions = { LR_queue_office_review } }
+on_primary_title_change = { on_actions = { LR_remember_old_seat LR_queue_office_review } }
+# Older saves have a sponsor but no seat. Never replace an existing baseline.
+LR_remember_old_seat = {
+	trigger = {
+		government_has_flag = government_is_lr_delegated_office
+		has_variable = LR_commission_grantor
+		NOT = { has_variable = LR_commission_seat }
+		exists = scope:previous_title
+	}
+	effect = { set_variable = { name = LR_commission_seat value = scope:previous_title } }
+}
+on_councillor_left = { on_actions = { LR_queue_office_review } }
+on_leave_council = { on_actions = { LR_review_departing_councillor } }
+on_fired_from_council = { on_actions = { LR_review_departing_councillor } }
+
+LR_review_departing_councillor = {
+	effect = {
+		scope:councillor ?= {
+			if = {
+				limit = { government_has_flag = government_is_lr_delegated_ministerial }
+				trigger_event = { on_action = LR_finish_office_review days = 1 }
+			}
+		}
+	}
+}
+
+LR_queue_office_review = {
+	trigger = {
+		is_alive = yes
+		OR = {
+			government_has_flag = LR_form_delegated
+			has_variable = LR_commission_grantor
+		}
+	}
+	effect = { trigger_event = { on_action = LR_finish_office_review days = 1 } }
+}
+
+LR_finish_office_review = {
+	trigger = {
+		is_alive = yes
+		OR = {
+			LR_commission_needs_review_trigger = yes
+			LR_command_government_mismatch_trigger = yes
+			LR_decayed_vassal_government_mismatch_trigger = yes
+			LR_politeia_vassal_mismatch_trigger = yes
+		}
+	}
+	effect = {
+		if = {
+			limit = { is_ruler = yes }
+			LR_normalize_dynastic_government_effect = yes
+		}
+		else = { LR_clear_commission_records_effect = yes }
+	}
+}
+
+# A promotion or reform may end the sponsor's ability to maintain a commission.
+on_government_change = { on_actions = { LR_queue_sponsor_review } }
+LR_queue_sponsor_review = {
+	trigger = {
+		is_independent_ruler = yes
+		any_vassal = { has_variable = LR_commission_grantor }
+	}
+	effect = { trigger_event = { on_action = LR_finish_sponsor_review days = 1 } }
+}
+LR_finish_sponsor_review = {
+	trigger = { is_alive = yes }
+	effect = {
+		LR_check_direct_commissions_effect = yes
+	}
+}
