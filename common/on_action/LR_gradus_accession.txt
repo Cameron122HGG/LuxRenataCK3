@@ -1,0 +1,143 @@
+﻿# A title can change hands before the new primary title and liege settle.
+on_title_gain = {
+	on_actions = { LR_queue_gradus_accession }
+}
+
+LR_queue_gradus_accession = {
+	trigger = {
+		scope:title = {
+			tier >= tier_county
+			is_landless_type_title = no
+			is_noble_family_title = no
+		}
+		LR_gradus_transfer_trigger = yes
+		OR = {
+			government_has_flag = LR_form_delegated
+			government_has_flag = LR_form_monarchical
+			government_has_flag = LR_form_interregnum
+			government_has_flag = LR_form_republican
+			government_has_flag = government_is_mandala_group
+			LR_vanilla_default_government_trigger = yes
+		}
+	}
+	effect = {
+		scope:title = { save_scope_as = LR_incoming_title }
+		save_scope_value_as = { name = LR_incoming_rank value = flag:LR_no_incoming_rank }
+		if = {
+			limit = {
+				exists = scope:previous_holder
+				scope:previous_holder != this
+				scope:previous_holder != top_liege
+				OR = {
+					is_independent_ruler = yes
+					scope:previous_holder = { is_independent_ruler = no }
+					scope:transfer_type ?= flag:appointment_succession
+				}
+				LR_gradus_succession_match_trigger = { HOLDER = scope:previous_holder }
+			}
+			scope:previous_holder = { LR_capture_accession_rank_effect = yes }
+		}
+		trigger_event = { on_action = LR_finish_gradus_accession days = 1 }
+	}
+}
+
+LR_finish_gradus_accession = {
+	trigger = {
+		is_alive = yes
+		is_ruler = yes
+		scope:LR_incoming_title ?= primary_title
+		scope:LR_incoming_title.holder ?= this
+	}
+	effect = {
+		# Retire expired personal authority before selecting a permanent rank.
+		if = {
+			limit = { LR_commission_needs_review_trigger = yes }
+			LR_normalize_dynastic_government_effect = yes
+		}
+		if = {
+			limit = {
+				exists = scope:LR_incoming_rank
+				scope:LR_incoming_rank != flag:LR_no_incoming_rank
+				exists = scope:previous_holder
+				LR_gradus_succession_match_trigger = { HOLDER = scope:previous_holder }
+				NOT = { government_has_flag = government_is_lr_delegated_office }
+				NOT = { government_has_flag = government_is_lr_command }
+				NOT = { has_government = roman_thematic_government }
+				NOT = { has_government = roman_ducatus_government }
+			}
+			LR_apply_accession_rank_effect = yes
+		}
+		LR_normalize_dynastic_government_effect = yes
+		if = {
+			limit = { is_independent_ruler = yes government_has_mechanic = administrative }
+			LR_fill_empty_crown_succession_effect = yes
+		}
+		if = {
+			limit = { is_independent_ruler = yes }
+			LR_check_direct_commissions_effect = yes
+		}
+	}
+}
+
+on_title_lost = { on_actions = { LR_queue_office_review } }
+on_primary_title_change = { on_actions = { LR_queue_office_review } }
+on_councillor_left = { on_actions = { LR_queue_office_review } }
+on_leave_council = { on_actions = { LR_review_departing_councillor } }
+on_fired_from_council = { on_actions = { LR_review_departing_councillor } }
+
+LR_review_departing_councillor = {
+	effect = {
+		scope:councillor ?= {
+			if = {
+				limit = { government_has_flag = government_is_lr_delegated_ministerial }
+				trigger_event = { on_action = LR_finish_office_review days = 1 }
+			}
+		}
+	}
+}
+
+LR_queue_office_review = {
+	trigger = {
+		is_alive = yes
+		OR = {
+			government_has_flag = LR_form_delegated
+			has_variable = LR_commission_grantor
+		}
+	}
+	effect = { trigger_event = { on_action = LR_finish_office_review days = 1 } }
+}
+
+LR_finish_office_review = {
+	trigger = {
+		is_alive = yes
+		OR = {
+			LR_commission_needs_review_trigger = yes
+			LR_command_government_mismatch_trigger = yes
+			LR_decayed_vassal_government_mismatch_trigger = yes
+			LR_politeia_vassal_mismatch_trigger = yes
+		}
+	}
+	effect = {
+		if = {
+			limit = { is_ruler = yes }
+			LR_normalize_dynastic_government_effect = yes
+		}
+		else = { LR_clear_commission_records_effect = yes }
+	}
+}
+
+# A promotion or reform may end the sponsor's ability to maintain a commission.
+on_government_change = { on_actions = { LR_queue_sponsor_review } }
+LR_queue_sponsor_review = {
+	trigger = {
+		is_independent_ruler = yes
+		any_vassal = { has_variable = LR_commission_grantor }
+	}
+	effect = { trigger_event = { on_action = LR_finish_sponsor_review days = 1 } }
+}
+LR_finish_sponsor_review = {
+	trigger = { is_alive = yes }
+	effect = {
+		LR_check_direct_commissions_effect = yes
+	}
+}
