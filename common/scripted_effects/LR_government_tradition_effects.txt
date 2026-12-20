@@ -66,6 +66,10 @@ LR_seed_government_tradition_effect = {
 				add_culture_tradition = lux_tradition_gov_indic
 			}
 			else_if = {
+				limit = { has_cultural_pillar = heritage_austronesian }
+				add_culture_tradition = lux_tradition_gov_mandala
+			}
+			else_if = {
 				limit = {
 					OR = { # LR 2026-11-19: the Semitic heritages (syriac was classical, phoenician despotic) and the Berbers (were despotic)
 						has_cultural_pillar = heritage_berber
@@ -195,6 +199,13 @@ LR_keep_one_government_tradition_effect = {
 		}
 		else_if = {
 			limit = {
+				has_cultural_tradition = lux_tradition_gov_mandala
+				scope:founder ?= { LR_in_mandala_group_trigger = yes }
+			}
+			set_variable = { name = LR_gov_tradition_keep value = flag:lux_tradition_gov_mandala }
+		}
+		else_if = {
+			limit = {
 				has_cultural_tradition = lux_tradition_gov_mamlakah
 				scope:founder ?= { LR_in_iqta_group_trigger = yes }
 			}
@@ -258,6 +269,10 @@ LR_keep_one_government_tradition_effect = {
 		else_if = {
 			limit = { has_cultural_tradition = lux_tradition_gov_indic }
 			set_variable = { name = LR_gov_tradition_keep value = flag:lux_tradition_gov_indic }
+		}
+		else_if = {
+			limit = { has_cultural_tradition = lux_tradition_gov_mandala }
+			set_variable = { name = LR_gov_tradition_keep value = flag:lux_tradition_gov_mandala }
 		}
 		else_if = {
 			limit = { has_cultural_tradition = lux_tradition_gov_mamlakah }
@@ -325,6 +340,13 @@ LR_drop_other_government_traditions_effect = {
 	}
 	if = {
 		limit = {
+			has_cultural_tradition = lux_tradition_gov_mandala
+			NOT = { var:LR_gov_tradition_keep = flag:lux_tradition_gov_mandala }
+		}
+		remove_culture_tradition = lux_tradition_gov_mandala
+	}
+	if = {
+		limit = {
 			has_cultural_tradition = lux_tradition_gov_mamlakah
 			NOT = { var:LR_gov_tradition_keep = flag:lux_tradition_gov_mamlakah }
 		}
@@ -385,6 +407,10 @@ LR_replace_government_tradition_effect = {
 	else_if = {
 		limit = { scope:tradition = culture_tradition:lux_tradition_gov_indic }
 		set_variable = { name = LR_gov_tradition_keep value = flag:lux_tradition_gov_indic }
+	}
+	else_if = {
+		limit = { scope:tradition = culture_tradition:lux_tradition_gov_mandala }
+		set_variable = { name = LR_gov_tradition_keep value = flag:lux_tradition_gov_mandala }
 	}
 	else_if = {
 		limit = { scope:tradition = culture_tradition:lux_tradition_gov_mamlakah }
@@ -464,6 +490,10 @@ LR_apply_culture_government_group_effect = {
 				change_government = indic_administrative_government
 			}
 			else_if = {
+				limit = { culture = { has_cultural_tradition = lux_tradition_gov_mandala } }
+				change_government = kedatuan_government
+			}
+			else_if = {
 				limit = { culture = { has_cultural_tradition = lux_tradition_gov_mamlakah } }
 				change_government = mamlakah_administrative_government # LR 2026-11-19 (Muslims are moved on to Iqta by normalizing)
 			}
@@ -517,6 +547,10 @@ LR_apply_culture_government_group_effect = {
 				change_government = indic_government
 			}
 			else_if = {
+				limit = { culture = { has_cultural_tradition = lux_tradition_gov_mandala } }
+				change_government = kedatuan_government
+			}
+			else_if = {
 				limit = { culture = { has_cultural_tradition = lux_tradition_gov_mamlakah } }
 				change_government = mamlakah_government # LR 2026-11-19 (Muslims are moved on to Iqta by normalizing)
 			}
@@ -552,7 +586,7 @@ LR_apply_culture_government_group_effect = {
 }
 
 # Culture scope, scope:LR_gov_model = a ruler: end Anarchy by adopting the government tradition of the model's government.
-# A government outside the groups goes to the nearest one: Mandala to the Indic group, tribal, nomadic and herder
+# A government outside the groups goes to the nearest one: tribal, nomadic and herder
 # governments to the great tribal confederations, anything else (vanilla Feudal, Clan, Administrative) to Feudal Custom.
 LR_adopt_government_tradition_of_model_effect = {
 	scope:LR_gov_model = {
@@ -569,12 +603,11 @@ LR_adopt_government_tradition_of_model_effect = {
 			prev = { add_culture_tradition = lux_tradition_gov_despotic }
 		}
 		else_if = {
-			limit = {
-				OR = {
-					LR_in_indic_group_trigger = yes
-					government_has_flag = government_is_mandala
-				}
-			}
+			limit = { LR_in_mandala_group_trigger = yes }
+			prev = { add_culture_tradition = lux_tradition_gov_mandala }
+		}
+		else_if = {
+			limit = { LR_in_indic_group_trigger = yes }
 			prev = { add_culture_tradition = lux_tradition_gov_indic }
 		}
 		else_if = {
