@@ -451,8 +451,31 @@
 								using = Background_Area_Dark
 							}
 
+							# LR 2026-12-21: rulers get their style and name, then their title and age (as gui/window_character.gui)
+							text_single = {
+								name = "LR_character_name_top"
+								visible = "[Not( StringIsEmpty( Character.Custom('LR_character_view_name_top') ) )]"
+								layoutpolicy_horizontal = expanding
+								text = "[Character.Custom('LR_character_view_name_top')]"
+								default_format = "#high"
+								using = Font_Size_Medium
+								fontsize_min = 12
+								align = left|nobaseline
+								max_width = 375
+								tooltip = "[Character.GetCharacterViewNameNicknamedNoTooltipRegnal]"
+							}
+							text_single = {
+								name = "LR_character_title_line"
+								visible = "[Not( StringIsEmpty( Character.Custom('LR_character_view_name_top') ) )]"
+								layoutpolicy_horizontal = expanding
+								text = "LR_LOBBY_TITLE_LINE"
+								fontsize_min = 12
+								align = left|nobaseline
+								max_width = 375
+							}
 							text_single = {
 								name = "character_name"
+								visible = "[StringIsEmpty( Character.Custom('LR_character_view_name_top') )]" # LR 2026-12-21
 								layoutpolicy_horizontal = expanding
 								raw_text = "[Character.GetUINameNotMeNoTooltip], #low [Character.GetAge]#!"
 								default_format = "#high"
@@ -641,6 +664,75 @@
 									text = "[DynastyHouse.GetBaseNameNoTooltip]"
 									align = center
 								}
+								# LR 2026-12-21: bloodline coin, as in the character window (gui/LR_bloodline_coin.gui); its tooltip lists the bloodlines
+								widget = {
+									name = "LR_lobby_bloodline_coin"
+									size = { 42 42 }
+									alwaystransparent = no
+
+									icon = {
+										visible = "[GreaterThan_CFixedPoint( Character.MakeScope.ScriptValue( 'LR_bloodline_trait_count' ), '(CFixedPoint)0' )]"
+										size = { 100% 100% }
+										texture = "gfx/interface/icons/traits/Lux_Bloodline.dds"
+									}
+									icon = {
+										visible = "[Not( GreaterThan_CFixedPoint( Character.MakeScope.ScriptValue( 'LR_bloodline_trait_count' ), '(CFixedPoint)0' ) )]"
+										size = { 100% 100% }
+										texture = "gfx/interface/icons/traits/Lux_Bloodline.dds"
+										alpha = 0.35
+									}
+
+									using = tooltip_ws
+									tooltipwidget = {
+										container = {
+											using = GeneralTooltipSetup
+											alwaystransparent = no
+
+											object_tooltip_pop_out = {
+												blockoverride "title_text" {
+													default_format = "#T"
+													text = "LR_BLOODLINE_WINDOW_HEADER"
+												}
+												blockoverride "concept_link" {}
+
+												blockoverride "main_description" {
+													cooltip_paragraph = {
+														visible = "[Not( GreaterThan_CFixedPoint( Character.MakeScope.ScriptValue( 'LR_bloodline_trait_count' ), '(CFixedPoint)0' ) )]"
+														text = "LR_LOBBY_BLOODLINE_NONE"
+													}
+													cooltip_paragraph = {
+														visible = "[And( GreaterThan_CFixedPoint( Character.MakeScope.ScriptValue( 'LR_bloodline_trait_count' ), '(CFixedPoint)0' ), Character.MakeScope.Var( 'LR_bloodline_focus' ).IsSet )]"
+														text = "LR_LOBBY_BLOODLINE_FOCUS"
+													}
+													vbox = {
+														layoutpolicy_horizontal = expanding
+														ignoreinvisible = yes
+														datamodel = "[Character.GetTraitIndices]"
+
+														item = {
+															hbox = {
+																datacontext = "[GetTraitForIndex(int32.GetInt)]"
+																visible = "[Trait.HasFlag( 'LR_bloodline' )]"
+																layoutpolicy_horizontal = expanding
+																spacing = 5
+
+																icon = {
+																	size = { 30 30 }
+																	texture = "[Trait.GetIcon( Character.Self )]"
+																}
+																text_single = {
+																	text = "[Trait.GetNameNoTooltip( Character.Self )]"
+																	default_format = "#high"
+																}
+																expand = {}
+															}
+														}
+													}
+												}
+											}
+										}
+									}
+								}
 
 								expand = {}
 							}
@@ -655,15 +747,57 @@
 						layoutpolicy_horizontal = expanding
 						layoutpolicy_vertical = expanding
 
-						widget = {
-							size = { 85 100 }
+						vbox = {
+							widget = {
+								size = { 85 100 }
+	
+								coa_realm_medium_crown = {
+									name = "realm_flag"
+									alwaystransparent = yes
+									parentanchor = center
+	
+									blockoverride "OnClickDefault" {}
+								}
+							}
 
-							coa_realm_medium_crown = {
-								name = "realm_flag"
-								alwaystransparent = yes
-								parentanchor = center
+							# LR 2026-12-21: GRADUS rank icon, as in the character window
+							widget = {
+								name = "LR_lobby_gradus_rank"
+								size = { 38 38 }
+								alwaystransparent = no
+								tooltip = "LR_GRADUS_RANK_ICON_TT"
+								using = tooltip_ws
 
-								blockoverride "OnClickDefault" {}
+								icon = {
+									visible = "[LessThan_CFixedPoint( Character.MakeScope.ScriptValue( 'LR_gradus_rank_tier' ), '(CFixedPoint)1' )]"
+									size = { 100% 100% }
+									texture = "gfx/interface/icons/lr_gradus/rank_0.dds"
+								}
+								icon = {
+									visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue( 'LR_gradus_rank_tier' ), '(CFixedPoint)1' )]"
+									size = { 100% 100% }
+									texture = "gfx/interface/icons/lr_gradus/rank_1.dds"
+								}
+								icon = {
+									visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue( 'LR_gradus_rank_tier' ), '(CFixedPoint)2' )]"
+									size = { 100% 100% }
+									texture = "gfx/interface/icons/lr_gradus/rank_2.dds"
+								}
+								icon = {
+									visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue( 'LR_gradus_rank_tier' ), '(CFixedPoint)3' )]"
+									size = { 100% 100% }
+									texture = "gfx/interface/icons/lr_gradus/rank_3.dds"
+								}
+								icon = {
+									visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue( 'LR_gradus_rank_tier' ), '(CFixedPoint)4' )]"
+									size = { 100% 100% }
+									texture = "gfx/interface/icons/lr_gradus/rank_4.dds"
+								}
+								icon = {
+									visible = "[GreaterThan_CFixedPoint( Character.MakeScope.ScriptValue( 'LR_gradus_rank_tier' ), '(CFixedPoint)4' )]"
+									size = { 100% 100% }
+									texture = "gfx/interface/icons/lr_gradus/rank_5.dds"
+								}
 							}
 						}
 
@@ -803,6 +937,61 @@
 									align = left
 								}
 
+								expand = {}
+							}
+
+							# LR 2026-12-21: homes of the Sacral Kingdom, the Roman imperial governments and the clergy
+							hbox = {
+								visible = "[And( Character.HasDomicile, Character.GetDomicile.GetType.IsDomicileType('sacral_manor') )]"
+								layoutpolicy_horizontal = expanding
+								margin_top = 3
+								spacing = 5
+
+								icon = {
+									size = { 25 25 }
+									texture = "gfx/interface/icons/map_icons/map_icon_sacral_gaul_manor.dds"
+								}
+
+								text_single = {
+									text = RULER_DESIGNER_MANOR_LOCATION
+									align = left
+								}
+								expand = {}
+							}
+
+							hbox = {
+								visible = "[And( Character.HasDomicile, Character.GetDomicile.GetType.IsDomicileType('roman_imperial_domicile') )]"
+								layoutpolicy_horizontal = expanding
+								margin_top = 3
+								spacing = 5
+
+								icon = {
+									size = { 25 25 }
+									texture = "gfx/interface/icons/map_icons/map_icon_estate.dds"
+								}
+
+								text_single = {
+									text = LR_LOBBY_DOMUS_LOCATION
+									align = left
+								}
+								expand = {}
+							}
+
+							hbox = {
+								visible = "[And( Character.HasDomicile, Character.GetDomicile.GetType.IsDomicileType('ecclesiastical_domicile') )]"
+								layoutpolicy_horizontal = expanding
+								margin_top = 3
+								spacing = 5
+
+								icon = {
+									size = { 25 25 }
+									texture = "gfx/interface/icons/map_icons/map_icon_estate_church.dds"
+								}
+
+								text_single = {
+									text = LR_LOBBY_RESIDENCE_LOCATION
+									align = left
+								}
 								expand = {}
 							}
 						}
