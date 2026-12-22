@@ -1,0 +1,76 @@
+﻿# LR 2026-12-22: who may use the Roman great projects (common/great_projects/types, the Eastern Roman Great Projects set) and
+# the two game rules behind them, great_project_culture and empire_requirements_bgp (common/game_rules/bgp_game_rules.txt).
+
+# Character: holds a Roman crown (restored, regional, republic or fallen) or claims Rome's empire from outside it
+LR_great_project_imperial_trigger = {
+	OR = {
+		is_roman_emperor_trigger = yes
+		LR_great_project_pretender_trigger = yes
+	}
+}
+
+LR_great_project_pretender_trigger = {
+	OR = {
+		has_title = title:h_hre
+		has_title = title:e_hre
+		has_title = title:h_sacral_empire
+		has_title = title:h_carolingian
+		has_title = title:e_latin_empire
+	}
+}
+
+# Character: in a realm the rule allows
+LR_great_project_realm_trigger = {
+	OR = {
+		has_game_rule = empire_requirements_bgp_everyone
+		top_liege = { is_roman_emperor_trigger = yes }
+		AND = {
+			has_game_rule = empire_requirements_bgp_pretenders
+			top_liege = { LR_great_project_pretender_trigger = yes }
+		}
+	}
+}
+
+# Character: of a culture the rule allows. The Classical tradition holds the Roman and the Hellenistic peoples; the heritages keep
+# a hybrid or reformed culture that dropped the tradition.
+LR_great_project_culture_trigger = {
+	OR = {
+		has_game_rule = bgp_anyone
+		culture = {
+			OR = {
+				has_cultural_tradition = lux_tradition_gov_classical
+				has_cultural_tradition = lux_tradition_roman_nostalgia
+				has_cultural_tradition = lux_tradition_hellenistic_nostalgia
+				has_cultural_pillar = heritage_byzantine
+				has_cultural_pillar = heritage_ancient_greek
+				has_cultural_pillar = heritage_hellenistic
+			}
+		}
+	}
+}
+
+# Character: may keep up Rome itself (the Aurelian Walls and the Via Appia): as above, or the realm of the Pope
+LR_great_project_rome_trigger = {
+	OR = {
+		top_liege = { has_title = title:k_papal_state }
+		AND = {
+			LR_great_project_realm_trigger = yes
+			LR_great_project_culture_trigger = yes
+		}
+	}
+}
+
+# Character: at least half of the region's counties are in the realm of TOP_LIEGE. Used in place of warlord duchies, which can
+# stand empty or be dissolved while their land is held.
+LR_great_project_land_trigger = {
+	any_county_in_region = {
+		region = $REGION$
+		percent >= 0.5
+		holder ?= { top_liege = $TOP_LIEGE$ }
+	}
+}
+
+# Character: a Romano-Briton, who shares the Britons' places though the culture's heritage is Latin
+LR_great_project_romano_briton_trigger = {
+	culture = culture:romano_briton
+}
