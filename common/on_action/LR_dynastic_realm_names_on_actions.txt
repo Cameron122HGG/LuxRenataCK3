@@ -1,5 +1,8 @@
 ﻿# Dynastic realm names (game rule lr_dynastic_realm_names): see common/scripted_effects/LR_dynastic_realm_names_effects.txt
 
+on_game_start = {
+	on_actions = { LR_dynastic_realm_names_before_lobby }
+}
 on_game_start_after_lobby = {
 	on_actions = { LR_dynastic_realm_names_game_start }
 }
@@ -22,15 +25,83 @@ on_faith_conversion = {
 	on_actions = { LR_dynastic_realm_names_on_belief_change }
 }
 
-LR_dynastic_realm_names_game_start = {
-	trigger = {
-		NOT = { has_game_rule = lr_dynastic_realm_names_vanilla }
-	}
+# LR 2026-12-21: before the lobby, so the map where a ruler is picked shows these names. Remembers the rule they were made with
+LR_dynastic_realm_names_before_lobby = {
 	effect = {
-		every_ruler = {
-			limit = { highest_held_title_tier >= tier_duchy }
-			# run as an on_action so the ruler is root for the name loc
-			trigger_event = { on_action = LR_dynastic_realm_names_refresh }
+		if = {
+			limit = { has_game_rule = lr_dynastic_realm_names_dynastic }
+			set_global_variable = { name = LR_dynastic_realm_names_lobby_mode value = flag:dynastic }
+		}
+		else_if = {
+			limit = { has_game_rule = lr_dynastic_realm_names_all }
+			set_global_variable = { name = LR_dynastic_realm_names_lobby_mode value = flag:all }
+		}
+		else_if = {
+			limit = { has_game_rule = lr_dynastic_realm_names_tiered }
+			set_global_variable = { name = LR_dynastic_realm_names_lobby_mode value = flag:tiered }
+		}
+		else_if = {
+			limit = { has_game_rule = lr_dynastic_realm_names_vanilla }
+			set_global_variable = { name = LR_dynastic_realm_names_lobby_mode value = flag:vanilla }
+		}
+		if = {
+			limit = {
+				NOT = { has_game_rule = lr_dynastic_realm_names_vanilla }
+			}
+			every_ruler = {
+				limit = { highest_held_title_tier >= tier_duchy }
+				# run as an on_action so the ruler is root for the name loc
+				trigger_event = { on_action = LR_dynastic_realm_names_refresh }
+			}
+		}
+	}
+}
+
+# After the lobby. LR 2026-12-21: if the rule was changed in the lobby every name is built again (or given back when it is
+# now off); otherwise only names that are out of date change, so names other systems have set since are kept
+LR_dynastic_realm_names_game_start = {
+	effect = {
+		if = {
+			limit = {
+				exists = global_var:LR_dynastic_realm_names_lobby_mode
+				OR = {
+					AND = {
+						has_game_rule = lr_dynastic_realm_names_dynastic
+						global_var:LR_dynastic_realm_names_lobby_mode = flag:dynastic
+					}
+					AND = {
+						has_game_rule = lr_dynastic_realm_names_all
+						global_var:LR_dynastic_realm_names_lobby_mode = flag:all
+					}
+					AND = {
+						has_game_rule = lr_dynastic_realm_names_tiered
+						global_var:LR_dynastic_realm_names_lobby_mode = flag:tiered
+					}
+					AND = {
+						has_game_rule = lr_dynastic_realm_names_vanilla
+						global_var:LR_dynastic_realm_names_lobby_mode = flag:vanilla
+					}
+				}
+			}
+			if = {
+				limit = {
+					NOT = { has_game_rule = lr_dynastic_realm_names_vanilla }
+				}
+				every_ruler = {
+					limit = { highest_held_title_tier >= tier_duchy }
+					trigger_event = { on_action = LR_dynastic_realm_names_refresh }
+				}
+			}
+		}
+		else = {
+			every_ruler = {
+				limit = { highest_held_title_tier >= tier_duchy }
+				trigger_event = { on_action = LR_dynastic_realm_names_force_refresh }
+			}
+		}
+		if = {
+			limit = { exists = global_var:LR_dynastic_realm_names_lobby_mode }
+			remove_global_variable = LR_dynastic_realm_names_lobby_mode
 		}
 	}
 }
@@ -65,6 +136,11 @@ LR_dynastic_realm_names_yearly = {
 # root = a ruler
 LR_dynastic_realm_names_refresh = {
 	effect = { LR_dynastic_realm_names_refresh_effect = yes }
+}
+
+# root = a ruler. LR 2026-12-21: the rule was changed in the lobby
+LR_dynastic_realm_names_force_refresh = {
+	effect = { LR_dynastic_realm_names_force_refresh_effect = yes }
 }
 
 # root = the ruler. The tier word can follow government, so rebuild the name
