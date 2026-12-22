@@ -1,0 +1,53 @@
+﻿# LR 2026-12-21: starting county control and the Warlord realm modifier.
+# Counties start at the engine's control of 25 (DEFAULT_COUNTY_CONTROL) and climb slowly toward their baseline, so many
+# realms began with capitals at the lowest control levels: low control lowered popular opinion, income and levies, and
+# low opinion lowered the baseline again. After the lobby every county below its own baseline is lifted to it, so
+# control still starts low where its baseline is low.
+# Warlord realms (a ruler whose primary title is a Warlord title, LR_is_warlord_title_trigger) carry
+# LR_warlord_realm_modifier, for the mixed cultures and faiths of the Warlord map. It follows the primary title on title
+# gain and loss and yearly.
+
+on_game_start_after_lobby = {
+	on_actions = { LR_start_county_control }
+}
+on_title_gain = {
+	on_actions = { LR_warlord_realm_on_title_change }
+}
+on_title_lost = {
+	on_actions = { LR_warlord_realm_on_title_change }
+}
+yearly_playable_pulse = {
+	on_actions = { LR_warlord_realm_yearly }
+}
+
+LR_start_county_control = {
+	effect = {
+		every_ruler = {
+			limit = { highest_held_title_tier >= tier_duchy }
+			LR_warlord_realm_refresh_effect = yes
+		}
+		every_county = {
+			limit = { county_control < county_control_baseline }
+			change_county_control = {
+				value = county_control_baseline
+				subtract = county_control
+			}
+		}
+	}
+}
+
+# root = the new or old holder, scope:title = the title
+LR_warlord_realm_on_title_change = {
+	trigger = {
+		scope:title = { tier >= tier_duchy }
+	}
+	effect = { LR_warlord_realm_refresh_effect = yes }
+}
+
+LR_warlord_realm_yearly = {
+	trigger = {
+		is_landed = yes
+		highest_held_title_tier >= tier_duchy
+	}
+	effect = { LR_warlord_realm_refresh_effect = yes }
+}

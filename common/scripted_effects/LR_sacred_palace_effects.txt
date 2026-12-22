@@ -216,23 +216,163 @@ LR_sacred_palace_concord_yearly_effect = {
 	}
 }
 
-# root = a general holding Constantinople: Seize the Purple. He founds the restored East (hegemony and Imperial
-# Court) and proclaims the Dominate; the Sekretocracy ruler keeps the decayed e_byzantium, on which the usurper
-# presses a claim. The struggle ends.
+# Root: a general who holds Constantinople (LR_sacred_palace_usurper_ending_decision).
+# LR 2026-12-21: the outcome follows the game rule LR_purple_usurper_outcome (LR_purple_restores_east_trigger).
+# Default: the restored East on the Dominate; the crown and court of Byzantium are destroyed, the fallen emperor becomes
+# an adventurer with a pressed claim on the restored crown, and the struggle ends. Other setting, or when the Dominate's
+# road is closed: the usurper takes the crown and court of Byzantium and leads the Palace, and the struggle goes on.
 LR_sacred_palace_usurper_ending_effect = {
 	save_scope_as = LR_purple_usurper
-	LR_found_roman_hegemony_with_shadow_effect = { HALF = eastern COUNT = ere }
-	LR_adopt_roman_dominate_effect = yes
 	add_prestige = major_prestige_gain
-	title:e_byzantium.holder ?= {
-		save_scope_as = LR_purple_deposed
-		root = { add_pressed_claim = title:e_byzantium }
-		root = { add_pressed_claim = title:h_byzantium } # LR 2026-12-17: the crown as well as the court
-		add_opinion = { target = root modifier = LR_purple_usurped_opinion }
+	title:h_byzantium.holder ?= {
+		if = {
+			limit = { NOT = { this = root } }
+			save_scope_as = LR_purple_deposed
+		}
+	}
+	if = {
+		limit = { NOT = { exists = scope:LR_purple_deposed } }
+		title:e_byzantium.holder ?= {
+			if = {
+				limit = { NOT = { this = root } }
+				save_scope_as = LR_purple_deposed
+			}
+		}
+	}
+	if = {
+		limit = { LR_purple_restores_east_trigger = yes }
+		LR_purple_restore_east_effect = yes
+	}
+	else = {
+		LR_purple_take_palace_effect = yes
 	}
 	every_player = {
 		limit = { this != root }
 		trigger_event = LR_sacred_palace.0010
 	}
+}
+
+# Root: the usurper; scope:LR_purple_deposed: the fallen emperor, if any. Moves the crown and court of Byzantium, and
+# whatever else is in the list LR_purple_titles, to root in one change, with their vassals.
+LR_purple_take_titles_effect = {
+	title:h_byzantium = {
+		if = {
+			limit = {
+				exists = holder
+				NOT = { holder = root }
+			}
+			add_to_list = LR_purple_titles
+		}
+	}
+	title:e_byzantium = {
+		if = {
+			limit = {
+				exists = holder
+				NOT = { holder = root }
+			}
+			add_to_list = LR_purple_titles
+		}
+	}
+	if = {
+		limit = { list_size:LR_purple_titles >= 1 }
+		create_title_and_vassal_change = {
+			type = usurped
+			save_scope_as = LR_purple_change
+			add_claim_on_loss = no
+		}
+		every_in_list = {
+			list = LR_purple_titles
+			change_title_holder_include_vassals = {
+				holder = root
+				change = scope:LR_purple_change
+			}
+		}
+		resolve_title_and_vassal_change = scope:LR_purple_change
+	}
+}
+
+# Root: the usurper. The restored East (the default)
+LR_purple_restore_east_effect = {
+	custom_tooltip = LR_purple_restore_east_effect_tt
+	hidden_effect = {
+		# The fallen emperor loses every land. His family title goes first: a landless administrative ruler who still
+		# holds one is sent back to a liege by title_on_actions.txt. A child, prisoner or incapable emperor cannot
+		# lead a camp, so he keeps his own lands and loses only the crowns.
+		scope:LR_purple_deposed ?= {
+			if = {
+				limit = { LR_purple_can_be_exiled_trigger = yes }
+				save_scope_value_as = {
+					name = LR_purple_exile
+					value = yes
+				}
+				every_held_title = {
+					limit = { is_noble_family_title = yes }
+					save_temporary_scope_as = LR_purple_family_title
+					prev = { destroy_title = scope:LR_purple_family_title }
+				}
+				every_held_title = {
+					limit = {
+						tier >= tier_county
+						is_landless_type_title = no
+						is_head_of_faith = no
+					}
+					add_to_list = LR_purple_titles
+				}
+			}
+		}
+		LR_purple_take_titles_effect = yes
+		if = {
+			limit = { has_title = title:h_byzantium }
+			set_primary_title_to = title:h_byzantium
+		}
+		# Byzantium becomes the restored East: its history, capital, kingdoms and guards carry over, then crown and court go
+		LR_transfer_empire_title_effect = { OLD = e_byzantium NEW = e_eastern_roman_empire }
+		LR_found_roman_hegemony_with_shadow_effect = { HALF = eastern COUNT = ere }
+		LR_retire_decayed_roman_hegemonies_effect = yes
+		if = {
+			limit = { has_title = title:e_byzantium }
+			destroy_title = title:e_byzantium
+		}
+		if = {
+			limit = { has_title = title:h_byzantium }
+			destroy_title = title:h_byzantium
+		}
+		set_global_variable = {
+			name = num_of_provinces_restored_ere
+			value = 0
+		}
+		LR_count_existing_dioceses_ere_effect = yes
+		scope:LR_purple_deposed ?= {
+			if = {
+				limit = { exists = scope:LR_purple_exile }
+				if = { limit = { exists = scope:host exists = scope:attacker } } # does nothing; tells tiger the scopes may be set (strict-scopes)
+				create_landless_adventurer_title_effect = {
+					REASON = flag:deposition
+					FLAVOR_CHAR = root
+				}
+			}
+			add_pressed_claim = title:h_eastern_roman_empire
+			add_opinion = { target = root modifier = LR_purple_usurped_opinion }
+		}
+	}
+	LR_adopt_roman_dominate_effect = yes
 	LR_sacred_palace_end_effect = yes
+}
+
+# Root: the usurper. The crown and court of Byzantium, on the Sekretocracy; the struggle goes on under him
+LR_purple_take_palace_effect = {
+	custom_tooltip = LR_purple_take_palace_effect_tt
+	hidden_effect = {
+		LR_purple_take_titles_effect = yes
+		if = {
+			limit = { has_title = title:h_byzantium }
+			set_primary_title_to = title:h_byzantium
+		}
+		scope:LR_purple_deposed ?= {
+			add_pressed_claim = title:h_byzantium
+			add_pressed_claim = title:e_byzantium
+			add_opinion = { target = root modifier = LR_purple_usurped_opinion }
+		}
+		LR_normalize_dynastic_government_effect = yes
+	}
 }
