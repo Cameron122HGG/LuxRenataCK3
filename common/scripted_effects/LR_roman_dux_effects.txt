@@ -14,7 +14,6 @@ LR_appoint_roman_command_effect = {
 
 # Root is the emperor. The same selection and transfer also handle inherited land.
 LR_fill_roman_command_effect = {
-	clear_saved_scope = new_dux # LR 2026-12-21: one chain may fill two posts
 	every_courtier = {
 		limit = { LR_command_candidate_trigger = yes }
 		add_to_list = LR_dux_candidates
@@ -29,128 +28,112 @@ LR_fill_roman_command_effect = {
 			add_to_list = LR_dux_candidates
 		}
 	}
-	if = { # LR 2026-12-21: a player chooses among the best three (event LR_cmd.0001)
-		limit = {
-			is_ai = no
-			any_in_list = { list = LR_dux_candidates count >= 2 }
-		}
-		LR_cmd_offer_candidates_effect = yes
-	}
-	else = {
-		ordered_in_list = {
-			list = LR_dux_candidates
-			order_by = {
-				value = martial
-				if = {
-					limit = { number_of_commander_traits >= 1 }
-					add = 3
-				}
-				if = {
-					limit = { number_of_commander_traits >= 2 }
-					add = 3
-				}
+	ordered_in_list = {
+		list = LR_dux_candidates
+		order_by = {
+			value = martial
+			if = {
+				limit = { number_of_commander_traits >= 1 }
+				add = 3
 			}
+			if = {
+				limit = { number_of_commander_traits >= 2 }
+				add = 3
+			}
+		}
+		save_scope_as = new_dux
+	}
+	# An existing office must survive even when every eligible courtier is unavailable.
+	if = {
+		limit = {
+			NOT = { exists = scope:new_dux }
+			scope:lr_command = {
+				LR_landless_military_title_trigger = yes
+				holder ?= { is_landed = yes }
+			}
+		}
+		create_character = {
+			age = { 25 45 }
+			culture = root.culture
+			faith = root.faith
+			rite = root.rite
+			dynasty = generate
+			gender_female_chance = root_soldier_female_chance # LR 2026-12-17: create_character needs gender data (error.log); vanilla's soldier odds for root
+			employer = root
+			random_traits = yes
 			save_scope_as = new_dux
 		}
-		# An existing office must survive even when every eligible courtier is unavailable.
-		if = {
-			limit = {
-				NOT = { exists = scope:new_dux }
-				scope:lr_command = { LR_landless_military_title_trigger = yes exists = holder } # LR 2026-12-21: was a landed holder only; a recalled or promoted one must be replaced too
-			}
-			create_character = {
-				age = { 25 45 }
-				culture = root.culture
-				faith = root.faith
-				rite = root.rite
-				dynasty = generate
-				gender_female_chance = root_soldier_female_chance # LR 2026-12-17: create_character needs gender data (error.log); vanilla's soldier odds for root
-				employer = root
-				random_traits = yes
-				save_scope_as = new_dux
-			}
-		}
-		if = {
-			limit = { exists = scope:new_dux }
-			LR_install_roman_command_effect = { LAW = $LAW$ }
-		}
-		else = {
-			custom_tooltip = LR_appoint_roman_dux_no_candidate_tt
-		}
 	}
-}
-
-# Root is the emperor. scope:new_dux takes scope:lr_command. LR 2026-12-21: split from LR_fill_roman_command_effect
-LR_install_roman_command_effect = {
-	create_title_and_vassal_change = {
-		type = appointment
-		save_scope_as = dux_change
-		add_claim_on_loss = no
-	}
-	scope:lr_command = {
-		change_title_holder = {
-			holder = scope:new_dux
-			change = scope:dux_change
+	if = {
+		limit = { exists = scope:new_dux }
+		create_title_and_vassal_change = {
+			type = appointment
+			save_scope_as = dux_change
+			add_claim_on_loss = no
 		}
-	}
-	scope:new_dux = {
-		if = {
-			limit = { NOT = { liege ?= root } }
-			change_liege = {
-				liege = root
+		scope:lr_command = {
+			change_title_holder = {
+				holder = scope:new_dux
 				change = scope:dux_change
 			}
 		}
-	}
-	resolve_title_and_vassal_change = scope:dux_change
-	# The commander takes the emperor's government: Roman Imperial, or Roman Autocratic in a regional empire
-	scope:new_dux = {
-		if = { # LR 2026-12-16 command governments (tools/command_governments): the command's own government
-			limit = { LR_command_government_capable_trigger = yes }
-			LR_command_government_effect = yes
-		}
-		else_if = { # before 12-16 (and without the DLCs): the emperor's own rank
-			limit = { scope:lr_command = { LR_royal_command_title_trigger = yes } }
+		scope:new_dux = {
 			if = {
-				limit = { NOT = { has_government = hellenistic_imperial_government } }
-				change_government = hellenistic_imperial_government
+				limit = { NOT = { liege ?= root } }
+				change_liege = {
+					liege = root
+					change = scope:dux_change
+				}
 			}
 		}
-		else_if = { # LR 2026-11-19: a Princeps' legate serves on the Principate, with a patrician seat (LR_principate_effects.txt)
-			limit = { root = { has_government = roman_principate_government } }
-			if = {
-				limit = { NOT = { has_government = roman_principate_government } }
-				change_government = roman_principate_government
+		resolve_title_and_vassal_change = scope:dux_change
+		# The commander takes the emperor's government: Roman Imperial, or Roman Autocratic in a regional empire
+		scope:new_dux = {
+			if = { # LR 2026-12-16 command governments (tools/command_governments): the command's own government
+				limit = { LR_command_government_capable_trigger = yes }
+				LR_command_government_effect = yes
 			}
-			LR_principate_patrician_seat_effect = yes
-		}
-		else_if = {
-			limit = { root = { government_has_flag = government_is_roman_imperial } }
-			if = {
-				limit = { NOT = { government_has_flag = government_is_roman_imperial } }
-				change_government = roman_dominate_government
+			else_if = { # before 12-16 (and without the DLCs): the emperor's own rank
+				limit = { scope:lr_command = { LR_royal_command_title_trigger = yes } }
+				if = {
+					limit = { NOT = { has_government = hellenistic_imperial_government } }
+					change_government = hellenistic_imperial_government
+				}
+			}
+			else_if = { # LR 2026-11-19: a Princeps' legate serves on the Principate, with a patrician seat (LR_principate_effects.txt)
+				limit = { root = { has_government = roman_principate_government } }
+				if = {
+					limit = { NOT = { has_government = roman_principate_government } }
+					change_government = roman_principate_government
+				}
+				LR_principate_patrician_seat_effect = yes
+			}
+			else_if = {
+				limit = { root = { government_has_flag = government_is_roman_imperial } }
+				if = {
+					limit = { NOT = { government_has_flag = government_is_roman_imperial } }
+					change_government = roman_dominate_government
+				}
+			}
+			else_if = {
+				limit = { NOT = { government_has_flag = government_is_roman_imperial_rank } }
+				change_government = roman_imperial_government
 			}
 		}
-		else_if = {
-			limit = { NOT = { government_has_flag = government_is_roman_imperial_rank } }
-			change_government = roman_imperial_government
+		scope:lr_command = {
+			if = {
+				limit = { NOT = { has_title_law = $LAW$ } }
+				add_title_law = $LAW$
+			}
+		}
+		# on_title_gain runs before fealty is resolved, so finish the setup (noble family, primary title, garrison) here
+		scope:new_dux = {
+			scope:lr_command = { save_scope_as = title }
+			LR_roman_dux_setup_effect = yes
 		}
 	}
-	scope:lr_command = {
-		if = {
-			limit = { NOT = { has_title_law = $LAW$ } }
-			add_title_law = $LAW$
-		}
-	}
-	# on_title_gain runs before fealty is resolved, so finish the setup (noble family, primary title, garrison) here
-	scope:new_dux = {
-		scope:lr_command = { save_scope_as = title }
-		LR_roman_dux_setup_effect = yes
-	}
-	if = { # a satrap's strategos
-		limit = { exists = scope:lr_province scope:lr_command = { LR_regional_command_title_trigger = yes } }
-		scope:lr_command = { set_variable = { name = LR_b_province value = scope:lr_province } }
-		scope:lr_province = { set_variable = { name = LR_b_strategia value = scope:lr_command } }
+	else = {
+		custom_tooltip = LR_appoint_roman_dux_no_candidate_tt
 	}
 }
 
@@ -200,10 +183,6 @@ LR_setup_roman_command_holder_effect = {
 	}
 	# Noble family, fealty to the emperor and primary title (shared with the prefects and ministers)
 	LR_roman_office_holder_setup_effect = yes
-	if = { # LR 2026-12-21: the office setup may have given him a governor's government
-		limit = { LR_command_government_capable_trigger = yes }
-		LR_command_government_effect = yes
-	}
 	# A landless commander is not a governor, so they have no province type; with no province contract, title troops are enabled by default
 	# The command's own troops: two regiments (limitanei for a dux or frontier comes, comitatenses for a legion or field comes), topped up when the command changes hands
 	if = {
