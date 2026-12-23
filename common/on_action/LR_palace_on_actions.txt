@@ -22,33 +22,7 @@ LR_palace_1066_start = {
 				LR_decayed_roman_government_effect = yes
 			}
 			save_scope_as = palace_emperor
-			# The Palace houses: the court families (landless noble families) and the Skleroi
-			every_vassal = {
-				limit = {
-					exists = house
-					any_held_title = { is_noble_family_title = yes }
-				}
-				house = { save_temporary_scope_as = LR_palace_house }
-				add_to_global_variable_list = { name = LR_palace_houses target = scope:LR_palace_house }
-			}
-			# Philaretos Skleros, Duke of Thrace, is the Parakoimomenos
-			if = {
-				limit = {
-					exists = character:LR_eastern_roman_philaretos_skleros_6044
-					character:LR_eastern_roman_philaretos_skleros_6044 = { is_alive = yes }
-				}
-				character:LR_eastern_roman_philaretos_skleros_6044 = {
-					save_scope_as = parakoimomenos
-					house ?= { save_temporary_scope_as = LR_palace_house }
-				}
-				if = {
-					limit = { exists = scope:LR_palace_house }
-					add_to_global_variable_list = { name = LR_palace_houses target = scope:LR_palace_house }
-				}
-				designate_diarch = scope:parakoimomenos
-				try_start_diarchy = LR_parakoimomenos_diarchy
-				set_diarch = scope:parakoimomenos
-			}
+			LR_palace_1066_seat_effect = yes # LR 2026-12-23: moved to LR_palace_effects.txt; only while the struggle's rule is on
 			LR_palace_1066_ministers_effect = yes
 		}
 	}
@@ -56,6 +30,16 @@ LR_palace_1066_start = {
 
 LR_palace_open = {
 	effect = {
+		title:h_byzantium.holder ?= { # LR 2026-12-23: the rule may have been turned on in the lobby
+			if = {
+				limit = {
+					NOT = { LR_vanilla_world_trigger = yes }
+					current_date >= 6066.1.1
+					has_active_diarchy = no
+				}
+				LR_palace_1066_seat_effect = yes
+			}
+		}
 		title:h_byzantium.holder ?= { LR_palace_1066_ministers_effect = yes } # before the Palace opens: free
 		set_global_variable = { name = LR_palace_open value = yes }
 	}
