@@ -786,7 +786,7 @@ LR_palace_recount_effect = {
 		variable = LR_open_palaces
 		limit = {
 			has_variable = LR_palace_secondary
-			de_jure_liege ?= { de_jure_liege ?= { holder ?= scope:lr_palace_counted } }
+			de_jure_liege ?= { LR_palace_court_ruled_by_trigger = { RULER = scope:lr_palace_counted } }
 		}
 		scope:lr_palace_counted = { change_variable = { name = LR_secondary_courts add = 1 } }
 	}
@@ -915,6 +915,12 @@ LR_palace_yearly_effect = {
 # Any scope: the court names follow their palace (a hidden event per affected ruler gives the rename a root)
 LR_roman_court_names_after_palace_effect = {
 	scope:lr_palace_city ?= {
-		de_jure_liege ?= { de_jure_liege ?= { holder ?= { trigger_event = LR_imperial_court.0002 } } }
+		de_jure_liege ?= {
+			if = { # LR 2026-12-22: a fallen empire's court may sit under a conflict zone
+				limit = { LR_palace_decayed_court_title_trigger = yes }
+				holder ?= { trigger_event = LR_imperial_court.0002 }
+			}
+			else = { de_jure_liege ?= { holder ?= { trigger_event = LR_imperial_court.0002 } } }
+		}
 	}
 }
