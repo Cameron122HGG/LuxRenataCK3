@@ -1,0 +1,41 @@
+﻿# LR 2026-12-23: helpers of the split triggers (LR_kingdom_split_triggers.txt).
+# Character scope. The kingdom is unheld, or held by this ruler or someone under him; an AI ruler redraws each kingdom at most once in 25 years.
+LR_kingdom_split_may_redraw_trigger = {
+	save_temporary_scope_as = LR_split_ruler
+	OR = {
+		NOT = { exists = title:$TITLE$.holder }
+		title:$TITLE$.holder ?= {
+			OR = {
+				this = scope:LR_split_ruler
+				target_is_liege_or_above = scope:LR_split_ruler
+			}
+		}
+	}
+	trigger_if = {
+		limit = { is_ai = yes }
+		NOT = { title:$TITLE$ = { has_variable = LR_kingdom_redrawn } }
+	}
+}
+
+# Character scope. A catepanate or exarchate held in this ruler's realm, with counties of REGION in the realm lying outside it. Counties in a Roman
+# diocese do not count: the re-lay leaves them there. LEVEL: kingdom or empire.
+LR_theme_layout_split_trigger = {
+	exists = title:$TITLE$.holder
+	LR_kingdom_split_may_redraw_trigger = { TITLE = $TITLE$ }
+	any_county_in_region = {
+		region = $REGION$
+		holder ?= { top_liege = scope:LR_split_ruler }
+		NOT = { $LEVEL$ ?= title:$TITLE$ }
+		NOT = { de_jure_liege ?= { LR_title_set_roman_member_trigger = yes } }
+	}
+}
+
+# Title scope; root is the ruler who restores it. No when a vassal of root already holds it: he keeps it when the borders are redrawn.
+LR_set_title_passes_to_root_trigger = {
+	NOT = {
+		holder ?= {
+			NOT = { this = root }
+			target_is_liege_or_above = root
+		}
+	}
+}
