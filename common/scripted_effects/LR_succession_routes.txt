@@ -22,6 +22,16 @@ LR_sync_decayed_crown_effect = {
 # Sync mandatory crown orders before applying an empty-group fallback.
 LR_fill_empty_crown_succession_effect = {
 	LR_sync_decayed_crown_effect = yes
+	# LR 2026-12-28: a ruler leaving Acclamation keeps the child who stood first
+	if = {
+		limit = {
+			has_realm_law = acclamation_succession_law
+			can_keep_acclamation_succession_law_trigger = no
+			exists = primary_title.current_heir
+			primary_title.current_heir = { is_child_of = root }
+		}
+		primary_title.current_heir = { save_scope_as = LR_acclaimed_child }
+	}
 	if = {
 		limit = { LR_basileia_crown_trigger = yes NOT = { has_realm_law = LR_royal_designation_succession_law } }
 		add_realm_law_skip_effects = LR_royal_designation_succession_law
@@ -36,6 +46,10 @@ LR_fill_empty_crown_succession_effect = {
 			government_has_mechanic = administrative
 			OR = {
 				NOT = { has_realm_law_in_group = succession_order_laws }
+				AND = { # LR 2026-12-28: non-Roman crowns and merit ranks leave Acclamation
+					has_realm_law = acclamation_succession_law
+					can_keep_acclamation_succession_law_trigger = no
+				}
 				AND = {
 					LR_decayed_elective_government_trigger = no
 					OR = {
@@ -63,6 +77,7 @@ LR_fill_empty_crown_succession_effect = {
 				OR = {
 					LR_merit_crown_default_trigger = yes
 					LR_detached_court_succession_trigger = yes
+					LR_hereditary_admin_crown_trigger = yes
 				}
 			}
 			add_realm_law_skip_effects = single_heir_succession_law
@@ -70,6 +85,40 @@ LR_fill_empty_crown_succession_effect = {
 		else_if = {
 			limit = { LR_standard_admin_crown_default_trigger = yes }
 			add_realm_law_skip_effects = acclamation_succession_law
+		}
+		if = {
+			limit = {
+				exists = scope:LR_acclaimed_child
+				has_realm_law = single_heir_succession_law
+				NOT = { exists = designated_heir }
+				NOT = { primary_title.current_heir ?= scope:LR_acclaimed_child }
+				is_valid_designated_heir = scope:LR_acclaimed_child
+			}
+			set_designated_heir = scope:LR_acclaimed_child
+		}
+	}
+}
+
+# LR 2026-12-28: root = a dying ruler under Acclamation. The co-rule can dissolve before the crown passes, and its bonus with it,
+# so the candidate shown as heir lost to the next in line. Settle each title on its current heir while root still lives.
+LR_settle_acclaimed_heir_effect = {
+	every_held_title = {
+		limit = {
+			tier >= tier_county
+			is_landless_type_title = no
+			is_noble_family_title = no
+			exists = current_heir
+			save_temporary_scope_as = LR_settled_title
+			current_heir = {
+				appointment_candidate_score = {
+					target = scope:LR_settled_title
+					value > 0
+				}
+			}
+		}
+		change_appointment_investment = {
+			target = current_heir
+			value = 5000
 		}
 	}
 }
