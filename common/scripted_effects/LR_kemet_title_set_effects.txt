@@ -6,6 +6,7 @@ LR_kemet_dissolve_if_empty_effect = {
 	if = {
 		limit = {
 			exists = holder
+			LR_old_royal_line_title_trigger = no # LR 2026-12-23: the six old royal lines keep their crowns
 			NOT = { LR_title_set_kemet_member_trigger = yes }
 			NOT = { any_de_jure_county = { always = yes } }
 		}
@@ -42,8 +43,17 @@ LR_kemet_dissolve_if_empty_effect = {
 				}
 			}
 			resolve_title_and_vassal_change = scope:LR_kemet_change
+			scope:LR_kemet_old_holder = { destroy_title = scope:LR_kemet_old }
 		}
-		scope:LR_kemet_old_holder = { destroy_title = scope:LR_kemet_old }
+		else_if = { # LR 2026-12-23: a kingdom without a successor goes only from the ruler himself, never as his primary title
+			limit = {
+				OR = {
+					scope:LR_kemet_old.tier = tier_duchy
+					scope:LR_kemet_old = { LR_emptied_kingdom_goes_trigger = { RULER = root } }
+				}
+			}
+			scope:LR_kemet_old_holder = { destroy_title = scope:LR_kemet_old }
+		}
 		clear_saved_scope = LR_kemet_new
 	}
 }
