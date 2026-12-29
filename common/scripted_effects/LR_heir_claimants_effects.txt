@@ -13,6 +13,7 @@ LR_hc_clear_effect = {
 	clear_variable_list = LR_hc_claimants
 	clear_variable_list = LR_hc_heir_list
 	remove_variable = LR_hc_state
+	remove_variable = LR_hc_vote_state
 }
 
 LR_hc_forget_effect = {
@@ -23,6 +24,8 @@ LR_hc_forget_effect = {
 	remove_variable = LR_hc_court
 	remove_variable = LR_hc_lords
 	remove_variable = LR_hc_years
+	remove_variable = LR_hc_past
+	remove_variable = LR_hc_votes
 	remove_variable = LR_hc_total
 }
 
@@ -105,6 +108,87 @@ LR_hc_refresh_effect = {
 			set_variable = { name = LR_hc_state value = 2 }
 		}
 		scope:LR_hc_heir = { remove_variable = LR_hc_nearly }
+	}
+	else_if = {
+		limit = {
+			LR_hc_elective_trigger = yes
+			exists = primary_title.current_heir
+		}
+		LR_hc_refresh_vote_effect = yes
+	}
+}
+
+# The thrones that hold a vote: count the voters behind the leader and the next three
+LR_hc_refresh_vote_effect = {
+	save_scope_as = LR_hc_ruler
+	primary_title = { save_scope_as = LR_hc_crown }
+	scope:LR_hc_crown.current_heir = {
+		save_scope_as = LR_hc_heir
+		LR_hc_count_votes_effect = yes
+	}
+	add_to_variable_list = { name = LR_hc_heir_list target = scope:LR_hc_heir }
+	scope:LR_hc_crown = {
+		every_election_candidate = {
+			limit = { this != scope:LR_hc_heir }
+			LR_hc_count_votes_effect = yes
+			add_to_list = LR_hc_pool
+		}
+	}
+	ordered_in_list = {
+		list = LR_hc_pool
+		limit = { var:LR_hc_votes >= 1 }
+		order_by = var:LR_hc_votes
+		max = 3
+		check_range_bounds = no
+		save_scope_as = LR_hc_pick
+		scope:LR_hc_ruler = { add_to_variable_list = { name = LR_hc_claimants target = scope:LR_hc_pick } }
+	}
+	every_in_list = {
+		list = LR_hc_pool
+		limit = {
+			save_temporary_scope_as = LR_hc_left
+			scope:LR_hc_ruler = {
+				NOT = { is_target_in_variable_list = { name = LR_hc_claimants target = scope:LR_hc_left } }
+			}
+		}
+		LR_hc_forget_effect = yes
+	}
+	set_variable = { name = LR_hc_vote_state value = 3 }
+	if = {
+		limit = { LR_hc_named_leads_trigger = yes }
+		set_variable = { name = LR_hc_vote_state value = 2 }
+		if = {
+			limit = { LR_hc_vote_assured_trigger = yes }
+			set_variable = { name = LR_hc_vote_state value = 1 }
+		}
+	}
+}
+
+LR_hc_count_votes_effect = {
+	save_scope_as = LR_hc_who
+	set_variable = {
+		name = LR_hc_votes
+		value = {
+			value = 0
+			scope:LR_hc_crown = {
+				every_elector = {
+					limit = {
+						save_temporary_scope_as = LR_hc_voter
+						scope:LR_hc_who = { has_election_vote_of = { who = scope:LR_hc_voter title = scope:LR_hc_crown } }
+					}
+					add = 1
+				}
+			}
+		}
+	}
+	set_variable = {
+		name = LR_hc_relation
+		value = {
+			value = 6
+			if = { limit = { is_child_of = scope:LR_hc_ruler } value = 2 }
+			else_if = { limit = { is_sibling_of = scope:LR_hc_ruler } value = 3 }
+			else_if = { limit = { dynasty ?= scope:LR_hc_ruler.dynasty } value = 4 }
+		}
 	}
 }
 
@@ -225,6 +309,15 @@ LR_hc_weigh_effect = {
 		}
 	}
 	set_variable = {
+		name = LR_hc_past
+		value = {
+			value = 0
+			if = { limit = { this = scope:LR_hc_heir scope:LR_hc_ruler = { has_character_flag = LR_hc_oath_sworn } } add = 15 }
+			if = { limit = { this != scope:LR_hc_heir has_character_flag = LR_hc_appeased } subtract = 15 }
+			if = { limit = { this != scope:LR_hc_heir has_character_flag = LR_hc_sent_away } subtract = 20 }
+		}
+	}
+	set_variable = {
 		name = LR_hc_total
 		value = {
 			value = var:LR_hc_blood
@@ -233,6 +326,7 @@ LR_hc_weigh_effect = {
 			add = var:LR_hc_court
 			add = var:LR_hc_lords
 			add = var:LR_hc_years
+			add = var:LR_hc_past
 		}
 	}
 	if = { # a claimant within 20 of the heir makes the succession disputed
