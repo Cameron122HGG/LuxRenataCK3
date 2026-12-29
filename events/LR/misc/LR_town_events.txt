@@ -1,0 +1,54 @@
+﻿# LR 2026-12-29: the sights of a town, a page of the town's window (tools/painted_scenes/build_towns.py, generated: do not edit by hand)
+namespace = LR_town
+
+LR_town.0001 = {
+	type = character_event
+	window = LR_town_visit_window
+	title = LR_town.0001.t
+	desc = LR_town.0001.desc
+	theme = travel
+	override_background = { reference = LR_town_scene }
+	center_portrait = {
+		character = root
+		animation = survey
+	}
+	immediate = {
+		if = {
+			limit = {
+				NOT = { exists = scope:visiting_location }
+			}
+			location = { save_scope_as = visiting_location }
+		}
+		LR_town_open_sights_effect = yes
+	}
+
+	option = { # once for each place. Travellers already gain experience where the map marks a point of interest
+		name = LR_town.0001.a
+		trigger = {
+			NOT = {
+				is_target_in_variable_list = {
+					name = LR_town_sights_seen
+					target = scope:visiting_location
+				}
+			}
+		}
+		add_to_variable_list = {
+			name = LR_town_sights_seen
+			target = scope:visiting_location
+		}
+		add_stress = minor_stress_loss
+		if = {
+			limit = {
+				scope:visiting_location = { has_any_travel_poi_trigger = no }
+			}
+			add_learning_lifestyle_xp = minor_lifestyle_xp
+		}
+		trigger_event = LR_town.0001
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = LR_town.0001.b
+		LR_town_return_effect = yes
+		ai_chance = { base = 50 }
+	}
+}

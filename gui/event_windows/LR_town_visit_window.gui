@@ -1,4 +1,5 @@
-﻿# LR 2026-12-29: the town visit as a city screen (tools/painted_scenes/build_towns.py, generated: do not edit by hand)
+﻿'''# LR 2026-12-29: one window for everybody who goes into town: adventurers, rulers, merchants, pilgrims (tools/painted_scenes/build_towns.py and town_window.tpl, generated: do not edit by hand)
+# A town has fixed quarters on one picture. The player's variable LR_town_region says which quarter is seen closer.
 # The picture is the event's background. A choice that carries the mark LR_town_place stands at its own place; every other choice is in the list under the text.
 window = {
 	name = "LR_town_visit_window"
@@ -55,16 +56,56 @@ window = {
 		using = Window_Decoration_Frontend_Flat
 	}
 
-	# the town
+	# the town: the whole of it, or one quarter seen closer
 	widget = {
 		position = { 20 40 }
 		size = { 1460 790 }
+		scissor = yes
 		alwaystransparent = yes
 		datacontext = "[EventWindowData.GetEventBackgroundData]"
 
-		background = {
+		icon = {
+			visible = "[Not( Or( EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_region' ).GetFlagKey, 'old' ), Or( EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_region' ).GetFlagKey, 'seat' ), Or( EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_region' ).GetFlagKey, 'market' ), Or( EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_region' ).GetFlagKey, 'shrines' ), EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_region' ).GetFlagKey, 'sights' ) ) ) ) ) )]"
+			position = { 0 0 }
+			size = { 1460 790 }
 			texture = "[EventWindowBackgroundData.GetTexture]"
-			fittype = centercrop
+		}
+
+		icon = {
+			visible = "[EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_region' ).GetFlagKey, 'old' )]"
+			position = { 0 -17 }
+			size = { 2482 1343 }
+			texture = "[EventWindowBackgroundData.GetTexture]"
+		}
+
+		icon = {
+			visible = "[EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_region' ).GetFlagKey, 'seat' )]"
+			position = { -420 -162 }
+			size = { 2482 1343 }
+			texture = "[EventWindowBackgroundData.GetTexture]"
+		}
+
+		icon = {
+			visible = "[EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_region' ).GetFlagKey, 'market' )]"
+			position = { -1025 -552 }
+			size = { 2482 1343 }
+			texture = "[EventWindowBackgroundData.GetTexture]"
+		}
+
+		icon = {
+			visible = "[EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_region' ).GetFlagKey, 'shrines' )]"
+			position = { 0 0 }
+			size = { 2482 1343 }
+			texture = "[EventWindowBackgroundData.GetTexture]"
+			color = { 0.5 0.5 0.5 1 }
+		}
+
+		icon = {
+			visible = "[EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_region' ).GetFlagKey, 'sights' )]"
+			position = { -830 -94 }
+			size = { 2482 1343 }
+			texture = "[EventWindowBackgroundData.GetTexture]"
+			color = { 0.5 0.5 0.5 1 }
 		}
 	}
 
@@ -127,10 +168,73 @@ window = {
 					datacontext = "[EventWindowData.GetPortraitCharacter( 'center_portrait' )]"
 					visible = "[EventWindowData.HasPortraitCharacter( 'center_portrait' )]"
 				}
+
 				portrait_head_small = {
 					datacontext = "[EventWindowData.GetPortraitCharacter( 'left_portrait' )]"
 					visible = "[EventWindowData.HasPortraitCharacter( 'left_portrait' )]"
 				}
+
+				portrait_head_small = {
+					datacontext = "[EventWindowData.GetPortraitCharacter( 'right_portrait' )]"
+					visible = "[EventWindowData.HasPortraitCharacter( 'right_portrait' )]"
+				}
+			}
+		}
+
+		widget = {
+			visible = "[Or( EventWindowData.HasPortraitCharacter( 'lower_left_portrait' ), Or( EventWindowData.HasPortraitCharacter( 'lower_center_portrait' ), EventWindowData.HasPortraitCharacter( 'lower_right_portrait' ) ) )]"
+			size = { 480 108 }
+
+			flowcontainer = {
+				position = { 14 12 }
+				spacing = 10
+				ignoreinvisible = yes
+
+				portrait_head_small = {
+					datacontext = "[EventWindowData.GetPortraitCharacter( 'lower_left_portrait' )]"
+					visible = "[EventWindowData.HasPortraitCharacter( 'lower_left_portrait' )]"
+				}
+
+				portrait_head_small = {
+					datacontext = "[EventWindowData.GetPortraitCharacter( 'lower_center_portrait' )]"
+					visible = "[EventWindowData.HasPortraitCharacter( 'lower_center_portrait' )]"
+				}
+
+				portrait_head_small = {
+					datacontext = "[EventWindowData.GetPortraitCharacter( 'lower_right_portrait' )]"
+					visible = "[EventWindowData.HasPortraitCharacter( 'lower_right_portrait' )]"
+				}
+			}
+		}
+
+		flowcontainer = {
+			visible = "[Or( EventWindowData.HasArtifact( 'lower_left_portrait' ), Or( EventWindowData.HasArtifact( 'lower_center_portrait' ), EventWindowData.HasArtifact( 'lower_right_portrait' ) ) )]"
+			margin = { 14 4 }
+			spacing = 10
+			ignoreinvisible = yes
+
+			flowcontainer = {
+				datacontext = "[EventWindowData.GetArtifact( 'lower_left_portrait' )]"
+				visible = "[EventWindowData.HasArtifact( 'lower_left_portrait' )]"
+				direction = vertical
+				spacing = -5
+				using = artifact_event_flowcontainer
+			}
+
+			flowcontainer = {
+				datacontext = "[EventWindowData.GetArtifact( 'lower_center_portrait' )]"
+				visible = "[EventWindowData.HasArtifact( 'lower_center_portrait' )]"
+				direction = vertical
+				spacing = -5
+				using = artifact_event_flowcontainer
+			}
+
+			flowcontainer = {
+				datacontext = "[EventWindowData.GetArtifact( 'lower_right_portrait' )]"
+				visible = "[EventWindowData.HasArtifact( 'lower_right_portrait' )]"
+				direction = vertical
+				spacing = -5
+				using = artifact_event_flowcontainer
 			}
 		}
 
@@ -176,6 +280,9 @@ window = {
 		blockoverride "LR_place_name" {
 			text = "[GetPlayer.Custom('LR_town_tavern')]"
 		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_TAVERN_TEXT"
+		}
 		blockoverride "LR_place_icon" {
 			texture = "gfx/interface/illustrations/LR_towns/icon_tavern.dds"
 		}
@@ -188,6 +295,9 @@ window = {
 		}
 		blockoverride "LR_place_name" {
 			text = "[GetPlayer.Custom('LR_town_temple')]"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_TEMPLE_TEXT"
 		}
 		blockoverride "LR_place_icon" {
 			texture = "gfx/interface/illustrations/LR_towns/icon_temple.dds"
@@ -202,6 +312,9 @@ window = {
 		blockoverride "LR_place_name" {
 			text = "LR_TOWN_CASTLE"
 		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_CASTLE_TEXT"
+		}
 		blockoverride "LR_place_icon" {
 			texture = "gfx/interface/illustrations/LR_towns/icon_castle.dds"
 		}
@@ -214,6 +327,9 @@ window = {
 		}
 		blockoverride "LR_place_name" {
 			text = "LR_TOWN_CRAFTSMEN"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_CRAFTSMEN_TEXT"
 		}
 		blockoverride "LR_place_icon" {
 			texture = "gfx/interface/illustrations/LR_towns/icon_craftsmen.dds"
@@ -228,21 +344,120 @@ window = {
 		blockoverride "LR_place_name" {
 			text = "LR_TOWN_MARKET"
 		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_MARKET_TEXT"
+		}
 		blockoverride "LR_place_icon" {
 			texture = "gfx/interface/illustrations/LR_towns/icon_market.dds"
 		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_shrines"
+		position = { 95 232 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_shrines' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_SHRINES"
+		}
 		blockoverride "LR_place_text" {
-			text = "LR_TOWN_MARKET_TEXT"
+			text = "LR_TOWN_SHRINES_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_shrines.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_sights"
+		position = { 960 392 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_sights' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_SIGHTS"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_SIGHTS_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_sights.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_guild"
+		position = { 640 576 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_guild' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_GUILD"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_GUILD_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_guild.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_patron"
+		position = { 685 471 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_patron' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_PATRON"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_PATRON_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_patron.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_chapel"
+		position = { 95 232 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_chapel' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "[GetPlayer.Custom('LR_town_temple')]"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_CHAPEL_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_chapel.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_docks"
+		position = { 700 720 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_docks' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_DOCKS"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_DOCKS_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_docks.dds"
 		}
 	}
 	LR_town_place = {
 		name = "LR_town_place_supplies"
-		position = { 1040 684 }
+		position = { 1130 640 }
 		blockoverride "LR_place_flag" {
 			visible = "[EventOption.HasFlag( 'LR_town_supplies' )]"
 		}
 		blockoverride "LR_place_name" {
 			text = "LR_TOWN_SUPPLIES"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_SUPPLIES_TEXT"
 		}
 		blockoverride "LR_place_icon" {
 			texture = "gfx/interface/illustrations/LR_towns/icon_supplies.dds"
@@ -250,12 +465,15 @@ window = {
 	}
 	LR_town_place = {
 		name = "LR_town_place_dealer"
-		position = { 1170 511 }
+		position = { 1150 170 }
 		blockoverride "LR_place_flag" {
 			visible = "[EventOption.HasFlag( 'LR_town_dealer' )]"
 		}
 		blockoverride "LR_place_name" {
 			text = "LR_TOWN_DEALER"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_DEALER_TEXT"
 		}
 		blockoverride "LR_place_icon" {
 			texture = "gfx/interface/illustrations/LR_towns/icon_dealer.dds"
@@ -263,15 +481,317 @@ window = {
 	}
 	LR_town_place = {
 		name = "LR_town_place_crier"
-		position = { 660 576 }
+		position = { 545 120 }
 		blockoverride "LR_place_flag" {
 			visible = "[EventOption.HasFlag( 'LR_town_crier' )]"
 		}
 		blockoverride "LR_place_name" {
 			text = "LR_TOWN_CRIER"
 		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_CRIER_TEXT"
+		}
 		blockoverride "LR_place_icon" {
 			texture = "gfx/interface/illustrations/LR_towns/icon_crier.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_storyteller"
+		position = { 545 120 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_storyteller' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_STORYTELLER"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_STORYTELLER_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_storyteller.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_recruits"
+		position = { 1150 170 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_recruits' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_RECRUITS"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_RECRUITS_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_recruits.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_stranger"
+		position = { 545 330 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_stranger' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_STRANGER"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_STRANGER_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_stranger.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_hooded"
+		position = { 1130 640 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_hooded' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_HOODED"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_HOODED_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_hooded.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_healer"
+		position = { 545 120 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_healer' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_HEALER"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_HEALER_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_healer.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_hall"
+		position = { 1150 170 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_hall' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_HALL"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_HALL_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_hall.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_garden"
+		position = { 545 330 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_garden' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_GARDEN"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_GARDEN_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_garden.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_physician"
+		position = { 1130 640 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_physician' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_PHYSICIAN"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_PHYSICIAN_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_physician.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_training"
+		position = { 545 120 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_training' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_TRAINING"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_TRAINING_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_training.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_garrison"
+		position = { 1150 170 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_garrison' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_GARRISON"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_GARRISON_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_garrison.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_soldiers"
+		position = { 545 330 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_soldiers' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_SOLDIERS"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_SOLDIERS_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_soldiers.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_bodyguard"
+		position = { 1130 640 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_bodyguard' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_BODYGUARD"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_BODYGUARD_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_bodyguard.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_weaponsmith"
+		position = { 545 120 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_weaponsmith' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_WEAPONSMITH"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_WEAPONSMITH_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_weaponsmith.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_armourer"
+		position = { 1150 170 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_armourer' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_ARMOURER"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_ARMOURER_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_armourer.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_jeweller"
+		position = { 545 330 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_jeweller' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_JEWELLER"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_JEWELLER_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_jeweller.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_quartermaster"
+		position = { 1130 640 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_quartermaster' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_QUARTERMASTER"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_QUARTERMASTER_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_quartermaster.dds"
+		}
+	}
+
+	# the page of the shrines
+	scrollbox = {
+		visible = "[EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_region' ).GetFlagKey, 'shrines' )]"
+		position = { 530 86 }
+		size = { 944 738 }
+
+		blockoverride "scrollbox_content" {
+			fixedgridbox = {
+				addcolumn = 460
+				addrow = 170
+				datamodel_wrap = 2
+				flipdirection = yes
+				datamodel = "[GetPlayer.MakeScope.GetList( 'LR_shrine_cults' )]"
+
+				item = {
+					LR_shrine_card = {}
+				}
+			}
+		}
+	}
+
+	# the page of the sights
+	scrollbox = {
+		visible = "[EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_region' ).GetFlagKey, 'sights' )]"
+		position = { 530 86 }
+		size = { 944 738 }
+		datacontext = "[GetPlayer.MakeScope.Var( 'LR_town_district' ).District]"
+
+		blockoverride "scrollbox_content" {
+			fixedgridbox = {
+				addcolumn = 460
+				addrow = 170
+				datamodel_wrap = 2
+				flipdirection = yes
+				datamodel = "[District.GetBuildings]"
+
+				item = {
+					LR_sight_card = {}
+				}
+			}
 		}
 	}
 }
@@ -362,6 +882,114 @@ types LR_town_visit_types {
 					}
 				}
 			}
+		}
+	}
+	# a god of the shrines (LR_shrine_cults, a list of patron god flags)
+	type LR_shrine_card = widget {
+		size = { 452 162 }
+		datacontext = "[GetModifier( Concatenate( Scope.GetFlagKey, '_modifier' ) )]"
+		tooltip = "LR_SHRINE_CARD_TT"
+		using = tooltip_ws
+
+		background = {
+			using = Background_Area_Dark
+		}
+
+		icon = {
+			position = { 12 18 }
+			size = { 76 76 }
+			alwaystransparent = yes
+			texture = "[GetCultureInnovationType( Concatenate( Scope.GetFlagKey, '_icon' ) ).GetIcon]"
+			fittype = centercrop
+		}
+		text_single = {
+			position = { 100 10 }
+			size = { 340 26 }
+			autoresize = no
+			elide = right
+			text = "[Localize( Scope.GetFlagKey )]"
+			fontsize = 19
+			fontsize_min = 14
+			default_format = "#high"
+			using = Font_Type_Flavor
+		}
+		text_multi = {
+			position = { 100 36 }
+			size = { 340 34 }
+			autoresize = no
+			elide = right
+			text = "[Localize( Concatenate( Concatenate( Scope.GetFlagKey, '_at_' ), GetPlayer.MakeScope.Var( 'LR_shrine_place' ).Title.GetKey ) )]"
+			fontsize = 13
+			fontsize_min = 11
+			default_format = "#low"
+		}
+		text_multi = {
+			position = { 100 72 }
+			size = { 340 50 }
+			autoresize = no
+			elide = right
+			text = "[StaticModifier.GetDescWithEffects]"
+			fontsize = 13
+			fontsize_min = 11
+		}
+		text_single = {
+			visible = "[EqualTo_string( GetPlayer.MakeScope.Var( 'patron_god' ).GetFlagKey, Scope.GetFlagKey )]"
+			position = { 300 130 }
+			size = { 140 24 }
+			autoresize = no
+			align = right|nobaseline
+			text = "LR_PATRON_IS_CURRENT"
+			default_format = "#high"
+		}
+		button_standard = {
+			visible = "[Not( EqualTo_string( GetPlayer.MakeScope.Var( 'patron_god' ).GetFlagKey, Scope.GetFlagKey ) )]"
+			position = { 310 126 }
+			size = { 130 30 }
+			text = "LR_SHRINE_TAKE_UP"
+			enabled = "[GetScriptedGui( 'choose_patron_god_generic' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'patron_god_name', MakeScopeFlag( Scope.GetFlagKey ) ).End )]"
+			onclick = "[GetScriptedGui( 'choose_patron_god_generic' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'patron_god_name', MakeScopeFlag( Scope.GetFlagKey ) ).End )]"
+			tooltip = "LR_SHRINE_CARD_TT"
+			using = tooltip_ws
+		}
+	}
+
+	# a great building of the place (the buildings of its special district)
+	type LR_sight_card = widget {
+		size = { 452 162 }
+		datacontext = "[Building.GetType]"
+		visible = "[Building.GetType.IsValid]"
+		tooltip = "LR_SIGHT_CARD_TT"
+		using = tooltip_ws
+
+		background = {
+			using = Background_Area_Dark
+		}
+
+		icon_building = {
+			position = { 12 18 }
+			size = { 76 76 }
+			alwaystransparent = yes
+			texture = "[Building.GetType.GetTypeIcon]"
+		}
+		text_single = {
+			position = { 100 10 }
+			size = { 340 26 }
+			autoresize = no
+			elide = right
+			text = "[Building.GetName]"
+			fontsize = 19
+			fontsize_min = 14
+			default_format = "#high"
+			using = Font_Type_Flavor
+		}
+		text_multi = {
+			position = { 100 38 }
+			size = { 340 114 }
+			autoresize = no
+			elide = right
+			text = "[BuildingType.GetDescription]"
+			fontsize = 13
+			fontsize_min = 11
 		}
 	}
 }
