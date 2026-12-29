@@ -1,0 +1,1597 @@
+﻿# LR 2026-12-29: the large city screen (tools/painted_scenes/build_city_screen.py, generated: do not edit by hand)
+widget = {
+	name = "window_LR_great_city_alexandria"
+	size = { 100% 100% }
+	layer = top
+	visible = "[GetVariableSystem.Exists( 'county_view_open' )]"
+	alwaystransparent = yes
+
+	# read HoldingView only inside, while the holding window is open
+	widget = {
+		size = { 100% 100% }
+		visible = "[HoldingView.IsBuildingTracksViewShown]"
+		alwaystransparent = yes
+		datacontext = "[HoldingView.GetHolding]"
+		datacontext = "[HoldingView.GetProvince]"
+		datacontext = "[HoldingView.GetHolder]"
+		datacontext = "[Province.GetCounty]"
+		datacontext = "[HoldingView.GetDistrict]"
+
+		# a great city is open; which one it is may be asked only now
+		widget = {
+			size = { 100% 100% }
+			visible = "[Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_alexandria_district' ), EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'great_city_holding_district' ) )]"
+			alwaystransparent = yes
+
+			widget = {
+				size = { 100% 100% }
+				visible = "[And( And( HoldingView.GetHolding.GetType.HasParameter( 'great_city' ), EqualTo_string( HoldingView.GetGUISpecialDistrict.GetDistrict.GetType.GetKey, 'LR_alexandria_district' ) ), Not( GetVariableSystem.Exists( 'LR_city_plain' ) ) )]"
+
+				state = {
+					name = _show
+					using = Animation_FadeIn_Quick
+				}
+				state = {
+					name = _hide
+					using = Animation_FadeOut_Quick
+				}
+				# the plain window makes way only after this has run
+				state = {
+					name = "LR_city_seen"
+					trigger_when = "[Not( GetVariableSystem.Exists( 'LR_city_seen' ) )]"
+					on_start = "[GetVariableSystem.Set( 'LR_city_seen', 'yes' )]"
+				}
+
+				# the map around the city, below the game's top bar: a click closes the screen
+				button_normal = {
+					position = { 0 52 }
+					size = { 100% 100% }
+					onclick = "[GetVariableSystem.Clear( 'LR_city_panel' )]"
+					onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+					onclick = "[HoldingView.CloseTracksView]"
+
+					background = {
+						texture = "gfx/interface/colors/black.dds"
+						alpha = 0.72
+					}
+				}
+
+				# one design size, scaled as a whole
+				widget = {
+					parentanchor = center
+					size = { 1920 1080 }
+					scale = "[ScaleToFitElementInside( '(int32)1920', '(int32)1080' )]"
+					alwaystransparent = yes
+
+					widget = {
+						position = { 34 56 }
+						size = { 1852 1010 }
+						using = Window_Background
+
+						header_pattern = {
+							position = { 6 4 }
+
+							blockoverride "size" {
+								size = { 1840 46 }
+							}
+							blockoverride "header_text" {
+								text = "[HoldingView.GetTitle.GetNameNoTierNoTooltip]"
+							}
+							blockoverride "button_close" {
+								onclick = "[GetVariableSystem.Clear( 'LR_city_panel' )]"
+								onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+								onclick = "[HoldingView.CloseTracksView]"
+								shortcut = "close_window"
+							}
+
+							button_standard = {
+								parentanchor = left|vcenter
+								position = { 14 0 }
+								size = { 150 32 }
+								text = "LR_CITY_PLAIN"
+								tooltip = "LR_CITY_PLAIN_TT"
+								onclick = "[GetVariableSystem.Set( 'LR_city_plain', 'yes' )]"
+							}
+							button_standard = {
+								parentanchor = left|vcenter
+								position = { 174 0 }
+								size = { 170 32 }
+								text = "LR_CITY_SELF"
+								tooltip = "LR_CITY_SELF_TT"
+								onclick = "[HoldingView.SetViewToHoldingDistrict]"
+							onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+							onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'main' )]"
+							}
+						}
+
+						# the scene
+						widget = {
+							position = { 6 54 }
+							size = { 1840 950 }
+							scissor = yes
+
+								icon = {
+								position = { 0 0 }
+								size = { 1840 950 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/alexandria_large.dds"
+							}
+							# what is not built, pale
+							icon = {
+								position = { 896 26 }
+								size = { 224 192 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Pharos_pale.dds"
+							}
+							icon = {
+								position = { 1066 227 }
+								size = { 256 147 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Harbour_pale.dds"
+							}
+							icon = {
+								position = { 794 288 }
+								size = { 278 214 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Sebasteion_pale.dds"
+							}
+							icon = {
+								position = { 1376 368 }
+								size = { 278 141 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Broucheion_pale.dds"
+							}
+							icon = {
+								position = { 528 349 }
+								size = { 320 205 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Temples_pale.dds"
+							}
+							icon = {
+								position = { 86 307 }
+								size = { 362 250 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Serapeion_pale.dds"
+							}
+							icon = {
+								position = { 1082 397 }
+								size = { 307 202 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Library_pale.dds"
+							}
+							icon = {
+								position = { 736 442 }
+								size = { 291 192 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Soma_pale.dds"
+							}
+							icon = {
+								position = { 202 538 }
+								size = { 250 179 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Glass_pale.dds"
+							}
+							icon = {
+								position = { 1005 544 }
+								size = { 253 198 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Canopic_pale.dds"
+							}
+							icon = {
+								position = { 1430 691 }
+								size = { 394 253 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Nikopolis_pale.dds"
+							}
+							icon = {
+								position = { 256 758 }
+								size = { 282 192 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Lake_pale.dds"
+							}
+							# what stands: the monuments
+							flowcontainer = {
+								allow_outside = yes
+								ignoreinvisible = yes
+								datamodel = "[HoldingView.GetGUISpecialDistrict.GetDistrict.GetBuildings]"
+
+								item = {
+									widget = {
+										size = { 0 0 }
+										allow_outside = yes
+
+										icon = {
+											visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'lighthouse_of_alexandria_01' ), EqualTo_string( Building.GetType.GetKey, 'lighthouse_of_alexandria_02' ) )]"
+											position = { 896 26 }
+											size = { 224 192 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Pharos.dds"
+										}
+										icon = {
+											visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_alexandria_harbour_01' ), EqualTo_string( Building.GetType.GetKey, 'LR_alexandria_harbour_02' ) )]"
+											position = { 1066 227 }
+											size = { 256 147 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Harbour.dds"
+										}
+										icon = {
+											visible = "[EqualTo_string( Building.GetType.GetKey, 'LR_alexandria_sebasteion_01' )]"
+											position = { 794 288 }
+											size = { 278 214 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Sebasteion.dds"
+										}
+										icon = {
+											visible = "[EqualTo_string( Building.GetType.GetKey, 'LR_alexandria_serapeion_01' )]"
+											position = { 86 307 }
+											size = { 362 250 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Serapeion.dds"
+										}
+										icon = {
+											visible = "[EqualTo_string( Building.GetType.GetKey, 'library_of_alexandria_01' )]"
+											position = { 1082 397 }
+											size = { 307 202 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Library.dds"
+										}
+										icon = {
+											visible = "[EqualTo_string( Building.GetType.GetKey, 'LR_alexandria_soma_01' )]"
+											position = { 736 442 }
+											size = { 291 192 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Soma.dds"
+										}
+										icon = {
+											visible = "[EqualTo_string( Building.GetType.GetKey, 'LR_alexandria_workshops_01' )]"
+											position = { 202 538 }
+											size = { 250 179 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Glass.dds"
+										}
+									}
+								}
+							}
+							# what is being built there
+							widget = {
+								visible = "[HoldingView.GetGUISpecialDistrict.IsConstructingBuilding]"
+								size = { 0 0 }
+								allow_outside = yes
+
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'lighthouse_of_alexandria_01' )]"
+									position = { 896 26 }
+									size = { 224 192 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Pharos.dds"
+									alpha = 0.7
+								}
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_alexandria_harbour_01' )]"
+									position = { 1066 227 }
+									size = { 256 147 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Harbour.dds"
+									alpha = 0.7
+								}
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_alexandria_sebasteion_01' )]"
+									position = { 794 288 }
+									size = { 278 214 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Sebasteion.dds"
+									alpha = 0.7
+								}
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_alexandria_serapeion_01' )]"
+									position = { 86 307 }
+									size = { 362 250 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Serapeion.dds"
+									alpha = 0.7
+								}
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'library_of_alexandria_01' )]"
+									position = { 1082 397 }
+									size = { 307 202 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Library.dds"
+									alpha = 0.7
+								}
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_alexandria_soma_01' )]"
+									position = { 736 442 }
+									size = { 291 192 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Soma.dds"
+									alpha = 0.7
+								}
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_alexandria_workshops_01' )]"
+									position = { 202 538 }
+									size = { 250 179 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Glass.dds"
+									alpha = 0.7
+								}
+							}
+							# what stands: the quarters
+							flowcontainer = {
+								allow_outside = yes
+								ignoreinvisible = yes
+								datamodel = "[HoldingView.GetGUIHoldingDistrict.GetDistrict.GetBuildings]"
+
+								item = {
+									widget = {
+										size = { 0 0 }
+										allow_outside = yes
+
+										icon = {
+											visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_patricians_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_patricians_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_patricians_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_patricians_4' ) ) ) )]"
+											position = { 1376 368 }
+											size = { 278 141 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Broucheion.dds"
+										}
+										icon = {
+											visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_temples_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_temples_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_temples_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_temples_4' ) ) ) )]"
+											position = { 528 349 }
+											size = { 320 205 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Temples.dds"
+										}
+										icon = {
+											visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_markets_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_markets_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_markets_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_markets_4' ) ) ) )]"
+											position = { 1005 544 }
+											size = { 253 198 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Canopic.dds"
+										}
+										icon = {
+											visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_garrison_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_garrison_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_garrison_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_garrison_4' ) ) ) )]"
+											position = { 1430 691 }
+											size = { 394 253 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Nikopolis.dds"
+										}
+										icon = {
+											visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_harbour_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_harbour_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_harbour_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_harbour_4' ) ) ) )]"
+											position = { 256 758 }
+											size = { 282 192 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Lake.dds"
+										}
+									}
+								}
+							}
+							# what is being built there
+							widget = {
+								visible = "[HoldingView.GetGUIHoldingDistrict.IsConstructingBuilding]"
+								size = { 0 0 }
+								allow_outside = yes
+
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_gc_alexandria_patricians_1' )]"
+									position = { 1376 368 }
+									size = { 278 141 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Broucheion.dds"
+									alpha = 0.7
+								}
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_gc_alexandria_temples_1' )]"
+									position = { 528 349 }
+									size = { 320 205 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Temples.dds"
+									alpha = 0.7
+								}
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_gc_alexandria_markets_1' )]"
+									position = { 1005 544 }
+									size = { 253 198 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Canopic.dds"
+									alpha = 0.7
+								}
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_gc_alexandria_garrison_1' )]"
+									position = { 1430 691 }
+									size = { 394 253 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Nikopolis.dds"
+									alpha = 0.7
+								}
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_gc_alexandria_harbour_1' )]"
+									position = { 256 758 }
+									size = { 282 192 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Lake.dds"
+									alpha = 0.7
+								}
+							}
+							# a click beside a building closes the panel
+							button_normal = {
+								size = { 100% 100% }
+								onclick = "[GetVariableSystem.Clear( 'LR_city_panel' )]"
+							}
+							# the monuments, while the other district is in view
+							widget = {
+								visible = "[Not( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_alexandria_district' ) )]"
+								size = { 0 0 }
+								allow_outside = yes
+
+								LR_city_plus = {
+									position = { 1030 198 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToSpecialDistrict]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'lighthouse_of_alexandria_01' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_alexandria_Pharos"
+									}
+								}
+								LR_city_plus = {
+									position = { 1170 370 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToSpecialDistrict]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_alexandria_harbour_01' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_alexandria_Harbour"
+									}
+								}
+								LR_city_plus = {
+									position = { 910 468 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToSpecialDistrict]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_alexandria_sebasteion_01' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_alexandria_Sebasteion"
+									}
+								}
+								LR_city_plus = {
+									position = { 250 518 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToSpecialDistrict]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_alexandria_serapeion_01' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_alexandria_Serapeion"
+									}
+								}
+								LR_city_plus = {
+									position = { 1220 558 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToSpecialDistrict]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'library_of_alexandria_01' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_alexandria_Library"
+									}
+								}
+								LR_city_plus = {
+									position = { 870 608 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToSpecialDistrict]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_alexandria_soma_01' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_alexandria_Soma"
+									}
+								}
+								LR_city_plus = {
+									position = { 310 698 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToSpecialDistrict]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_alexandria_workshops_01' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_alexandria_Glass"
+									}
+								}
+								flowcontainer = {
+									allow_outside = yes
+									ignoreinvisible = yes
+									datamodel = "[HoldingView.GetGUISpecialDistrict.GetDistrict.GetBuildings]"
+
+									item = {
+										widget = {
+											size = { 0 0 }
+											allow_outside = yes
+
+											LR_city_sign = {
+												visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'lighthouse_of_alexandria_01' ), EqualTo_string( Building.GetType.GetKey, 'lighthouse_of_alexandria_02' ) )]"
+												position = { 1030 198 }
+												size = { 268 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToSpecialDistrict]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'lighthouse_of_alexandria_01' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'Pharos' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_alexandria_harbour_01' ), EqualTo_string( Building.GetType.GetKey, 'LR_alexandria_harbour_02' ) )]"
+												position = { 1170 370 }
+												size = { 251 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToSpecialDistrict]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_alexandria_harbour_01' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'Harbour' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[EqualTo_string( Building.GetType.GetKey, 'LR_alexandria_sebasteion_01' )]"
+												position = { 910 468 }
+												size = { 148 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToSpecialDistrict]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_alexandria_sebasteion_01' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'Sebasteion' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[EqualTo_string( Building.GetType.GetKey, 'LR_alexandria_serapeion_01' )]"
+												position = { 250 518 }
+												size = { 139 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToSpecialDistrict]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_alexandria_serapeion_01' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'Serapeion' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[EqualTo_string( Building.GetType.GetKey, 'library_of_alexandria_01' )]"
+												position = { 1220 558 }
+												size = { 243 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToSpecialDistrict]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'library_of_alexandria_01' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'Library' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[EqualTo_string( Building.GetType.GetKey, 'LR_alexandria_soma_01' )]"
+												position = { 870 608 }
+												size = { 208 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToSpecialDistrict]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_alexandria_soma_01' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'Soma' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[EqualTo_string( Building.GetType.GetKey, 'LR_alexandria_workshops_01' )]"
+												position = { 310 698 }
+												size = { 260 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToSpecialDistrict]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_alexandria_workshops_01' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'Glass' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+										}
+									}
+								}
+							}
+							# and in view: the game's own buttons
+							widget = {
+								visible = "[EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_alexandria_district' )]"
+								size = { 0 0 }
+								allow_outside = yes
+
+								flowcontainer = {
+									allow_outside = yes
+									ignoreinvisible = yes
+									datamodel = "[HoldingView.GetNonPrimaryBuildingItems]"
+
+									item = {
+										widget = {
+											size = { 0 0 }
+											allow_outside = yes
+
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 1030 198 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'lighthouse_of_alexandria_01' )]"
+													tooltip = "LR_CITY_TT_alexandria_Pharos"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'lighthouse_of_alexandria_01' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 1170 370 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_alexandria_harbour_01' )]"
+													tooltip = "LR_CITY_TT_alexandria_Harbour"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_alexandria_harbour_01' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 910 468 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_alexandria_sebasteion_01' )]"
+													tooltip = "LR_CITY_TT_alexandria_Sebasteion"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_alexandria_sebasteion_01' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 250 518 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_alexandria_serapeion_01' )]"
+													tooltip = "LR_CITY_TT_alexandria_Serapeion"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_alexandria_serapeion_01' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 1220 558 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'library_of_alexandria_01' )]"
+													tooltip = "LR_CITY_TT_alexandria_Library"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'library_of_alexandria_01' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 870 608 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_alexandria_soma_01' )]"
+													tooltip = "LR_CITY_TT_alexandria_Soma"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_alexandria_soma_01' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 310 698 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_alexandria_workshops_01' )]"
+													tooltip = "LR_CITY_TT_alexandria_Glass"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_alexandria_workshops_01' ) )]"
+												}
+											}
+										}
+									}
+								}
+								flowcontainer = {
+									allow_outside = yes
+									ignoreinvisible = yes
+									datamodel = "[HoldingView.GetNonPrimaryBuildingItems]"
+
+									item = {
+										widget = {
+											size = { 0 0 }
+											allow_outside = yes
+
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'lighthouse_of_alexandria_01' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'lighthouse_of_alexandria_02' ) ) )]"
+												position = { 1030 198 }
+												size = { 268 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'lighthouse_of_alexandria_01' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_alexandria_harbour_01' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_alexandria_harbour_02' ) ) )]"
+												position = { 1170 370 }
+												size = { 251 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_alexandria_harbour_01' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_alexandria_sebasteion_01' ) )]"
+												position = { 910 468 }
+												size = { 148 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_alexandria_sebasteion_01' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_alexandria_serapeion_01' ) )]"
+												position = { 250 518 }
+												size = { 139 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_alexandria_serapeion_01' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'library_of_alexandria_01' ) )]"
+												position = { 1220 558 }
+												size = { 243 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'library_of_alexandria_01' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_alexandria_soma_01' ) )]"
+												position = { 870 608 }
+												size = { 208 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_alexandria_soma_01' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_alexandria_workshops_01' ) )]"
+												position = { 310 698 }
+												size = { 260 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_alexandria_workshops_01' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+										}
+									}
+								}
+							}
+							# the quarters, while the other district is in view
+							widget = {
+								visible = "[Not( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'great_city_holding_district' ) )]"
+								size = { 0 0 }
+								allow_outside = yes
+
+								LR_city_plus = {
+									position = { 1500 498 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToHoldingDistrict]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_alexandria_patricians_1' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_alexandria_Broucheion"
+									}
+								}
+								LR_city_plus = {
+									position = { 670 508 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToHoldingDistrict]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_alexandria_temples_1' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_alexandria_Temples"
+									}
+								}
+								LR_city_plus = {
+									position = { 500 638 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToHoldingDistrict]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_alexandria_people_1' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_alexandria_Rhakotis"
+									}
+								}
+								LR_city_plus = {
+									position = { 1110 718 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToHoldingDistrict]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_alexandria_markets_1' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_alexandria_Canopic"
+									}
+								}
+								LR_city_plus = {
+									position = { 680 722 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToHoldingDistrict]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_alexandria_walls_1' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_alexandria_Walls"
+									}
+								}
+								LR_city_plus = {
+									position = { 1620 878 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToHoldingDistrict]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_alexandria_garrison_1' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_alexandria_Nikopolis"
+									}
+								}
+								LR_city_plus = {
+									position = { 500 892 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToHoldingDistrict]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_alexandria_harbour_1' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_alexandria_Lake"
+									}
+								}
+								flowcontainer = {
+									allow_outside = yes
+									ignoreinvisible = yes
+									datamodel = "[HoldingView.GetGUIHoldingDistrict.GetDistrict.GetBuildings]"
+
+									item = {
+										widget = {
+											size = { 0 0 }
+											allow_outside = yes
+
+											LR_city_sign = {
+												visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_patricians_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_patricians_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_patricians_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_patricians_4' ) ) ) )]"
+												position = { 1500 498 }
+												size = { 182 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToHoldingDistrict]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_alexandria_patricians_1' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'Broucheion' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_temples_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_temples_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_temples_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_temples_4' ) ) ) )]"
+												position = { 670 508 }
+												size = { 286 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToHoldingDistrict]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_alexandria_temples_1' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'Temples' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_people_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_people_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_people_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_people_4' ) ) ) )]"
+												position = { 500 638 }
+												size = { 165 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToHoldingDistrict]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_alexandria_people_1' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'Rhakotis' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_markets_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_markets_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_markets_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_markets_4' ) ) ) )]"
+												position = { 1110 718 }
+												size = { 225 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToHoldingDistrict]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_alexandria_markets_1' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'Canopic' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_walls_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_walls_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_walls_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_walls_4' ) ) ) )]"
+												position = { 680 722 }
+												size = { 346 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToHoldingDistrict]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_alexandria_walls_1' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'Walls' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_garrison_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_garrison_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_garrison_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_garrison_4' ) ) ) )]"
+												position = { 1620 878 }
+												size = { 243 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToHoldingDistrict]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_alexandria_garrison_1' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'Nikopolis' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_harbour_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_harbour_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_harbour_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_alexandria_harbour_4' ) ) ) )]"
+												position = { 500 892 }
+												size = { 260 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToHoldingDistrict]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_alexandria_harbour_1' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'Lake' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+										}
+									}
+								}
+							}
+							# and in view: the game's own buttons
+							widget = {
+								visible = "[EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'great_city_holding_district' )]"
+								size = { 0 0 }
+								allow_outside = yes
+
+								flowcontainer = {
+									allow_outside = yes
+									ignoreinvisible = yes
+									datamodel = "[HoldingView.GetNonPrimaryBuildingItems]"
+
+									item = {
+										widget = {
+											size = { 0 0 }
+											allow_outside = yes
+
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 1500 498 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_alexandria_patricians_1' )]"
+													tooltip = "LR_CITY_TT_alexandria_Broucheion"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_gc_alexandria_patricians_1' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 670 508 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_alexandria_temples_1' )]"
+													tooltip = "LR_CITY_TT_alexandria_Temples"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_gc_alexandria_temples_1' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 500 638 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_alexandria_people_1' )]"
+													tooltip = "LR_CITY_TT_alexandria_Rhakotis"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_gc_alexandria_people_1' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 1110 718 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_alexandria_markets_1' )]"
+													tooltip = "LR_CITY_TT_alexandria_Canopic"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_gc_alexandria_markets_1' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 680 722 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_alexandria_walls_1' )]"
+													tooltip = "LR_CITY_TT_alexandria_Walls"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_gc_alexandria_walls_1' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 1620 878 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_alexandria_garrison_1' )]"
+													tooltip = "LR_CITY_TT_alexandria_Nikopolis"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_gc_alexandria_garrison_1' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 500 892 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_alexandria_harbour_1' )]"
+													tooltip = "LR_CITY_TT_alexandria_Lake"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_gc_alexandria_harbour_1' ) )]"
+												}
+											}
+										}
+									}
+								}
+								flowcontainer = {
+									allow_outside = yes
+									ignoreinvisible = yes
+									datamodel = "[HoldingView.GetNonPrimaryBuildingItems]"
+
+									item = {
+										widget = {
+											size = { 0 0 }
+											allow_outside = yes
+
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_patricians_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_patricians_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_patricians_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_patricians_4' ) ) ) ) )]"
+												position = { 1500 498 }
+												size = { 182 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_alexandria_patricians_1' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_temples_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_temples_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_temples_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_temples_4' ) ) ) ) )]"
+												position = { 670 508 }
+												size = { 286 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_alexandria_temples_1' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_people_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_people_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_people_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_people_4' ) ) ) ) )]"
+												position = { 500 638 }
+												size = { 165 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_alexandria_people_1' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_markets_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_markets_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_markets_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_markets_4' ) ) ) ) )]"
+												position = { 1110 718 }
+												size = { 225 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_alexandria_markets_1' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_walls_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_walls_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_walls_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_walls_4' ) ) ) ) )]"
+												position = { 680 722 }
+												size = { 346 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_alexandria_walls_1' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_garrison_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_garrison_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_garrison_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_garrison_4' ) ) ) ) )]"
+												position = { 1620 878 }
+												size = { 243 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_alexandria_garrison_1' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_harbour_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_harbour_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_harbour_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_harbour_4' ) ) ) ) )]"
+												position = { 500 892 }
+												size = { 260 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_alexandria_harbour_1' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+										}
+									}
+								}
+							}
+							# the picker
+							widget = {
+								visible = "[And( GetVariableSystem.Exists( 'LR_city_pick' ), EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_alexandria_district' ) )]"
+								size = { 0 0 }
+								allow_outside = yes
+
+								flowcontainer = {
+									allow_outside = yes
+									ignoreinvisible = yes
+									datamodel = "[HoldingView.GetBuildingItems]"
+
+									item = {
+										widget = {
+											size = { 0 0 }
+											allow_outside = yes
+
+											state = {
+												name = "LR_pick_new"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'new' ), And( Not( GUIBuildingItem.IsPrimaryBuilding ), Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_Library"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'Library' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'library_of_alexandria_01' ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_Pharos"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'Pharos' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'lighthouse_of_alexandria_01' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'lighthouse_of_alexandria_02' ) ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_Harbour"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'Harbour' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_alexandria_harbour_01' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_alexandria_harbour_02' ) ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_Glass"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'Glass' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_alexandria_workshops_01' ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_Soma"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'Soma' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_alexandria_soma_01' ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_Serapeion"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'Serapeion' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_alexandria_serapeion_01' ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_Sebasteion"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'Sebasteion' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_alexandria_sebasteion_01' ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+										}
+									}
+								}
+							}
+							# the picker
+							widget = {
+								visible = "[And( GetVariableSystem.Exists( 'LR_city_pick' ), EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'great_city_holding_district' ) )]"
+								size = { 0 0 }
+								allow_outside = yes
+
+								flowcontainer = {
+									allow_outside = yes
+									ignoreinvisible = yes
+									datamodel = "[HoldingView.GetBuildingItems]"
+
+									item = {
+										widget = {
+											size = { 0 0 }
+											allow_outside = yes
+
+											state = {
+												name = "LR_pick_new"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'new' ), And( Not( GUIBuildingItem.IsPrimaryBuilding ), Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_main"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'main' ), GUIBuildingItem.IsPrimaryBuilding )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_Walls"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'Walls' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_walls_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_walls_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_walls_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_walls_4' ) ) ) ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_Rhakotis"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'Rhakotis' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_people_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_people_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_people_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_people_4' ) ) ) ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_Broucheion"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'Broucheion' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_patricians_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_patricians_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_patricians_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_patricians_4' ) ) ) ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_Canopic"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'Canopic' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_markets_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_markets_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_markets_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_markets_4' ) ) ) ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_Temples"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'Temples' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_temples_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_temples_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_temples_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_temples_4' ) ) ) ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_Nikopolis"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'Nikopolis' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_garrison_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_garrison_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_garrison_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_garrison_4' ) ) ) ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_Lake"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'Lake' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_harbour_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_harbour_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_harbour_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_alexandria_harbour_4' ) ) ) ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+										}
+									}
+								}
+							}
+						}
+
+						# the panel lies over the scene while something is chosen
+						widget = {
+							visible = "[GetVariableSystem.Exists( 'LR_city_panel' )]"
+							position = { 1272 66 }
+							size = { 562 926 }
+
+							background = {
+								texture = "gfx/interface/colors/black.dds"
+								alpha = 0.9
+							}
+							background = {
+								using = Background_Area_Dark
+							}
+
+							# clicks on the panel stay on the panel
+							button_normal = {
+								size = { 100% 100% }
+							}
+
+							vbox = {
+								size = { 100% 100% }
+								ignoreinvisible = yes
+
+								hbox = {
+									layoutpolicy_horizontal = expanding
+									margin = { 10 4 }
+
+									expand = {}
+
+									button_close = {
+										size = { 30 30 }
+										tooltip = "LR_CITY_CLOSE_PANEL"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_panel' )]"
+									}
+								}
+								vbox_LR_city_new_building = {
+									visible = "[Or( HoldingView.IsSelectingNewBuilding, HoldingView.IsReplacingBuilding )]"
+								}
+								vbox_LR_city_track = {}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
