@@ -12,6 +12,7 @@ LR_hc_clear_effect = {
 	}
 	clear_variable_list = LR_hc_claimants
 	clear_variable_list = LR_hc_heir_list
+	clear_variable_list = LR_hc_honours_list
 	remove_variable = LR_hc_state
 	remove_variable = LR_hc_vote_state
 }
@@ -164,6 +165,31 @@ LR_hc_refresh_vote_effect = {
 			}
 		}
 		LR_hc_forget_effect = yes
+	}
+	# The Principate's four steps: the named heir, else the child or leader the panel suggests naming
+	if = {
+		limit = { LR_is_princeps_trigger = yes }
+		if = {
+			limit = { var:principate_adopted_heir ?= { is_alive = yes } }
+			add_to_variable_list = { name = LR_hc_honours_list target = var:principate_adopted_heir }
+		}
+		else_if = {
+			limit = {
+				any_child = { LR_principate_successor_candidate_trigger = { PRINCEPS = scope:LR_hc_ruler } }
+			}
+			ordered_child = {
+				limit = { LR_principate_successor_candidate_trigger = { PRINCEPS = scope:LR_hc_ruler } }
+				order_by = age
+				save_scope_as = LR_hc_suggested
+			}
+			add_to_variable_list = { name = LR_hc_honours_list target = scope:LR_hc_suggested }
+		}
+		else_if = {
+			limit = {
+				scope:LR_hc_heir = { LR_principate_successor_candidate_trigger = { PRINCEPS = scope:LR_hc_ruler } }
+			}
+			add_to_variable_list = { name = LR_hc_honours_list target = scope:LR_hc_heir }
+		}
 	}
 	set_variable = { name = LR_hc_vote_state value = 3 }
 	if = {
