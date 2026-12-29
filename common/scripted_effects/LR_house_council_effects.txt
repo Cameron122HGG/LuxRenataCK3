@@ -10,6 +10,16 @@ LR_council_clear_effect = {
 		remove_variable = LR_council_votes
 		remove_variable = LR_council_army
 		remove_variable = LR_council_score
+		remove_variable = LR_council_hooks
+		remove_variable = LR_council_kin
+		remove_variable = LR_council_free
+		remove_variable = LR_council_free_army
+		remove_variable = LR_council_bar
+		remove_variable = LR_council_leads
+		remove_variable = LR_council_with
+		remove_variable = LR_council_with_total
+		remove_variable = LR_council_with_choice
+		clear_variable_list = LR_council_for
 	}
 	clear_variable_list = LR_council_voters
 	clear_variable_list = LR_council_candidates
@@ -76,8 +86,141 @@ LR_council_gather_effect = {
 	}
 }
 
-# The vote. The ruler's word counts for three, the head of the house for two.
+# Empties the ballot and keeps the candidates
+LR_council_reset_effect = {
+	every_in_list = {
+		variable = LR_council_voters
+		remove_variable = LR_council_vote
+	}
+	clear_variable_list = LR_council_voters
+	every_in_list = {
+		variable = LR_council_candidates
+		set_variable = {
+			name = LR_council_votes
+			value = 0
+		}
+		set_variable = {
+			name = LR_council_army
+			value = 0
+		}
+	}
+	set_variable = {
+		name = LR_council_total
+		value = 0
+	}
+	remove_variable = LR_council_backs
+}
+
+# What the council would say today: once for each child the ruler might speak for, once for his silence.
+# The same count as the vote itself, but no favour is used. For the player only; the event shows the result.
+LR_council_preview_effect = {
+	LR_council_try_effect = { WHO = LR_council_c1 }
+	LR_council_try_effect = { WHO = LR_council_c2 }
+	if = {
+		limit = { exists = scope:LR_council_c3 }
+		LR_council_try_effect = { WHO = LR_council_c3 }
+	}
+	LR_council_count_effect = { DRY = yes }
+	scope:LR_council_choice = {
+		save_scope_as = LR_council_lead
+		set_variable = {
+			name = LR_council_leads
+			value = yes
+		}
+	}
+	every_in_list = {
+		variable = LR_council_candidates
+		save_scope_as = LR_council_cand
+		set_variable = {
+			name = LR_council_free
+			value = var:LR_council_votes
+		}
+		set_variable = {
+			name = LR_council_free_army
+			value = var:LR_council_army
+		}
+		set_variable = {
+			name = LR_council_kin
+			value = {
+				value = var:LR_council_votes
+				subtract = var:LR_council_army
+			}
+		}
+		set_variable = {
+			name = LR_council_bar
+			value = {
+				value = var:LR_council_votes
+				multiply = 100
+				divide = {
+					value = root.var:LR_council_total
+					min = 1
+				}
+			}
+		}
+		root = {
+			every_in_list = {
+				variable = LR_council_voters
+				limit = { var:LR_council_vote ?= scope:LR_council_cand }
+				save_scope_as = LR_council_voter
+				scope:LR_council_cand = {
+					add_to_variable_list = {
+						name = LR_council_for
+						target = scope:LR_council_voter
+					}
+				}
+			}
+		}
+	}
+	LR_council_reset_effect = yes
+}
+
+LR_council_try_effect = {
+	set_variable = {
+		name = LR_council_backs
+		value = scope:$WHO$
+	}
+	scope:$WHO$ = {
+		set_variable = {
+			name = LR_council_hooks
+			value = 0
+		}
+	}
+	LR_council_count_effect = { DRY = yes }
+	scope:$WHO$ = {
+		set_variable = {
+			name = LR_council_with
+			value = var:LR_council_votes
+		}
+		set_variable = {
+			name = LR_council_with_total
+			value = root.var:LR_council_total
+		}
+		set_variable = {
+			name = LR_council_with_choice
+			value = scope:LR_council_choice
+		}
+	}
+	LR_council_reset_effect = yes
+}
+
+# The vote itself
 LR_council_ballot_effect = {
+	LR_council_count_effect = { DRY = no }
+	# whom the ruler would have instead
+	if = {
+		limit = { exists = var:LR_council_backs }
+		var:LR_council_backs = { save_scope_as = LR_council_mine }
+	}
+	else_if = {
+		limit = {
+			primary_title.current_heir ?= { has_variable = LR_council_votes }
+		}
+		primary_title.current_heir = { save_scope_as = LR_council_mine }
+	}
+}
+
+# The ruler's word counts for three, the head of the house for two. DRY = yes only tries the vote and spends no favour.
+LR_council_count_effect = {
 	if = {
 		limit = { exists = var:LR_council_backs }
 		var:LR_council_backs = {
@@ -97,6 +240,7 @@ LR_council_ballot_effect = {
 			LR_council_vote_effect = {
 				WEIGHT = 2
 				ARMY = no
+				DRY = $DRY$
 			}
 		}
 	}
@@ -108,6 +252,7 @@ LR_council_ballot_effect = {
 		LR_council_vote_effect = {
 			WEIGHT = 1
 			ARMY = no
+			DRY = $DRY$
 		}
 	}
 	if = {
@@ -120,6 +265,7 @@ LR_council_ballot_effect = {
 			LR_council_vote_effect = {
 				WEIGHT = 1
 				ARMY = yes
+				DRY = $DRY$
 			}
 		}
 		ordered_vassal = {
@@ -134,6 +280,7 @@ LR_council_ballot_effect = {
 			LR_council_vote_effect = {
 				WEIGHT = 1
 				ARMY = yes
+				DRY = $DRY$
 			}
 		}
 	}
@@ -147,17 +294,6 @@ LR_council_ballot_effect = {
 		max = 1
 		check_range_bounds = no
 		save_scope_as = LR_council_choice
-	}
-	# whom the ruler would have instead
-	if = {
-		limit = { exists = var:LR_council_backs }
-		var:LR_council_backs = { save_scope_as = LR_council_mine }
-	}
-	else_if = {
-		limit = {
-			primary_title.current_heir ?= { has_variable = LR_council_votes }
-		}
-		primary_title.current_heir = { save_scope_as = LR_council_mine }
 	}
 }
 
@@ -227,7 +363,16 @@ LR_council_vote_effect = {
 			}
 		}
 		root = {
-			use_hook = scope:LR_council_voter
+			if = {
+				limit = { always = $DRY$ }
+				var:LR_council_backs = {
+					change_variable = {
+						name = LR_council_hooks
+						add = 1
+					}
+				}
+			}
+			else = { use_hook = scope:LR_council_voter }
 			var:LR_council_backs = { save_scope_as = LR_council_pick }
 		}
 	}
