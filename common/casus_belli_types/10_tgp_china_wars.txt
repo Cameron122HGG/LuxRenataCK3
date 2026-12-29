@@ -1032,8 +1032,14 @@ claim_the_mandate_cb = {
 
 	allowed_for_character = {
 		is_independent_ruler = yes
-		any_neighboring_top_liege_realm_owner = {
-			has_title = title:h_china
+		OR = { # LR 2026-12-28 rival: a rival emperor need not border the crown's own lands
+			any_neighboring_top_liege_realm_owner = {
+				has_title = title:h_china
+			}
+			AND = {
+				situation:dynastic_cycle ?= { situation_current_phase = situation_dynastic_cycle_phase_rival_thrones }
+				LR_rival_son_of_heaven_trigger = yes
+			}
 		}
 		NAND = {
 			is_ai = yes
@@ -1043,6 +1049,17 @@ claim_the_mandate_cb = {
 		}
 	}
 	allowed_for_character_display_regardless = {
+		trigger_if = { # LR 2026-12-28 rival: while rivals reign, only one who holds more of China than the emperor may fight for the crown
+			limit = {
+				situation:dynastic_cycle ?= { situation_current_phase = situation_dynastic_cycle_phase_rival_thrones }
+				exists = title:h_china.holder
+			}
+			custom_tooltip = {
+				text = LR_rival_holds_more_than_emperor_tt
+				highest_held_title_tier >= tier_kingdom
+				LR_china_lands_held_value > title:h_china.holder.LR_china_lands_held_value
+			}
+		}
 		custom_tooltip = {
 			text = has_gok_story_tt
 			NOT = {
@@ -1061,7 +1078,7 @@ claim_the_mandate_cb = {
 		custom_tooltip = {
 			text = dynastic_cycle_not_corruption_phase_desc
 			situation:dynastic_cycle ?= {
-				situation_current_phase = situation_dynastic_cycle_phase_instability
+				LR_dc_unsettled_phase_trigger = yes # LR 2026-12-28 rival
 			}
 		}
 	}
@@ -1325,8 +1342,12 @@ chinese_consolidation_cb = {
 	should_show_war_goal_subview = no
 
 	allowed_for_character = {
-		situation:dynastic_cycle ?= {
-			situation_current_phase = situation_dynastic_cycle_phase_chaos
+		OR = { # LR 2026-12-28 rival: rival emperors may also fight one another while the crown is held
+			situation:dynastic_cycle ?= { situation_current_phase = situation_dynastic_cycle_phase_chaos }
+			AND = {
+				situation:dynastic_cycle ?= { situation_current_phase = situation_dynastic_cycle_phase_rival_thrones }
+				LR_rival_son_of_heaven_trigger = yes
+			}
 		}
 		NAND = {
 			is_ai = yes
@@ -1384,6 +1405,10 @@ chinese_consolidation_cb = {
 	allowed_against_character = {
 		#Must be within Dynastic Cycle
 		exists = top_participant_group:dynastic_cycle
+		trigger_if = { # LR 2026-12-28 rival: never against the emperor or his officers
+			limit = { situation:dynastic_cycle ?= { situation_current_phase = situation_dynastic_cycle_phase_rival_thrones } }
+			top_participant_group:dynastic_cycle ?= { LR_dc_outside_ruler_group_trigger = yes }
+		}
 	}
 
 	target_titles = neighbor_land_or_water

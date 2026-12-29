@@ -1,0 +1,257 @@
+﻿# LR 2026-12-28: the Rival Thrones era of the Dynastic Cycle. Values TEMP, text DRAFT.
+
+# The emperor, or a stronger rival, asks a weaker rival to give up the claim to all under heaven and pay tribute
+LR_demand_end_of_claim_interaction = {
+	category = interaction_category_diplomacy
+	common_interaction = yes
+	icon = demand_tributary_interaction
+	desc = LR_demand_end_of_claim_interaction_desc
+	greeting = positive
+	notification_text = LR_DEMAND_END_OF_CLAIM_NOTIFICATION
+
+	is_shown = {
+		scope:actor != scope:recipient
+		situation:dynastic_cycle ?= { situation_current_phase = situation_dynastic_cycle_phase_rival_thrones }
+		scope:actor = {
+			OR = {
+				has_title = title:h_china
+				LR_rival_son_of_heaven_trigger = yes
+			}
+		}
+		scope:recipient = { LR_rival_son_of_heaven_trigger = yes }
+	}
+
+	is_valid_showing_failures_only = {
+		scope:actor = {
+			is_available_allow_travelling = yes
+			NOT = { is_at_war_with = scope:recipient }
+			custom_tooltip = {
+				text = LR_rival_holds_more_than_rival_tt
+				LR_china_lands_held_value > scope:recipient.LR_china_lands_held_value
+			}
+		}
+		scope:recipient = {
+			custom_tooltip = {
+				text = LR_told_to_end_claim_recently_tt
+				NOT = {
+					has_opinion_modifier = { modifier = LR_told_to_end_claim_opinion target = scope:actor }
+				}
+			}
+		}
+	}
+
+	send_options_exclusive = yes
+	send_option = {
+		is_valid = {
+			scope:actor = { custom_tooltip = { text = LR_end_claim_for_land_tt any_held_title = { LR_rival_thrones_cedable_county_trigger = yes } } }
+		}
+		flag = LR_end_claim_for_land
+		localization = LR_end_claim_for_land_option
+	}
+	send_option = {
+		is_valid = {
+			custom_tooltip = {
+				text = LR_end_claim_for_marriage_tt
+				scope:actor = {
+					any_child = {
+						LR_rival_thrones_free_child_trigger = yes
+						save_temporary_scope_as = LR_rt_child_check
+						scope:recipient = {
+							any_child = {
+								LR_rival_thrones_free_child_trigger = yes
+								sex_opposite_of = scope:LR_rt_child_check
+							}
+						}
+					}
+				}
+			}
+		}
+		flag = LR_end_claim_for_marriage
+		localization = LR_end_claim_for_marriage_option
+	}
+	send_option = {
+		is_valid = {
+			always = yes
+		}
+		flag = LR_end_claim_for_nothing
+		localization = LR_end_claim_for_nothing_option
+	}
+
+	cost = { prestige = medium_prestige_value }
+
+	on_accept = {
+		if = {
+			limit = { scope:LR_end_claim_for_land = yes }
+			LR_rival_thrones_cede_county_effect = yes
+		}
+		else_if = {
+			limit = { scope:LR_end_claim_for_marriage = yes }
+			LR_rival_thrones_marriage_effect = yes
+		}
+		start_tributary_interaction_effect = {
+			TRIBUTARY = scope:recipient
+			SUZERAIN = scope:actor
+		}
+		scope:actor = { add_legitimacy = medium_legitimacy_gain }
+	}
+
+	on_decline = {
+		scope:recipient = {
+			add_opinion = { modifier = LR_told_to_end_claim_opinion target = scope:actor }
+		}
+	}
+
+	ai_targets = {
+		ai_recipients = neighboring_rulers
+		max = 5
+	}
+	ai_frequency_by_tier = {
+		barony = 0
+		county = 0
+		duchy = 0
+		kingdom = 0
+		empire = 36
+		hegemony = 24
+	}
+	ai_will_do = {
+		base = 0
+		modifier = {
+			scope:actor.current_military_strength > scope:recipient.one_and_a_half_times_current_military_strength
+			add = 50
+		}
+		modifier = {
+			scope:recipient = { is_ai = no }
+			add = -20
+		}
+	}
+	ai_min_reply_days = 5
+	ai_max_reply_days = 15
+	ai_accept = {
+		base = -100
+		modifier = {
+			add = 40
+			scope:LR_end_claim_for_land = yes
+			desc = LR_END_CLAIM_LAND_REASON
+		}
+		modifier = {
+			add = 25
+			scope:LR_end_claim_for_marriage = yes
+			desc = LR_END_CLAIM_MARRIAGE_REASON
+		}
+		modifier = {
+			add = 20
+			scope:actor = { has_title = title:h_china }
+			desc = LR_END_CLAIM_CROWN_REASON
+		}
+		opinion_modifier = {
+			who = scope:recipient
+			opinion_target = scope:actor
+			multiplier = 0.4
+			desc = AI_OPINION_REASON
+		}
+		modifier = {
+			scope:recipient = { NOT = { ai_boldness = 0 } }
+			add = {
+				value = scope:recipient.ai_boldness
+				multiply = -0.4
+			}
+			desc = AI_BOLDNESS_REASON
+		}
+		ai_military_threat_modifier = { SENDER = scope:recipient RECEIVER = scope:actor MULTIPLIER = 1 }
+	}
+}
+
+# A rival asks a tributary of the emperor to send its tribute to him
+LR_court_tributary_interaction = {
+	category = interaction_category_diplomacy
+	common_interaction = yes
+	icon = icon_liege
+	desc = LR_court_tributary_interaction_desc
+	greeting = positive
+	notification_text = LR_COURT_TRIBUTARY_NOTIFICATION
+
+	is_shown = {
+		scope:actor != scope:recipient
+		situation:dynastic_cycle ?= { situation_current_phase = situation_dynastic_cycle_phase_rival_thrones }
+		scope:actor = { LR_rival_son_of_heaven_trigger = yes }
+		exists = title:h_china.holder
+		scope:recipient = { is_tributary_of = title:h_china.holder }
+	}
+
+	is_valid_showing_failures_only = {
+		scope:actor = {
+			is_available_allow_travelling = yes
+			can_have_tributaries_trigger = yes
+			NOT = { is_at_war_with = scope:recipient }
+		}
+		scope:recipient = {
+			custom_tooltip = {
+				text = LR_courted_as_tributary_recently_tt
+				NOT = {
+					has_opinion_modifier = { modifier = LR_courted_as_tributary_opinion target = scope:actor }
+				}
+			}
+		}
+	}
+
+	cost = { prestige = medium_prestige_value }
+
+	on_accept = {
+		title:h_china.holder = { save_scope_as = LR_rt_emperor }
+		scope:recipient = { end_tributary = yes }
+		start_tributary_interaction_effect = {
+			TRIBUTARY = scope:recipient
+			SUZERAIN = scope:actor
+		}
+		scope:LR_rt_emperor = {
+			add_opinion = { modifier = LR_courted_my_tributary_opinion target = scope:actor }
+		}
+	}
+
+	on_decline = {
+		scope:recipient = {
+			add_opinion = { modifier = LR_courted_as_tributary_opinion target = scope:actor }
+		}
+	}
+
+	ai_targets = {
+		ai_recipients = neighboring_rulers
+		max = 5
+	}
+	ai_frequency_by_tier = {
+		barony = 0
+		county = 0
+		duchy = 0
+		kingdom = 0
+		empire = 36
+		hegemony = 36
+	}
+	ai_will_do = { base = 40 }
+	ai_min_reply_days = 5
+	ai_max_reply_days = 15
+	ai_accept = {
+		base = -50
+		modifier = {
+			add = 25
+			scope:actor.current_military_strength > title:h_china.holder.current_military_strength
+			desc = LR_COURT_TRIBUTARY_STRONGER_REASON
+		}
+		modifier = {
+			add = 15
+			title:h_china.holder = { legitimacy_level <= 1 }
+			desc = LR_COURT_TRIBUTARY_WEAK_CROWN_REASON
+		}
+		opinion_modifier = {
+			who = scope:recipient
+			opinion_target = scope:actor
+			multiplier = 0.5
+			desc = AI_OPINION_REASON
+		}
+		opinion_modifier = {
+			who = scope:recipient
+			opinion_target = title:h_china.holder
+			multiplier = -0.5
+			desc = LR_COURT_TRIBUTARY_EMPEROR_OPINION_REASON
+		}
+	}
+}
