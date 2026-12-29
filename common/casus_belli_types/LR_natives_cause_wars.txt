@@ -19,7 +19,13 @@ LR_old_order_cb = {
 
 	allowed_against_character = {
 		scope:defender = {
-			any_held_title = { LR_nc_cause_trigger = { NATIVE = scope:attacker } }
+			OR = {
+				any_held_title = { LR_nc_cause_trigger = { NATIVE = scope:attacker } }
+				any_vassal = {
+					highest_held_title_tier = tier_kingdom
+					any_held_title = { LR_nc_cause_trigger = { NATIVE = scope:attacker } }
+				}
+			}
 		}
 		NOR = {
 			scope:defender = { target_is_liege_or_above = scope:attacker }
@@ -35,8 +41,12 @@ LR_old_order_cb = {
 
 	valid_to_start = {
 		scope:target = {
-			holder ?= scope:defender
+			LR_nc_held_under_trigger = { LORD = scope:defender }
 			LR_nc_cause_trigger = { NATIVE = scope:attacker }
+			custom_tooltip = {
+				text = LR_nc_recent_war_tt
+				NOT = { has_variable = LR_nc_recent_war }
+			}
 		}
 		OR = {
 			scope:attacker = { any_neighboring_top_liege_realm_owner = { this = scope:defender.top_liege } }
@@ -47,7 +57,11 @@ LR_old_order_cb = {
 	cost = {
 		prestige = {
 			add = {
-				value = 400
+				every_in_list = {
+					list = target_titles
+					limit = { LR_nc_promise_broken_trigger = no }
+					add = 400
+				}
 				desc = CB_BASE_COST
 			}
 			multiply = common_cb_prestige_cost_multiplier
@@ -62,7 +76,7 @@ LR_old_order_cb = {
 		NOT = {
 			any_in_list = {
 				list = target_titles
-				holder ?= scope:defender
+				LR_nc_held_under_trigger = { LORD = scope:defender }
 			}
 		}
 	}
@@ -100,14 +114,6 @@ LR_old_order_cb = {
 			save_temporary_scope_as = target
 		}
 
-		# The land inside the kingdom
-		setup_de_jure_cb = {
-			attacker = scope:attacker
-			defender = scope:defender
-			change = scope:change
-			title = scope:target
-		}
-
 		# The kingdom itself
 		scope:target = {
 			if = {
@@ -126,13 +132,15 @@ LR_old_order_cb = {
 			}
 		}
 		resolve_title_and_vassal_change = scope:change
+		custom_tooltip = LR_old_order_cb_land_tt
+		hidden_effect = { LR_nc_land_effect = yes }
 
 
 		# Attacker gets Prestige Experience, Defender loses Prestige, all other participants gain Prestige based on their war contribution.
 		modify_all_participants_fame_values = {
 			WINNER = scope:attacker
 			LOSER = scope:defender
-			FAME_BASE = scope:cb_prestige_factor # Set by 'setup_de_jure_cb'
+			FAME_BASE = 5
 			IS_RELIGIOUS_WAR = no
 			WINNER_FAME_SCALE = 10
 			LOSER_FAME_SCALE = -10
@@ -179,6 +187,20 @@ LR_old_order_cb = {
 			defender = scope:defender
 			victory = no
 			title = scope:target
+		}
+
+		# his promise: ten years to abolish the foreign order or to hand the kingdom over
+		custom_tooltip = LR_old_order_cb_promise_tt
+		hidden_effect = {
+			scope:target = { set_variable = { name = LR_nc_recent_war years = 5 } }
+			scope:target = {
+				save_scope_as = LR_nc_k
+				set_variable = { name = LR_nc_promise value = scope:target.holder }
+				set_variable = { name = LR_nc_promise_time years = 10 }
+			}
+			scope:target.holder = {
+				trigger_event = { id = LR_natives_cause.0006 years = 9 }
+			}
 		}
 
 		# Truce
@@ -232,6 +254,9 @@ LR_old_order_cb = {
 			title = scope:target
 		}
 
+		scope:attacker = { add_prestige = -200 }
+		hidden_effect = { scope:target = { set_variable = { name = LR_nc_recent_war years = 5 } } }
+
 		# Truce
 		add_truce_attacker_defeat_effect = yes
 
@@ -272,6 +297,12 @@ LR_old_order_cb = {
 		value = 1
 		add = common_cb_ai_score_mult_additive
 		multiply = common_cb_ai_score_mult
+		if = { # only when at least as strong
+			limit = {
+				scope:attacker.max_military_strength < scope:defender.max_military_strength
+			}
+			multiply = 0
+		}
 	}
 }
 
