@@ -1394,53 +1394,8 @@ window = {
 						}
 					}
 
-					hbox = {
-						name = "faith_and_culture"
-						layoutpolicy_horizontal = expanding
-
-						using = Animation_Character_Window_Refresh
-
-						# was button_religion_icon
-						button_rite_icon = {
-							name = "faith_button"
-							datacontext = "[Character.GetRite]"
-							onclick = "[OpenGameViewData( 'faith', Rite.Self )]"
-							size = { 45 45 }
-						}
-
-						vbox = {
-							layoutpolicy_horizontal = expanding
-
-							button_tertiary = {
-								datacontext = "[Character.GetRite]"
-								layoutpolicy_horizontal = expanding
-								size = { 0 25 }
-								onclick = "[OpenGameViewData( 'faith', Rite.Self )]"
-								text = "RITE_CHARACTER_WINDOW"
-								default_format = "#clickable;italic"
-								align = left|nobaseline
-								margin_left = 5
-								tooltipwidget = {
-									rite_tooltip_click = {}
-								}
-							}
-
-							button_tertiary = {
-								datacontext = "[Character.GetCulture]"
-								layoutpolicy_horizontal = expanding
-								size = { 0 25 }
-								onclick = "[OpenGameViewData( 'culture_window', Culture.GetID )]"
-								text = "CULTURE_CHARACTER_WINDOW"
-								default_format = "#clickable;italic"
-								align = left|nobaseline
-								margin_left = 5
-
-								tooltipwidget = {
-									culture_tooltip_click = {}
-								}
-							}
-						}
-					}
+					# LR 2026-12-29: faith and culture moved to the row below, their names were squeezed here
+					expand = {}
 
 					vbox = {
 						layoutpolicy_vertical = expanding
@@ -1501,8 +1456,68 @@ window = {
 
 						expand = {}
 					}
+				}
 
-					expand = {}
+				# LR 2026-12-29: faith and culture, half the width each (was in the skills row)
+				hbox = {
+					name = "faith_and_culture"
+					layoutpolicy_horizontal = expanding
+					margin = { 4 1 }
+					spacing = 4
+
+					background = {
+						using = Background_Area
+					}
+
+					using = Animation_Character_Window_Refresh
+
+					hbox = {
+						layoutpolicy_horizontal = expanding
+
+						button_rite_icon = {
+							name = "faith_button"
+							datacontext = "[Character.GetRite]"
+							onclick = "[OpenGameViewData( 'faith', Rite.Self )]"
+							size = { 28 28 }
+						}
+
+						button_tertiary = {
+							datacontext = "[Character.GetRite]"
+							layoutpolicy_horizontal = expanding
+							size = { 0 28 }
+							onclick = "[OpenGameViewData( 'faith', Rite.Self )]"
+							text = "RITE_CHARACTER_WINDOW"
+							default_format = "#clickable;italic"
+							align = left|nobaseline
+							margin_left = 5
+							tooltipwidget = {
+								rite_tooltip_click = {}
+							}
+						}
+					}
+
+					hbox = {
+						layoutpolicy_horizontal = expanding
+
+						icon = {
+							size = { 24 24 }
+							texture = "gfx/interface/icons/icon_culture.dds"
+						}
+
+						button_tertiary = {
+							datacontext = "[Character.GetCulture]"
+							layoutpolicy_horizontal = expanding
+							size = { 0 28 }
+							onclick = "[OpenGameViewData( 'culture_window', Culture.GetID )]"
+							text = "CULTURE_CHARACTER_WINDOW"
+							default_format = "#clickable;italic"
+							align = left|nobaseline
+							margin_left = 5
+							tooltipwidget = {
+								culture_tooltip_click = {}
+							}
+						}
+					}
 				}
 			}
 
@@ -1645,7 +1660,7 @@ window = {
 		widget = {
 			datacontext = "[GetIllustration( 'character_location_exterior' )]"
 			layoutpolicy_horizontal = expanding
-			size = { 0 232 }
+			size = { 0 276 } # LR 2026-12-29: was 232, room for the GRADUS plate
 			using = Animation_ShowHide_Quick
 			visible = "[Not( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var('hide_ui_realm').GetValue, '(CFixedPoint)0' ) )]"
 
@@ -1739,59 +1754,7 @@ window = {
 								using = Animation_Character_Window_Refresh
 							}
 
-							# LR 2026-12-16: GRADUS rank icon under the domain count, one icon per rank (0 outside the ladder, 1 Plain .. 5 Universal)
-							# tools/gradus_window/build_gradus_rank_icons.py writes the icons and the LR_gradus_rank_tier script value.
-							# Every landed ruler shows their rank; only the player's own opens the guide's GRADUS tab (12-17; gui/LR_gradus_window.gui is no longer opened).
-							button_normal = {
-								name = "lr_gradus_button"
-								visible = "[Character.HasLandedTitles]"
-								size = { 38 38 }
-								enabled = "[Character.IsLocalPlayer]"
-								# LR 2026-12-17: opens the Lux Renata Guide on its GRADUS tab (tools/civ_screens/civs/guide.py), not the old GRADUS window
-								onclick = "[GetVariableSystem.Set( 'LR_civ_tab_guide', 'gradus' )]"
-								onclick = "[GetScriptedGui( 'LR_civ_guide_open' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
-								onclick = "[GetVariableSystem.Set( 'LR_civ_screen', 'guide' )]"
-								# LR 2026-12-19: with the civ screens off (Twin Suns release) the old GRADUS window opens instead (it hides while they are on)
-								onclick = "[GetVariableSystem.Toggle( 'lr_gradus_window' )]"
-								tooltip = "[SelectLocalization( Character.IsLocalPlayer, 'LR_GRADUS_BUTTON_TT', 'LR_GRADUS_RANK_ICON_TT' )]"
-								using = tooltip_se
-
-								icon = {
-									visible = "[LessThan_CFixedPoint( Character.MakeScope.ScriptValue( 'LR_gradus_rank_tier' ), '(CFixedPoint)1' )]"
-									size = { 100% 100% }
-									texture = "gfx/interface/icons/lr_gradus/rank_0.dds"
-								}
-
-								icon = {
-									visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue( 'LR_gradus_rank_tier' ), '(CFixedPoint)1' )]"
-									size = { 100% 100% }
-									texture = "gfx/interface/icons/lr_gradus/rank_1.dds"
-								}
-
-								icon = {
-									visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue( 'LR_gradus_rank_tier' ), '(CFixedPoint)2' )]"
-									size = { 100% 100% }
-									texture = "gfx/interface/icons/lr_gradus/rank_2.dds"
-								}
-
-								icon = {
-									visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue( 'LR_gradus_rank_tier' ), '(CFixedPoint)3' )]"
-									size = { 100% 100% }
-									texture = "gfx/interface/icons/lr_gradus/rank_3.dds"
-								}
-
-								icon = {
-									visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue( 'LR_gradus_rank_tier' ), '(CFixedPoint)4' )]"
-									size = { 100% 100% }
-									texture = "gfx/interface/icons/lr_gradus/rank_4.dds"
-								}
-
-								icon = {
-									visible = "[GreaterThan_CFixedPoint( Character.MakeScope.ScriptValue( 'LR_gradus_rank_tier' ), '(CFixedPoint)4' )]"
-									size = { 100% 100% }
-									texture = "gfx/interface/icons/lr_gradus/rank_5.dds"
-								}
-							}
+							# LR 2026-12-29: the GRADUS rank coin is gone; the rank stands on the plate under the realm's name (LR_gradus_plate)
 						}
 
 						flowcontainer = {
@@ -1902,11 +1865,56 @@ window = {
 								}
 							}
 
-							realm_name_and_type_vbox = {
+							# LR 2026-12-29: as vanilla's realm_name_and_type_vbox, but the line under the name says whom the ruler answers to;
+							# the government is on the GRADUS plate below
+							vbox = {
 								name = "realm_name_and_type"
 								visible = "[Character.HasLandedTitles]"
 								datacontext = "[Character.GetPrimaryTitle]"
+								layoutpolicy_horizontal = expanding
 								max_width = 250
+
+								text_single = {
+									name = "character_title"
+									visible = "[Character.IsAlive]"
+									layoutpolicy_horizontal = expanding
+									text = "TITLE_NAME_NO_TOOLTIP"
+									default_format = "#medium"
+									using = Font_Size_Medium
+									max_width = 250
+								}
+
+								text_single = {
+									name = "character_title_dead"
+									visible = "[Not( Character.IsAlive )]"
+									layoutpolicy_horizontal = expanding
+									text = "[Title.GetNameAtDateNoTooltip( Character.GetDeathDate )|U]"
+									default_format = "#medium"
+									using = Font_Size_Medium
+									max_width = 250
+								}
+
+								text_single = {
+									name = "faction"
+									visible = "[Title.HasFaction]"
+									layoutpolicy_horizontal = expanding
+									autoresize = no
+									text = "CV_CIVIL_WAR_FACTION"
+									default_format = "#low"
+									align = nobaseline
+									fontsize_min = 14
+								}
+
+								text_single = {
+									name = "government_type"
+									visible = "[Not( Title.HasFaction )]"
+									layoutpolicy_horizontal = expanding
+									autoresize = no
+									text = "[Character.Custom( 'LR_gradus_standing' )]"
+									default_format = "#low"
+									align = nobaseline
+									fontsize_min = 12
+								}
 							}
 							button_standard_small = {
 								name = "lr_basileia_ledger"
@@ -2097,6 +2105,9 @@ window = {
 								size = { 2 0 }
 							}
 						}
+
+						# LR 2026-12-29: government, group, form and rank on one plate (gui/LR_gradus_plate.gui, tools/gradus_window/build_gradus_plate.py)
+						LR_gradus_plate = {}
 
 						hbox = {
 							layoutpolicy_horizontal = expanding
