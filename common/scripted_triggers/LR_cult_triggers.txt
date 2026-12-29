@@ -801,3 +801,54 @@ LR_cult_same_religion_trigger = {
 		fallback = { always = no }
 	}
 }
+
+# Character: may keep the cult of GOD in the open: the own faith or rite honours it, or allows a foreign cult that has been learned
+LR_cult_permitted_trigger = {
+	OR = {
+		LR_patron_god_honoured_trigger = { GOD = $GOD$ }
+		LR_cult_may_keep_foreign_trigger = { GOD = $GOD$ }
+	}
+}
+
+# Character: knows where to find the hidden shrine of GOD
+LR_cult_told_trigger = {
+	OR = {
+		is_target_in_variable_list = { name = LR_told_cults target = $GOD$ }
+		is_target_in_variable_list = { name = LR_known_cults target = $GOD$ }
+		var:patron_god ?= $GOD$
+	}
+}
+
+# County, while it is judged (scope:LR_openness): strange shrines stand open; half open: only those of the lord's own religion
+LR_land_open_trigger = {
+	NOT = { var:LR_shrines_ruling ?= flag:closed }
+	OR = {
+		var:LR_shrines_ruling ?= flag:protected
+		scope:LR_openness >= 2
+	}
+}
+LR_land_half_open_trigger = {
+	NOT = { var:LR_shrines_ruling ?= flag:closed }
+	scope:LR_openness >= 1
+}
+
+# County: has a shrine in hiding that VISITOR has not been told of
+LR_county_has_untold_shrine_trigger = {
+	any_in_list = {
+		variable = LR_cults_hidden
+		save_temporary_scope_as = LR_untold_check
+		$VISITOR$ = { NOT = { LR_cult_told_trigger = { GOD = scope:LR_untold_check } } }
+	}
+}
+
+# Character: the lord of scope:LR_cult_place, or his sovereign
+LR_shrines_may_rule_trigger = {
+	is_ruler = yes
+	scope:LR_cult_place = {
+		exists = holder
+		OR = {
+			holder = root
+			holder.top_liege = root
+		}
+	}
+}

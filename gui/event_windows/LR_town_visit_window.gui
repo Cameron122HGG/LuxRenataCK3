@@ -560,6 +560,22 @@ window = {
 		}
 	}
 	LR_town_place = {
+		name = "LR_town_place_whisper"
+		position = { 745 590 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_whisper' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_WHISPER"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_WHISPER_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_whisper.dds"
+		}
+	}
+	LR_town_place = {
 		name = "LR_town_place_healer"
 		position = { 545 120 }
 		blockoverride "LR_place_flag" {
@@ -752,22 +768,58 @@ window = {
 		}
 	}
 
-	# the page of the shrines
+	# the page of the shrines: open, in hiding, closed, and what nobody told us
 	scrollbox = {
 		visible = "[EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_region' ).GetFlagKey, 'shrines' )]"
 		position = { 530 86 }
 		size = { 944 738 }
 
 		blockoverride "scrollbox_content" {
-			fixedgridbox = {
-				addcolumn = 460
-				addrow = 170
-				datamodel_wrap = 2
-				flipdirection = yes
-				datamodel = "[GetPlayer.MakeScope.GetList( 'LR_shrine_cults' )]"
+			flowcontainer = {
+				direction = vertical
+				ignoreinvisible = yes
 
-				item = {
-					LR_shrine_card = {}
+				fixedgridbox = {
+					visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'LR_shrine_cults' ) ) )]"
+					addcolumn = 460
+					addrow = 170
+					datamodel_wrap = 2
+					flipdirection = yes
+					datamodel = "[GetPlayer.MakeScope.GetList( 'LR_shrine_cults' )]"
+
+					item = {
+						LR_shrine_card = {}
+					}
+				}
+
+				fixedgridbox = {
+					visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'LR_shrine_hidden' ) ) )]"
+					addcolumn = 460
+					addrow = 170
+					datamodel_wrap = 2
+					flipdirection = yes
+					datamodel = "[GetPlayer.MakeScope.GetList( 'LR_shrine_hidden' )]"
+
+					item = {
+						LR_shrine_hidden_card = {}
+					}
+				}
+
+				LR_shrine_unknown_card = {
+					visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'LR_shrine_unknown' ) ) )]"
+				}
+
+				fixedgridbox = {
+					visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'LR_shrine_closed' ) ) )]"
+					addcolumn = 460
+					addrow = 170
+					datamodel_wrap = 2
+					flipdirection = yes
+					datamodel = "[GetPlayer.MakeScope.GetList( 'LR_shrine_closed' )]"
+
+					item = {
+						LR_shrine_closed_card = {}
+					}
 				}
 			}
 		}
@@ -901,6 +953,7 @@ types LR_town_visit_types {
 			alwaystransparent = yes
 			texture = "[GetCultureInnovationType( Concatenate( Scope.GetFlagKey, '_icon' ) ).GetIcon]"
 			fittype = centercrop
+			block "LR_card_icon" {}
 		}
 		text_single = {
 			position = { 100 10 }
@@ -933,23 +986,117 @@ types LR_town_visit_types {
 			fontsize_min = 11
 		}
 		text_single = {
+			position = { 100 132 }
+			size = { 190 22 }
+			autoresize = no
+			align = left|nobaseline
+			block "LR_card_state" {
+				text = "LR_SHRINE_OPEN"
+			}
+			fontsize = 14
+		}
+		block "LR_card_buttons" {
+			LR_shrine_buttons = {}
+		}
+	}
+
+	# keep the cult: in the open where one's own faith allows it, else in secret
+	type LR_shrine_buttons = widget {
+		position = { 310 126 }
+		size = { 130 30 }
+
+		text_single = {
 			visible = "[EqualTo_string( GetPlayer.MakeScope.Var( 'patron_god' ).GetFlagKey, Scope.GetFlagKey )]"
-			position = { 300 130 }
-			size = { 140 24 }
+			size = { 130 24 }
 			autoresize = no
 			align = right|nobaseline
 			text = "LR_PATRON_IS_CURRENT"
 			default_format = "#high"
 		}
 		button_standard = {
-			visible = "[Not( EqualTo_string( GetPlayer.MakeScope.Var( 'patron_god' ).GetFlagKey, Scope.GetFlagKey ) )]"
-			position = { 310 126 }
+			visible = "[And( Not( EqualTo_string( GetPlayer.MakeScope.Var( 'patron_god' ).GetFlagKey, Scope.GetFlagKey ) ), GetScriptedGui( 'LR_shrine_openly' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'patron_god_name', MakeScopeFlag( Scope.GetFlagKey ) ).End ) )]"
 			size = { 130 30 }
 			text = "LR_SHRINE_TAKE_UP"
 			enabled = "[GetScriptedGui( 'choose_patron_god_generic' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'patron_god_name', MakeScopeFlag( Scope.GetFlagKey ) ).End )]"
 			onclick = "[GetScriptedGui( 'choose_patron_god_generic' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'patron_god_name', MakeScopeFlag( Scope.GetFlagKey ) ).End )]"
 			tooltip = "LR_SHRINE_CARD_TT"
 			using = tooltip_ws
+		}
+		button_standard = {
+			visible = "[And( Not( EqualTo_string( GetPlayer.MakeScope.Var( 'patron_god' ).GetFlagKey, Scope.GetFlagKey ) ), Not( GetScriptedGui( 'LR_shrine_openly' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'patron_god_name', MakeScopeFlag( Scope.GetFlagKey ) ).End ) ) )]"
+			size = { 130 30 }
+			text = "LR_SHRINE_IN_SECRET"
+			enabled = "[GetScriptedGui( 'LR_shrine_in_secret' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'patron_god_name', MakeScopeFlag( Scope.GetFlagKey ) ).End )]"
+			onclick = "[GetScriptedGui( 'LR_shrine_in_secret' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'patron_god_name', MakeScopeFlag( Scope.GetFlagKey ) ).End )]"
+			tooltip = "LR_SHRINE_IN_SECRET_TT"
+			using = tooltip_ws
+		}
+	}
+
+	# in hiding, and the visitor was told of it: knock first, which teaches the cult
+	type LR_shrine_hidden_card = LR_shrine_card {
+		blockoverride "LR_card_state" {
+			text = "LR_SHRINE_HIDDEN"
+		}
+		blockoverride "LR_card_buttons" {
+			LR_shrine_buttons = {
+				visible = "[Not( GetScriptedGui( 'LR_shrine_knock' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'patron_god_name', MakeScopeFlag( Scope.GetFlagKey ) ).End ) )]"
+			}
+			button_standard = {
+				visible = "[GetScriptedGui( 'LR_shrine_knock' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'patron_god_name', MakeScopeFlag( Scope.GetFlagKey ) ).End )]"
+				position = { 310 126 }
+				size = { 130 30 }
+				text = "LR_SHRINE_KNOCK"
+				onclick = "[GetScriptedGui( 'LR_shrine_knock' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'patron_god_name', MakeScopeFlag( Scope.GetFlagKey ) ).End )]"
+				tooltip = "LR_SHRINE_KNOCK_TT"
+				using = tooltip_ws
+			}
+		}
+	}
+
+	type LR_shrine_closed_card = LR_shrine_card {
+		alpha = 0.7
+		blockoverride "LR_card_icon" {
+			alpha = 0.4
+		}
+		blockoverride "LR_card_state" {
+			text = "LR_SHRINE_CLOSED"
+		}
+		blockoverride "LR_card_buttons" {}
+	}
+
+	# somebody here keeps a secret (one card, however many shrines are hidden)
+	type LR_shrine_unknown_card = widget {
+		size = { 452 162 }
+		tooltip = "LR_SHRINE_UNKNOWN_TT"
+		using = tooltip_ws
+
+		background = {
+			using = Background_Area_Dark
+		}
+
+		text_single = {
+			position = { 34 30 }
+			text = "?"
+			fontsize = 48
+			default_format = "#low"
+			using = Font_Type_Flavor
+		}
+		text_single = {
+			position = { 100 10 }
+			size = { 340 26 }
+			autoresize = no
+			text = "LR_SHRINE_UNKNOWN"
+			fontsize = 19
+			default_format = "#low"
+			using = Font_Type_Flavor
+		}
+		text_multi = {
+			position = { 100 38 }
+			size = { 340 80 }
+			autoresize = no
+			text = "LR_SHRINE_UNKNOWN_TEXT"
+			fontsize = 13
 		}
 	}
 
