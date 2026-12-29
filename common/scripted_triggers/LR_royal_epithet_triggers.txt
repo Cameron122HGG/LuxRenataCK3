@@ -26,12 +26,36 @@ LR_epithet_accession_trigger = {
 	LR_basileia_regency_trigger = no
 	LR_epithet_king_trigger = yes
 }
-# Shown in the name
+# Shown in the name. The dead carry no variables (asking them fills the log), so global lists remember theirs
 LR_shows_royal_epithet_trigger = {
-	is_alive = yes # the dead carry no variables: asking them fills the log
-	primary_title ?= { tier >= tier_kingdom }
-	has_variable = LR_royal_epithet
-	LR_epithet_king_trigger = yes
+	OR = {
+		AND = {
+			is_alive = yes
+			primary_title ?= { tier >= tier_kingdom }
+			has_variable = LR_royal_epithet
+			LR_epithet_king_trigger = yes
+		}
+		LR_dead_with_epithet_trigger = yes
+	}
+}
+LR_dead_with_epithet_trigger = {
+	is_alive = no
+	is_target_in_global_variable_list = { name = LR_ep_dead target = this }
+}
+# EPITHET = a key, of the living or the dead
+LR_bears_royal_epithet_trigger = {
+	trigger_if = {
+		limit = { is_alive = yes }
+		var:LR_royal_epithet ?= flag:$EPITHET$
+	}
+	trigger_else = { is_target_in_global_variable_list = { name = LR_ep_dead_$EPITHET$ target = this } }
+}
+LR_royal_epithet_number_trigger = {
+	trigger_if = {
+		limit = { is_alive = yes }
+		var:LR_royal_epithet_number ?= $NUMBER$
+	}
+	trigger_else = { is_target_in_global_variable_list = { name = LR_ep_dead_number_$NUMBER$ target = this } }
 }
 # Bears one of the epithets as an ordinary nickname
 LR_epithet_as_nickname_trigger = {
@@ -103,6 +127,18 @@ LR_epithet_tryphon_trigger = {
 }
 LR_epithet_megas_trigger = {
 	highest_held_title_tier = tier_kingdom prestige_level >= 5
+}
+LR_epithet_theopator_trigger = {
+	father ?= { is_alive = no } dynasty ?= { dynasty_prestige_level >= 5 } NOT = { faith = { has_doctrine = doctrine_monotheist } }
+}
+LR_epithet_philhellen_trigger = {
+	NOR = { culture = { has_cultural_pillar = heritage_hellenistic } culture = { has_cultural_pillar = heritage_ancient_greek } }
+}
+LR_epithet_philorhomaios_trigger = {
+	any_ally = { is_roman_emperor_trigger = yes }
+}
+LR_epithet_eukairos_trigger = {
+	has_trait = ambitious has_trait = diligent
 }
 LR_epithet_epiphanes_trigger = {
 	always = yes
