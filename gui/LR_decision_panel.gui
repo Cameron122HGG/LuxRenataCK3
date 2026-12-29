@@ -218,6 +218,63 @@ types LR_decision_panel_types
 		}
 	}
 
+	# A row of a list of kingdoms. The kingdom behind a row is found by the row's name; without one the row shows its name alone.
+	type LR_set_option_item = button_standard {
+		size = { 500 60 }
+		onclick = "[GetScriptedGui( 'LR_sl_unpick' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+		onclick = "[DecisionViewWidgetOptionList.OnSelect(Entry.Self)]"
+		enabled = "[Entry.IsEnabled]"
+		tooltip = "[Entry.GetTooltip]"
+		down = "[Entry.IsSelected]"
+
+		text_single = {
+			position = { 18 0 }
+			parentanchor = left|vcenter
+			text = "[Entry.GetName]"
+			align = left|nobaseline
+			max_width = 270
+			fontsize_min = 12
+		}
+
+		vbox = {
+			parentanchor = right|vcenter
+			position = { -18 0 }
+			datamodel = "[GetPlayer.MakeScope.GetList( 'LR_sl_titles' )]"
+			ignoreinvisible = yes
+			alwaystransparent = yes
+
+			item = {
+				vbox = {
+					datacontext = "[Scope.Title]"
+					visible = "[EqualTo_string( Entry.GetName, Title.MakeScope.Var( 'LR_sl_name' ).GetFlagName )]"
+					alwaystransparent = yes
+					spacing = 3
+
+					text_single = { text = "LR_SL_ROW" align = right|nobaseline max_width = 180 fontsize_min = 11 }
+					progressbar_standard = {
+						size = { 180 8 }
+						min = 0
+						max = 100
+						value = "[Title.MakeScope.Var( 'LR_sl_bar' ).GetValue]"
+						blockoverride "progress_textures" {
+							progresstexture = "gfx/interface/progressbars/progress_green.dds"
+							noprogresstexture = "gfx/interface/progressbars/progress_black.dds"
+						}
+					}
+
+					widget = { # picked: its land is counted for the next page
+						size = { 0 0 }
+						state = {
+							name = lr_sl_picked
+							trigger_when = "[And( Entry.IsSelected, And( EqualTo_string( Entry.GetName, Title.MakeScope.Var( 'LR_sl_name' ).GetFlagName ), GetScriptedGui( 'LR_sl_pick' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'key', MakeScopeFlag( DecisionDetailView.GetDecision.GetKey ) ).AddScope( 'title', Title.MakeScope ).End ) ) )]"
+							on_start = "[GetScriptedGui( 'LR_sl_pick' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'key', MakeScopeFlag( DecisionDetailView.GetDecision.GetKey ) ).AddScope( 'title', Title.MakeScope ).End )]"
+						}
+					}
+				}
+			}
+		}
+	}
+
 	# Counts when a decision comes into view. Nothing to see.
 	type widget_LR_decision_counter = widget {
 		visible = "[GetPlayer.IsValid]"
