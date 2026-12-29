@@ -27,6 +27,8 @@ LR_hc_forget_effect = {
 	remove_variable = LR_hc_past
 	remove_variable = LR_hc_votes
 	remove_variable = LR_hc_total
+	remove_variable = LR_hc_bar
+	remove_variable = LR_hc_reason
 }
 
 LR_hc_refresh_effect = {
@@ -181,6 +183,21 @@ LR_hc_count_votes_effect = {
 			}
 		}
 	}
+	set_variable = { # the share of all voters, for the bar
+		name = LR_hc_bar
+		value = {
+			value = var:LR_hc_votes
+			multiply = 100
+			divide = {
+				value = 0
+				scope:LR_hc_crown = {
+					every_elector = { add = 1 }
+				}
+				min = 1
+			}
+			max = 100
+		}
+	}
 	set_variable = {
 		name = LR_hc_relation
 		value = {
@@ -327,6 +344,42 @@ LR_hc_weigh_effect = {
 			add = var:LR_hc_lords
 			add = var:LR_hc_years
 			add = var:LR_hc_past
+		}
+	}
+	set_variable = {
+		name = LR_hc_bar
+		value = {
+			value = var:LR_hc_total
+			min = 0
+			max = 100
+		}
+	}
+	set_variable = {
+		name = LR_hc_reason
+		value = {
+			value = 1
+			if = {
+				limit = {
+					var:LR_hc_army > var:LR_hc_blood
+					var:LR_hc_army >= var:LR_hc_court
+					var:LR_hc_army >= var:LR_hc_lords
+				}
+				value = 4
+				if = { limit = { is_knight = yes } value = 3 }
+				if = { limit = { is_commanding_army = yes } value = 2 }
+			}
+			else_if = {
+				limit = {
+					var:LR_hc_court > var:LR_hc_blood
+					var:LR_hc_court >= var:LR_hc_lords
+				}
+				value = 6
+				if = { limit = { is_councillor_of = scope:LR_hc_ruler } value = 5 }
+			}
+			else_if = {
+				limit = { var:LR_hc_lords > var:LR_hc_blood }
+				value = 7
+			}
 		}
 	}
 	if = { # a claimant within 20 of the heir makes the succession disputed
