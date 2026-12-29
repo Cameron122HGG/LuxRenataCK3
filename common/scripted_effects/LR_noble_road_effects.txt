@@ -91,6 +91,134 @@ LR_noble_road_yearly_effect = {
 	}
 }
 
+# Root = the house, all steps met. The price is paid here and returned on a refusal.
+LR_noble_road_ask_effect = {
+	save_scope_as = LR_nr_house
+	var:LR_nr_county = { save_scope_as = LR_nr_seat }
+	var:LR_nr_county.holder = { save_scope_as = LR_nr_host }
+	if = {
+		limit = { liege != scope:LR_nr_host }
+		save_scope_value_as = {
+			name = LR_nr_gift
+			value = LR_noble_road_gift_value
+		}
+		remove_short_term_gold = LR_noble_road_gift_value
+	}
+	if = {
+		limit = { has_strong_usable_hook = scope:LR_nr_host }
+		save_scope_value_as = {
+			name = LR_nr_hook
+			value = 1
+		}
+	}
+	add_character_flag = {
+		flag = LR_nr_asked
+		years = 5
+	}
+	scope:LR_nr_host = { trigger_event = LR_noble_road.0001 }
+}
+
+# Root = the holder of the county. scope:LR_nr_house takes scope:LR_nr_seat as their vassal, or stays with the liege when
+# the holder is no more than a count.
+LR_noble_road_grant_effect = {
+	if = {
+		limit = { exists = scope:LR_nr_gift }
+		add_gold = scope:LR_nr_gift
+	}
+	if = {
+		limit = { exists = scope:LR_nr_hook }
+		scope:LR_nr_house = { use_hook = root }
+	}
+	top_liege = { # the AI's houses wait ten years after any such grant in the realm
+		set_variable = {
+			name = LR_nr_realm_grant
+			value = yes
+			years = 10
+		}
+	}
+	create_title_and_vassal_change = {
+		type = granted
+		save_scope_as = LR_nr_change
+		add_claim_on_loss = no
+	}
+	scope:LR_nr_seat = {
+		change_title_holder = {
+			holder = scope:LR_nr_house
+			change = scope:LR_nr_change
+		}
+	}
+	resolve_title_and_vassal_change = scope:LR_nr_change
+	if = {
+		limit = {
+			highest_held_title_tier > tier_county
+			scope:LR_nr_house = {
+				NOT = { liege ?= root }
+			}
+		}
+		create_title_and_vassal_change = {
+			type = swear_fealty
+			save_scope_as = LR_nr_fealty
+			add_claim_on_loss = no
+		}
+		scope:LR_nr_house = {
+			change_liege = {
+				liege = root
+				change = scope:LR_nr_fealty
+			}
+		}
+		resolve_title_and_vassal_change = scope:LR_nr_fealty
+	}
+	scope:LR_nr_seat = {
+		set_variable = {
+			name = LR_house_seat
+			value = scope:LR_nr_house.house
+		}
+		add_title_law = LR_house_seat_succession_law
+	}
+	scope:LR_nr_house = {
+		set_primary_title_to = scope:LR_nr_seat
+		set_realm_capital = scope:LR_nr_seat
+		add_prestige = 250
+		add_opinion = {
+			target = root
+			modifier = grateful_opinion
+			opinion = 40
+		}
+		remove_variable = LR_nr_stage
+		remove_variable = LR_nr_roots
+		trigger_event = {
+			id = LR_noble_road.0002
+			days = 1
+		}
+	}
+}
+
+LR_noble_road_refuse_effect = {
+	scope:LR_nr_house = {
+		if = {
+			limit = { government_has_mechanic = administrative }
+			change_influence = LR_noble_road_influence_cost
+		}
+		else = { add_prestige = LR_noble_road_prestige_cost }
+		if = {
+			limit = { exists = scope:LR_nr_gift }
+			add_gold = scope:LR_nr_gift
+		}
+		add_opinion = {
+			target = root
+			modifier = disappointed_opinion
+			opinion = -20
+		}
+		send_interface_toast = {
+			type = event_toast_effect_bad
+			title = LR_nr_refused_toast
+			left_icon = root
+			right_icon = scope:LR_nr_seat
+			custom_tooltip = LR_nr_refused_toast_desc
+		}
+	}
+}
+
 # Families that hold an estate at the start count as twenty years in place
 LR_noble_road_start_effect = {
 	LR_noble_road_count_effect = yes
