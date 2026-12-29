@@ -1,0 +1,111 @@
+﻿# LR 2026-12-28: the Christian Church in LR
+
+# Any scope: who rules Christians without being one
+LR_church_find_sovereigns_effect = {
+	every_independent_ruler = {
+		if = {
+			limit = {
+				highest_held_title_tier >= tier_kingdom
+				LR_rules_christians_trigger = yes
+			}
+			set_variable = { name = LR_christian_subjects value = yes }
+		}
+		else_if = {
+			limit = { has_variable = LR_christian_subjects }
+			remove_variable = LR_christian_subjects
+		}
+	}
+}
+
+# Situation scope, once a year
+LR_church_yearly_effect = {
+	if = {
+		limit = { NOT = { LR_vanilla_world_trigger = yes } }
+		LR_church_find_sovereigns_effect = yes
+		if = {
+			limit = {
+				any_independent_ruler = {
+					has_variable = LR_christian_subjects
+					LR_persecutes_christians_trigger = yes
+				}
+			}
+			LR_church_catalyst_effect = { CATALYST = catalyst_LR_persecution_yearly }
+			if = {
+				limit = {
+					any_independent_ruler = {
+						has_variable = LR_christian_subjects
+						LR_persecutes_christians_trigger = yes
+						any_character_war = {
+							primary_attacker = { has_religion = religion:christianity_religion }
+						}
+					}
+				}
+				LR_church_catalyst_effect = { CATALYST = catalyst_LR_war_on_a_persecutor }
+			}
+		}
+		else = { LR_church_catalyst_effect = { CATALYST = catalyst_LR_no_persecutor_yearly } }
+	}
+}
+
+# Fires CATALYST if the Christian Church runs and its chapter can use it. Any scope.
+LR_church_catalyst_effect = {
+	situation:the_christian_church ?= {
+		if = {
+			limit = { situation_top_has_catalyst = $CATALYST$ }
+			trigger_situation_catalyst = $CATALYST$
+		}
+	}
+}
+
+# root = the ruler who issues the edict
+LR_edict_of_toleration_effect = {
+	set_variable = { name = LR_christian_edict value = flag:toleration }
+	if = {
+		limit = { has_character_modifier = LR_edict_of_persecution_modifier }
+		remove_character_modifier = LR_edict_of_persecution_modifier
+	}
+	add_character_modifier = LR_edict_of_toleration_modifier
+	every_vassal = {
+		limit = { has_religion = religion:christianity_religion }
+		custom = LR_every_christian_vassal
+		add_opinion = { modifier = LR_granted_toleration_opinion target = root }
+	}
+	custom_tooltip = LR_edict_of_toleration_chapter_tt
+	hidden_effect = {
+		LR_church_catalyst_effect = { CATALYST = catalyst_LR_edict_of_toleration }
+		if = {
+			limit = { LR_is_solar_imperial_trigger = yes }
+			LR_sc_catalyst_effect = { CATALYST = catalyst_sc_edict_of_toleration }
+		}
+	}
+}
+
+LR_edict_of_persecution_effect = {
+	set_variable = { name = LR_christian_edict value = flag:persecution }
+	if = {
+		limit = { has_character_modifier = LR_edict_of_toleration_modifier }
+		remove_character_modifier = LR_edict_of_toleration_modifier
+	}
+	add_character_modifier = LR_edict_of_persecution_modifier
+	every_vassal = {
+		limit = { has_religion = religion:christianity_religion }
+		custom = LR_every_christian_vassal
+		add_opinion = { modifier = LR_persecuted_us_opinion target = root }
+	}
+	every_independent_ruler = {
+		limit = {
+			has_religion = religion:christianity_religion
+			highest_held_title_tier >= tier_kingdom
+		}
+		custom = LR_every_christian_king
+		add_opinion = { modifier = LR_persecuted_christians_opinion target = root }
+	}
+	custom_tooltip = LR_edict_of_persecution_chapter_tt
+	hidden_effect = {
+		LR_church_catalyst_effect = { CATALYST = catalyst_LR_edict_of_persecution }
+		if = {
+			limit = { LR_is_solar_imperial_trigger = yes }
+			LR_sc_catalyst_effect = { CATALYST = catalyst_sc_edict_of_persecution }
+		}
+	}
+}
