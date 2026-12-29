@@ -168,3 +168,38 @@ LR_town.0020 = { # the hidden cult is known
 		}
 	}
 }
+
+LR_town.0030 = { # arrived: the journey waits while the visitor is in the town
+	type = character_event
+	hidden = yes
+
+	trigger = {
+		location ?= {
+			has_holding = yes
+			is_occupied = no
+			NOT = {
+				any_army_in_location = { is_army_in_siege = yes }
+			}
+		}
+	}
+
+	immediate = {
+		set_variable = {
+			name = LR_town_journey
+			value = yes
+		}
+		current_travel_plan ?= { pause_travel_plan = yes }
+		LR_town_enter_effect = yes
+		trigger_event = {
+			id = LR_town.0031
+			days = 10
+		}
+	}
+}
+
+LR_town.0031 = { # in case a visit did not come to its proper end
+	type = character_event
+	hidden = yes
+	trigger = { has_variable = LR_town_journey }
+	immediate = { LR_town_journey_on_effect = yes }
+}

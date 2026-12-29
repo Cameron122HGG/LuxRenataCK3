@@ -23,6 +23,50 @@ LR_town_return_effect = {
 	else = { trigger_event = ep3_laamp_decision_event.1000 }
 }
 
+# Root: into the town where root is now. Each town once a year
+LR_town_enter_effect = {
+	hidden_effect = {
+		location = { save_temporary_scope_as = LR_town_entered }
+		add_to_variable_list = {
+			name = LR_town_visited
+			target = scope:LR_town_entered
+			years = 1
+		}
+		temporarily_lock_visit_settlement_effect = yes
+		trigger_event = ep3_laamp_decision_event.1000
+	}
+}
+
+# Root: into the town of scope:town, by a journey if root is elsewhere. The visit begins on arrival (LR_town.0030)
+LR_town_go_effect = {
+	if = {
+		limit = { location ?= scope:town }
+		custom_tooltip = LR_go_into_town_here_tt
+		LR_town_enter_effect = yes
+	}
+	else = {
+		custom_tooltip = LR_go_into_town_journey_tt
+		start_travel_plan = {
+			destination = scope:town
+			players_use_planner = yes
+			return_trip = yes
+			on_arrival_event = LR_town.0030
+			on_arrival_destinations = all_but_last
+		}
+	}
+}
+
+# Root: the visit is over, the journey goes on
+LR_town_journey_on_effect = {
+	if = {
+		limit = { has_variable = LR_town_journey }
+		remove_variable = LR_town_journey
+		hidden_effect = {
+			current_travel_plan ?= { resume_travel_plan = yes }
+		}
+	}
+}
+
 # Root: choose a shrine in hiding that root has not been told of (scope:LR_whisper_county, scope:LR_whisper_god): here, else not too far away, else anywhere
 LR_town_whisper_pick_effect = {
 	if = {

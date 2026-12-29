@@ -1,138 +1,147 @@
 ﻿# LR 2026-12-29: the large city screen (tools/painted_scenes/build_city_screen.py, generated: do not edit by hand)
-widget = {
-	name = "window_LR_great_city_alexandria"
-	size = { 100% 100% }
-	layer = top
-	# our own variable: county_view_open is also set by the army window and the rally points, where no HoldingView exists and every test on it comes out true
-	visible = "[GetVariableSystem.Exists( 'LR_holding_view_open' )]"
-	alwaystransparent = yes
-
-	# read HoldingView only inside, while the holding window is open
-	widget = {
+types window_LR_great_city_alexandria_types {
+	type window_LR_great_city_alexandria = widget {
 		size = { 100% 100% }
-		visible = "[HoldingView.IsBuildingTracksViewShown]"
 		alwaystransparent = yes
-		datacontext = "[HoldingView.GetHolding]"
-		datacontext = "[HoldingView.GetProvince]"
-		datacontext = "[HoldingView.GetHolder]"
-		datacontext = "[Province.GetCounty]"
-		datacontext = "[HoldingView.GetDistrict]"
 
-		# a great city is open; which one it is may be asked only now
+		# stands inside the holding window (window_county_view.gui): a window of its own (gui/scripted_widgets) cannot read HoldingView, and every condition on it then counts as true
 		widget = {
 			size = { 100% 100% }
-			visible = "[Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_alexandria_district' ), EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'great_city_holding_district' ) )]"
+			visible = "[HoldingView.IsBuildingTracksViewShown]"
 			alwaystransparent = yes
+			datacontext = "[HoldingView.GetHolding]"
+			datacontext = "[HoldingView.GetProvince]"
+			datacontext = "[HoldingView.GetHolder]"
+			datacontext = "[Province.GetCounty]"
+			datacontext = "[HoldingView.GetDistrict]"
 
+			# a great city is open; which one it is may be asked only now
 			widget = {
 				size = { 100% 100% }
-				visible = "[And( And( HoldingView.GetHolding.GetType.HasParameter( 'great_city' ), EqualTo_string( HoldingView.GetGUISpecialDistrict.GetDistrict.GetType.GetKey, 'LR_alexandria_district' ) ), Not( GetVariableSystem.Exists( 'LR_city_plain' ) ) )]"
+				visible = "[Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_alexandria_district' ), EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'great_city_holding_district' ) )]"
+				alwaystransparent = yes
 
-				state = {
-					name = _show
-					using = Animation_FadeIn_Quick
-				}
-				state = {
-					name = _hide
-					using = Animation_FadeOut_Quick
-				}
-				# the map around the city, below the game's top bar: a click closes the screen
-				# Nothing below exists before a city is open: the items of a list are made only once the list is filled. At the start of a game a scripted widget is drawn
-				# before any of its conditions is read, all of them counting as true, and 22 screens lay over the map.
-				flowcontainer = {
-					position = { 0 52 }
-					datamodel = "[DataModelFirst( HoldingView.GetCountyHoldings, '(int32)1' )]"
+				widget = {
+					size = { 100% 100% }
+					visible = "[And( And( HoldingView.GetHolding.GetType.HasParameter( 'great_city' ), EqualTo_string( HoldingView.GetGUISpecialDistrict.GetDistrict.GetType.GetKey, 'LR_alexandria_district' ) ), Not( GetVariableSystem.Exists( 'LR_city_plain' ) ) )]"
 
-					item = {
-						button_normal = {
-							size = { 12000 6000 }
-							onclick = "[GetVariableSystem.Clear( 'LR_city_panel' )]"
-							onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
-							onclick = "[HoldingView.CloseTracksView]"
+					state = {
+						name = _show
+						using = Animation_FadeIn_Quick
+					}
+					state = {
+						name = _hide
+						using = Animation_FadeOut_Quick
+					}
+					# the map around the city, below the game's top bar: a click closes the screen
+					# the items of a list are made only once the list is filled: nothing below exists before a great city is open
+					flowcontainer = {
+						position = { 0 52 }
+						datamodel = "[HoldingView.GetCountyHoldings]"
 
-							background = {
-								texture = "gfx/interface/colors/black.dds"
-								alpha = 0.72
+						item = {
+							button_normal = {
+								visible = "[EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)0' )]" # one is enough
+								size = { 12000 6000 }
+								onclick = "[GetVariableSystem.Clear( 'LR_city_panel' )]"
+								onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+								onclick = "[HoldingView.CloseTracksView]"
+
+								background = {
+									texture = "gfx/interface/colors/black.dds"
+									alpha = 0.72
+								}
 							}
 						}
 					}
-				}
 
-				# one design size, scaled as a whole
-				widget = {
-					parentanchor = center
-					size = { 1920 1080 }
-					scale = "[ScaleToFitElementInside( '(int32)1920', '(int32)1080' )]"
-					alwaystransparent = yes
+					# one design size, scaled as a whole
+					widget = {
+						parentanchor = center
+						size = { 1920 1080 }
+						scale = "[ScaleToFitElementInside( '(int32)1920', '(int32)1080' )]"
+						alwaystransparent = yes
 
-					flowcontainer = {
-						datamodel = "[DataModelFirst( HoldingView.GetCountyHoldings, '(int32)1' )]"
+						flowcontainer = {
+							datamodel = "[HoldingView.GetCountyHoldings]"
 
-						item = {
-							widget = {
-								size = { 1920 1080 }
-								alwaystransparent = yes
-								datacontext = "[HoldingView.GetHolding]"
-								datacontext = "[HoldingView.GetProvince]"
-								datacontext = "[HoldingView.GetHolder]"
-								datacontext = "[Province.GetCounty]"
-								datacontext = "[HoldingView.GetDistrict]"
-
-								# the plain window makes way only after this has run
-								state = {
-									name = "LR_city_seen"
-									trigger_when = "[Not( GetVariableSystem.Exists( 'LR_city_seen' ) )]"
-									on_start = "[GetVariableSystem.Set( 'LR_city_seen', 'yes' )]"
-								}
-
+							item = {
 								widget = {
-									position = { 34 56 }
-									size = { 1852 1010 }
-									using = Window_Background
+									visible = "[EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)0' )]" # one is enough
+									size = { 1920 1080 }
+									alwaystransparent = yes
+									datacontext = "[HoldingView.GetHolding]"
+									datacontext = "[HoldingView.GetProvince]"
+									datacontext = "[HoldingView.GetHolder]"
+									datacontext = "[Province.GetCounty]"
+									datacontext = "[HoldingView.GetDistrict]"
 
-									header_pattern = {
-										position = { 6 4 }
-
-										blockoverride "size" {
-											size = { 1840 46 }
-										}
-										blockoverride "header_text" {
-											text = "[HoldingView.GetTitle.GetNameNoTierNoTooltip]"
-										}
-										blockoverride "button_close" {
-											onclick = "[GetVariableSystem.Clear( 'LR_city_panel' )]"
-											onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
-											onclick = "[HoldingView.CloseTracksView]"
-											shortcut = "close_window"
-										}
-
-										button_standard = {
-											parentanchor = left|vcenter
-											position = { 14 0 }
-											size = { 150 32 }
-											text = "LR_CITY_PLAIN"
-											tooltip = "LR_CITY_PLAIN_TT"
-											onclick = "[GetVariableSystem.Set( 'LR_city_plain', 'yes' )]"
-										}
-										button_standard = {
-											parentanchor = left|vcenter
-											position = { 174 0 }
-											size = { 170 32 }
-											text = "LR_CITY_SELF"
-											tooltip = "LR_CITY_SELF_TT"
-																onclick = "[HoldingView.SetViewToHoldingDistrict]"
-							onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
-							onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'main' )]"
-										}
+									# the plain window makes way only after this has run
+									state = {
+										name = "LR_city_seen"
+										trigger_when = "[Not( GetVariableSystem.Exists( 'LR_city_seen' ) )]"
+										on_start = "[GetVariableSystem.Set( 'LR_city_seen', 'yes' )]"
 									}
 
-									# the scene
 									widget = {
-										position = { 6 54 }
-										size = { 1840 950 }
-										scissor = yes
+										position = { 34 56 }
+										size = { 1852 1010 }
+										using = Window_Background
 
-																icon = {
+										header_pattern = {
+											position = { 6 4 }
+
+											blockoverride "size" {
+												size = { 1840 46 }
+											}
+											blockoverride "header_text" {
+												text = "[HoldingView.GetProvince.GetTitle.GetNameNoTierNoTooltip]"
+											}
+											blockoverride "button_close" {
+												onclick = "[GetVariableSystem.Clear( 'LR_city_panel' )]"
+												onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												onclick = "[HoldingView.CloseTracksView]"
+												shortcut = "close_window"
+											}
+
+											button_standard = {
+												parentanchor = left|vcenter
+												position = { 14 0 }
+												size = { 150 32 }
+												text = "LR_CITY_PLAIN"
+												tooltip = "LR_CITY_PLAIN_TT"
+												onclick = "[GetVariableSystem.Set( 'LR_city_plain', 'yes' )]"
+											}
+											button_standard = {
+												parentanchor = left|vcenter
+												position = { 174 0 }
+												size = { 170 32 }
+												text = "LR_CITY_SELF"
+												tooltip = "LR_CITY_SELF_TT"
+																	onclick = "[HoldingView.SetViewToHoldingDistrict]"
+							onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+							onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'main' )]"
+											}
+											button_standard = {
+												parentanchor = left|vcenter
+												position = { 354 0 }
+												size = { 150 32 }
+												visible = "[GetScriptedGui( 'LR_town_go' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'town', HoldingView.GetProvince.MakeScope ).End )]"
+												enabled = "[GetScriptedGui( 'LR_town_go' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'town', HoldingView.GetProvince.MakeScope ).End )]"
+												text = "LR_go_into_town_decision"
+												tooltip = "[GetScriptedGui( 'LR_town_go' ).BuildTooltip( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'town', HoldingView.GetProvince.MakeScope ).End )]"
+												onclick = "[GetScriptedGui( 'LR_town_go' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'town', HoldingView.GetProvince.MakeScope ).End )]"
+												onclick = "[HoldingView.Close]"
+											}
+										}
+
+										# the scene
+										widget = {
+											position = { 6 54 }
+											size = { 1840 950 }
+											scissor = yes
+
+																	icon = {
 								position = { 0 0 }
 								size = { 1840 950 }
 								alwaystransparent = yes
@@ -146,7 +155,7 @@ widget = {
 								texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Pharos_pale.dds"
 							}
 							icon = {
-								position = { 1066 227 }
+								position = { 774 147 }
 								size = { 256 147 }
 								alwaystransparent = yes
 								texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Harbour_pale.dds"
@@ -231,7 +240,7 @@ widget = {
 										}
 										icon = {
 											visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_alexandria_harbour_01' ), EqualTo_string( Building.GetType.GetKey, 'LR_alexandria_harbour_02' ) )]"
-											position = { 1066 227 }
+											position = { 774 147 }
 											size = { 256 147 }
 											alwaystransparent = yes
 											texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Harbour.dds"
@@ -290,7 +299,7 @@ widget = {
 								}
 								icon = {
 									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_alexandria_harbour_01' )]"
-									position = { 1066 227 }
+									position = { 774 147 }
 									size = { 256 147 }
 									alwaystransparent = yes
 									texture = "gfx/interface/illustrations/LR_cities/alexandria_l_Harbour.dds"
@@ -456,7 +465,7 @@ widget = {
 									}
 								}
 								LR_city_plus = {
-									position = { 1170 370 }
+									position = { 880 290 }
 									blockoverride "LR_sign_button" {
 										onclick = "[HoldingView.SetViewToSpecialDistrict]"
 										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
@@ -552,7 +561,7 @@ widget = {
 											}
 											LR_city_sign = {
 												visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_alexandria_harbour_01' ), EqualTo_string( Building.GetType.GetKey, 'LR_alexandria_harbour_02' ) )]"
-												position = { 1170 370 }
+												position = { 880 290 }
 												size = { 251 40 }
 												blockoverride "LR_sign_button" {
 													onclick = "[HoldingView.SetViewToSpecialDistrict]"
@@ -701,7 +710,7 @@ widget = {
 											}
 											LR_city_plus = {
 												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
-												position = { 1170 370 }
+												position = { 880 290 }
 												blockoverride "LR_sign_button" {
 													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
 													onclick = "[GUIBuildingItem.OnClick]"
@@ -826,7 +835,7 @@ widget = {
 											}
 											LR_city_sign = {
 												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_alexandria_harbour_01' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_alexandria_harbour_02' ) ) )]"
-												position = { 1170 370 }
+												position = { 880 290 }
 												size = { 251 40 }
 												blockoverride "LR_sign_button" {
 													onclick = "[GUIBuildingItem.OnClick]"
@@ -1624,47 +1633,48 @@ widget = {
 									}
 								}
 							}
-									}
-
-									# the panel lies over the scene while something is chosen
-									widget = {
-										visible = "[GetVariableSystem.Exists( 'LR_city_panel' )]"
-										position = { 1272 66 }
-										size = { 562 926 }
-
-										background = {
-											texture = "gfx/interface/colors/black.dds"
-											alpha = 0.9
-										}
-										background = {
-											using = Background_Area_Dark
 										}
 
-										# clicks on the panel stay on the panel
-										button_normal = {
-											size = { 100% 100% }
-										}
+										# the panel lies over the scene while something is chosen
+										widget = {
+											visible = "[GetVariableSystem.Exists( 'LR_city_panel' )]"
+											position = { 1272 66 }
+											size = { 562 926 }
 
-										vbox = {
-											size = { 100% 100% }
-											ignoreinvisible = yes
+											background = {
+												texture = "gfx/interface/colors/black.dds"
+												alpha = 0.9
+											}
+											background = {
+												using = Background_Area_Dark
+											}
 
-											hbox = {
-												layoutpolicy_horizontal = expanding
-												margin = { 10 4 }
+											# clicks on the panel stay on the panel
+											button_normal = {
+												size = { 100% 100% }
+											}
 
-												expand = {}
+											vbox = {
+												size = { 100% 100% }
+												ignoreinvisible = yes
 
-												button_close = {
-													size = { 30 30 }
-													tooltip = "LR_CITY_CLOSE_PANEL"
-													onclick = "[GetVariableSystem.Clear( 'LR_city_panel' )]"
+												hbox = {
+													layoutpolicy_horizontal = expanding
+													margin = { 10 4 }
+
+													expand = {}
+
+													button_close = {
+														size = { 30 30 }
+														tooltip = "LR_CITY_CLOSE_PANEL"
+														onclick = "[GetVariableSystem.Clear( 'LR_city_panel' )]"
+													}
 												}
+												vbox_LR_city_new_building = {
+													visible = "[Or( HoldingView.IsSelectingNewBuilding, HoldingView.IsReplacingBuilding )]"
+												}
+												vbox_LR_city_track = {}
 											}
-											vbox_LR_city_new_building = {
-												visible = "[Or( HoldingView.IsSelectingNewBuilding, HoldingView.IsReplacingBuilding )]"
-											}
-											vbox_LR_city_track = {}
 										}
 									}
 								}
