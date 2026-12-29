@@ -2283,6 +2283,7 @@ LR_sl_row_effect = {
 		set_variable = { name = LR_sl_h value = 0 }
 		set_variable = { name = LR_sl_name value = flag:$NAME$ }
 		set_variable = { name = LR_sl_reward value = 0 }
+		set_variable = { name = LR_sl_more value = 0 }
 	}
 	if = {
 		limit = { LR_ts_step_not_rewarded_trigger = { FLAG = $FLAG$ } }
@@ -2294,6 +2295,28 @@ LR_sl_row_effect = {
 		if = {
 			limit = { holder ?= { LR_tw_in_realm_trigger = { RULER = root } } }
 			$TITLE$ = { change_variable = { name = LR_sl_h add = 1 } }
+		}
+		else_if = { # three missing counties are named in the row's tooltip
+			limit = { exists = holder }
+			save_scope_as = LR_sl_county
+			$TITLE$ = {
+				if = {
+					limit = { NOT = { has_variable = LR_sl_m1 } }
+					set_variable = { name = LR_sl_m1 value = scope:LR_sl_county }
+				}
+				else_if = {
+					limit = { NOT = { has_variable = LR_sl_m2 } }
+					set_variable = { name = LR_sl_m2 value = scope:LR_sl_county }
+				}
+				else_if = {
+					limit = { NOT = { has_variable = LR_sl_m3 } }
+					set_variable = { name = LR_sl_m3 value = scope:LR_sl_county }
+				}
+				else = {
+					change_variable = { name = LR_sl_more add = 1 }
+				}
+			}
+			clear_saved_scope = LR_sl_county
 		}
 	}
 	$TITLE$ = {
@@ -2343,6 +2366,19 @@ LR_sl_drop_effect = {
 	remove_variable = LR_sl_bar
 	remove_variable = LR_sl_name
 	remove_variable = LR_sl_reward
+	remove_variable = LR_sl_more
+	if = {
+		limit = { has_variable = LR_sl_m1 }
+		remove_variable = LR_sl_m1
+	}
+	if = {
+		limit = { has_variable = LR_sl_m2 }
+		remove_variable = LR_sl_m2
+	}
+	if = {
+		limit = { has_variable = LR_sl_m3 }
+		remove_variable = LR_sl_m3
+	}
 }
 
 # A row was picked: its land is counted as for a decision that restores one kingdom. scope:title = the kingdom
