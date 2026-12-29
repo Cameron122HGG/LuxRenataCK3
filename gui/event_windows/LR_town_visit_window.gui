@@ -1,0 +1,367 @@
+﻿# LR 2026-12-29: the town visit as a city screen (tools/painted_scenes/build_towns.py, generated: do not edit by hand)
+# The picture is the event's background. A choice that carries the mark LR_town_place stands at its own place; every other choice is in the list under the text.
+window = {
+	name = "LR_town_visit_window"
+	parentanchor = center
+	widgetanchor = center
+	allow_outside = yes
+	size = { 1500 850 }
+	layer = events
+
+	datacontext = "[EventWindow.AccessEventWindowData]"
+
+	using = Event_Window_Debug_EventTools
+	blockoverride "is_event_on_top" {
+		enabled = "[EventWindow.IsOnTop]"
+	}
+	blockoverride "is_event_on_top_close" {
+		trigger_when = "[Not(EventWindow.IsOnTop)]"
+	}
+
+	state = {
+		name = show
+		trigger_on_create = yes
+		using = Animation_FadeIn_Standard
+		duration = 0
+		on_start = "[GetVariableSystem.Clear( 'event_window_mouse_leave' )]"
+	}
+	state = {
+		name = panel_sound
+		trigger_on_create = yes
+		duration = 0.1
+		start_sound = {
+			soundeffect = "event:/SFX/Events/Panels/sfx_event_panel_large"
+			soundparam = {
+				name = StateChange
+				value = 1
+			}
+		}
+	}
+	state = {
+		name = _hide
+		using = Animation_FadeOut_Standard
+		duration = 0
+	}
+	state = {
+		name = _mouse_hierarchy_leave
+		on_start = "[GetVariableSystem.Set( 'event_window_mouse_leave', 'true' )]"
+	}
+
+	event_window_dimmer_widget = {}
+
+	widget = {
+		size = { 100% 100% }
+		using = Window_Background
+		using = Window_Decoration_Frontend_Flat
+	}
+
+	# the town
+	widget = {
+		position = { 20 40 }
+		size = { 1460 790 }
+		alwaystransparent = yes
+		datacontext = "[EventWindowData.GetEventBackgroundData]"
+
+		background = {
+			texture = "[EventWindowBackgroundData.GetTexture]"
+			fittype = centercrop
+		}
+	}
+
+	event_window_effect_2d_widget = {
+		margin = { 20 40 }
+	}
+
+	margin_widget = {
+		name = "foreground_shader_vfx_container"
+		size = { 100% 100% }
+		margin = { 20 40 }
+		alwaystransparent = yes
+	}
+
+	# title
+	widget = {
+		parentanchor = top|hcenter
+		position = { 0 12 }
+		size = { 620 60 }
+
+		icon = {
+			size = { 100% 100% }
+			texture = "gfx/interface/window_domiciles/domicile_header_background.dds"
+		}
+		text_single = {
+			parentanchor = center
+			position = { 0 -2 }
+			text = "[EventWindowData.GetTitle]"
+			align = center|nobaseline
+			autoresize = no
+			size = { 500 34 }
+			fontsize = 21
+			fontsize_min = 14
+			default_format = "#light_background"
+			using = Font_Type_Flavor
+		}
+	}
+
+	# who is here, the text, and the choices without a place
+	flowcontainer = {
+		parentanchor = bottom|left
+		position = { 32 -34 }
+		direction = vertical
+		ignoreinvisible = yes
+
+		background = {
+			using = Background_Area_ExtraDark
+			alpha = 0.95
+		}
+
+		widget = {
+			size = { 480 108 }
+
+			flowcontainer = {
+				position = { 14 12 }
+				spacing = 10
+				ignoreinvisible = yes
+
+				portrait_head_small = {
+					datacontext = "[EventWindowData.GetPortraitCharacter( 'center_portrait' )]"
+					visible = "[EventWindowData.HasPortraitCharacter( 'center_portrait' )]"
+				}
+				portrait_head_small = {
+					datacontext = "[EventWindowData.GetPortraitCharacter( 'left_portrait' )]"
+					visible = "[EventWindowData.HasPortraitCharacter( 'left_portrait' )]"
+				}
+			}
+		}
+
+		text_multi = {
+			autoresize = yes
+			min_width = 480
+			max_width = 480
+			margin = { 15 10 }
+			text = "[EventWindowData.GetDescription]"
+			fontsize = 15
+		}
+
+		flowcontainer = {
+			direction = vertical
+			ignoreinvisible = yes
+			spacing = 4
+			margin_left = 14
+			margin_bottom = 14
+			datamodel = "[EventWindowData.GetOptions]"
+
+			item = {
+				widget = {
+					visible = "[Not( EventOption.HasFlag( 'LR_town_place' ) )]"
+					size = { 452 38 }
+
+					button_eventoption = {
+						parentanchor = center
+						blockoverride "button_size" {
+							size = { 450 36 }
+						}
+					}
+				}
+			}
+		}
+	}
+
+	LR_town_place = {
+		name = "LR_town_place_tavern"
+		position = { 305 346 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_tavern' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "[GetPlayer.Custom('LR_town_tavern')]"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_tavern.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_temple"
+		position = { 685 471 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_temple' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "[GetPlayer.Custom('LR_town_temple')]"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_temple.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_castle"
+		position = { 685 471 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_castle' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_CASTLE"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_castle.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_craftsmen"
+		position = { 685 471 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_craftsmen' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_CRAFTSMEN"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_craftsmen.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_market"
+		position = { 1040 684 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_market' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_MARKET"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_market.dds"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_MARKET_TEXT"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_supplies"
+		position = { 1040 684 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_supplies' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_SUPPLIES"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_supplies.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_dealer"
+		position = { 1170 511 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_dealer' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_DEALER"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_dealer.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_crier"
+		position = { 660 576 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_crier' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_CRIER"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_crier.dds"
+		}
+	}
+}
+
+types LR_town_visit_types {
+	# one place: of all the event's choices it shows only the one that carries its mark
+	type LR_town_place = flowcontainer {
+		ignoreinvisible = yes
+		allow_outside = yes
+		datamodel = "[EventWindowData.GetOptions]"
+
+		item = {
+			widget = {
+				block "LR_place_flag" {}
+				size = { 290 64 }
+				allow_outside = yes
+
+				button = {
+					position = { 26 6 }
+					size = { 262 54 }
+					texture = "gfx/interface/window_domiciles/domicile_banner.dds"
+					spriteType = Corneredstretched
+					spriteborder = { 20 20 }
+					texture_density = 2
+					enabled = "[EventOption.IsValid]"
+					alpha = "[Select_float( EventOption.IsValid, '(float)1.0', '(float)0.75' )]"
+					onclick = "[EventOption.Select]"
+					clicksound = "[EventOption.GetClickSound]"
+					onmousehierarchyenter = "[EventOption.OnEnter]"
+					onmousehierarchyleave = "[EventOption.OnLeave]"
+
+					button_event_shortcut = {}
+
+					state = {
+						name = _mouse_enter
+						using = Animation_Curve_Default
+						duration = 0.05
+						scale = 1.06
+					}
+					state = {
+						name = _mouse_leave
+						using = Animation_Curve_Default
+						duration = 0.05
+						scale = 1
+					}
+
+					tooltip = "LR_TOWN_PLACE_TT"
+					using = tooltip_ne
+
+					text_single = {
+						position = { 30 9 }
+						size = { 222 22 }
+						autoresize = no
+						block "LR_place_name" {}
+						align = left|nobaseline
+						fontsize = 17
+						fontsize_min = 12
+						default_format = "#light_background"
+						using = Font_Type_Flavor
+					}
+					text_single = {
+						position = { 30 28 }
+						size = { 222 16 }
+						autoresize = no
+						elide = right
+						block "LR_place_text" {
+							text = "[EventOption.GetText]"
+						}
+						align = left|nobaseline
+						fontsize = 12
+						fontsize_min = 11
+						default_format = "#light_background"
+						alpha = 0.8
+					}
+				}
+
+				icon = {
+					position = { 0 4 }
+					size = { 56 56 }
+					alwaystransparent = yes
+					texture = "gfx/interface/window_domiciles/domicile_icon_bg.dds"
+
+					icon = {
+						parentanchor = center
+						size = { 34 34 }
+						alwaystransparent = yes
+						block "LR_place_icon" {}
+					}
+				}
+			}
+		}
+	}
+}
