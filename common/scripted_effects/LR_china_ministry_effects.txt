@@ -1,0 +1,58 @@
+﻿# LR 2026-12-29: fills the ministries of the Son of Heaven that stand empty at the start (title history names nobody).
+# The councillor in the matching seat takes the title; if the seat is empty too, the ablest of the court and of the
+# landless families under the throne. A lord with vassals is never taken, since a minister's vassals leave him.
+# Scope: the holder of h_china.
+LR_china_fill_ministries_effect = {
+	save_scope_as = councillor_liege
+	LR_china_seat_minister_effect = { TITLE = e_minister_chancellor POSITION = councillor_chancellor SKILL = diplomacy WHO = tgp_can_be_a_minister_trigger }
+	LR_china_seat_minister_effect = { TITLE = e_minister_censor POSITION = councillor_spymaster SKILL = intrigue WHO = tgp_can_be_a_minister_trigger }
+	LR_china_seat_minister_effect = { TITLE = e_minister_grand_marshal POSITION = minister_grand_marshal SKILL = martial WHO = tgp_can_be_grand_marshal_trigger }
+	LR_china_seat_minister_effect = { TITLE = e_minister_of_personnel POSITION = minister_personnel SKILL = diplomacy WHO = tgp_can_be_a_minister_trigger }
+	LR_china_seat_minister_effect = { TITLE = e_minister_of_revenue POSITION = councillor_steward SKILL = stewardship WHO = tgp_can_be_a_minister_trigger }
+	LR_china_seat_minister_effect = { TITLE = e_minister_of_rites POSITION = councillor_court_chaplain SKILL = learning WHO = tgp_can_be_a_minister_trigger }
+	LR_china_seat_minister_effect = { TITLE = e_minister_of_war POSITION = councillor_marshal SKILL = martial WHO = tgp_can_be_a_minister_trigger }
+	LR_china_seat_minister_effect = { TITLE = e_minister_of_justice POSITION = minister_justice SKILL = learning WHO = tgp_can_be_a_minister_trigger }
+	LR_china_seat_minister_effect = { TITLE = e_minister_of_works POSITION = minister_works SKILL = stewardship WHO = tgp_can_be_a_minister_trigger }
+}
+
+LR_china_seat_minister_effect = {
+	if = {
+		limit = {
+			tgp_has_access_to_ministry_trigger = yes
+			NOT = { exists = title:$TITLE$.holder }
+		}
+		if = {
+			limit = { exists = cp:$POSITION$ }
+			cp:$POSITION$ = {
+				got_minister_position_effect = { MINISTER_TITLE = $TITLE$ MINISTER_POSITION = $POSITION$ }
+			}
+		}
+		else = {
+			every_courtier = {
+				limit = {
+					$WHO$ = { COURT_OWNER = scope:councillor_liege }
+					is_councillor = no
+					NOT = { is_spouse_of = scope:councillor_liege }
+				}
+				add_to_temporary_list = LR_minister_candidates
+			}
+			every_vassal = {
+				limit = {
+					$WHO$ = { COURT_OWNER = scope:councillor_liege }
+					is_councillor = no
+					vassal_count = 0
+				}
+				add_to_temporary_list = LR_minister_candidates
+			}
+			ordered_in_list = {
+				list = LR_minister_candidates
+				limit = { # the list keeps the names of the seats before this one
+					$WHO$ = { COURT_OWNER = scope:councillor_liege }
+					is_councillor = no
+				}
+				order_by = $SKILL$
+				got_minister_position_effect = { MINISTER_TITLE = $TITLE$ MINISTER_POSITION = $POSITION$ }
+			}
+		}
+	}
+}
