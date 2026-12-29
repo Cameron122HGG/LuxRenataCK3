@@ -336,9 +336,9 @@ LR_cult_seed_all_effect = {
 		title:c_capua ?= { LR_cult_list_add_effect = { LIST = LR_county_cults GOD = flag:patron_god_saint_benedict_of_nursia } } # Monte Cassino, his abbey
 		title:c_benevento ?= { LR_cult_list_add_effect = { LIST = LR_county_cults GOD = flag:patron_god_saint_benedict_of_nursia } } # Benevento, home of the Beneventan Rite
 		title:c_benevento ?= { LR_cult_list_add_effect = { LIST = LR_county_cults GOD = flag:patron_god_saint_bartholomew } } # Benevento, home of the Beneventan Rite
-		title:c_aachen ?= { LR_cult_list_add_effect = { LIST = LR_county_cults GOD = flag:patron_god_alcuin_of_york } } # Aachen, home of Carolingian Christianity
+		title:c_aachen ?= { LR_cult_list_add_effect = { LIST = LR_county_cults GOD = flag:patron_god_alcuin_of_york } } # Aachen, home of the Palatine Rite
 		title:c_fulda ?= { LR_cult_list_add_effect = { LIST = LR_county_cults GOD = flag:patron_god_saint_boniface } } # Fulda, his abbey and tomb
-		title:c_aachen ?= { LR_cult_list_add_effect = { LIST = LR_county_cults GOD = flag:patron_god_saint_boniface } } # Aachen, home of Carolingian Christianity
+		title:c_aachen ?= { LR_cult_list_add_effect = { LIST = LR_county_cults GOD = flag:patron_god_saint_boniface } } # Aachen, home of the Palatine Rite
 		title:c_kakheti ?= { LR_cult_list_add_effect = { LIST = LR_county_cults GOD = flag:patron_god_saint_nino } } # Mtskheta, where she converted the king
 		title:c_kakheti ?= { LR_cult_list_add_effect = { LIST = LR_county_cults GOD = flag:patron_god_saint_mirian } } # Mtskheta, his capital
 		title:c_inner_hebrides ?= { LR_cult_list_add_effect = { LIST = LR_county_cults GOD = flag:patron_god_saint_columba } } # Iona, his monastery
@@ -638,8 +638,8 @@ LR_cult_seed_all_effect = {
 		title:c_canarias ?= { LR_cult_list_add_effect = { LIST = LR_county_cults GOD = flag:patron_god_chaxiraxi } } # Echeyde, the peak of Tenerife, home of the Achamanism
 		title:c_bono ?= { LR_cult_list_add_effect = { LIST = LR_county_cults GOD = flag:patron_god_nyame } } # Bono-Manso and Tano's shrine, home of the Akom
 		title:c_bono ?= { LR_cult_list_add_effect = { LIST = LR_county_cults GOD = flag:patron_god_ta_kora } } # Bono-Manso and Tano's shrine, home of the Akom
-		title:c_niani ?= { LR_cult_list_add_effect = { LIST = LR_county_cults GOD = flag:patron_god_maa_ngala } } # Niani in the Manding heartland, home of the Mande Traditional Religion
-		title:c_niani ?= { LR_cult_list_add_effect = { LIST = LR_county_cults GOD = flag:patron_god_faro } } # Niani in the Manding heartland, home of the Mande Traditional Religion
+		title:c_niani ?= { LR_cult_list_add_effect = { LIST = LR_county_cults GOD = flag:patron_god_maa_ngala } } # Niani in the Manding heartland, home of the Cult of Faro
+		title:c_niani ?= { LR_cult_list_add_effect = { LIST = LR_county_cults GOD = flag:patron_god_faro } } # Niani in the Manding heartland, home of the Cult of Faro
 		title:c_kirinyaga ?= { LR_cult_list_add_effect = { LIST = LR_county_cults GOD = flag:patron_god_ngai } } # Kirinyaga, Ngai's mountain, home of the Gothaithaya Ngai
 		title:c_kirinyaga ?= { LR_cult_list_add_effect = { LIST = LR_county_cults GOD = flag:patron_god_gikuyu_and_mumbi } } # Kirinyaga, Ngai's mountain, home of the Gothaithaya Ngai
 		title:c_bali ?= { LR_cult_list_add_effect = { LIST = LR_county_cults GOD = flag:patron_god_waaqa } } # Madda Walabu, seat of the Abba Muda, home of the Waaqism
@@ -753,15 +753,7 @@ LR_cult_travel_effect = {
 				LR_cult_learn_from_county_effect = yes
 			}
 		}
-		if = { # 12-17: a player's first arrival at a centre fires its event (LR_cult_centre_events.txt)
-			limit = {
-				is_ai = no
-				NOT = { is_target_in_variable_list = { name = LR_cult_visited target = scope:LR_cult_county } }
-			}
-			add_to_variable_list = { name = LR_cult_visited target = scope:LR_cult_county }
-			LR_cult_arrival_event_effect = yes
-		}
-		else_if = {
+		if = { # LR 2026-12-29: no event any more. The shrines are a place in the town (LR_town_visit_window)
 			limit = {
 				has_variable = LR_cult_learned_new
 				is_ai = no
@@ -788,8 +780,21 @@ LR_cult_heir_effect = {
 }
 
 
-# Root: a player arriving at scope:LR_cult_county for the first time
-LR_cult_arrival_event_effect = {
+# Root: fill the cards of the shrines page (scope:LR_cult_place is the county)
+LR_cult_shrines_open_effect = {
+	set_variable = { name = LR_town_region value = flag:shrines }
+	set_variable = { name = LR_shrine_place value = scope:LR_cult_place }
+	clear_variable_list = LR_shrine_cults
+	scope:LR_cult_place = {
+		every_in_list = {
+			variable = LR_county_cults
+			root = { add_to_variable_list = { name = LR_shrine_cults target = prev } }
+		}
+	}
+}
+
+# Root: a player at the shrines of scope:LR_cult_county
+LR_cult_shrines_event_effect = {
 	if = {
 		limit = { scope:LR_cult_county = title:c_roma_urbs }
 		trigger_event = LR_cult_centre.0002
