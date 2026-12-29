@@ -1,0 +1,716 @@
+﻿# LR 2026-12-29: the duel with wooden swords (tools/tavern_game/build_duel.py, generated: do not edit by hand)
+
+# a new bout
+LR_du_begin_effect = {
+	set_variable = { name = LR_du_a value = 0 }
+	set_variable = { name = LR_du_b value = 0 }
+	set_variable = { name = LR_du_h1 value = 0 }
+	set_variable = { name = LR_du_h2 value = 0 }
+	set_variable = { name = LR_du_m value = 0 }
+	set_variable = { name = LR_du_o value = 0 }
+	set_variable = { name = LR_du_r value = 0 }
+	set_variable = { name = LR_du_st value = 0 }
+	set_variable = { name = LR_du_s value = 10 }
+	set_variable = { name = LR_du_os value = 10 }
+	set_variable = { name = LR_du_lv value = 1 }
+	if = {
+		limit = {
+			var:LR_du_foe = { prowess >= 10 }
+		}
+		set_variable = { name = LR_du_lv value = 2 }
+	}
+	if = {
+		limit = {
+			var:LR_du_foe = { prowess >= 18 }
+		}
+		set_variable = { name = LR_du_lv value = 3 }
+	}
+}
+
+# the opponent shows a stance before each exchange
+LR_du_stance_effect = {
+	change_variable = { name = LR_du_r add = 1 }
+	if = {
+		limit = {
+			var:LR_du_os < 2
+		}
+		set_variable = { name = LR_du_st value = 3 }
+	}
+	else = {
+		random_list = {
+			2 = { set_variable = { name = LR_du_st value = 1 } }
+			1 = { set_variable = { name = LR_du_st value = 2 } }
+			1 = { set_variable = { name = LR_du_st value = 3 } }
+			1 = { set_variable = { name = LR_du_st value = 4 } }
+		}
+		if = {
+			limit = {
+				var:LR_du_st = 2
+				var:LR_du_os < 5
+			}
+			set_variable = { name = LR_du_st value = 1 }
+		}
+	}
+}
+
+# usually what the stance promises; a good fighter sometimes sets a trap
+LR_du_foe_move_effect = {
+	set_variable = { name = LR_du_t value = 0 }
+	random = {
+		chance = LR_du_trap_value
+		set_variable = { name = LR_du_t value = 1 }
+	}
+	if = {
+		limit = {
+			var:LR_du_t = 1
+		}
+		if = {
+			limit = {
+				var:LR_du_st = 1
+			}
+			set_variable = { name = LR_du_o value = 4 }
+		}
+		else_if = {
+			limit = {
+				var:LR_du_st = 2
+			}
+			set_variable = { name = LR_du_o value = 3 }
+		}
+		else_if = {
+			limit = {
+				var:LR_du_st = 3
+			}
+			set_variable = { name = LR_du_o value = 1 }
+		}
+		else_if = {
+			limit = {
+				var:LR_du_st = 4
+			}
+			set_variable = { name = LR_du_o value = 1 }
+		}
+	}
+	else = {
+		if = {
+			limit = {
+				var:LR_du_st = 1
+			}
+			random_list = {
+				50 = { set_variable = { name = LR_du_o value = 1 } }
+				15 = { set_variable = { name = LR_du_o value = 2 } }
+				10 = { set_variable = { name = LR_du_o value = 4 } }
+				25 = { set_variable = { name = LR_du_o value = 3 } }
+			}
+		}
+		else_if = {
+			limit = {
+				var:LR_du_st = 2
+			}
+			random_list = {
+				50 = { set_variable = { name = LR_du_o value = 2 } }
+				20 = { set_variable = { name = LR_du_o value = 4 } }
+				10 = { set_variable = { name = LR_du_o value = 1 } }
+				20 = { set_variable = { name = LR_du_o value = 3 } }
+			}
+		}
+		else_if = {
+			limit = {
+				var:LR_du_st = 3
+			}
+			random_list = {
+				45 = { set_variable = { name = LR_du_o value = 3 } }
+				15 = { set_variable = { name = LR_du_o value = 5 } }
+				25 = { set_variable = { name = LR_du_o value = 1 } }
+				15 = { set_variable = { name = LR_du_o value = 2 } }
+			}
+		}
+		else_if = {
+			limit = {
+				var:LR_du_st = 4
+			}
+			random_list = {
+				45 = { set_variable = { name = LR_du_o value = 4 } }
+				25 = { set_variable = { name = LR_du_o value = 1 } }
+				15 = { set_variable = { name = LR_du_o value = 3 } }
+				15 = { set_variable = { name = LR_du_o value = 2 } }
+			}
+		}
+	}
+	if = {
+		limit = {
+			var:LR_du_o = 2
+			var:LR_du_os < 5
+		}
+		set_variable = { name = LR_du_o value = 1 }
+	}
+	if = {
+		limit = {
+			OR = {
+				var:LR_du_o = 1
+				var:LR_du_o = 4
+			}
+			var:LR_du_os < 2
+		}
+		set_variable = { name = LR_du_o value = 3 }
+	}
+}
+
+# both act at once
+LR_du_exchange_effect = {
+	if = {
+		limit = {
+			OR = {
+				AND = {
+					var:LR_du_m = 2
+					var:LR_du_s < 5
+				}
+				AND = {
+					OR = {
+						var:LR_du_m = 1
+						var:LR_du_m = 4
+					}
+					var:LR_du_s < 2
+				}
+			}
+		}
+		set_variable = { name = LR_du_m value = 3 }
+	}
+	LR_du_foe_move_effect = yes
+	set_variable = { name = LR_du_h1 value = 0 }
+	if = {
+		limit = {
+			var:LR_du_m = 1
+			var:LR_du_o = 1
+		}
+		set_variable = { name = LR_du_h1 value = 1 }
+	}
+	else_if = {
+		limit = {
+			var:LR_du_m = 1
+			var:LR_du_o = 2
+		}
+		set_variable = { name = LR_du_h1 value = 1 }
+	}
+	else_if = {
+		limit = {
+			var:LR_du_m = 1
+			var:LR_du_o = 4
+		}
+		set_variable = { name = LR_du_h1 value = 1 }
+	}
+	else_if = {
+		limit = {
+			var:LR_du_m = 1
+			var:LR_du_o = 5
+		}
+		set_variable = { name = LR_du_h1 value = 1 }
+	}
+	else_if = {
+		limit = {
+			var:LR_du_m = 2
+			var:LR_du_o = 2
+		}
+		set_variable = { name = LR_du_h1 value = 1 }
+	}
+	else_if = {
+		limit = {
+			var:LR_du_m = 2
+			var:LR_du_o = 3
+		}
+		set_variable = { name = LR_du_h1 value = 1 }
+	}
+	else_if = {
+		limit = {
+			var:LR_du_m = 2
+			var:LR_du_o = 4
+		}
+		set_variable = { name = LR_du_h1 value = 2 }
+	}
+	else_if = {
+		limit = {
+			var:LR_du_m = 2
+			var:LR_du_o = 5
+		}
+		set_variable = { name = LR_du_h1 value = 2 }
+	}
+	else_if = {
+		limit = {
+			var:LR_du_m = 4
+			var:LR_du_o = 3
+		}
+		set_variable = { name = LR_du_h1 value = 2 }
+	}
+	else_if = {
+		limit = {
+			var:LR_du_m = 4
+			var:LR_du_o = 4
+		}
+		set_variable = { name = LR_du_h1 value = 1 }
+	}
+	else_if = {
+		limit = {
+			var:LR_du_m = 4
+			var:LR_du_o = 5
+		}
+		set_variable = { name = LR_du_h1 value = 1 }
+	}
+	else_if = {
+		limit = {
+			var:LR_du_m = 3
+			var:LR_du_o = 1
+		}
+		set_variable = { name = LR_du_h1 value = 1 }
+	}
+	if = {
+		limit = {
+			var:LR_du_h1 > 0
+		}
+		set_variable = { name = LR_du_t value = 0 }
+		random = {
+			chance = LR_du_chance_value
+			set_variable = { name = LR_du_t value = 1 }
+		}
+		if = {
+			limit = {
+				var:LR_du_t = 0
+			}
+			set_variable = { name = LR_du_h1 value = 0 }
+		}
+	}
+	set_variable = { name = LR_du_h2 value = 0 }
+	if = {
+		limit = {
+			var:LR_du_o = 1
+			var:LR_du_m = 1
+		}
+		set_variable = { name = LR_du_h2 value = 1 }
+	}
+	else_if = {
+		limit = {
+			var:LR_du_o = 1
+			var:LR_du_m = 2
+		}
+		set_variable = { name = LR_du_h2 value = 1 }
+	}
+	else_if = {
+		limit = {
+			var:LR_du_o = 1
+			var:LR_du_m = 4
+		}
+		set_variable = { name = LR_du_h2 value = 1 }
+	}
+	else_if = {
+		limit = {
+			var:LR_du_o = 1
+			var:LR_du_m = 5
+		}
+		set_variable = { name = LR_du_h2 value = 1 }
+	}
+	else_if = {
+		limit = {
+			var:LR_du_o = 2
+			var:LR_du_m = 2
+		}
+		set_variable = { name = LR_du_h2 value = 1 }
+	}
+	else_if = {
+		limit = {
+			var:LR_du_o = 2
+			var:LR_du_m = 3
+		}
+		set_variable = { name = LR_du_h2 value = 1 }
+	}
+	else_if = {
+		limit = {
+			var:LR_du_o = 2
+			var:LR_du_m = 4
+		}
+		set_variable = { name = LR_du_h2 value = 2 }
+	}
+	else_if = {
+		limit = {
+			var:LR_du_o = 2
+			var:LR_du_m = 5
+		}
+		set_variable = { name = LR_du_h2 value = 2 }
+	}
+	else_if = {
+		limit = {
+			var:LR_du_o = 4
+			var:LR_du_m = 3
+		}
+		set_variable = { name = LR_du_h2 value = 2 }
+	}
+	else_if = {
+		limit = {
+			var:LR_du_o = 4
+			var:LR_du_m = 4
+		}
+		set_variable = { name = LR_du_h2 value = 1 }
+	}
+	else_if = {
+		limit = {
+			var:LR_du_o = 4
+			var:LR_du_m = 5
+		}
+		set_variable = { name = LR_du_h2 value = 1 }
+	}
+	else_if = {
+		limit = {
+			var:LR_du_o = 3
+			var:LR_du_m = 1
+		}
+		set_variable = { name = LR_du_h2 value = 1 }
+	}
+	if = {
+		limit = {
+			var:LR_du_h2 > 0
+		}
+		set_variable = { name = LR_du_t value = 0 }
+		random = {
+			chance = LR_du_foe_chance_value
+			set_variable = { name = LR_du_t value = 1 }
+		}
+		if = {
+			limit = {
+				var:LR_du_t = 0
+			}
+			set_variable = { name = LR_du_h2 value = 0 }
+		}
+	}
+	change_variable = { name = LR_du_a add = var:LR_du_h1 }
+	change_variable = { name = LR_du_b add = var:LR_du_h2 }
+	if = {
+		limit = {
+			var:LR_du_a > 4
+		}
+		set_variable = { name = LR_du_a value = 4 }
+	}
+	if = {
+		limit = {
+			var:LR_du_b > 4
+		}
+		set_variable = { name = LR_du_b value = 4 }
+	}
+	if = {
+		limit = {
+			var:LR_du_m = 1
+		}
+		change_variable = { name = LR_du_s add = -2 }
+	}
+	else_if = {
+		limit = {
+			var:LR_du_m = 2
+		}
+		change_variable = { name = LR_du_s add = -5 }
+	}
+	else_if = {
+		limit = {
+			var:LR_du_m = 3
+		}
+		change_variable = { name = LR_du_s add = 2 }
+	}
+	else_if = {
+		limit = {
+			var:LR_du_m = 4
+		}
+		change_variable = { name = LR_du_s add = -2 }
+	}
+	else_if = {
+		limit = {
+			var:LR_du_m = 5
+		}
+		change_variable = { name = LR_du_s add = 5 }
+	}
+	if = {
+		limit = {
+			var:LR_du_s > 10
+		}
+		set_variable = { name = LR_du_s value = 10 }
+	}
+	if = {
+		limit = {
+			var:LR_du_o = 1
+		}
+		change_variable = { name = LR_du_os add = -2 }
+	}
+	else_if = {
+		limit = {
+			var:LR_du_o = 2
+		}
+		change_variable = { name = LR_du_os add = -5 }
+	}
+	else_if = {
+		limit = {
+			var:LR_du_o = 3
+		}
+		change_variable = { name = LR_du_os add = 2 }
+	}
+	else_if = {
+		limit = {
+			var:LR_du_o = 4
+		}
+		change_variable = { name = LR_du_os add = -2 }
+	}
+	else_if = {
+		limit = {
+			var:LR_du_o = 5
+		}
+		change_variable = { name = LR_du_os add = 5 }
+	}
+	if = {
+		limit = {
+			var:LR_du_os > 10
+		}
+		set_variable = { name = LR_du_os value = 10 }
+	}
+}
+
+# the rest of the bout by prowess
+LR_du_decide_effect = {
+	random = {
+		chance = LR_du_odds_value
+		set_variable = { name = LR_du_a value = 5 }
+	}
+	if = {
+		limit = {
+			var:LR_du_a > 4
+		}
+		set_variable = { name = LR_du_a value = 4 }
+		if = {
+			limit = {
+				var:LR_du_b = 4
+			}
+			set_variable = { name = LR_du_b value = 3 }
+		}
+	}
+	else = {
+		set_variable = { name = LR_du_b value = 4 }
+		if = {
+			limit = {
+				var:LR_du_a = 4
+			}
+			set_variable = { name = LR_du_a value = 3 }
+		}
+	}
+}
+
+# 1 forward, 2 high, 3 guard, 4 low, 5 down stroke, 6 hurt, 7 triumph, 8 stepped back, 9 yields
+LR_du_pose_ready_effect = {
+	this = {
+		set_variable = { name = LR_du_pose value = 1 }
+	}
+	var:LR_du_foe = {
+		set_variable = { name = LR_du_pose value = root.var:LR_du_st }
+	}
+}
+
+LR_du_pose_exchange_effect = {
+	if = {
+		limit = {
+			var:LR_du_m = 1
+		}
+		this = {
+			set_variable = { name = LR_du_pose value = 1 }
+		}
+	}
+	else_if = {
+		limit = {
+			var:LR_du_m = 2
+		}
+		this = {
+			set_variable = { name = LR_du_pose value = 5 }
+		}
+	}
+	else_if = {
+		limit = {
+			var:LR_du_m = 3
+		}
+		this = {
+			set_variable = { name = LR_du_pose value = 3 }
+		}
+	}
+	else_if = {
+		limit = {
+			var:LR_du_m = 4
+		}
+		this = {
+			set_variable = { name = LR_du_pose value = 4 }
+		}
+	}
+	else_if = {
+		limit = {
+			var:LR_du_m = 5
+		}
+		this = {
+			set_variable = { name = LR_du_pose value = 8 }
+		}
+	}
+	if = {
+		limit = {
+			var:LR_du_h1 = 0
+			var:LR_du_h2 > 0
+		}
+		this = {
+			set_variable = { name = LR_du_pose value = 6 }
+		}
+	}
+	if = {
+		limit = {
+			var:LR_du_o = 1
+		}
+		var:LR_du_foe = {
+			set_variable = { name = LR_du_pose value = 1 }
+		}
+	}
+	else_if = {
+		limit = {
+			var:LR_du_o = 2
+		}
+		var:LR_du_foe = {
+			set_variable = { name = LR_du_pose value = 5 }
+		}
+	}
+	else_if = {
+		limit = {
+			var:LR_du_o = 3
+		}
+		var:LR_du_foe = {
+			set_variable = { name = LR_du_pose value = 3 }
+		}
+	}
+	else_if = {
+		limit = {
+			var:LR_du_o = 4
+		}
+		var:LR_du_foe = {
+			set_variable = { name = LR_du_pose value = 4 }
+		}
+	}
+	else_if = {
+		limit = {
+			var:LR_du_o = 5
+		}
+		var:LR_du_foe = {
+			set_variable = { name = LR_du_pose value = 8 }
+		}
+	}
+	if = {
+		limit = {
+			var:LR_du_h2 = 0
+			var:LR_du_h1 > 0
+		}
+		var:LR_du_foe = {
+			set_variable = { name = LR_du_pose value = 6 }
+		}
+	}
+}
+
+LR_du_pose_end_effect = {
+	if = {
+		limit = {
+			var:LR_du_a > var:LR_du_b
+		}
+		this = {
+			set_variable = { name = LR_du_pose value = 7 }
+		}
+		var:LR_du_foe = {
+			set_variable = { name = LR_du_pose value = 9 }
+		}
+	}
+	else_if = {
+		limit = {
+			var:LR_du_a < var:LR_du_b
+		}
+		this = {
+			set_variable = { name = LR_du_pose value = 9 }
+		}
+		var:LR_du_foe = {
+			set_variable = { name = LR_du_pose value = 7 }
+		}
+	}
+	else = {
+		this = {
+			set_variable = { name = LR_du_pose value = 1 }
+		}
+		var:LR_du_foe = {
+			set_variable = { name = LR_du_pose value = 1 }
+		}
+	}
+}
+
+# who fights whom, and in whose hall: LR_duel_host must hold a royal court
+LR_duel_begin_effect = {
+	if = {
+		limit = { has_royal_court = yes }
+		save_scope_as = LR_duel_host
+	}
+	else_if = {
+		limit = { liege = { has_royal_court = yes } }
+		liege = { save_scope_as = LR_duel_host }
+	}
+	else = {
+		random_ruler = {
+			limit = {
+				has_royal_court = yes
+				is_ai = yes
+			}
+			save_scope_as = LR_duel_host
+		}
+	}
+	if = {
+		limit = {
+			any_knight = { LR_duel_partner_trigger = yes }
+		}
+		random_knight = {
+			limit = { LR_duel_partner_trigger = yes }
+			save_scope_as = LR_duel_foe
+		}
+	}
+	else = {
+		random_courtier = {
+			limit = { LR_duel_partner_trigger = yes }
+			save_scope_as = LR_duel_foe
+		}
+	}
+	if = {
+		limit = {
+			exists = scope:LR_duel_foe
+			exists = scope:LR_duel_host
+		}
+		set_variable = {
+			name = LR_du_foe
+			value = scope:LR_duel_foe
+		}
+		scope:LR_duel_host = {
+			set_variable = {
+				name = LR_duel_stage
+				value = yes
+				days = 5
+			}
+		}
+		LR_du_begin_effect = yes
+		trigger_event = LR_duel.0002
+	}
+}
+LR_duel_clear_effect = {
+	scope:LR_duel_host ?= { remove_variable = LR_duel_stage }
+	var:LR_du_foe ?= { remove_variable = LR_du_pose }
+	remove_variable = LR_du_pose
+	remove_variable = LR_du_foe
+	remove_variable = LR_du_a
+	remove_variable = LR_du_b
+	remove_variable = LR_du_h1
+	remove_variable = LR_du_h2
+	remove_variable = LR_du_m
+	remove_variable = LR_du_o
+	remove_variable = LR_du_r
+	remove_variable = LR_du_st
+	remove_variable = LR_du_s
+	remove_variable = LR_du_os
+	remove_variable = LR_du_lv
+	remove_variable = LR_du_t
+	close_view = {
+		view = royal_court
+		player = root
+	}
+}
