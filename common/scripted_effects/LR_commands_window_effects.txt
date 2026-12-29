@@ -42,6 +42,7 @@ LR_cmdw_refresh_effect = {
 		}
 	}
 	LR_cmdw_vacant_effect = yes
+	LR_cmdw_commissions_effect = yes
 	# keep the chosen command while it is still on the list, else show the first
 	if = {
 		limit = {
@@ -407,6 +408,117 @@ LR_cmdw_vacant_effect = {
 			add_to_variable_list = { name = LR_cmdw_vacant target = title:k_magister_militum_africa }
 			change_variable = { name = LR_cmdw_vac add = 1 }
 		}
+	}
+}
+# Root = the ruler. Direct vassals who hold a commission or could be given one. The window asks each of them again
+# which it is, so a row changes place at once when a commission is granted or recalled.
+# LR_cmdw_fit: 1 suits civil authority, 2 military, 3 the court, 4 serves poorly in the office held, 0 no strong suit
+LR_cmdw_commissions_effect = {
+	clear_variable_list = LR_cmdw_agents
+	set_variable = { name = LR_cmdw_civ value = 0 }
+	set_variable = { name = LR_cmdw_mil value = 0 }
+	set_variable = { name = LR_cmdw_min value = 0 }
+	set_variable = { name = LR_cmdw_can value = 0 }
+	if = {
+		limit = { LR_ai_commission_sovereign_trigger = yes }
+		save_scope_as = lr_cmdw_emp
+		every_vassal = {
+			limit = { government_has_flag = government_is_lr_delegated_office }
+			LR_cmdw_fit_effect = yes
+			add_to_list = lr_cmdw_held
+		}
+		every_vassal = {
+			limit = {
+				NOT = { government_has_flag = government_is_lr_delegated_office }
+				OR = {
+					LR_can_delegate_civil_trigger = yes
+					LR_can_delegate_military_trigger = yes
+					LR_can_delegate_ministerial_trigger = yes
+				}
+			}
+			add_to_list = lr_cmdw_able
+		}
+		ordered_in_list = {
+			list = lr_cmdw_held
+			limit = { government_has_flag = government_is_lr_delegated_office }
+			order_by = LR_cmdw_agent_value
+			max = 100
+			check_range_bounds = no
+			save_scope_as = lr_cmdw_who
+			scope:lr_cmdw_emp = {
+				add_to_variable_list = { name = LR_cmdw_agents target = scope:lr_cmdw_who }
+				if = {
+					limit = { scope:lr_cmdw_who = { government_has_flag = government_is_lr_delegated_civil } }
+					change_variable = { name = LR_cmdw_civ add = 1 }
+				}
+				else_if = {
+					limit = { scope:lr_cmdw_who = { government_has_flag = government_is_lr_delegated_military } }
+					change_variable = { name = LR_cmdw_mil add = 1 }
+				}
+				else = { change_variable = { name = LR_cmdw_min add = 1 } }
+			}
+		}
+		ordered_in_list = { # the ablest first
+			list = lr_cmdw_able
+			limit = { NOT = { government_has_flag = government_is_lr_delegated_office } }
+			order_by = LR_cmdw_agent_value
+			max = 60
+			check_range_bounds = no
+			LR_cmdw_fit_effect = yes
+			save_scope_as = lr_cmdw_who
+			scope:lr_cmdw_emp = {
+				add_to_variable_list = { name = LR_cmdw_agents target = scope:lr_cmdw_who }
+				change_variable = { name = LR_cmdw_can add = 1 }
+			}
+		}
+	}
+}
+LR_cmdw_fit_effect = {
+	set_variable = { name = LR_cmdw_fit value = 0 }
+	if = {
+		limit = { government_has_flag = government_is_lr_delegated_office }
+		if = {
+			limit = {
+				OR = {
+					is_incapable = yes
+					is_imprisoned = yes
+					AND = {
+						government_has_flag = government_is_lr_delegated_civil
+						stewardship < average_skill_rating
+					}
+					AND = {
+						government_has_flag = government_is_lr_delegated_military
+						martial < average_skill_rating
+					}
+					AND = {
+						government_has_flag = government_is_lr_delegated_ministerial
+						LR_commission_ministerial_score < 8
+					}
+				}
+			}
+			set_variable = { name = LR_cmdw_fit value = 4 }
+		}
+	}
+	else_if = {
+		limit = {
+			LR_can_delegate_ministerial_trigger = yes
+			LR_commission_ministerial_score >= 12
+		}
+		set_variable = { name = LR_cmdw_fit value = 3 }
+	}
+	else_if = {
+		limit = {
+			LR_can_delegate_military_trigger = yes
+			LR_ai_commission_military_fit_trigger = yes
+		}
+		set_variable = { name = LR_cmdw_fit value = 2 }
+	}
+	else_if = {
+		limit = {
+			LR_can_delegate_civil_trigger = yes
+			LR_ai_commission_civil_fit_trigger = yes
+		}
+		set_variable = { name = LR_cmdw_fit value = 1 }
 	}
 }
 LR_cmdw_refresh_players_effect = {

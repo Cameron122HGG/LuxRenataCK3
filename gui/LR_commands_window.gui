@@ -34,6 +34,7 @@ widget = {
 		vbox = {
 			using = Window_Margins
 			spacing = 8
+			ignoreinvisible = yes
 			header_pattern = {
 				layoutpolicy_horizontal = expanding
 				blockoverride "header_text" {
@@ -45,6 +46,55 @@ widget = {
 				}
 			}
 			hbox = {
+				visible = "[GetVariableSystem.HasValue( 'lr_cmdw_tab', 'commissions' )]"
+				spacing = 14
+				widget = {
+					size = { 270 34 }
+					background = { using = Background_Area_Dark }
+					text_single = {
+						parentanchor = center
+						text = "LR_CMDW_SUM_CIVIL"
+						max_width = 260
+						fontsize_min = 11
+						align = center|nobaseline
+					}
+				}
+				widget = {
+					size = { 270 34 }
+					background = { using = Background_Area_Dark }
+					text_single = {
+						parentanchor = center
+						text = "LR_CMDW_SUM_MILITARY"
+						max_width = 260
+						fontsize_min = 11
+						align = center|nobaseline
+					}
+				}
+				widget = {
+					size = { 270 34 }
+					background = { using = Background_Area_Dark }
+					text_single = {
+						parentanchor = center
+						text = "LR_CMDW_SUM_MINISTERIAL"
+						max_width = 260
+						fontsize_min = 11
+						align = center|nobaseline
+					}
+				}
+				widget = {
+					size = { 270 34 }
+					background = { using = Background_Area_Dark }
+					text_single = {
+						parentanchor = center
+						text = "LR_CMDW_SUM_ABLE"
+						max_width = 260
+						fontsize_min = 11
+						align = center|nobaseline
+					}
+				}
+			}
+			hbox = {
+				visible = "[Not( GetVariableSystem.HasValue( 'lr_cmdw_tab', 'commissions' ) )]"
 				spacing = 14
 				widget = {
 					size = { 270 34 }
@@ -95,9 +145,11 @@ widget = {
 				layoutpolicy_horizontal = expanding
 				layoutpolicy_vertical = expanding
 				spacing = 14
+				ignoreinvisible = yes
 				vbox = {
 					layoutpolicy_vertical = expanding
 					spacing = 6
+					ignoreinvisible = yes
 					hbox = {
 						layoutpolicy_horizontal = expanding
 						spacing = 4
@@ -128,9 +180,154 @@ widget = {
 								text = "LR_CMDW_TAB_VACANT"
 							}
 						}
+						button_tab = {
+							size = { 150 34 }
+							layoutpolicy_horizontal = fixed
+							onclick = "[GetVariableSystem.Set( 'lr_cmdw_tab', 'commissions' )]"
+							down = "[GetVariableSystem.HasValue( 'lr_cmdw_tab', 'commissions' )]"
+							blockoverride "tab_label" {
+								text = "LR_CMDW_TAB_COMMISSIONS"
+							}
+						}
 						expand = {}
 					}
 					scrollbox = {
+						visible = "[GetVariableSystem.HasValue( 'lr_cmdw_tab', 'commissions' )]"
+						size = { 1140 596 }
+						blockoverride "scrollbox_content" {
+							vbox = {
+								spacing = 6
+								ignoreinvisible = yes
+								text_single = { text = "LR_CMDW_COM_NO_RANK" size = { 1110 26 } fontsize_min = 11 align = left|nobaseline visible = "[Not( GetScriptedGui( 'LR_cmdw_gives_commissions' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) )]" default_format = "#weak" }
+								text_single = {
+									text = "LR_CMDW_COM_HELD"
+									align = left|nobaseline
+									using = Font_Size_Medium
+									default_format = "#T"
+									size = { 1110 28 }
+									tooltip = "LR_CMDW_COM_HELD_TT"
+								}
+								text_single = { text = "LR_CMDW_COM_HELD_NONE" size = { 1110 26 } fontsize_min = 11 align = left|nobaseline visible = "[And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_cmdw_civ' ).GetValue, '(CFixedPoint)0' ), And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_cmdw_mil' ).GetValue, '(CFixedPoint)0' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_cmdw_min' ).GetValue, '(CFixedPoint)0' ) ) )]" default_format = "#weak" }
+								vbox = {
+									spacing = 6
+									ignoreinvisible = yes
+									datamodel = "[GetPlayer.MakeScope.GetList( 'LR_cmdw_agents' )]"
+									item = {
+										container = {
+											datacontext = "[Scope.Char]"
+											ignoreinvisible = yes
+											widget = {
+												visible = "[GetScriptedGui( 'LR_cmdw_holds_commission' ).IsShown( GuiScope.SetRoot( Character.MakeScope ).End )]"
+												size = { 1110 84 }
+												background = { using = Background_Area }
+												hbox = {
+													size = { 100% 100% }
+													margin = { 8 4 }
+													spacing = 12
+													ignoreinvisible = yes
+													portrait_head_small = {
+													}
+													vbox = {
+														spacing = 1
+														text_single = { text = "[Character.GetFullNameNoTooltip]" size = { 250 24 } fontsize_min = 11 align = left|nobaseline using = Font_Size_Medium default_format = "#high" }
+														text_single = { text = "[Character.GetPrimaryTitle.GetNameNoTooltip]" size = { 250 20 } fontsize_min = 11 align = left|nobaseline default_format = "#weak" }
+													}
+													vbox = {
+														spacing = 1
+														ignoreinvisible = yes
+														text_single = { text = "[Character.GetGovernment.GetName]" size = { 300 24 } fontsize_min = 11 align = left|nobaseline using = Font_Size_Medium default_format = "#high" }
+														text_single = { text = "[Character.Custom( 'LR_cmdw_commission' )]" size = { 300 20 } fontsize_min = 11 align = left|nobaseline  }
+														text_single = { text = "LR_CMDW_COM_POOR" size = { 300 20 } fontsize_min = 11 align = left|nobaseline visible = "[GetScriptedGui( 'LR_cmdw_serves_poorly' ).IsShown( GuiScope.SetRoot( Character.MakeScope ).End )]" tooltip = "LR_CMDW_COM_POOR_TT" }
+													}
+													text_single = { text = "LR_CMDW_COM_SKILLS" size = { 130 20 } fontsize_min = 11 align = left|nobaseline tooltip = "LR_CMDW_COM_SKILLS_TT" }
+													expand = {}
+													button_standard = {
+														size = { 170 40 }
+														text = "LR_CMDW_COM_RECALL"
+														visible = "[Character.IsPlayerInteractionShown( 'LR_recall_commission_interaction' )]"
+														enabled = "[Character.IsPlayerInteractionValid( 'LR_recall_commission_interaction' )]"
+														tooltip = "[Character.GetPlayerInteractionTooltip( 'LR_recall_commission_interaction' )]"
+														onclick = "[Character.OpenPlayerInteraction( 'LR_recall_commission_interaction' )]"
+													}
+												}
+											}
+										}
+									}
+								}
+								text_single = {
+									text = "LR_CMDW_COM_ABLE"
+									align = left|nobaseline
+									using = Font_Size_Medium
+									default_format = "#T"
+									size = { 1110 28 }
+									tooltip = "LR_CMDW_COM_ABLE_TT"
+								}
+								text_single = { text = "LR_CMDW_COM_ABLE_NONE" size = { 1110 26 } fontsize_min = 11 align = left|nobaseline visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_cmdw_can' ).GetValue, '(CFixedPoint)0' )]" default_format = "#weak" }
+								vbox = {
+									spacing = 6
+									ignoreinvisible = yes
+									datamodel = "[GetPlayer.MakeScope.GetList( 'LR_cmdw_agents' )]"
+									item = {
+										container = {
+											datacontext = "[Scope.Char]"
+											ignoreinvisible = yes
+											widget = {
+												visible = "[Not( GetScriptedGui( 'LR_cmdw_holds_commission' ).IsShown( GuiScope.SetRoot( Character.MakeScope ).End ) )]"
+												size = { 1110 84 }
+												background = { using = Background_Area_Dark }
+												hbox = {
+													size = { 100% 100% }
+													margin = { 8 4 }
+													spacing = 12
+													ignoreinvisible = yes
+													portrait_head_small = {
+													}
+													vbox = {
+														spacing = 1
+														text_single = { text = "[Character.GetFullNameNoTooltip]" size = { 250 24 } fontsize_min = 11 align = left|nobaseline using = Font_Size_Medium default_format = "#high" }
+														text_single = { text = "[Character.GetPrimaryTitle.GetNameNoTooltip]" size = { 250 20 } fontsize_min = 11 align = left|nobaseline default_format = "#weak" }
+													}
+													vbox = {
+														spacing = 1
+														ignoreinvisible = yes
+														text_single = { text = "[Character.Custom( 'LR_cmdw_fit_name' )]" size = { 300 20 } fontsize_min = 11 align = left|nobaseline tooltip = "LR_CMDW_FIT_TT" }
+													}
+													text_single = { text = "LR_CMDW_COM_SKILLS" size = { 130 20 } fontsize_min = 11 align = left|nobaseline tooltip = "LR_CMDW_COM_SKILLS_TT" }
+													expand = {}
+													button_standard = {
+														size = { 120 40 }
+														text = "LR_CMDW_COM_GIVE_CIVIL"
+														visible = "[Character.IsPlayerInteractionShown( 'LR_civil_commission_interaction' )]"
+														enabled = "[Character.IsPlayerInteractionValid( 'LR_civil_commission_interaction' )]"
+														tooltip = "[Character.GetPlayerInteractionTooltip( 'LR_civil_commission_interaction' )]"
+														onclick = "[Character.OpenPlayerInteraction( 'LR_civil_commission_interaction' )]"
+													}
+													button_standard = {
+														size = { 120 40 }
+														text = "LR_CMDW_COM_GIVE_MILITARY"
+														visible = "[Character.IsPlayerInteractionShown( 'LR_military_commission_interaction' )]"
+														enabled = "[Character.IsPlayerInteractionValid( 'LR_military_commission_interaction' )]"
+														tooltip = "[Character.GetPlayerInteractionTooltip( 'LR_military_commission_interaction' )]"
+														onclick = "[Character.OpenPlayerInteraction( 'LR_military_commission_interaction' )]"
+													}
+													button_standard = {
+														size = { 120 40 }
+														text = "LR_CMDW_COM_GIVE_MINISTERIAL"
+														visible = "[Character.IsPlayerInteractionShown( 'LR_ministerial_commission_interaction' )]"
+														enabled = "[Character.IsPlayerInteractionValid( 'LR_ministerial_commission_interaction' )]"
+														tooltip = "[Character.GetPlayerInteractionTooltip( 'LR_ministerial_commission_interaction' )]"
+														onclick = "[Character.OpenPlayerInteraction( 'LR_ministerial_commission_interaction' )]"
+													}
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+					scrollbox = {
+						visible = "[Not( GetVariableSystem.HasValue( 'lr_cmdw_tab', 'commissions' ) )]"
 						size = { 660 596 }
 						blockoverride "scrollbox_content" {
 							vbox = {
@@ -334,6 +531,7 @@ widget = {
 					}
 				}
 				widget = {
+					visible = "[Not( GetVariableSystem.HasValue( 'lr_cmdw_tab', 'commissions' ) )]"
 					size = { 456 636 }
 					background = { using = Background_Area }
 					widget = {
