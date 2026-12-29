@@ -52,7 +52,10 @@ principate_elective = {
 
 		# Limits for all of the above candidate sets
 		limit = {
-			is_adult = yes
+			OR = {
+				is_adult = yes
+				scope:holder ?= { var:principate_adopted_heir ?= prev } # LR 2026-12-28: a strong Princeps can hand power to a child
+			}
 			is_imprisoned = no
 			is_incapable = no
 			is_clergy = no
@@ -91,11 +94,64 @@ principate_elective = {
 			this = scope:holder
 			scope:holder = { var:principate_adopted_heir ?= scope:candidate }
 		}
-		modifier = {
-			add = 40
+		modifier = { # LR 2026-12-28: the Senate follows a Princeps of great fame, was a flat 40
+			add = {
+				value = scope:holder.prestige_level
+				multiply = 12
+				add = 20
+			}
 			desc = LR_principate_elector_adopted_heir
 			NOT = { this = scope:holder }
 			scope:holder = { var:principate_adopted_heir ?= scope:candidate }
+		}
+		# LR 2026-12-28: the honours, and the certainty they bring to the child of a strong Princeps
+		modifier = {
+			add = 25
+			desc = LR_principate_elector_tribunician
+			scope:holder = { var:principate_adopted_heir ?= scope:candidate }
+			scope:candidate = { has_character_modifier = LR_principate_tribunician_modifier }
+		}
+		modifier = {
+			add = 25
+			desc = LR_principate_elector_imperium
+			scope:holder = { var:principate_adopted_heir ?= scope:candidate }
+			scope:candidate = { has_character_modifier = LR_principate_imperium_modifier }
+		}
+		modifier = { # LR 2026-12-29: Factio
+			add = scope:candidate.LR_rome_faction_value
+			desc = LR_rome_factio_desc
+			this != scope:candidate
+			scope:candidate = { LR_rome_faction_value > 0 }
+		}
+		modifier = { # LR 2026-12-29: Auctoritas
+			add = scope:holder.LR_rome_authority_value
+			desc = LR_rome_auctoritas_desc
+			scope:holder = { LR_rome_authority_value > 0 var:principate_adopted_heir ?= scope:candidate }
+		}
+		modifier = { # LR 2026-12-29: the legacy of the house
+			add = 15
+			desc = LR_principate_elector_legacy
+			scope:holder = { var:principate_adopted_heir ?= scope:candidate }
+			scope:holder.dynasty ?= { has_dynasty_perk = lr_rome_legacy_2 }
+		}
+		modifier = {
+			add = 1000
+			desc = LR_principate_elector_assured
+			scope:candidate = { LR_principate_assured_heir_trigger = { PRINCEPS = scope:holder } }
+		}
+		modifier = { # the best man, adopted from outside the family
+			add = {
+				value = scope:candidate.merit_level
+				multiply = 6
+			}
+			desc = LR_principate_elector_best_man
+			scope:holder = { var:principate_adopted_heir ?= scope:candidate }
+			scope:candidate = { NOT = { is_child_of = scope:holder } }
+		}
+		modifier = {
+			add = -25
+			desc = LR_principate_elector_too_young
+			scope:candidate = { is_adult = no }
 		}
 		# Without an adopted heir the Princeps backs his own blood
 		modifier = {

@@ -1,0 +1,37 @@
+﻿# GENERATED (tools/title_set_gifts/build.py). LR 2026-12-29: each title set's own gift: counted at the start, yearly, and three days after a kingdom of a set, or a crown of
+# a ruler who had a gift, changes hands (once in five days at most).
+on_game_start_after_lobby = {
+	on_actions = {
+		delay = { days = 2 }
+		LR_set_gift_recount
+	}
+}
+yearly_global_pulse = {
+	on_actions = { LR_set_gift_recount }
+}
+on_title_gain = {
+	on_actions = { LR_set_gift_on_title_gain }
+}
+
+LR_set_gift_recount = {
+	effect = { LR_set_gift_recount_effect = yes }
+}
+
+# root = the new holder, scope:title = the title
+LR_set_gift_on_title_gain = {
+	trigger = {
+		scope:title.tier >= tier_kingdom
+		NOT = { has_global_variable = LR_sg_due }
+		OR = {
+			scope:title = { LR_is_set_title_trigger = yes }
+			AND = {
+				exists = scope:previous_holder
+				is_target_in_global_variable_list = { name = LR_sg_rulers target = scope:previous_holder }
+			}
+		}
+	}
+	effect = {
+		set_global_variable = { name = LR_sg_due value = yes days = 5 }
+		trigger_event = { on_action = LR_set_gift_recount days = 3 }
+	}
+}

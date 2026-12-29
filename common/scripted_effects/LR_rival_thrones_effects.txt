@@ -1,0 +1,196 @@
+﻿# LR 2026-12-28: the Rival Thrones era of the Dynastic Cycle
+
+# On entering the era (situation sub-region or situation scope): tells the players whom the cycle concerns
+LR_rival_thrones_start_effect = {
+	if = {
+		limit = { current_date_is_start_date_trigger = no }
+		every_player = {
+			limit = { tgp_does_this_player_care_about_the_dynastic_cycle = yes }
+			trigger_event = LR_rival_thrones.0001
+		}
+	}
+}
+
+# Situation scope, once a year
+LR_rival_thrones_yearly_effect = {
+	if = {
+		limit = {
+			NOT = { LR_vanilla_world_trigger = yes }
+			exists = title:h_china.holder
+		}
+		save_scope_as = LR_rt_cycle
+		title:h_china.holder = { save_scope_as = LR_rt_emperor }
+		# A save begun before the era existed, or a weak heir to a crown that never held China: enter it once
+		if = {
+			limit = {
+				situation_current_phase = situation_dynastic_cycle_phase_instability
+				NOT = { has_variable = LR_rival_thrones_over }
+				any_situation_participant = { LR_rival_son_of_heaven_trigger = yes }
+				scope:LR_rt_emperor = { LR_china_lands_held_share_value < LR_emperor_half_of_china_value }
+			}
+			situation_top_sub_region = {
+				change_phase = { phase = situation_dynastic_cycle_phase_rival_thrones }
+			}
+		}
+		else_if = {
+			limit = { situation_current_phase = situation_dynastic_cycle_phase_rival_thrones }
+			LR_rival_thrones_judge_effect = yes
+		}
+	}
+}
+
+# Situation scope; scope:LR_rt_emperor and scope:LR_rt_cycle are saved
+LR_rival_thrones_judge_effect = {
+	# Half of China: a native emperor passes to Tension, a foreign one has conquered it
+	if = {
+		limit = { scope:LR_rt_emperor = { LR_china_lands_held_share_value >= LR_emperor_half_of_china_value } }
+		if = {
+			limit = { scope:LR_rt_emperor = { is_valid_celestial_dynasty = no } }
+			situation_top_sub_region = {
+				change_phase = { phase = situation_dynastic_cycle_phase_instability_conquest }
+			}
+		}
+		else = { trigger_situation_catalyst = catalyst_LR_emperor_holds_half_of_china }
+	}
+	else = {
+		# Chang'an, Luoyang and Kaifeng in one hand
+		if = {
+			limit = {
+				title:c_jingzhao.holder.top_liege ?= scope:LR_rt_emperor
+				title:c_henan.holder.top_liege ?= scope:LR_rt_emperor
+				title:c_bianzhou.holder.top_liege ?= scope:LR_rt_emperor
+			}
+			trigger_situation_catalyst = catalyst_LR_emperor_holds_three_capitals
+		}
+		if = {
+			limit = { scope:LR_rt_emperor = { is_adult = no } }
+			trigger_situation_catalyst = catalyst_LR_child_on_the_throne
+		}
+		if = {
+			limit = {
+				any_situation_participant = {
+					LR_rival_son_of_heaven_trigger = yes
+					LR_china_lands_held_value > scope:LR_rt_emperor.LR_china_lands_held_value
+				}
+			}
+			trigger_situation_catalyst = catalyst_LR_rival_outweighs_emperor
+		}
+		# The imperial capital: counted once each time it is lost
+		if = {
+			limit = { title:h_china.title_capital_county.holder.top_liege ?= scope:LR_rt_emperor }
+			title:h_china = { set_variable = { name = LR_held_imperial_capital value = yes } }
+		}
+		else_if = {
+			limit = { title:h_china = { has_variable = LR_held_imperial_capital } }
+			title:h_china = { remove_variable = LR_held_imperial_capital }
+			trigger_situation_catalyst = catalyst_LR_imperial_capital_lost
+		}
+		# The rivals known last year
+		every_in_list = {
+			variable = LR_rt_rival_titles
+			if = {
+				limit = {
+					NOT = { holder ?= { LR_rival_son_of_heaven_trigger = yes } }
+				}
+				add_to_list = LR_rt_ended_titles
+				scope:LR_rt_cycle = { trigger_situation_catalyst = catalyst_LR_rival_claim_ended }
+			}
+			else_if = {
+				limit = { title_capital_county.holder.top_liege ?= scope:LR_rt_emperor }
+				if = {
+					limit = { NOT = { has_variable = LR_rt_capital_taken } }
+					set_variable = { name = LR_rt_capital_taken value = yes }
+					scope:LR_rt_cycle = { trigger_situation_catalyst = catalyst_LR_rival_capital_taken }
+				}
+			}
+			else_if = {
+				limit = { has_variable = LR_rt_capital_taken }
+				remove_variable = LR_rt_capital_taken
+			}
+		}
+		every_in_list = {
+			list = LR_rt_ended_titles
+			save_scope_as = LR_rt_title
+			remove_variable = LR_rt_capital_taken
+			scope:LR_rt_cycle = {
+				remove_list_variable = { name = LR_rt_rival_titles target = scope:LR_rt_title }
+			}
+		}
+	}
+	# New rivals
+	every_situation_participant = {
+		limit = { LR_rival_son_of_heaven_trigger = yes }
+		primary_title = {
+			save_scope_as = LR_rt_title
+			if = {
+				limit = {
+					scope:LR_rt_cycle = {
+						NOT = { is_target_in_variable_list = { name = LR_rt_rival_titles target = scope:LR_rt_title } }
+					}
+				}
+				scope:LR_rt_cycle = {
+					add_to_variable_list = { name = LR_rt_rival_titles target = scope:LR_rt_title }
+				}
+				if = {
+					limit = { title_capital_county.holder.top_liege ?= scope:LR_rt_emperor }
+					set_variable = { name = LR_rt_capital_taken value = yes }
+				}
+			}
+		}
+	}
+}
+
+# scope:actor gives up one county beside scope:recipient's realm, never the capital
+LR_rival_thrones_cede_county_effect = {
+	scope:actor = {
+		random_held_title = {
+			limit = { LR_rival_thrones_cedable_county_trigger = yes }
+			save_scope_as = LR_rt_county
+		}
+	}
+	if = {
+		limit = { exists = scope:LR_rt_county }
+		create_title_and_vassal_change = {
+			type = granted
+			save_scope_as = LR_rt_change
+			add_claim_on_loss = no
+		}
+		scope:LR_rt_county = {
+			change_title_holder = { holder = scope:recipient change = scope:LR_rt_change }
+		}
+		resolve_title_and_vassal_change = scope:LR_rt_change
+	}
+}
+
+# A child of each house, wed if both are grown, else betrothed
+LR_rival_thrones_marriage_effect = {
+	scope:actor = {
+		random_child = {
+			limit = { LR_rival_thrones_free_child_trigger = yes }
+			save_scope_as = LR_rt_child_a
+		}
+	}
+	scope:recipient = {
+		random_child = {
+			limit = {
+				LR_rival_thrones_free_child_trigger = yes
+				sex_opposite_of = scope:LR_rt_child_a
+			}
+			save_scope_as = LR_rt_child_b
+		}
+	}
+	if = {
+		limit = {
+			exists = scope:LR_rt_child_a
+			exists = scope:LR_rt_child_b
+		}
+		if = {
+			limit = {
+				scope:LR_rt_child_a = { is_adult = yes }
+				scope:LR_rt_child_b = { is_adult = yes }
+			}
+			scope:LR_rt_child_a = { marry = scope:LR_rt_child_b }
+		}
+		else = { scope:LR_rt_child_a = { create_betrothal = scope:LR_rt_child_b } }
+	}
+}

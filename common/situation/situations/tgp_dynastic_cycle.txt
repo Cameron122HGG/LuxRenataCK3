@@ -430,6 +430,18 @@ dynastic_cycle = {
 				}
 			}
 		}
+		LR_rival_sons_of_heaven = { # LR 2026-12-28 rival: independent emperors on Chinese soil who do not hold the crown
+			icon = "gfx/interface/icons/dynastic_cycle/dynastic_cycle_group_anti.dds"
+			is_character_valid = {
+				LR_rival_son_of_heaven_trigger = yes
+			}
+			on_join = {
+				if = {
+					limit = { is_ai = no }
+					trigger_event = tgp_dynastic_cycle.0051
+				}
+			}
+		}
 		other_rulers = { #all other rulers in the Dynastic Cycle region
 			icon = "gfx/interface/icons/dynastic_cycle/dynastic_cycle_group_independent.dds"
 			is_character_valid = {
@@ -438,6 +450,7 @@ dynastic_cycle = {
 						exists = title:h_china.holder
 					}
 					is_ruler = yes
+					NOT = { LR_rival_son_of_heaven_trigger = yes } # LR 2026-12-28 rival
 					NOT = { is_vassal_or_below_of = title:h_china.holder }
 					NAND = {
 						is_tributary_of = title:h_china.holder
@@ -463,7 +476,7 @@ dynastic_cycle = {
 	start_phase = situation_dynastic_cycle_phase_instability
 
 	on_start = {
-		root.situation_sub_region:core = { LR_china_add_lands_to_core_effect = yes } # LR 2026-12-22: was h_china alone
+		root.situation_sub_region:core = { add_dejure_title_to_sub_region = title:h_china }
 		root.situation_sub_region:core = { add_character_realm_to_sub_region = title:h_china.holder }
 
 		title:h_china.holder = {
@@ -1667,6 +1680,7 @@ dynastic_cycle = {
 						catalyst_requested_incursion = major_situation_catalyst_gain
 
 						#Events
+						catalyst_LR_khagan_in_the_east = monumental_situation_catalyst_over_time_gain # LR 2026-12-28 turan
 						catalyst_event_mongol_empire_appears = massive_situation_catalyst_gain
 						catalyst_event_mongol_empire_attacks_minor = medium_situation_catalyst_gain
 						catalyst_event_mongol_empire_attacks_major = major_situation_catalyst_gain
@@ -1825,6 +1839,260 @@ dynastic_cycle = {
 							monthly_treasury_from_liege_mult = -0.20
 							vassal_tax_mult = -0.1
 							vassal_opinion = -20
+						}
+					}
+					other_rulers = {
+						character_modifier = {
+							trade_competitiveness_add = 5
+							trade_category_precious_metals_sell_price_mult = 0.005
+							trade_capacity_mult = -0.1
+						}
+					}
+				}
+			}
+		}
+		situation_dynastic_cycle_phase_rival_thrones = { # LR 2026-12-28 rival: the crown is held, but over less than half of China # Tang
+			icon = "gfx/interface/icons/dynastic_cycle/dynastic_cycle_group_anti.dds"
+			illustration = "gfx/interface/illustrations/event_story/tgp_dynastic_cycle_consolidation.dds"
+
+			on_start = {
+				LR_rival_thrones_start_effect = yes
+
+				tgp_dynastic_cycle_record_history_phase_change_effect = {
+					PHASE = situation_dynastic_cycle_phase_rival_thrones
+					PHASE_NUMBER = 7
+				}
+				if = {
+					limit = {
+						NOT = { exists = title:h_china.holder }
+					}
+					situation:dynastic_cycle ?= {
+						if = {
+							limit = {
+								situation_top_has_catalyst = catalyst_hegemon_lost_mandate_of_heaven
+							}
+							trigger_situation_catalyst = {
+								catalyst = catalyst_hegemon_lost_mandate_of_heaven
+							}
+						}
+					}
+				}
+			}
+
+			parameters = {
+				era_type_unstable = yes
+				LR_dc_emperor_needs_half_of_china = yes
+			}
+
+			on_end = {
+				set_variable = { name = LR_rival_thrones_over value = yes }
+				#save all movement leaders - needed to deterimne tributaries after shattering
+				every_participant_group = {
+					if = {
+						limit = {
+							exists = var:movement_leader
+						}
+						var:movement_leader = {
+							set_variable = {
+								name = former_movement_leader
+								value = prev
+							}
+						}
+					}
+					every_situation_group_participant = {
+						set_variable = {
+							name = former_movement_member
+							value = prev
+						}
+					}
+				}
+			}
+			future_phases = {
+				situation_dynastic_cycle_phase_instability = {
+					takeover_type = points
+					takeover_points = @gained_mandate_of_heaven_halved
+					catalysts = {
+						catalyst_LR_emperor_holds_half_of_china = @gained_mandate_of_heaven_halved
+						catalyst_LR_rival_capital_taken = extreme_situation_catalyst_gain
+						catalyst_LR_rival_claim_ended = extreme_situation_catalyst_gain
+						catalyst_LR_emperor_holds_three_capitals = extreme_situation_catalyst_over_time_gain
+						catalyst_hegemon_won_war = massive_situation_catalyst_gain
+						catalyst_hegemon_above_legitimacy_yearly = major_situation_catalyst_over_time_gain
+						catalyst_new_dynasty_inherits = monumental_situation_catalyst_loss
+					}
+				}
+				situation_dynastic_cycle_phase_chaos = {
+					takeover_type = points
+					takeover_points = @lost_mandate_of_heaven_halved
+					catalysts = {
+						catalyst_LR_imperial_capital_lost = gargantuan_situation_catalyst_gain
+						catalyst_LR_child_on_the_throne = monumental_situation_catalyst_over_time_gain
+						catalyst_LR_rival_outweighs_emperor = monumental_situation_catalyst_over_time_gain
+						catalyst_hegemon_lost_mandate_of_heaven = @lost_mandate_of_heaven_halved
+						catalyst_hegemon_mandate_of_heaven_at_0 = @lost_mandate_of_heaven_halved
+						catalyst_hegemon_below_legitimacy_yearly = below_legitimacy_catalyst_over_time_value
+						catalyst_hegemon_murdered = monumental_situation_catalyst_gain
+						catalyst_LR_khagan_in_the_east = monumental_situation_catalyst_over_time_gain # LR 2026-12-28 turan
+						catalyst_hegemon_in_civil_war = massive_situation_catalyst_gain
+						catalyst_hegemon_lost_war = massive_plus_situation_catalyst_gain
+						catalyst_hegemon_lost_defensive_territorial_war = major_situation_catalyst_gain
+						catalyst_imperial_treasury_raided = massive_situation_catalyst_gain
+						catalyst_event_mongol_empire_appears = massive_situation_catalyst_gain
+						catalyst_event_mongol_empire_attacks_minor = medium_situation_catalyst_gain
+						catalyst_event_mongol_empire_attacks_major = major_situation_catalyst_gain
+					}
+				}
+			}
+			modifier_sets = {
+				dynastic_cycle_government_effects = {
+					hegemon_ruler = {
+						character_modifier = {
+							realm_governor_efficiency_add = -0.25
+							realm_governor_efficiency_per_legitimacy_level_add = 0.05
+						}
+						parameters = {
+							#phase defining effects
+							dynastic_cycle_more_peasant_factions = yes
+							#shared effects
+							dynastic_cycle_vassal_internal_wars_allowed = yes
+							dynastic_cycle_internal_vassals_non_admin_war_desire = yes # NOT IMPLEMENTED
+							dynastic_cycle_external_tributaries_vassals_increased_independence_desire = yes
+							dynastic_cycle_vassals_reduced_independence_penalties = yes # NOT IMPLEMENTED
+							dynastic_cycle_locks_title_integration = yes
+						}
+					}
+					pro_hegemon_movement = {
+						parameters = {
+							#movement defining effects
+							pro_hegemon_interaction_boost = yes
+							#phase defining effects
+							dynastic_cycle_more_peasant_factions = yes
+							dynastic_cycle_vassal_seize_cb = yes
+							#shared effects
+							dynastic_cycle_vassal_internal_wars_allowed = yes
+							dynastic_cycle_internal_vassals_non_admin_war_desire = yes # NOT IMPLEMENTED
+							dynastic_cycle_external_tributaries_vassals_increased_independence_desire = yes
+							dynastic_cycle_vassals_reduced_independence_penalties = yes # NOT IMPLEMENTED
+							dynastic_cycle_locks_title_integration = yes
+						}
+					}
+					expansion_movement = {
+						parameters = {
+							#phase defining effects
+							dynastic_cycle_more_peasant_factions = yes
+							dynastic_cycle_vassal_seize_cb = yes
+							#shared effects
+							dynastic_cycle_vassal_internal_wars_allowed = yes
+							dynastic_cycle_internal_vassals_non_admin_war_desire = yes # NOT IMPLEMENTED
+							dynastic_cycle_external_tributaries_vassals_increased_independence_desire = yes
+							dynastic_cycle_vassals_reduced_independence_penalties = yes # NOT IMPLEMENTED
+							dynastic_cycle_locks_title_integration = yes
+						}
+					}
+					advancement_movement = {
+						parameters = {
+							#phase defining effects
+							dynastic_cycle_more_peasant_factions = yes
+							dynastic_cycle_vassal_seize_cb = yes
+							#shared effects
+							dynastic_cycle_vassal_internal_wars_allowed = yes
+							dynastic_cycle_internal_vassals_non_admin_war_desire = yes # NOT IMPLEMENTED
+							dynastic_cycle_external_tributaries_vassals_increased_independence_desire = yes
+							dynastic_cycle_vassals_reduced_independence_penalties = yes # NOT IMPLEMENTED
+							dynastic_cycle_locks_title_integration = yes
+						}
+					}
+					conservative_movement = {
+						parameters = {
+							#phase defining effects
+							dynastic_cycle_more_peasant_factions = yes
+							dynastic_cycle_vassal_seize_cb = yes
+							#shared effects
+							dynastic_cycle_vassal_internal_wars_allowed = yes
+							dynastic_cycle_internal_vassals_non_admin_war_desire = yes # NOT IMPLEMENTED
+							dynastic_cycle_external_tributaries_vassals_increased_independence_desire = yes
+							dynastic_cycle_vassals_reduced_independence_penalties = yes # NOT IMPLEMENTED
+							dynastic_cycle_locks_title_integration = yes
+						}
+					}
+					undecided_movement = {
+						parameters = {
+							#phase defining effects
+							dynastic_cycle_more_peasant_factions = yes
+							dynastic_cycle_vassal_seize_cb = yes
+							#shared effects
+							dynastic_cycle_vassal_internal_wars_allowed = yes
+							dynastic_cycle_locks_title_integration = yes
+						}
+					}
+					LR_rival_sons_of_heaven = {
+						parameters = {
+							LR_dc_war_for_the_crown = yes
+							LR_dc_demand_end_of_claim = yes
+							LR_dc_court_tributaries = yes
+						}
+					}
+					other_rulers = {
+						parameters = {
+							dynastic_cycle_unlocks_cb_for_outsiders = yes # for loc purposes only, to let players know they can be invaded
+						}
+					}
+				}
+
+				dynastic_cycle_character_effects = {
+					hegemon_ruler = {
+						character_modifier = {
+							mercenary_hire_cost_mult = 2.5
+							vassal_tax_mult = -0.2
+							vassal_opinion = -20
+							monthly_treasury_from_vassals = -0.1
+							legitimacy_gain_mult = 0.2
+							legitimacy_loss_mult = 0.2
+							max_political_schemes_add = 1
+							max_hostile_schemes_add = 1
+							max_personal_schemes_add = 1
+						}
+					}
+					pro_hegemon_movement = {
+						character_modifier = {
+							monthly_treasury_from_liege_mult = -0.20
+							vassal_tax_mult = -0.1
+							vassal_opinion = -30
+							liege_opinion = 10
+						}
+					}
+					expansion_movement = {
+						character_modifier = {
+							monthly_treasury_from_liege_mult = -0.20
+							vassal_tax_mult = -0.1
+							vassal_opinion = -20
+						}
+					}
+					advancement_movement = {
+						character_modifier = {
+							monthly_treasury_from_liege_mult = -0.20
+							vassal_tax_mult = -0.1
+							vassal_opinion = -20
+						}
+					}
+					conservative_movement = {
+						character_modifier = {
+							monthly_treasury_from_liege_mult = -0.20
+							dynasty_house_opinion = 10
+						}
+					}
+					undecided_movement = {
+						character_modifier = {
+							monthly_treasury_from_liege_mult = -0.20
+							vassal_tax_mult = -0.1
+							vassal_opinion = -20
+						}
+					}
+					LR_rival_sons_of_heaven = {
+						character_modifier = { # TEMP
+							monthly_prestige_gain_mult = 0.1
+							legitimacy_gain_mult = 0.2
+							vassal_opinion = 5
 						}
 					}
 					other_rulers = {

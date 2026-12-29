@@ -946,6 +946,11 @@ fund_inspiration.0022 = {
 scripted_trigger fund_inspiration_0031_title_based_option_trigger = {
 
 	OR = {
+		AND = { # LR 2026-12-29: a crown restored through the title sets
+			has_variable = LR_restored_crown
+			var:LR_restored_crown.holder ?= root
+			NOT = { exists = scope:book_topic_restoration }
+		}
 		AND = {
 			exists = global_var:flag_restored_roman_empire
 			global_var:flag_restored_roman_empire = root
@@ -1207,7 +1212,19 @@ scripted_effect fund_inspiration_0031_pick_options_to_show_effect = {
 				trigger = {
 					fund_inspiration_0031_title_based_option_trigger = yes
 				}
-				if = {
+				if = { # LR 2026-12-29: a crown restored through the title sets
+					limit = {
+						has_variable = LR_restored_crown
+						var:LR_restored_crown.holder ?= root
+						NOT = { exists = scope:book_topic_restoration }
+					}
+					save_scope_value_as = {
+						name = book_topic_restoration
+						value = yes
+					}
+					var:LR_restored_crown = { save_scope_as = restored_title }
+				}
+				else_if = {
 					limit = {
 						AND = {
 							exists = global_var:flag_restored_roman_empire

@@ -1,0 +1,102 @@
+﻿# LR 2026-12-29: descent, for the checks that asked for heritage_latin, heritage_frankish or heritage_iberian before the Latinised heritage
+# took cultures from all three (tools/roman_heritages/heritages_1229.py). Culture scope. Use these for looks, food, innovations and names;
+# use LR_rome_heir_culture_trigger for a right to Rome.
+# By name list, not by culture: innovations ask while the cultures are still being made, and no culture can be named then. A new culture keeps the name list
+# of the parent it follows.
+
+LR_latin_line_trigger = {
+	OR = {
+		has_cultural_pillar = heritage_latin
+		has_cultural_pillar = heritage_western_roman
+		AND = {
+			has_cultural_pillar = heritage_latinised
+			OR = {
+				has_name_list = name_list_lombard
+				has_name_list = name_list_cisalpine
+				has_name_list = name_list_italian
+				has_name_list = name_list_sardinian
+				has_name_list = name_list_sicilian
+			}
+		}
+	}
+}
+
+LR_frankish_line_trigger = {
+	OR = {
+		has_cultural_pillar = heritage_frankish
+		AND = {
+			has_cultural_pillar = heritage_latinised
+			OR = {
+				has_name_list = name_list_french
+				has_name_list = name_list_norman
+				has_name_list = name_list_occitan
+				has_name_list = name_list_arpitan
+				has_name_list = name_list_italo_norman
+			}
+		}
+	}
+}
+
+LR_iberian_line_trigger = {
+	OR = {
+		has_cultural_pillar = heritage_iberian
+		AND = {
+			has_cultural_pillar = heritage_latinised
+			OR = {
+				has_name_list = name_list_catalan
+				has_name_list = name_list_castilian
+				has_name_list = name_list_galician
+				has_name_list = name_list_asturleonese
+				has_name_list = name_list_portuguese
+				has_name_list = name_list_aragonese
+			}
+		}
+	}
+}
+
+# Romans of the undivided empire or of the West. The Latinised peoples have no claim to Rome in our world; in the Vanilla World they keep it.
+LR_rome_heir_culture_trigger = {
+	OR = {
+		has_cultural_pillar = heritage_latin
+		has_cultural_pillar = heritage_western_roman
+		AND = {
+			LR_vanilla_world_trigger = yes
+			LR_latin_line_trigger = yes
+		}
+	}
+}
+LR_latinised_without_rome_trigger = {
+	NOT = { LR_vanilla_world_trigger = yes }
+	has_cultural_pillar = heritage_latinised
+}
+
+# As gdp_currency_realm_has_cultural_pillar_trigger and its siblings, with a line of descent in place of a heritage. Character scope.
+gdp_currency_realm_has_LR_line_trigger = {
+	OR = {
+		culture = { $LINE$ = yes }
+		top_liege.culture = { $LINE$ = yes }
+		suzerain.culture ?= { $LINE$ = yes }
+		suzerain.top_liege.culture ?= { $LINE$ = yes }
+	}
+}
+gdp_currency_local_has_LR_line_trigger = {
+	trigger_if = {
+		limit = { exists = location.culture }
+		location.culture = { $LINE$ = yes }
+	}
+	trigger_else = {
+		gdp_currency_realm_has_LR_line_trigger = { LINE = $LINE$ }
+	}
+}
+commune_roma_holder_has_LR_line_trigger = {
+	OR = {
+		AND = {
+			has_title = title:c_roma_urbs
+			culture = { $LINE$ = yes }
+		}
+		primary_spouse ?= {
+			has_title = title:c_roma_urbs
+			culture = { $LINE$ = yes }
+		}
+	}
+}

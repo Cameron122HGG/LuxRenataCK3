@@ -1,0 +1,200 @@
+﻿# GENERATED (tools/natives_cause/build.py). LR 2026-12-29: natives against foreign rule of their title set. The demand of the Old Order faction.
+namespace = LR_natives_cause
+
+# Root = the lord. scope:faction, scope:faction_leader and scope:faction_target come from the faction.
+LR_natives_cause.0001 = {
+	type = letter_event
+	sender = scope:faction_leader
+	opening = { desc = LR_natives_cause.0001.t }
+	desc = LR_natives_cause.0001.desc
+
+	trigger = {
+		exists = scope:faction
+		scope:faction_leader = { LR_nc_vassal_trigger = { LORD = root } }
+	}
+	immediate = {
+		save_scope_as = faction_target
+		save_scope_as = LR_nc_lord
+		scope:faction_leader = {
+			save_scope_as = LR_nc_leader
+			capital_county.kingdom = { save_scope_as = LR_nc_k }
+		}
+		scope:faction = { # the strongest of them
+			ordered_faction_member = {
+				limit = { capital_county.kingdom ?= scope:LR_nc_k }
+				order_by = max_military_strength
+				save_scope_as = LR_nc_leader
+			}
+		}
+	}
+
+	option = { # the kingdom to their leader, under the lord
+		name = LR_natives_cause.0001.a
+		trigger = {
+			highest_held_title_tier >= tier_empire
+			scope:LR_nc_k != root.primary_title
+		}
+		custom_tooltip = LR_natives_cause.0001.a.tt
+		scope:LR_nc_leader = {
+			add_opinion = { target = root modifier = LR_nc_gave_us_back_opinion }
+		}
+		hidden_effect = { LR_nc_hand_over_effect = yes }
+		add_character_flag = {
+			flag = LR_recent_old_order_faction_war
+			years = 10
+		}
+		faction_accept_demand_legitimacy_effect = yes
+		scope:faction_leader = { trigger_event = LR_natives_cause.0002 }
+		scope:faction = { destroy_faction = yes }
+		trigger_event = { on_action = on_faction_demand_accepted }
+		ai_chance = {
+			base = 20
+			modifier = {
+				add = 90
+				scope:faction = { faction_power >= 100 }
+			}
+			modifier = {
+				add = 100
+				scope:faction = { faction_power >= 150 }
+			}
+			modifier = {
+				add = 50
+				is_at_war = yes
+			}
+		}
+	}
+
+	option = { # the foreign order ends
+		name = LR_natives_cause.0001.b
+		custom_tooltip = LR_natives_cause.0001.b.tt
+		scope:faction = {
+			every_faction_member = {
+				custom = LR_nc_every_member
+				add_opinion = { target = root modifier = LR_nc_abolished_opinion }
+			}
+		}
+		hidden_effect = { LR_nc_abolish_effect = yes }
+		add_character_flag = {
+			flag = LR_recent_old_order_faction_war
+			years = 10
+		}
+		faction_accept_demand_legitimacy_effect = yes
+		scope:faction_leader = { trigger_event = LR_natives_cause.0003 }
+		scope:faction = { destroy_faction = yes }
+		trigger_event = { on_action = on_faction_demand_accepted }
+		ai_chance = {
+			base = 10
+			modifier = {
+				add = 90
+				scope:faction = { faction_power >= 100 }
+			}
+			modifier = {
+				add = 100
+				scope:faction = { faction_power >= 150 }
+			}
+			modifier = {
+				add = 50
+				is_at_war = yes
+			}
+		}
+	}
+
+	option = {
+		name = LR_natives_cause.0001.c
+		trigger_event = { on_action = on_faction_demand_rejected }
+		show_as_tooltip = {
+			scope:faction = { custom_tooltip = faction_starts_war.tt.replacement }
+		}
+		scope:faction_leader = {
+			trigger_event = {
+				id = LR_natives_cause.0004
+				days = 1
+			}
+		}
+		ai_chance = {
+			base = 100
+			ai_value_modifier = { ai_boldness = 4.0 }
+			modifier = {
+				add = 100
+				scope:faction = { faction_power < 80 }
+			}
+		}
+	}
+}
+
+LR_natives_cause.0002 = {
+	type = letter_event
+	sender = scope:faction_target
+	opening = { desc = LR_natives_cause.0002.t }
+	desc = LR_natives_cause.0002.desc
+	option = { name = LR_natives_cause.0002.a }
+}
+
+LR_natives_cause.0003 = {
+	type = letter_event
+	sender = scope:faction_target
+	opening = { desc = LR_natives_cause.0003.t }
+	desc = LR_natives_cause.0003.desc
+	option = { name = LR_natives_cause.0003.a }
+}
+
+# refused: the leader takes up arms
+LR_natives_cause.0004 = {
+	type = letter_event
+	sender = scope:faction_target
+	opening = { desc = LR_natives_cause.0004.t }
+	desc = LR_natives_cause.0004.desc
+	trigger = {
+		exists = scope:faction
+		NOT = { is_at_war_with = scope:faction_target }
+	}
+	option = {
+		name = LR_natives_cause.0004.a
+		scope:faction = { faction_start_war = { } }
+	}
+}
+
+# The ninth year after a white peace. Root = the defender of that war
+LR_natives_cause.0006 = {
+	type = character_event
+	title = LR_natives_cause.0006.t
+	desc = LR_natives_cause.0006.desc
+	theme = realm
+	left_portrait = { character = root animation = worry }
+
+	trigger = {
+		exists = scope:LR_nc_k
+		scope:LR_nc_k = {
+			has_variable = LR_nc_promise
+			holder ?= root
+			any_de_jure_county = { always = yes }
+		}
+	}
+
+	option = {
+		name = LR_natives_cause.0006.a
+		custom_tooltip = LR_natives_cause.0001.b.tt
+		hidden_effect = {
+			scope:LR_nc_k = { remove_variable = LR_nc_promise }
+			LR_nc_abolish_effect = yes
+		}
+		ai_chance = {
+			base = 30
+			ai_value_modifier = { ai_honor = 0.5 }
+		}
+	}
+	option = {
+		name = LR_natives_cause.0006.b
+		custom_tooltip = LR_natives_cause.0006.b.tt
+		ai_chance = { base = 70 }
+	}
+}
+
+# to the players among the members: the demand is on its way
+LR_natives_cause.0005 = {
+	type = letter_event
+	sender = scope:faction_leader
+	opening = { desc = LR_natives_cause.0005.t }
+	desc = LR_natives_cause.0005.desc
+	option = { name = LR_natives_cause.0005.a }
+}

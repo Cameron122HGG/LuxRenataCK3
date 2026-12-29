@@ -1,0 +1,39 @@
+﻿# LR 2026-12-29: buttons on the shrines page (tools/painted_scenes/build_towns.py, generated: do not edit by hand)
+LR_shrine_openly = { # the own faith allows this cult
+	scope = character
+	saved_scopes = { patron_god_name }
+	is_shown = { LR_cult_permitted_trigger = { GOD = scope:patron_god_name } }
+}
+
+LR_shrine_knock = {
+	scope = character
+	saved_scopes = { patron_god_name }
+	is_valid = { NOT = { LR_cult_known_trigger = { GOD = scope:patron_god_name } } }
+	effect = {
+		LR_cult_list_add_effect = { LIST = LR_known_cults GOD = scope:patron_god_name }
+		LR_cult_list_add_effect = { LIST = LR_told_cults GOD = scope:patron_god_name }
+	}
+}
+
+LR_shrine_in_secret = {
+	scope = character
+	saved_scopes = { patron_god_name }
+	is_valid = { LR_cult_may_keep_in_secret_trigger = { GOD = scope:patron_god_name } }
+	effect = {
+		if = {
+			limit = {
+				LR_cult_may_keep_in_secret_trigger = { GOD = scope:patron_god_name }
+				NOT = { var:patron_god ?= scope:patron_god_name }
+			}
+			LR_patron_god_switch_effect = { GOD = scope:patron_god_name EFFECT = LR_patron_god_set_effect }
+			if = {
+				limit = {
+					NOT = {
+						any_secret = { type = secret_lr_hidden_cult }
+					}
+				}
+				add_secret = { type = secret_lr_hidden_cult }
+			}
+		}
+	}
+}

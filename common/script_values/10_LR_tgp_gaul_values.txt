@@ -186,7 +186,9 @@ sacral_manor_location_cost_modifier_value = {
 }
 # Military province values
 sacral_admin_province_military_max_value = 6
+sacral_admin_province_protectorate_max_value = 2
 sacral_admin_province_industrial_max_value = 8
+sacral_admin_province_trade_max_value = 4
 ### Gaul Manor building AI values
 sacral_manor_building_ai_modifier_value = {
 	if = {
@@ -232,6 +234,33 @@ sacral_majordomo_house_past_sacral_majordomo_value = {
 	}
 }
 
+sacral_majordomo_house_past_sacral_majordomo_value_actual = {
+	value = 0
+	add = {
+		value = 0
+		if = {
+			limit = { exists = dynasty }
+			dynasty = { save_temporary_scope_as = dynasty_temp }
+			house = { save_temporary_scope_as = house_temp }
+			top_liege.primary_title ?= {
+				every_past_holder = {
+					limit = { dynasty = scope:dynasty_temp }
+					add = 5
+				}
+				every_past_holder = {
+					limit = { house = scope:house_temp }
+					add = 5
+				}
+			}
+		}
+	}
+}
+
+# Number of House children with Sacral dynasty parents
+sacral_majordomo_house_sacral_parent_score_value = {
+	value = 5
+	multiply = sacral_majordomo_house_sacral_parent_value
+}
 
 sacral_majordomo_house_sacral_parent_value = {
 	value = 0
@@ -258,6 +287,16 @@ sacral_majordomo_house_sacral_parent_value = {
 	}
 }
 
+sacral_majordomo_house_sacral_parent_value_actual = {
+	value = sacral_majordomo_house_sacral_parent_value
+	multiply = 3
+}
+
+# Number of Sacral dynasty members with House parents
+sacral_majordomo_house_sacral_child_score_value = {
+	value = 5
+	multiply = sacral_majordomo_house_sacral_child_value
+}
 
 sacral_majordomo_house_sacral_child_value = {
 	value = 0
@@ -284,6 +323,11 @@ sacral_majordomo_house_sacral_child_value = {
 	}
 }
 
+# Number of spouses of Emperor
+sacral_majordomo_sacral_spouse_score_value = {
+	value = 15
+	multiply = sacral_majordomo_sacral_spouse_value
+}
 
 sacral_majordomo_sacral_spouse_value = {
 	value = 0
@@ -306,6 +350,11 @@ sacral_majordomo_sacral_spouse_value = {
 	}
 }
 
+# Number of Sacral dynasty members married to House members
+sacral_majordomo_house_sacral_spouse_score_value = {
+	value = 5
+	multiply = sacral_majordomo_house_sacral_spouse_value
+}
 
 sacral_majordomo_house_sacral_spouse_value = {
 	value = 0
@@ -334,6 +383,11 @@ sacral_majordomo_house_sacral_spouse_value = {
 	}
 }
 
+# Number of Governorships held by House
+sacral_majordomo_house_governorship_score_value = {
+	value = 5
+	multiply = sacral_majordomo_house_governorship_value
+}
 
 sacral_majordomo_house_governorship_value = {
 	value = 0
@@ -351,6 +405,11 @@ sacral_majordomo_house_governorship_value = {
 	}
 }
 
+# Number of Devoted House members
+sacral_majordomo_house_devoted_score_value = {
+	value = 3
+	multiply = sacral_majordomo_house_devoted_value
+}
 
 sacral_majordomo_house_devoted_value = {
 	value = 0
@@ -368,6 +427,13 @@ sacral_majordomo_house_devoted_value = {
 	}
 }
 
+
+
+# The standard amount for a powerful or dominant family pledging their loyalty
+sacral_pledge_loyalty_to_liege_grant_legitimacy_value = {
+	value = 5
+	multiply = sacral_gaul_house_power_value
+}
 
 sacral_dictator_opposition_vassals_value = {
 	value = 0
@@ -390,9 +456,110 @@ sacral_dictator_opposition_vassals_value = {
 
 # House Aspirations Service Aspiration
 
+sacral_service_house_governor_efficiency_bonus_value = 0.05
 
 sacral_manor_local_theme_cost_reduction_value = -0.25
 
+sacral_tgp_bloc_house_head_average_opinion_value = {
+	value = 0
+	save_temporary_scope_as = opinion_target_temp
+	confederation ?= {
+		every_confederation_member_house = {
+			add = {
+				value = "house_head.opinion(scope:opinion_target_temp)"
+			}
+		}
+	}
+	divide = scope:opinion_target_temp.tgp_bloc_member_count_value
+}
+
+sacral_tgp_bloc_house_head_average_opinion_reversed_value = {
+	value = 0
+	save_temporary_scope_as = opinion_haver_temp
+	confederation ?= {
+		every_confederation_member_house = {
+			add = {
+				value = "house_head.reverse_opinion(scope:opinion_haver_temp)"
+			}
+		}
+	}
+	divide = scope:opinion_haver_temp.tgp_bloc_member_count_value
+}
+
+sacral_tgp_bloc_member_count_value = {
+	value = 0
+	confederation ?= {
+		every_confederation_member_house = { add = 1 }
+	}
+	min = 1
+}
+
+sacral_majordomo_house_bloc_size_score_value = {
+	value = 0
+	add = {
+		value = 0
+		if = {
+			limit = {
+				is_independent_ruler = no
+				is_house_head = yes
+				house.house_confederation.leading_house ?= house
+			}
+			house.house_confederation = {
+				every_confederation_member_house = { add = 5 }
+			}
+		}
+	}
+}
+
+sacral_majordomo_house_bloc_size_heir_score_value = {
+	value = 0
+	add = {
+		value = 0
+		if = {
+			limit = {
+				save_temporary_scope_as = heir_temp
+				house = {
+					house_confederation.leading_house ?= this # Lux Renata: we are in the house here
+					house_head = {
+						is_independent_ruler = yes
+						any_held_title = {
+							is_noble_family_title = yes
+							current_heir = scope:heir_temp
+						}
+					}
+				}
+			}
+			house.house_confederation = {
+				every_confederation_member_house = { add = 5 }
+			}
+		}
+	}
+}
+
+sacral_tgp_leave_house_bloc_cooldown_years_value = 5
+sacral_tgp_leave_house_bloc_truce_years_value = 5
+
+sacral_tgp_bloc_house_member_count_value = {
+	value = 0
+	if = {
+		limit = {  exists = house_confederation }
+		save_temporary_scope_as = house_temp
+		house_head.top_liege = {
+			every_sub_realm_county = {
+				limit = {
+					holder.house ?= scope:house_temp
+					holder.house.house_head.confederation ?= scope:house_temp.house_confederation
+				}
+				add = 1
+			}
+		}
+	}
+}
+
+sacral_tgp_bloc_member_house_count_value = {
+	value = 0
+	every_confederation_member_house = { add = 1 }
+}
 
 sacral_administrative_province_military_max_value = 4
 sacral_administrative_province_trade_max_value = 4

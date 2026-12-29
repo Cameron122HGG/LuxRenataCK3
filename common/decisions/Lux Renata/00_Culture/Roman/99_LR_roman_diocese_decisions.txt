@@ -12,6 +12,7 @@
 	decision_group_type = lr_ts_roman_empire
 
 	is_shown = {
+		LR_court_regent_ruler_trigger = no # LR 2026-12-29: a regent holding the crown is not Augustus
 		LR_decision_date_reached_trigger = { DATE = 5476.1.1 } # LR age gate (tools/decision_age_gates): the Medieval age (after the fall of the West)
 		# LR 2026-11-25: Reorganize our Imperium. The hegemony comes with Restore the Roman Administration; this
 		# turns e_western_roman_empire, the hegemony's shadow, into the Imperial Court. Once per court, not once per game.
@@ -129,8 +130,7 @@ restore_western_roman_administration_decision = {
         is_ruler = yes
         is_playable_character = yes
 		OR = {
-			has_title = title:e_warlord_roma
-			has_title = title:h_spqr # LR 2026-12-17: the decayed hegemony (January 1066)
+			LR_holds_decayed_western_half_trigger = yes
 			LR_holds_court_title_trigger = { TITLE = e_western_roman_empire } # Already restored: just set up the dioceses
 			has_title = title:h_western_roman_empire # LR 2026-11-25: a hegemon who never set up the dioceses (936 East)
 			has_title = title:h_roman_empire # LR 2026-11-06: the Augustus, whichever half restored Rome
@@ -144,10 +144,13 @@ restore_western_roman_administration_decision = {
 			LR_sacred_palace_struggle_enabled_trigger = yes # LR 2026-12-23: no Patriciate, so no Fasces
 			LR_fasces_struggle_enabled_trigger = yes # LR 2026-12-19: with the struggle off, the Patriciate keeps this road
 		}
-        NOT = { #Can only do it once.
-            is_target_in_global_variable_list = {
-                name = unavailable_unique_decisions
-                target = flag:western_roman_diocese_restored
+        OR = { # LR 2026-12-29: once, but open again to a decayed empire after a restored one has fallen
+            LR_holds_decayed_western_half_trigger = yes
+            NOT = { #Can only do it once.
+                is_target_in_global_variable_list = {
+                    name = unavailable_unique_decisions
+                    target = flag:western_roman_diocese_restored
+                }
             }
         }
     }
@@ -155,6 +158,10 @@ restore_western_roman_administration_decision = {
     is_valid = {
 		is_independent_ruler = yes # LR 2026-11-19: as the regional restorations
 		completely_controls_region = custom_western_roman_imperial_core
+		trigger_if = { # LR 2026-12-29: else the price is paid and no crown comes
+			limit = { LR_holds_decayed_western_half_trigger = yes }
+			LR_fasces_western_titles_free_trigger = yes
+		}
     }			
 
     effect = {
@@ -164,7 +171,13 @@ restore_western_roman_administration_decision = {
 		# Patriciate sees this only without the Principate (no DLCs or switch off): then it is the fallback road onto Imperium.
 		if = {
 			limit = { LR_holds_decayed_western_half_trigger = yes }
-			LR_restore_roman_administration_effect = { OLD = e_warlord_roma NEW = e_western_roman_empire COUNT = wre HALF = western }
+			if = { # LR 2026-12-29: Rome may be a fallen realm
+				limit = { has_title = title:e_roma }
+				LR_restore_roman_administration_effect = { OLD = e_roma NEW = e_western_roman_empire COUNT = wre HALF = western }
+			}
+			else = {
+				LR_restore_roman_administration_effect = { OLD = e_warlord_roma NEW = e_western_roman_empire COUNT = wre HALF = western }
+			}
 			custom_tooltip = restore_western_diocese_system_effect_tooltip
 		}
 		else = {
@@ -199,8 +212,7 @@ restore_western_roman_administration_decision = {
     ai_potential = {
         OR = {
 			LR_holds_court_title_trigger = { TITLE = e_western_roman_empire }
-            has_title = title:e_warlord_roma
-            has_title = title:h_spqr # LR 2026-12-17
+            LR_holds_decayed_western_half_trigger = yes
             #has_title = title:h_western_roman_empire
 			has_title = title:h_roman_empire
 			has_title = title:h_roman_republic # LR 2026-12-09: Republic twin
@@ -238,6 +250,7 @@ LR_restore_eastern_hegemony_decision = {
 	decision_group_type = lr_ts_roman_empire
 
 	is_shown = {
+		LR_court_regent_ruler_trigger = no # LR 2026-12-29: a regent holding the crown is not Augustus
 		LR_decision_date_reached_trigger = { DATE = 5476.1.1 } # LR age gate (tools/decision_age_gates): the Medieval age (after the fall of the West)
 		# LR 2026-11-25: Reorganize our Imperium. The hegemony comes with Restore the Roman Administration; this
 		# turns e_eastern_roman_empire, the hegemony's shadow, into the Imperial Court. Once per court, not once per game.
@@ -368,8 +381,7 @@ restore_eastern_roman_administration_decision = {
         is_ruler = yes
         is_playable_character = yes
 		OR = {
-			has_title = title:e_byzantium
-			has_title = title:h_byzantium # LR 2026-12-17: the decayed hegemony (January 1066)
+			LR_holds_decayed_eastern_half_trigger = yes
 			LR_holds_court_title_trigger = { TITLE = e_eastern_roman_empire } # Already restored (e.g. the 936 start): just set up the dioceses
 			has_title = title:h_eastern_roman_empire # LR 2026-11-25: a hegemon who never set up the dioceses (936 East)
 			has_title = title:h_roman_empire # LR 2026-11-06: the Augustus, whichever half restored Rome
@@ -382,17 +394,24 @@ restore_eastern_roman_administration_decision = {
 			LR_roman_universal_road_open_trigger = yes
 			LR_sacred_palace_struggle_enabled_trigger = yes # LR 2026-12-23: with the struggle off, this is the East's road
 		}
-        NOT = { #Can only do it once.
-            is_target_in_global_variable_list = {
-                name = unavailable_unique_decisions
-                target = flag:eastern_roman_diocese_restored
+        OR = { # LR 2026-12-29: once, but open again to a decayed empire after a restored one has fallen
+            LR_holds_decayed_eastern_half_trigger = yes
+            NOT = { #Can only do it once.
+                is_target_in_global_variable_list = {
+                    name = unavailable_unique_decisions
+                    target = flag:eastern_roman_diocese_restored
+                }
             }
         }
     }
 
     is_valid = {
 		is_independent_ruler = yes # LR 2026-11-19: as the regional restorations
-		completely_controls_region = custom_eastern_roman_imperial_core
+		completely_controls_region = LR_eastern_roman_restoration # LR 2026-12-29: was the four dioceses alone; with Cyprus, Cilicia and Naissos
+		trigger_if = { # LR 2026-12-29: else the price is paid and no crown comes
+			limit = { LR_holds_decayed_eastern_half_trigger = yes }
+			LR_eastern_roman_titles_free_trigger = yes
+		}
     }			
 
     effect = {
@@ -403,7 +422,18 @@ restore_eastern_roman_administration_decision = {
 		# onto Imperium. A ruler of the restored East only sets up the dioceses.
 		if = {
 			limit = { LR_holds_decayed_eastern_half_trigger = yes }
-			LR_restore_roman_administration_effect = { OLD = e_byzantium NEW = e_eastern_roman_empire COUNT = ere HALF = eastern }
+			if = { # LR 2026-12-29: the East may be a fallen realm, or Pontus
+				limit = { has_title = title:e_rhomania }
+				LR_restore_roman_administration_effect = { OLD = e_rhomania NEW = e_eastern_roman_empire COUNT = ere HALF = eastern }
+			}
+			else_if = {
+				limit = { LR_holds_pontic_east_trigger = yes }
+				LR_restore_roman_administration_effect = { OLD = e_warlord_pontus NEW = e_eastern_roman_empire COUNT = ere HALF = eastern }
+				remove_global_variable = LR_pontus_is_the_east
+			}
+			else = {
+				LR_restore_roman_administration_effect = { OLD = e_byzantium NEW = e_eastern_roman_empire COUNT = ere HALF = eastern }
+			}
 			custom_tooltip = restore_eastern_diocese_system_effect_tooltip
 		}
 		else = {
@@ -437,8 +467,7 @@ restore_eastern_roman_administration_decision = {
 
     ai_potential = {
         OR = {
-            has_title = title:e_byzantium
-            has_title = title:h_byzantium # LR 2026-12-17
+            LR_holds_decayed_eastern_half_trigger = yes
             LR_holds_court_title_trigger = { TITLE = e_eastern_roman_empire }
             has_title = title:h_eastern_roman_empire
 			has_title = title:h_roman_empire
@@ -537,7 +566,7 @@ restore_italia_roman_provinces_decision = {
 
 	is_valid = {
 		LR_diocese_imperial_rank_trigger = yes
-		is_restored_western_roman_emperor_trigger = yes
+		LR_shown_west_trigger = yes # LR 2026-12-29: one line for the player, the condition as before
 		LR_has_classical_government_trigger = yes # LR 2026-11-19: with a tooltip (was a bare flag, shown raw) # LR: a Roman government, whatever the culture
 		prestige_level >= medium_prestige_level
 		custom_description = {
@@ -545,7 +574,7 @@ restore_italia_roman_provinces_decision = {
 			subject = root
 			OR = {
 				AND = {
-					completely_controls_region = custom_roman_italia_suburbicaria
+					LR_set_land_k_diocese_italia_suburbicaria_trigger = yes
 					LR_diocese_region_free_trigger = { REGION = custom_roman_italia_suburbicaria }
 					OR = {
 						title:k_diocese_italia_suburbicaria = {
@@ -561,7 +590,7 @@ restore_italia_roman_provinces_decision = {
 					}
 				}
 				AND = {
-					completely_controls_region = custom_roman_italia_annonaria
+					LR_set_land_k_diocese_italia_annonaria_trigger = yes
 					LR_diocese_region_free_trigger = { REGION = custom_roman_italia_annonaria }
 					OR = {
 						title:k_diocese_italia_annonaria = {
@@ -577,7 +606,7 @@ restore_italia_roman_provinces_decision = {
 					}
 				}
 				AND = {
-					completely_controls_region = custom_roman_africa
+					LR_set_land_k_diocese_africa_trigger = yes
 					LR_diocese_region_free_trigger = { REGION = custom_roman_africa } LR_diocese_region_free_trigger = { REGION = custom_roman_mauretania }
 					OR = {
 						title:k_diocese_africa = {
@@ -611,7 +640,7 @@ restore_italia_roman_provinces_decision = {
 		item = {
 			value = custom_roman_italia_suburbicaria
 			current_description = {
-				desc = italia_suburbicaria_diocese_desc
+				desc = italia_suburbicaria_diocese_desc_map
 			}
 			localization  = {
 				desc = italia_suburbicaria_diocese_desc
@@ -633,7 +662,7 @@ restore_italia_roman_provinces_decision = {
 			}
 
 			is_valid = {
-				completely_controls_region = custom_roman_italia_suburbicaria
+				LR_set_land_k_diocese_italia_suburbicaria_trigger = yes
 				LR_diocese_region_free_trigger = { REGION = custom_roman_italia_suburbicaria }
 			}
 
@@ -641,7 +670,7 @@ restore_italia_roman_provinces_decision = {
 				value = 0
 				if = { # LR 2026-11-06: was a flat 0, so the AI never restored a diocese
 					limit = {
-						completely_controls_region = custom_roman_italia_suburbicaria
+						LR_set_land_k_diocese_italia_suburbicaria_trigger = yes
 						LR_diocese_region_free_trigger = { REGION = custom_roman_italia_suburbicaria }
 					}
 					add = 100
@@ -652,7 +681,7 @@ restore_italia_roman_provinces_decision = {
 		item = {
 			value = custom_roman_italia_annonaria
 			current_description = {
-				desc = italia_annonaria_diocese_desc
+				desc = italia_annonaria_diocese_desc_map
 			}
 			localization  = {
 				desc = italia_annonaria_diocese_desc
@@ -675,7 +704,7 @@ restore_italia_roman_provinces_decision = {
 			}
 
 			is_valid = {
-				completely_controls_region = custom_roman_italia_annonaria
+				LR_set_land_k_diocese_italia_annonaria_trigger = yes
 				LR_diocese_region_free_trigger = { REGION = custom_roman_italia_annonaria }
 			}
 
@@ -683,7 +712,7 @@ restore_italia_roman_provinces_decision = {
 				value = 0
 				if = { # LR 2026-11-06: was a flat 0, so the AI never restored a diocese
 					limit = {
-						completely_controls_region = custom_roman_italia_annonaria
+						LR_set_land_k_diocese_italia_annonaria_trigger = yes
 						LR_diocese_region_free_trigger = { REGION = custom_roman_italia_annonaria }
 					}
 					add = 100
@@ -694,7 +723,7 @@ restore_italia_roman_provinces_decision = {
 		item = {
 			value = custom_roman_africa
 			current_description = {
-				desc = africa_diocese_desc
+				desc = africa_diocese_desc_map
 			}
 			localization  = {
 				desc = africa_diocese_desc
@@ -716,7 +745,7 @@ restore_italia_roman_provinces_decision = {
 			}
 
 			is_valid = {
-				completely_controls_region = custom_roman_africa
+				LR_set_land_k_diocese_africa_trigger = yes
 				LR_diocese_region_free_trigger = { REGION = custom_roman_africa } LR_diocese_region_free_trigger = { REGION = custom_roman_mauretania }
 			}
 
@@ -724,7 +753,7 @@ restore_italia_roman_provinces_decision = {
 				value = 0
 				if = { # LR 2026-11-06: was a flat 0, so the AI never restored a diocese
 					limit = {
-						completely_controls_region = custom_roman_africa
+						LR_set_land_k_diocese_africa_trigger = yes
 						LR_diocese_region_free_trigger = { REGION = custom_roman_africa } LR_diocese_region_free_trigger = { REGION = custom_roman_mauretania }
 					}
 					add = 100
@@ -992,13 +1021,7 @@ restore_gallia_roman_provinces_decision = {
 
 	is_valid = {
 		LR_diocese_imperial_rank_trigger = yes
-		OR = {
-			is_restored_western_roman_emperor_trigger = yes
-			LR_holds_court_title_trigger = { TITLE = e_gallic_empire }
-			LR_holds_court_title_trigger = { TITLE = e_britannic_empire }
-			LR_holds_court_title_trigger = { TITLE = e_hispanic_empire } # LR 2026-12-09: the Hispanic line
-			LR_holds_court_title_trigger = { TITLE = e_hispanic_republic } # LR 2026-12-09: the Hispanic line
-		}
+		LR_shown_west_or_provinces_trigger = yes # LR 2026-12-29: one line for the player, the condition as before
 		LR_has_classical_government_trigger = yes # LR 2026-11-19: with a tooltip (was a bare flag, shown raw) # LR: a Roman government, whatever the culture
 		prestige_level >= medium_prestige_level
 		custom_description = {
@@ -1006,7 +1029,7 @@ restore_gallia_roman_provinces_decision = {
 			subject = root
 			OR = {
 				AND = {
-					completely_controls_region = custom_roman_hispania
+					LR_set_land_k_diocese_hispania_trigger = yes
 					LR_diocese_region_free_trigger = { REGION = custom_roman_hispania }
 					OR = {
 						title:k_diocese_hispania = {
@@ -1022,7 +1045,7 @@ restore_gallia_roman_provinces_decision = {
 					}
 				}
 				AND = {
-					completely_controls_region = custom_roman_viennensis
+					LR_set_land_k_diocese_viennensis_trigger = yes
 					LR_diocese_region_free_trigger = { REGION = custom_roman_viennensis }
 					OR = {
 						title:k_diocese_viennensis = {
@@ -1038,7 +1061,7 @@ restore_gallia_roman_provinces_decision = {
 					}
 				}
 				AND = {
-					completely_controls_region = custom_roman_lugdunensis
+					LR_set_land_k_diocese_lugdunensis_trigger = yes
 					LR_diocese_region_free_trigger = { REGION = custom_roman_lugdunensis }
 					OR = {
 						title:k_diocese_lugdunensis = {
@@ -1054,7 +1077,7 @@ restore_gallia_roman_provinces_decision = {
 					}
 				}
 				AND = {
-					completely_controls_region = custom_roman_britannia
+					LR_set_land_k_diocese_britannia_trigger = yes
 					LR_diocese_region_free_trigger = { REGION = custom_roman_britannia }
 					OR = {
 						title:k_diocese_britannia = {
@@ -1070,7 +1093,7 @@ restore_gallia_roman_provinces_decision = {
 					}
 				}
 				AND = {
-					completely_controls_region = custom_roman_hibernia
+					LR_set_land_k_diocese_hibernia_trigger = yes
 					LR_diocese_region_free_trigger = { REGION = custom_roman_hibernia }
 					OR = {
 						title:k_diocese_hibernia = {
@@ -1090,7 +1113,7 @@ restore_gallia_roman_provinces_decision = {
 					}
 				}
 				AND = {
-					completely_controls_region = custom_roman_caledonia
+					LR_set_land_k_diocese_caledonia_trigger = yes
 					LR_diocese_region_free_trigger = { REGION = custom_roman_caledonia }
 					OR = {
 						title:k_diocese_caledonia = {
@@ -1128,7 +1151,7 @@ restore_gallia_roman_provinces_decision = {
 		item = {
 			value = hispania_diocese
 			current_description = {
-				desc = hispania_diocese_desc
+				desc = hispania_diocese_desc_map
 			}
 			localization  = {
 				desc = hispania_diocese_desc
@@ -1150,7 +1173,7 @@ restore_gallia_roman_provinces_decision = {
 			}
 
 			is_valid = {
-				completely_controls_region = custom_roman_hispania
+				LR_set_land_k_diocese_hispania_trigger = yes
 				LR_diocese_region_free_trigger = { REGION = custom_roman_hispania }
 				trigger_if = { # LR: like Constantine III, the Britannic emperor crosses to the continent from a restored Britannia
 					limit = { LR_holds_court_title_trigger = { TITLE = e_britannic_empire } }
@@ -1165,7 +1188,7 @@ restore_gallia_roman_provinces_decision = {
 				value = 0
 				if = { # LR 2026-11-06: was a flat 0, so the AI never restored a diocese
 					limit = {
-						completely_controls_region = custom_roman_hispania
+						LR_set_land_k_diocese_hispania_trigger = yes
 						LR_diocese_region_free_trigger = { REGION = custom_roman_hispania }
 						trigger_if = { # LR: like Constantine III, the Britannic emperor crosses to the continent from a restored Britannia
 							limit = { LR_holds_court_title_trigger = { TITLE = e_britannic_empire } }
@@ -1183,7 +1206,7 @@ restore_gallia_roman_provinces_decision = {
 		item = {
 			value = roman_viennensis
 			current_description = {
-				desc = viennensis_diocese_desc
+				desc = viennensis_diocese_desc_map
 			}
 			localization  = {
 				desc = viennensis_diocese_desc
@@ -1216,7 +1239,7 @@ restore_gallia_roman_provinces_decision = {
 						always = no
 					}
 				}
-				completely_controls_region = custom_roman_viennensis
+				LR_set_land_k_diocese_viennensis_trigger = yes
 				LR_diocese_region_free_trigger = { REGION = custom_roman_viennensis }
 				trigger_if = { # LR: like Constantine III, the Britannic emperor crosses to the continent from a restored Britannia
 					limit = { LR_holds_court_title_trigger = { TITLE = e_britannic_empire } }
@@ -1231,7 +1254,7 @@ restore_gallia_roman_provinces_decision = {
 				value = 0
 				if = { # LR 2026-11-06: was a flat 0, so the AI never restored a diocese
 					limit = {
-						completely_controls_region = custom_roman_viennensis
+						LR_set_land_k_diocese_viennensis_trigger = yes
 						LR_diocese_region_free_trigger = { REGION = custom_roman_viennensis }
 						trigger_if = { # LR: like Constantine III, the Britannic emperor crosses to the continent from a restored Britannia
 							limit = { LR_holds_court_title_trigger = { TITLE = e_britannic_empire } }
@@ -1249,7 +1272,7 @@ restore_gallia_roman_provinces_decision = {
 		item = {
 			value = roman_lugdunensis
 			current_description = {
-				desc = lugdunensis_diocese_desc
+				desc = lugdunensis_diocese_desc_map
 			}
 			localization  = {
 				desc = lugdunensis_diocese_desc
@@ -1282,7 +1305,7 @@ restore_gallia_roman_provinces_decision = {
 						always = no
 					}
 				}
-				completely_controls_region = custom_roman_lugdunensis
+				LR_set_land_k_diocese_lugdunensis_trigger = yes
 				LR_diocese_region_free_trigger = { REGION = custom_roman_lugdunensis }
 				trigger_if = { # LR: like Constantine III, the Britannic emperor crosses to the continent from a restored Britannia
 					limit = { LR_holds_court_title_trigger = { TITLE = e_britannic_empire } }
@@ -1297,7 +1320,7 @@ restore_gallia_roman_provinces_decision = {
 				value = 0
 				if = { # LR 2026-11-06: was a flat 0, so the AI never restored a diocese
 					limit = {
-						completely_controls_region = custom_roman_lugdunensis
+						LR_set_land_k_diocese_lugdunensis_trigger = yes
 						LR_diocese_region_free_trigger = { REGION = custom_roman_lugdunensis }
 						trigger_if = { # LR: like Constantine III, the Britannic emperor crosses to the continent from a restored Britannia
 							limit = { LR_holds_court_title_trigger = { TITLE = e_britannic_empire } }
@@ -1315,7 +1338,7 @@ restore_gallia_roman_provinces_decision = {
 		item = {
 			value = custom_roman_britannia
 			current_description = {
-				desc = britannia_diocese_desc
+				desc = britannia_diocese_desc_map
 			}
 			localization  = {
 				desc = britannia_diocese_desc
@@ -1349,7 +1372,7 @@ restore_gallia_roman_provinces_decision = {
 						always = no
 					}
 				}
-				completely_controls_region = custom_roman_britannia
+				LR_set_land_k_diocese_britannia_trigger = yes
 				LR_diocese_region_free_trigger = { REGION = custom_roman_britannia }
 				trigger_if = { # LR: the Britannic Empire restores Britannia on its own
 					limit = { NOT = { LR_holds_court_title_trigger = { TITLE = e_britannic_empire } } }
@@ -1367,7 +1390,7 @@ restore_gallia_roman_provinces_decision = {
 				value = 0
 				if = { # LR 2026-11-06: was a flat 0, so the AI never restored a diocese
 					limit = {
-						completely_controls_region = custom_roman_britannia
+						LR_set_land_k_diocese_britannia_trigger = yes
 						LR_diocese_region_free_trigger = { REGION = custom_roman_britannia }
 						trigger_if = { # LR: the Britannic Empire restores Britannia on its own
 							limit = { NOT = { LR_holds_court_title_trigger = { TITLE = e_britannic_empire } } }
@@ -1388,7 +1411,7 @@ restore_gallia_roman_provinces_decision = {
 		item = { # LR 2026-11-16
 			value = custom_roman_hibernia
 			current_description = {
-				desc = hibernia_diocese_desc
+				desc = hibernia_diocese_desc_map
 			}
 			localization = {
 				desc = hibernia_diocese_desc
@@ -1419,7 +1442,7 @@ restore_gallia_roman_provinces_decision = {
 						always = no
 					}
 				}
-				completely_controls_region = custom_roman_hibernia
+				LR_set_land_k_diocese_hibernia_trigger = yes
 				LR_diocese_region_free_trigger = { REGION = custom_roman_hibernia }
 				custom_tooltip = { # LR 2026-11-16: Hibernia and Caledonia are reached from a restored Britannia
 					text = LR_britannia_first_restore_tt
@@ -1430,7 +1453,7 @@ restore_gallia_roman_provinces_decision = {
 				value = 0
 				if = {
 					limit = {
-						completely_controls_region = custom_roman_hibernia
+						LR_set_land_k_diocese_hibernia_trigger = yes
 						LR_diocese_region_free_trigger = { REGION = custom_roman_hibernia }
 						LR_roman_diocese_held_in_realm_trigger = { DIOCESE = k_diocese_britannia } # LR 2026-11-19: anywhere in the realm (was you or a direct vassal)
 					}
@@ -1442,7 +1465,7 @@ restore_gallia_roman_provinces_decision = {
 		item = { # LR 2026-11-16
 			value = custom_roman_caledonia
 			current_description = {
-				desc = caledonia_diocese_desc
+				desc = caledonia_diocese_desc_map
 			}
 			localization = {
 				desc = caledonia_diocese_desc
@@ -1473,7 +1496,7 @@ restore_gallia_roman_provinces_decision = {
 						always = no
 					}
 				}
-				completely_controls_region = custom_roman_caledonia
+				LR_set_land_k_diocese_caledonia_trigger = yes
 				LR_diocese_region_free_trigger = { REGION = custom_roman_caledonia }
 				custom_tooltip = { # LR 2026-11-16: Hibernia and Caledonia are reached from a restored Britannia
 					text = LR_britannia_first_restore_tt
@@ -1484,7 +1507,7 @@ restore_gallia_roman_provinces_decision = {
 				value = 0
 				if = {
 					limit = {
-						completely_controls_region = custom_roman_caledonia
+						LR_set_land_k_diocese_caledonia_trigger = yes
 						LR_diocese_region_free_trigger = { REGION = custom_roman_caledonia }
 						LR_roman_diocese_held_in_realm_trigger = { DIOCESE = k_diocese_britannia } # LR 2026-11-19: anywhere in the realm (was you or a direct vassal)
 					}
@@ -1792,7 +1815,7 @@ restore_illyricum_roman_provinces_decision = {
 
 	is_valid = {
 		LR_diocese_imperial_rank_trigger = yes
-		is_restored_western_roman_emperor_trigger = yes
+		LR_shown_west_trigger = yes # LR 2026-12-29: one line for the player, the condition as before
 		LR_has_classical_government_trigger = yes # LR 2026-11-19: with a tooltip (was a bare flag, shown raw) # LR: a Roman government, whatever the culture
 		prestige_level >= medium_prestige_level
 		custom_description = {
@@ -1800,7 +1823,7 @@ restore_illyricum_roman_provinces_decision = {
 			subject = root
 			OR = {
 				AND = {
-					completely_controls_region = custom_roman_pannonia
+					LR_set_land_k_diocese_pannonia_trigger = yes
 					LR_diocese_region_free_trigger = { REGION = custom_roman_pannonia }
 					OR = {
 						title:k_diocese_pannonia = {
@@ -1816,7 +1839,7 @@ restore_illyricum_roman_provinces_decision = {
 					}
 				}
 				AND = {
-					completely_controls_region = custom_roman_illyricum
+					LR_set_land_k_diocese_illyricum_trigger = yes
 					LR_diocese_region_free_trigger = { REGION = custom_roman_illyricum }
 					OR = {
 						title:k_diocese_illyricum = {
@@ -1832,7 +1855,7 @@ restore_illyricum_roman_provinces_decision = {
 					}
 				}
 				AND = {
-					completely_controls_region = custom_roman_dardania
+					LR_set_land_k_diocese_dardania_trigger = yes
 					LR_diocese_region_free_trigger = { REGION = custom_roman_dardania }
 					OR = {
 						title:k_diocese_dardania = {
@@ -1866,7 +1889,7 @@ restore_illyricum_roman_provinces_decision = {
 		item = {
 			value = custom_roman_pannonia
 			current_description = {
-				desc = pannonia_diocese_desc
+				desc = pannonia_diocese_desc_map
 			}
 			localization  = {
 				desc = pannonia_diocese_desc
@@ -1888,7 +1911,7 @@ restore_illyricum_roman_provinces_decision = {
 			}
 			
 			is_valid = {
-				completely_controls_region = custom_roman_pannonia
+				LR_set_land_k_diocese_pannonia_trigger = yes
 				LR_diocese_region_free_trigger = { REGION = custom_roman_pannonia }
 			}
 	
@@ -1896,7 +1919,7 @@ restore_illyricum_roman_provinces_decision = {
 				value = 0
 				if = { # LR 2026-11-06: was a flat 0, so the AI never restored a diocese
 					limit = {
-						completely_controls_region = custom_roman_pannonia
+						LR_set_land_k_diocese_pannonia_trigger = yes
 						LR_diocese_region_free_trigger = { REGION = custom_roman_pannonia }
 					}
 					add = 100
@@ -1907,7 +1930,7 @@ restore_illyricum_roman_provinces_decision = {
 		item = {
 			value = custom_roman_illyricum
 			current_description = {
-				desc = illyricum_pannonia_diocese_desc
+				desc = illyricum_pannonia_diocese_desc_map
 			}
 			localization  = {
 				desc = illyricum_pannonia_diocese_desc
@@ -1929,7 +1952,7 @@ restore_illyricum_roman_provinces_decision = {
 			}
 			
 			is_valid = {
-				completely_controls_region = custom_roman_illyricum
+				LR_set_land_k_diocese_illyricum_trigger = yes
 				LR_diocese_region_free_trigger = { REGION = custom_roman_illyricum }
 			}
 	
@@ -1937,7 +1960,7 @@ restore_illyricum_roman_provinces_decision = {
 				value = 0
 				if = { # LR 2026-11-06: was a flat 0, so the AI never restored a diocese
 					limit = {
-						completely_controls_region = custom_roman_illyricum
+						LR_set_land_k_diocese_illyricum_trigger = yes
 						LR_diocese_region_free_trigger = { REGION = custom_roman_illyricum }
 					}
 					add = 100
@@ -1948,7 +1971,7 @@ restore_illyricum_roman_provinces_decision = {
 		item = {
 			value = roman_dardania
 			current_description = {
-				desc = dardania_diocese_desc
+				desc = dardania_diocese_desc_map
 			}
 			localization  = {
 				desc = dardania_diocese_desc
@@ -1970,7 +1993,7 @@ restore_illyricum_roman_provinces_decision = {
 			}
 			
 			is_valid = {
-				completely_controls_region = custom_roman_dardania
+				LR_set_land_k_diocese_dardania_trigger = yes
 				LR_diocese_region_free_trigger = { REGION = custom_roman_dardania }
 			}
 	
@@ -1978,7 +2001,7 @@ restore_illyricum_roman_provinces_decision = {
 				value = 0
 				if = { # LR 2026-11-06: was a flat 0, so the AI never restored a diocese
 					limit = {
-						completely_controls_region = custom_roman_dardania
+						LR_set_land_k_diocese_dardania_trigger = yes
 						LR_diocese_region_free_trigger = { REGION = custom_roman_dardania }
 					}
 					add = 100
@@ -2127,7 +2150,7 @@ LR_found_germanic_prefecture_decision = {
 		reference = "gfx/interface/illustrations/loading_screens/load_31.dds"
 	}
 	ai_check_interval = 120
-	decision_group_type = lr_ts_roman_prefectures
+	decision_group_type = lr_ts_roman
 
 	desc = LR_found_germanic_prefecture_decision_desc
 	selection_tooltip = LR_found_germanic_prefecture_decision_tooltip
@@ -2178,6 +2201,18 @@ LR_found_germanic_prefecture_decision = {
 					}
 				} LR_kingdom_split_k_diocese_germania_trigger = yes
 			}
+			OR = {
+				title:k_diocese_germania_magna = {
+					is_titular = yes
+				}
+				title:k_diocese_germania_magna = {
+					NOT = {
+						any_in_de_jure_hierarchy = {
+							is_titular = no
+						}
+					}
+				} LR_kingdom_split_k_diocese_germania_magna_trigger = yes
+			}
 		}
 	}
 
@@ -2200,22 +2235,7 @@ LR_found_germanic_prefecture_decision = {
 
 	is_valid = {
 		LR_diocese_imperial_rank_trigger = yes
-		OR = {
-			AND = {
-				is_restored_western_roman_emperor_trigger = yes
-				is_target_in_global_variable_list = {
-					name = unavailable_unique_decisions
-					target = flag:western_roman_diocese_restored
-				}
-			}
-			AND = {
-				is_restored_eastern_roman_emperor_trigger = yes
-				is_target_in_global_variable_list = {
-					name = unavailable_unique_decisions
-					target = flag:eastern_roman_diocese_restored
-				}
-			}
-		}
+		LR_shown_either_half_trigger = yes # LR 2026-12-29: one line for the player, the condition as before
 		LR_has_classical_government_trigger = yes # LR 2026-11-19: with a tooltip (was a bare flag, shown raw)
 		prestige_level >= medium_prestige_level
 		custom_description = {
@@ -2223,7 +2243,7 @@ LR_found_germanic_prefecture_decision = {
 			subject = root
 			OR = {
 				AND = {
-					completely_controls_region = custom_roman_noricum
+					LR_set_land_k_diocese_noricum_trigger = yes
 					LR_diocese_region_free_trigger = { REGION = custom_roman_noricum }
 					OR = {
 						title:k_diocese_noricum = {
@@ -2239,7 +2259,7 @@ LR_found_germanic_prefecture_decision = {
 					}
 				}
 				AND = {
-					completely_controls_region = custom_roman_germania
+					LR_set_land_k_diocese_germania_trigger = yes
 					LR_diocese_region_free_trigger = { REGION = custom_roman_germania }
 					OR = {
 						title:k_diocese_germania = {
@@ -2252,6 +2272,22 @@ LR_found_germanic_prefecture_decision = {
 								}
 							}
 						} LR_kingdom_split_k_diocese_germania_trigger = yes
+					}
+				}
+				AND = {
+					LR_set_land_k_diocese_germania_magna_trigger = yes
+					LR_diocese_region_free_trigger = { REGION = custom_roman_germania_magna }
+					OR = {
+						title:k_diocese_germania_magna = {
+							is_titular = yes
+						}
+						title:k_diocese_germania_magna = {
+							NOT = {
+								any_in_de_jure_hierarchy = {
+									is_titular = no
+								}
+							}
+						} LR_kingdom_split_k_diocese_germania_magna_trigger = yes
 					}
 				}
 			}
@@ -2273,7 +2309,7 @@ LR_found_germanic_prefecture_decision = {
 		item = {
 			value = custom_roman_noricum
 			current_description = {
-				desc = noricum_diocese_desc
+				desc = noricum_diocese_desc_map
 			}
 			localization  = {
 				desc = noricum_diocese_desc
@@ -2293,14 +2329,14 @@ LR_found_germanic_prefecture_decision = {
 				}
 			}
 			is_valid = {
-				completely_controls_region = custom_roman_noricum
+				LR_set_land_k_diocese_noricum_trigger = yes
 				LR_diocese_region_free_trigger = { REGION = custom_roman_noricum }
 			}
 			ai_chance = {
 				value = 0
 				if = {
 					limit = {
-						completely_controls_region = custom_roman_noricum
+						LR_set_land_k_diocese_noricum_trigger = yes
 						LR_diocese_region_free_trigger = { REGION = custom_roman_noricum }
 					}
 					add = 100
@@ -2310,7 +2346,7 @@ LR_found_germanic_prefecture_decision = {
 		item = {
 			value = custom_roman_germania
 			current_description = {
-				desc = germania_diocese_desc
+				desc = germania_diocese_desc_map
 			}
 			localization  = {
 				desc = germania_diocese_desc
@@ -2330,15 +2366,52 @@ LR_found_germanic_prefecture_decision = {
 				}
 			}
 			is_valid = {
-				completely_controls_region = custom_roman_germania
+				LR_set_land_k_diocese_germania_trigger = yes
 				LR_diocese_region_free_trigger = { REGION = custom_roman_germania }
 			}
 			ai_chance = {
 				value = 0
 				if = {
 					limit = {
-						completely_controls_region = custom_roman_germania
+						LR_set_land_k_diocese_germania_trigger = yes
 						LR_diocese_region_free_trigger = { REGION = custom_roman_germania }
+					}
+					add = 100
+				}
+			}
+		}
+		item = {
+			value = custom_roman_germania_magna
+			current_description = {
+				desc = germania_magna_diocese_desc_map
+			}
+			localization  = {
+				desc = germania_magna_diocese_desc
+			}
+			is_shown = {
+				OR = {
+					title:k_diocese_germania_magna = {
+						is_titular = yes
+					}
+					title:k_diocese_germania_magna = {
+						NOT = {
+							any_in_de_jure_hierarchy = {
+								is_titular = no
+							}
+						}
+					} LR_kingdom_split_k_diocese_germania_magna_trigger = yes
+				}
+			}
+			is_valid = {
+				LR_set_land_k_diocese_germania_magna_trigger = yes
+				LR_diocese_region_free_trigger = { REGION = custom_roman_germania_magna }
+			}
+			ai_chance = {
+				value = 0
+				if = {
+					limit = {
+						LR_set_land_k_diocese_germania_magna_trigger = yes
+						LR_diocese_region_free_trigger = { REGION = custom_roman_germania_magna }
 					}
 					add = 100
 				}
@@ -2417,6 +2490,45 @@ LR_found_germanic_prefecture_decision = {
 				}
 				resolve_title_and_vassal_change = scope:title_change
 				restore_roman_provinces_germania_decision_effect = yes
+				if = {
+					limit = { is_restored_western_roman_emperor_trigger = yes }
+					change_global_variable = { name = num_of_provinces_restored_wre add = 1 }
+				}
+				else = {
+					change_global_variable = { name = num_of_provinces_restored_ere add = 1 }
+				}
+				trigger_event = {
+					id = LR_roman_diocese_event.0030
+				}
+			}
+		}
+		hidden_effect = {
+			if = {
+				limit = {
+					scope:custom_roman_germania_magna = yes
+				}
+				LR_diocese_review_crowns_effect = { REGION = custom_roman_germania_magna }
+				create_title_and_vassal_change = {
+					type = created
+					save_scope_as = title_change
+					add_claim_on_loss = no
+				}
+				title:k_diocese_germania_magna = {
+					if = { # LR 2026-11-19: only an empire-tier primary title; at hegemony tier the restore effect sorts the diocese into its prefecture
+						limit = { root.primary_title.tier = tier_empire }
+						set_de_jure_liege_title = root.primary_title
+					}
+					set_variable = { name = LR_kingdom_redrawn years = 25 }
+					if = { # LR 2026-12-23: a vassal who holds it keeps it
+						limit = { LR_set_title_passes_to_root_trigger = yes }
+						change_title_holder = {
+							holder = root
+							change = scope:title_change
+						}
+					}
+				}
+				resolve_title_and_vassal_change = scope:title_change
+				restore_roman_provinces_germania_magna_decision_effect = yes
 				if = {
 					limit = { is_restored_western_roman_emperor_trigger = yes }
 					change_global_variable = { name = num_of_provinces_restored_wre add = 1 }
@@ -2558,7 +2670,7 @@ restore_macedonia_roman_provinces_decision = {
 
 	is_valid = {
 		LR_diocese_imperial_rank_trigger = yes
-		is_restored_eastern_roman_emperor_trigger = yes
+		LR_shown_east_trigger = yes # LR 2026-12-29: one line for the player, the condition as before
 		LR_has_classical_government_trigger = yes # LR 2026-11-19: with a tooltip (was a bare flag, shown raw) # LR: a Roman government, whatever the culture
 		OR = {
 			religion = religion:christianity_religion
@@ -2572,7 +2684,7 @@ restore_macedonia_roman_provinces_decision = {
 			subject = root
 			OR = {
 				AND = {
-					completely_controls_region = custom_roman_thracia
+					LR_set_land_k_diocese_thracia_trigger = yes
 					LR_diocese_region_free_trigger = { REGION = custom_roman_thracia }
 					OR = {
 						title:k_diocese_thracia = {
@@ -2588,7 +2700,7 @@ restore_macedonia_roman_provinces_decision = {
 					}
 				}
 				AND = {
-					completely_controls_region = custom_roman_macedonia
+					LR_set_land_k_diocese_macedonia_trigger = yes
 					LR_diocese_region_free_trigger = { REGION = custom_roman_macedonia }
 					OR = {
 						title:k_diocese_macedonia = {
@@ -2604,7 +2716,7 @@ restore_macedonia_roman_provinces_decision = {
 					}
 				}
 				AND = {
-					completely_controls_region = custom_roman_pontus
+					LR_set_land_k_diocese_pontus_trigger = yes
 					LR_diocese_region_free_trigger = { REGION = custom_roman_pontus }
 					OR = {
 						title:k_diocese_pontus = {
@@ -2620,7 +2732,7 @@ restore_macedonia_roman_provinces_decision = {
 					}
 				}
 				AND = {
-					completely_controls_region = custom_roman_asia
+					LR_set_land_k_diocese_asia_trigger = yes
 					LR_diocese_region_free_trigger = { REGION = custom_roman_asia }
 					OR = {
 						title:k_diocese_asia = {
@@ -2636,7 +2748,7 @@ restore_macedonia_roman_provinces_decision = {
 					}
 				}
 				AND = {
-					completely_controls_region = custom_roman_armenia
+					LR_set_land_k_diocese_armenia_trigger = yes
 					LR_diocese_region_free_trigger = { REGION = custom_roman_armenia }
 					OR = {
 						title:k_diocese_armenia = {
@@ -2652,7 +2764,7 @@ restore_macedonia_roman_provinces_decision = {
 					}
 				}
 				AND = {
-					completely_controls_region = custom_roman_gothia
+					LR_set_land_k_diocese_gothia_trigger = yes
 					LR_diocese_region_free_trigger = { REGION = custom_roman_gothia }
 					OR = {
 						title:k_diocese_gothia = {
@@ -2686,7 +2798,7 @@ restore_macedonia_roman_provinces_decision = {
 		item = {
 			value = custom_roman_macedonia
 			current_description = {
-				desc = macedonia_diocese_desc
+				desc = macedonia_diocese_desc_map
 			}
 			localization  = {
 				desc = macedonia_diocese_desc
@@ -2708,7 +2820,7 @@ restore_macedonia_roman_provinces_decision = {
 			}
 
 			is_valid = {
-				completely_controls_region = custom_roman_macedonia
+				LR_set_land_k_diocese_macedonia_trigger = yes
 				LR_diocese_region_free_trigger = { REGION = custom_roman_macedonia }
 			}
 
@@ -2716,7 +2828,7 @@ restore_macedonia_roman_provinces_decision = {
 				value = 0
 				if = { # LR 2026-11-06: was a flat 0, so the AI never restored a diocese
 					limit = {
-						completely_controls_region = custom_roman_macedonia
+						LR_set_land_k_diocese_macedonia_trigger = yes
 						LR_diocese_region_free_trigger = { REGION = custom_roman_macedonia }
 					}
 					add = 100
@@ -2727,7 +2839,7 @@ restore_macedonia_roman_provinces_decision = {
 		item = {
 			value = custom_roman_thracia
 			current_description = {
-				desc = thracia_diocese_desc
+				desc = thracia_diocese_desc_map
 			}
 			localization  = {
 				desc = thracia_diocese_desc
@@ -2748,7 +2860,7 @@ restore_macedonia_roman_provinces_decision = {
 			}
 
 			is_valid = {
-				completely_controls_region = custom_roman_thracia
+				LR_set_land_k_diocese_thracia_trigger = yes
 				LR_diocese_region_free_trigger = { REGION = custom_roman_thracia }
 			}
 
@@ -2756,7 +2868,7 @@ restore_macedonia_roman_provinces_decision = {
 				value = 0
 				if = { # LR 2026-11-06: was a flat 0, so the AI never restored a diocese
 					limit = {
-						completely_controls_region = custom_roman_thracia
+						LR_set_land_k_diocese_thracia_trigger = yes
 						LR_diocese_region_free_trigger = { REGION = custom_roman_thracia }
 					}
 					add = 100
@@ -2767,7 +2879,7 @@ restore_macedonia_roman_provinces_decision = {
 		item = {
 			value = custom_roman_pontus
 			current_description = {
-				desc = pontus_diocese_desc
+				desc = pontus_diocese_desc_map
 			}
 			localization  = {
 				desc = pontus_diocese_desc
@@ -2789,7 +2901,7 @@ restore_macedonia_roman_provinces_decision = {
 			}
 
 			is_valid = {
-				completely_controls_region = custom_roman_pontus
+				LR_set_land_k_diocese_pontus_trigger = yes
 				LR_diocese_region_free_trigger = { REGION = custom_roman_pontus }
 			}
 
@@ -2797,7 +2909,7 @@ restore_macedonia_roman_provinces_decision = {
 				value = 0
 				if = { # LR 2026-11-06: was a flat 0, so the AI never restored a diocese
 					limit = {
-						completely_controls_region = custom_roman_pontus
+						LR_set_land_k_diocese_pontus_trigger = yes
 						LR_diocese_region_free_trigger = { REGION = custom_roman_pontus }
 					}
 					add = 100
@@ -2808,7 +2920,7 @@ restore_macedonia_roman_provinces_decision = {
 		item = {
 			value = custom_roman_asia
 			current_description = {
-				desc = asia_diocese_desc
+				desc = asia_diocese_desc_map
 			}
 			localization  = {
 				desc = asia_diocese_desc
@@ -2830,7 +2942,7 @@ restore_macedonia_roman_provinces_decision = {
 			}
 			
 			is_valid = {
-				completely_controls_region = custom_roman_asia
+				LR_set_land_k_diocese_asia_trigger = yes
 				LR_diocese_region_free_trigger = { REGION = custom_roman_asia }
 			}
 
@@ -2838,7 +2950,7 @@ restore_macedonia_roman_provinces_decision = {
 				value = 0
 				if = { # LR 2026-11-06: was a flat 0, so the AI never restored a diocese
 					limit = {
-						completely_controls_region = custom_roman_asia
+						LR_set_land_k_diocese_asia_trigger = yes
 						LR_diocese_region_free_trigger = { REGION = custom_roman_asia }
 					}
 					add = 100
@@ -2849,7 +2961,7 @@ restore_macedonia_roman_provinces_decision = {
 		item = {
 			value = custom_roman_armenia
 			current_description = {
-				desc = armenia_diocese_desc
+				desc = armenia_diocese_desc_map
 			}
 			localization  = {
 				desc = armenia_diocese_desc
@@ -2870,7 +2982,7 @@ restore_macedonia_roman_provinces_decision = {
 			}
 
 			is_valid = {
-				completely_controls_region = custom_roman_armenia
+				LR_set_land_k_diocese_armenia_trigger = yes
 				LR_diocese_region_free_trigger = { REGION = custom_roman_armenia }
 			}
 
@@ -2878,7 +2990,7 @@ restore_macedonia_roman_provinces_decision = {
 				value = 0
 				if = { # LR 2026-11-06: was a flat 0, so the AI never restored a diocese
 					limit = {
-						completely_controls_region = custom_roman_armenia
+						LR_set_land_k_diocese_armenia_trigger = yes
 						LR_diocese_region_free_trigger = { REGION = custom_roman_armenia }
 					}
 					add = 100
@@ -2888,7 +3000,7 @@ restore_macedonia_roman_provinces_decision = {
 		item = {
 			value = custom_roman_gothia
 			current_description = {
-				desc = gothia_diocese_desc
+				desc = gothia_diocese_desc_map
 			}
 			localization  = {
 				desc = gothia_diocese_desc
@@ -2909,7 +3021,7 @@ restore_macedonia_roman_provinces_decision = {
 			}
 
 			is_valid = {
-				completely_controls_region = custom_roman_gothia
+				LR_set_land_k_diocese_gothia_trigger = yes
 				LR_diocese_region_free_trigger = { REGION = custom_roman_gothia }
 			}
 
@@ -2917,7 +3029,7 @@ restore_macedonia_roman_provinces_decision = {
 				value = 0
 				if = { # LR 2026-11-06: was a flat 0, so the AI never restored a diocese
 					limit = {
-						completely_controls_region = custom_roman_gothia
+						LR_set_land_k_diocese_gothia_trigger = yes
 						LR_diocese_region_free_trigger = { REGION = custom_roman_gothia }
 					}
 					add = 100
@@ -3260,10 +3372,7 @@ restore_oriens_roman_provinces_decision = {
 
 	is_valid = {
 		LR_diocese_imperial_rank_trigger = yes
-		OR = {
-			is_restored_eastern_roman_emperor_trigger = yes
-			LR_holds_court_title_trigger = { TITLE = e_palmyrene_empire }
-		}
+		LR_shown_east_or_palmyra_trigger = yes # LR 2026-12-29: one line for the player, the condition as before
 		LR_has_classical_government_trigger = yes # LR 2026-11-19: with a tooltip (was a bare flag, shown raw) # LR: a Roman government, whatever the culture
 		OR = {
 			religion = religion:christianity_religion
@@ -3277,7 +3386,7 @@ restore_oriens_roman_provinces_decision = {
 			subject = root
 			OR = {
 				AND = {
-					completely_controls_region = custom_roman_syria
+					LR_set_land_k_diocese_syria_trigger = yes
 					LR_diocese_region_free_trigger = { REGION = custom_roman_syria }
 					OR = {
 						title:k_diocese_syria = {
@@ -3293,7 +3402,7 @@ restore_oriens_roman_provinces_decision = {
 					}
 				}
 				AND = {
-					completely_controls_region = custom_roman_aegyptus
+					LR_set_land_k_diocese_aegyptus_trigger = yes
 					LR_diocese_region_free_trigger = { REGION = custom_roman_aegyptus }
 					OR = {
 						title:k_diocese_aegyptus = {
@@ -3309,7 +3418,7 @@ restore_oriens_roman_provinces_decision = {
 					}
 				}
 				AND = {
-					completely_controls_region = custom_roman_palestine
+					LR_set_land_k_diocese_palestine_trigger = yes
 					LR_diocese_region_free_trigger = { REGION = custom_roman_palestine }
 					OR = {
 						title:k_diocese_palestine = {
@@ -3343,7 +3452,7 @@ restore_oriens_roman_provinces_decision = {
 		item = {
 			value = custom_roman_syria
 			current_description = {
-				desc = syria_diocese_desc
+				desc = syria_diocese_desc_map
 			}
 			localization  = {
 				desc = syria_diocese_desc
@@ -3365,7 +3474,7 @@ restore_oriens_roman_provinces_decision = {
 			}
 
 			is_valid = {
-				completely_controls_region = custom_roman_syria
+				LR_set_land_k_diocese_syria_trigger = yes
 				LR_diocese_region_free_trigger = { REGION = custom_roman_syria }
 			}
 
@@ -3373,7 +3482,7 @@ restore_oriens_roman_provinces_decision = {
 				value = 0
 				if = { # LR 2026-11-06: was a flat 0, so the AI never restored a diocese
 					limit = {
-						completely_controls_region = custom_roman_syria
+						LR_set_land_k_diocese_syria_trigger = yes
 						LR_diocese_region_free_trigger = { REGION = custom_roman_syria }
 					}
 					add = 100
@@ -3384,7 +3493,7 @@ restore_oriens_roman_provinces_decision = {
 		item = {
 			value = custom_roman_palestine
 			current_description = {
-				desc = palestine_diocese_desc
+				desc = palestine_diocese_desc_map
 			}
 			localization  = {
 				desc = palestine_diocese_desc
@@ -3406,7 +3515,7 @@ restore_oriens_roman_provinces_decision = {
 			}
 
 			is_valid = {
-				completely_controls_region = custom_roman_palestine
+				LR_set_land_k_diocese_palestine_trigger = yes
 				LR_diocese_region_free_trigger = { REGION = custom_roman_palestine }
 			}
 
@@ -3414,7 +3523,7 @@ restore_oriens_roman_provinces_decision = {
 				value = 0
 				if = { # LR 2026-11-06: was a flat 0, so the AI never restored a diocese
 					limit = {
-						completely_controls_region = custom_roman_palestine
+						LR_set_land_k_diocese_palestine_trigger = yes
 						LR_diocese_region_free_trigger = { REGION = custom_roman_palestine }
 					}
 					add = 100
@@ -3424,7 +3533,7 @@ restore_oriens_roman_provinces_decision = {
 		item = {
 			value = custom_roman_aegyptus
 			current_description = {
-				desc = aegyptus_diocese_desc
+				desc = aegyptus_diocese_desc_map
 			}
 			localization  = {
 				desc = aegyptus_diocese_desc
@@ -3446,7 +3555,7 @@ restore_oriens_roman_provinces_decision = {
 			}
 
 			is_valid = {
-				completely_controls_region = custom_roman_aegyptus
+				LR_set_land_k_diocese_aegyptus_trigger = yes
 				LR_diocese_region_free_trigger = { REGION = custom_roman_aegyptus }
 			}
 
@@ -3454,7 +3563,7 @@ restore_oriens_roman_provinces_decision = {
 				value = 0
 				if = { # LR 2026-11-06: was a flat 0, so the AI never restored a diocese
 					limit = {
-						completely_controls_region = custom_roman_aegyptus
+						LR_set_land_k_diocese_aegyptus_trigger = yes
 						LR_diocese_region_free_trigger = { REGION = custom_roman_aegyptus }
 					}
 					add = 100

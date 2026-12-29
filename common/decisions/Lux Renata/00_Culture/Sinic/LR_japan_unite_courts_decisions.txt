@@ -1,15 +1,15 @@
 ﻿# LR: the Age of Two Palaces. Since the Isshi Incident (645) Japan has two courts: the Soga court at Saga (e_south_japan,
 # with k_chrysanthemum_throne_south) and the Fujiwara court in Yamato (e_north_japan, with k_chrysanthemum_throne_north).
-# The regent of one court can end the split once the rival court is gone or bows to them. The work is done by
+# The regent of one court can end the split once the rival court is gone or in the same hand. The work is done by
 # unite_the_japanese_courts_decision_effects (common/scripted_effects/LR/99_LR_Japan_decisions_scripted_effects.txt).
 unite_the_japanese_courts_decision = {
 	picture = {
-		reference = "gfx/interface/illustrations/event_story/tgp_japanese_shogunate.dds"
+		reference = "gfx/interface/illustrations/decisions/LR_temp_japan_war.dds"
 	}
 	decision_group_type = major
 	desc = unite_the_japanese_courts_decision_desc
 	selection_tooltip = unite_the_japanese_courts_decision_tooltip
-	ai_check_interval = 60
+	ai_check_interval = 12 # LR 2026-12-29 (japan courts): was 60; the victor of the War of the Two Palaces does not wait five years
 
 	is_shown = {
 		LR_decision_date_reached_trigger = { DATE = 5936.1.1 } # LR age gate (tools/decision_age_gates): the Warlord age
@@ -20,7 +20,6 @@ unite_the_japanese_courts_decision = {
 			has_primary_title = title:e_south_japan
 		}
 		NOT = { exists = title:e_japan.holder }
-		NOT = { has_global_variable = LR_japanese_courts_united }
 	}
 
 	is_valid = {
@@ -30,10 +29,10 @@ unite_the_japanese_courts_decision = {
 			text = unite_the_japanese_courts_own_throne_tt
 			trigger_if = {
 				limit = { has_primary_title = title:e_north_japan }
-				title:k_chrysanthemum_throne_north.holder ?= { target_is_liege_or_above = root }
+				title:k_chrysanthemum_throne_north.holder ?= { OR = { this = root target_is_liege_or_above = root } }
 			}
 			trigger_else = {
-				title:k_chrysanthemum_throne_south.holder ?= { target_is_liege_or_above = root }
+				title:k_chrysanthemum_throne_south.holder ?= { OR = { this = root target_is_liege_or_above = root } }
 			}
 		}
 		# The rival court is gone or bows to us
@@ -43,13 +42,13 @@ unite_the_japanese_courts_decision = {
 				limit = { has_primary_title = title:e_north_japan }
 				OR = {
 					NOT = { exists = title:e_south_japan.holder }
-					title:e_south_japan.holder = { target_is_liege_or_above = root }
+					has_title = title:e_south_japan # LR 2026-12-29: both courts in one hand; an equal can never be a vassal
 				}
 			}
 			trigger_else = {
 				OR = {
 					NOT = { exists = title:e_north_japan.holder }
-					title:e_north_japan.holder = { target_is_liege_or_above = root }
+					has_title = title:e_north_japan # LR 2026-12-29: both courts in one hand; an equal can never be a vassal
 				}
 			}
 		}

@@ -1,0 +1,49 @@
+﻿# LR 2026-12-29: going into town (tools/painted_scenes/build_towns.py, generated: do not edit by hand)
+# character scope
+LR_town_adventurer_trigger = { government_has_flag = government_is_landless_adventurer }
+
+# The market has something for the visitor: supplies and contracts are for adventurers, the dealer for whoever has an artifact to sell
+LR_town_market_open_trigger = {
+	OR = {
+		LR_town_adventurer_trigger = yes
+		is_target_in_variable_list = {
+			name = list_of_options
+			target = flag:has_artifact_option
+		}
+	}
+}
+
+LR_cult_confidant_trigger = {
+	is_available_adult = yes
+	OR = {
+		LR_patron_god_honoured_trigger = { GOD = scope:LR_whisper_god }
+		LR_cult_known_trigger = { GOD = scope:LR_whisper_god }
+	}
+}
+
+# Character: a cult that has been learned and that the own faith does not allow
+LR_cult_may_keep_in_secret_trigger = {
+	LR_cult_known_trigger = { GOD = $GOD$ }
+	NOT = { LR_cult_permitted_trigger = { GOD = $GOD$ } }
+	NOT = { has_variable = recent_patron_god_selected }
+	trigger_if = {
+		limit = { has_variable = patron_god }
+		piety >= LR_cult_foreign_change_cost
+	}
+	trigger_else = { piety >= LR_cult_foreign_first_cost }
+}
+
+LR_town_has_shrines_trigger = {
+	LR_cult_system_enabled_trigger = yes
+	location.county ?= { has_variable_list = LR_county_cults }
+}
+
+# A special district with a building that stands
+LR_town_has_sights_trigger = {
+	location ?= {
+		has_special_district = yes
+		special_district ?= {
+			any_district_building = { count >= 1 }
+		}
+	}
+}

@@ -36,8 +36,10 @@ The Omega Testers: ice_butter, Deo, nipurheim, Soban, gopnik, Hany Istók, 6Ted9
 ## 4. Mods, code and assets integrated or adapted
 
 - **Renovatio** (Steam Workshop 3798537678): Roman portrait assets, clothes and togas, used with the author's permission with my purchases of the original model authors work from CGtrader
+- **Hanlein**: nine character faces (Steam guide 2816734143), used with permission (LR_CREDITS_faces.txt)
 - **Patrum Scuta**: heraldry and coat of arms emblems; high-tier empire arms by Cèsar de Quart
-- **Medieval Arts** (Workshop 2452585382): art and building content
+- **Medieval Arts** by PiGu (Workshop 2452585382): the models, art and first designs of the monuments
+- **Eastern Roman Great Projects** by Srecko (Workshop 3655093103): the Roman great projects, adapted to LR's history
 - **Cèsar de Quart**: special buildings (oracles, Pergamon, Sardes, Akrokorinthos, Castellum Ticinianum and more)
 - **Historical Bloodline (HIBL)** (Workshop 2822080557): the original frame for the bloodline system, since replaced by LR's own
 - **Polytheism Reborn Lite** by Tom5667: integrated early in the project (no longer included)
@@ -107,6 +109,7 @@ Crops of public-domain and CC0 works by David Roberts and Louis Haghe, Lawrence 
 ## 8. Community and inspiration
 
 - MacMonika, team lead of After the End (CK3)
+- The After the End (CK3) team, for their Dene cultures, Native American faces and headgear, used with permission (full list in LR_CREDITS_after_the_end.txt)
 - The Winter King CK3 team (help with the Discord server; thematic inspiration for Britain)
 - The Princes of Darkness CK3 team
 - Tarkus, who first presented the mod at ModCon 2025; Soul Tomato, for two videos on Lux Renata

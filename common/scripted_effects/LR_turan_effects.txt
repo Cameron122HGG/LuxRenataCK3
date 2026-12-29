@@ -1,0 +1,495 @@
+﻿# LR 2026-12-28: Turan, who leads each part of the steppe. Written by tools/masters_and_gods/turan_30.py. Thresholds TEMP:
+# a realm with 20% of a region makes it a contest of rival khans, 40% with tributaries unites it, and a khagan keeps it down to 30%.
+
+# Any scope: starts the situation once, in new games and older saves
+LR_turan_start_effect = {
+	if = {
+		limit = {
+			NOT = { LR_vanilla_world_trigger = yes }
+			NOT = { exists = situation:LR_turan }
+		}
+		start_situation = {
+			type = LR_turan
+			start_phase = tur_scattered_tribes
+		}
+		situation:LR_turan ?= { LR_turan_yearly_effect = yes }
+	}
+}
+
+# Situation scope, once a year
+LR_turan_yearly_effect = {
+	save_scope_as = LR_turan_situation
+	# last year's marks
+	every_in_list = {
+		variable = LR_turan_marked
+		if = { limit = { has_variable = LR_turan_khagan } remove_variable = LR_turan_khagan }
+		if = { limit = { has_variable = LR_turan_great_khan } remove_variable = LR_turan_great_khan }
+	}
+	clear_variable_list = LR_turan_marked
+	LR_turan_judge_west_effect = yes
+	LR_turan_judge_central_effect = yes
+	LR_turan_judge_east_effect = yes
+	# the heirs of the old ruling peoples
+	every_situation_participant = {
+		if = {
+			limit = {
+				LR_turan_old_ruling_people_trigger = yes
+				NOT = { has_character_modifier = LR_turan_old_ruling_people_modifier }
+			}
+			add_character_modifier = LR_turan_old_ruling_people_modifier
+		}
+		else_if = {
+			limit = {
+				has_character_modifier = LR_turan_old_ruling_people_modifier
+				LR_turan_old_ruling_people_trigger = no
+			}
+			remove_character_modifier = LR_turan_old_ruling_people_modifier
+		}
+	}
+	# a khagan in the west or the centre drives other tribes over the frontier
+	if = {
+		limit = { situation_sub_region:turan_west = { sub_region_current_phase = tur_one_banner } }
+		random = {
+			chance = 15
+			situation_sub_region:turan_west = { save_scope_as = LR_turan_region }
+			LR_turan_frontier_crossed_effect = yes
+		}
+	}
+	if = {
+		limit = { situation_sub_region:turan_central = { sub_region_current_phase = tur_one_banner } }
+		random = {
+			chance = 15
+			situation_sub_region:turan_central = { save_scope_as = LR_turan_region }
+			LR_turan_frontier_crossed_effect = yes
+		}
+	}
+	# a khagan in the east weakens the throne of China
+	if = {
+		limit = { situation_sub_region:turan_east = { sub_region_current_phase = tur_one_banner } }
+		situation:dynastic_cycle ?= {
+			if = {
+				limit = { situation_top_has_catalyst = catalyst_LR_khagan_in_the_east }
+				trigger_situation_catalyst = catalyst_LR_khagan_in_the_east
+			}
+		}
+	}
+}
+
+# Character scope
+LR_turan_count_effect = {
+	if = {
+		limit = { NOT = { has_variable = LR_turan_$KIND$ } }
+		set_variable = { name = LR_turan_$KIND$ value = 1 }
+		add_to_list = $LIST$
+	}
+	else = { change_variable = { name = LR_turan_$KIND$ add = 1 } }
+}
+
+# Character scope; scope:LR_turan_situation
+LR_turan_mark_khagan_effect = {
+	set_variable = { name = LR_turan_khagan value = yes }
+	save_scope_as = LR_turan_marked_khan
+	scope:LR_turan_situation = { add_to_variable_list = { name = LR_turan_marked target = scope:LR_turan_marked_khan } }
+}
+
+# Situation scope; scope:LR_turan_new_khagan and scope:LR_turan_region
+LR_turan_banner_rises_effect = {
+	if = {
+		limit = { current_date_is_start_date_trigger = no }
+		scope:LR_turan_new_khagan = { add_prestige = major_prestige_value }
+		every_player = {
+			limit = {
+				OR = {
+					this = scope:LR_turan_new_khagan
+					any_character_situation = { situation_type = LR_turan }
+					any_neighboring_top_liege_realm_owner = { this = scope:LR_turan_new_khagan }
+				}
+			}
+			trigger_event = LR_turan.0001
+		}
+	}
+}
+
+# Situation scope; scope:LR_turan_region, and scope:LR_turan_old_leader if there is one: tributaries of the strongest realm may walk away
+LR_turan_banner_breaks_effect = {
+	if = {
+		limit = { exists = scope:LR_turan_old_leader }
+		scope:LR_turan_old_leader = {
+			every_tributary = {
+				limit = {
+					is_ai = yes
+					LR_turan_steppe_ruler_trigger = yes
+				}
+				random = {
+					chance = 50
+					end_tributary = yes
+				}
+			}
+		}
+	}
+	every_player = {
+		limit = { any_character_situation = { situation_type = LR_turan } }
+		trigger_event = LR_turan.0002
+	}
+}
+
+# Situation scope; scope:LR_turan_region: a khan who will not bend moves on, and takes land beyond the frontier by war
+LR_turan_frontier_crossed_effect = {
+	random_situation_participant = {
+		limit = {
+			is_ai = yes
+			is_independent_ruler = yes
+			is_tributary = no
+			is_at_war = no
+			is_available_adult = yes
+			LR_turan_steppe_ruler_trigger = yes
+			NOR = {
+				has_variable = LR_turan_khagan
+				has_variable = LR_turan_great_khan
+			}
+			save_temporary_scope_as = LR_turan_wanderer_check
+			scope:LR_turan_region = { situation_sub_region_has_county = scope:LR_turan_wanderer_check.capital_county }
+			any_neighboring_top_liege_realm_owner = {
+				LR_turan_steppe_ruler_trigger = no
+				LR_turan_steppe_neighbour_target_trigger = yes
+			}
+		}
+		save_scope_as = LR_turan_wanderer
+		random_neighboring_top_liege_realm_owner = {
+			limit = {
+				LR_turan_steppe_ruler_trigger = no
+				LR_turan_steppe_neighbour_target_trigger = yes
+				NOT = { has_truce = scope:LR_turan_wanderer }
+			}
+			save_scope_as = LR_turan_settled_target
+			random_sub_realm_county = {
+				limit = {
+					any_neighboring_county = { holder.top_liege = scope:LR_turan_wanderer }
+				}
+				save_scope_as = LR_turan_target_county
+			}
+		}
+		if = {
+			limit = { exists = scope:LR_turan_target_county }
+			add_pressed_claim = scope:LR_turan_target_county
+			start_war = {
+				cb = claim_cb
+				target = scope:LR_turan_settled_target
+				claimant = scope:LR_turan_wanderer
+				target_title = scope:LR_turan_target_county
+			}
+			scope:LR_turan_settled_target = {
+				if = {
+					limit = { is_ai = no }
+					trigger_event = LR_turan.0003
+				}
+			}
+		}
+	}
+}
+
+# Situation scope: counts the counties of the region by realm, then sets its phase
+LR_turan_judge_west_effect = {
+	set_variable = { name = LR_turan_total_west value = 0 }
+	situation_sub_region:turan_west = {
+		every_situation_sub_region_county = {
+			limit = { exists = holder }
+			scope:LR_turan_situation = { change_variable = { name = LR_turan_total_west add = 1 } }
+			holder.top_liege = {
+				LR_turan_count_effect = { KIND = own LIST = LR_turan_seen_west }
+				LR_turan_count_effect = { KIND = all LIST = LR_turan_seen_west }
+				if = {
+					limit = { is_tributary = yes }
+					suzerain = { LR_turan_count_effect = { KIND = all LIST = LR_turan_seen_west } }
+				}
+			}
+		}
+	}
+	# The strongest, with those who pay him tribute
+	ordered_in_list = {
+		list = LR_turan_seen_west
+		limit = { has_variable = LR_turan_own }
+		order_by = { value = var:LR_turan_all }
+		save_scope_as = LR_turan_leader_west
+	}
+	every_in_list = {
+		list = LR_turan_seen_west
+		limit = { has_variable = LR_turan_own var:LR_turan_own >= { value = scope:LR_turan_situation.var:LR_turan_total_west multiply = 0.2 } }
+		set_variable = { name = LR_turan_great_khan value = yes }
+		save_scope_as = LR_turan_marked_khan
+		scope:LR_turan_situation = { add_to_variable_list = { name = LR_turan_marked target = scope:LR_turan_marked_khan } }
+		scope:LR_turan_situation = { set_variable = { name = LR_turan_rivals_west value = yes } }
+	}
+	if = { # the banner stands: does it still hold?
+		limit = { situation_sub_region:turan_west = { sub_region_current_phase = tur_one_banner } }
+		if = {
+			limit = {
+				var:LR_turan_khagan_west ?= {
+					is_alive = yes
+					has_variable = LR_turan_all
+					var:LR_turan_all >= { value = scope:LR_turan_situation.var:LR_turan_total_west multiply = 0.3 }
+				}
+			}
+			var:LR_turan_khagan_west = { LR_turan_mark_khagan_effect = yes }
+		}
+		else_if = { # a new khagan, strong enough to be followed
+			limit = {
+				scope:LR_turan_leader_west ?= {
+					var:LR_turan_all >= { value = scope:LR_turan_situation.var:LR_turan_total_west multiply = 0.4 }
+					LR_turan_strong_heir_trigger = yes
+				}
+			}
+			set_variable = { name = LR_turan_khagan_west value = scope:LR_turan_leader_west }
+			scope:LR_turan_leader_west = { LR_turan_mark_khagan_effect = yes }
+		}
+		else = {
+			situation_sub_region:turan_west = { change_phase = { phase = tur_banner_broken } }
+			set_variable = { name = LR_turan_broken_west value = yes years = 5 }
+			remove_variable = LR_turan_khagan_west
+			situation_sub_region:turan_west = { save_scope_as = LR_turan_region }
+			if = {
+				limit = { exists = scope:LR_turan_leader_west }
+				scope:LR_turan_leader_west = { save_scope_as = LR_turan_old_leader }
+			}
+			LR_turan_banner_breaks_effect = yes
+		}
+	}
+	else_if = { # nobody is followed for some years after a banner breaks
+		limit = { has_variable = LR_turan_broken_west }
+	}
+	else_if = {
+		limit = { scope:LR_turan_leader_west ?= { var:LR_turan_all >= { value = scope:LR_turan_situation.var:LR_turan_total_west multiply = 0.4 } } }
+		situation_sub_region:turan_west = { change_phase = { phase = tur_one_banner } }
+		set_variable = { name = LR_turan_khagan_west value = scope:LR_turan_leader_west }
+		scope:LR_turan_leader_west = {
+			LR_turan_mark_khagan_effect = yes
+			save_scope_as = LR_turan_new_khagan
+		}
+		situation_sub_region:turan_west = { save_scope_as = LR_turan_region }
+		LR_turan_banner_rises_effect = yes
+	}
+	else_if = {
+		limit = { has_variable = LR_turan_rivals_west }
+		if = {
+			limit = { situation_sub_region:turan_west = { NOT = { sub_region_current_phase = tur_rival_khans } } }
+			situation_sub_region:turan_west = { change_phase = { phase = tur_rival_khans } }
+		}
+	}
+	else_if = {
+		limit = { situation_sub_region:turan_west = { NOT = { sub_region_current_phase = tur_scattered_tribes } } }
+		situation_sub_region:turan_west = { change_phase = { phase = tur_scattered_tribes } }
+	}
+	if = {
+		limit = { has_variable = LR_turan_rivals_west }
+		remove_variable = LR_turan_rivals_west
+	}
+	every_in_list = {
+		list = LR_turan_seen_west
+		if = { limit = { has_variable = LR_turan_own } remove_variable = LR_turan_own }
+		if = { limit = { has_variable = LR_turan_all } remove_variable = LR_turan_all }
+	}
+}
+
+# Situation scope: counts the counties of the region by realm, then sets its phase
+LR_turan_judge_central_effect = {
+	set_variable = { name = LR_turan_total_central value = 0 }
+	situation_sub_region:turan_central = {
+		every_situation_sub_region_county = {
+			limit = { exists = holder }
+			scope:LR_turan_situation = { change_variable = { name = LR_turan_total_central add = 1 } }
+			holder.top_liege = {
+				LR_turan_count_effect = { KIND = own LIST = LR_turan_seen_central }
+				LR_turan_count_effect = { KIND = all LIST = LR_turan_seen_central }
+				if = {
+					limit = { is_tributary = yes }
+					suzerain = { LR_turan_count_effect = { KIND = all LIST = LR_turan_seen_central } }
+				}
+			}
+		}
+	}
+	# The strongest, with those who pay him tribute
+	ordered_in_list = {
+		list = LR_turan_seen_central
+		limit = { has_variable = LR_turan_own }
+		order_by = { value = var:LR_turan_all }
+		save_scope_as = LR_turan_leader_central
+	}
+	every_in_list = {
+		list = LR_turan_seen_central
+		limit = { has_variable = LR_turan_own var:LR_turan_own >= { value = scope:LR_turan_situation.var:LR_turan_total_central multiply = 0.2 } }
+		set_variable = { name = LR_turan_great_khan value = yes }
+		save_scope_as = LR_turan_marked_khan
+		scope:LR_turan_situation = { add_to_variable_list = { name = LR_turan_marked target = scope:LR_turan_marked_khan } }
+		scope:LR_turan_situation = { set_variable = { name = LR_turan_rivals_central value = yes } }
+	}
+	if = { # the banner stands: does it still hold?
+		limit = { situation_sub_region:turan_central = { sub_region_current_phase = tur_one_banner } }
+		if = {
+			limit = {
+				var:LR_turan_khagan_central ?= {
+					is_alive = yes
+					has_variable = LR_turan_all
+					var:LR_turan_all >= { value = scope:LR_turan_situation.var:LR_turan_total_central multiply = 0.3 }
+				}
+			}
+			var:LR_turan_khagan_central = { LR_turan_mark_khagan_effect = yes }
+		}
+		else_if = { # a new khagan, strong enough to be followed
+			limit = {
+				scope:LR_turan_leader_central ?= {
+					var:LR_turan_all >= { value = scope:LR_turan_situation.var:LR_turan_total_central multiply = 0.4 }
+					LR_turan_strong_heir_trigger = yes
+				}
+			}
+			set_variable = { name = LR_turan_khagan_central value = scope:LR_turan_leader_central }
+			scope:LR_turan_leader_central = { LR_turan_mark_khagan_effect = yes }
+		}
+		else = {
+			situation_sub_region:turan_central = { change_phase = { phase = tur_banner_broken } }
+			set_variable = { name = LR_turan_broken_central value = yes years = 5 }
+			remove_variable = LR_turan_khagan_central
+			situation_sub_region:turan_central = { save_scope_as = LR_turan_region }
+			if = {
+				limit = { exists = scope:LR_turan_leader_central }
+				scope:LR_turan_leader_central = { save_scope_as = LR_turan_old_leader }
+			}
+			LR_turan_banner_breaks_effect = yes
+		}
+	}
+	else_if = { # nobody is followed for some years after a banner breaks
+		limit = { has_variable = LR_turan_broken_central }
+	}
+	else_if = {
+		limit = { scope:LR_turan_leader_central ?= { var:LR_turan_all >= { value = scope:LR_turan_situation.var:LR_turan_total_central multiply = 0.4 } } }
+		situation_sub_region:turan_central = { change_phase = { phase = tur_one_banner } }
+		set_variable = { name = LR_turan_khagan_central value = scope:LR_turan_leader_central }
+		scope:LR_turan_leader_central = {
+			LR_turan_mark_khagan_effect = yes
+			save_scope_as = LR_turan_new_khagan
+		}
+		situation_sub_region:turan_central = { save_scope_as = LR_turan_region }
+		LR_turan_banner_rises_effect = yes
+	}
+	else_if = {
+		limit = { has_variable = LR_turan_rivals_central }
+		if = {
+			limit = { situation_sub_region:turan_central = { NOT = { sub_region_current_phase = tur_rival_khans } } }
+			situation_sub_region:turan_central = { change_phase = { phase = tur_rival_khans } }
+		}
+	}
+	else_if = {
+		limit = { situation_sub_region:turan_central = { NOT = { sub_region_current_phase = tur_scattered_tribes } } }
+		situation_sub_region:turan_central = { change_phase = { phase = tur_scattered_tribes } }
+	}
+	if = {
+		limit = { has_variable = LR_turan_rivals_central }
+		remove_variable = LR_turan_rivals_central
+	}
+	every_in_list = {
+		list = LR_turan_seen_central
+		if = { limit = { has_variable = LR_turan_own } remove_variable = LR_turan_own }
+		if = { limit = { has_variable = LR_turan_all } remove_variable = LR_turan_all }
+	}
+}
+
+# Situation scope: counts the counties of the region by realm, then sets its phase
+LR_turan_judge_east_effect = {
+	set_variable = { name = LR_turan_total_east value = 0 }
+	situation_sub_region:turan_east = {
+		every_situation_sub_region_county = {
+			limit = { exists = holder }
+			scope:LR_turan_situation = { change_variable = { name = LR_turan_total_east add = 1 } }
+			holder.top_liege = {
+				LR_turan_count_effect = { KIND = own LIST = LR_turan_seen_east }
+				LR_turan_count_effect = { KIND = all LIST = LR_turan_seen_east }
+				if = {
+					limit = { is_tributary = yes }
+					suzerain = { LR_turan_count_effect = { KIND = all LIST = LR_turan_seen_east } }
+				}
+			}
+		}
+	}
+	# The strongest, with those who pay him tribute
+	ordered_in_list = {
+		list = LR_turan_seen_east
+		limit = { has_variable = LR_turan_own }
+		order_by = { value = var:LR_turan_all }
+		save_scope_as = LR_turan_leader_east
+	}
+	every_in_list = {
+		list = LR_turan_seen_east
+		limit = { has_variable = LR_turan_own var:LR_turan_own >= { value = scope:LR_turan_situation.var:LR_turan_total_east multiply = 0.2 } }
+		set_variable = { name = LR_turan_great_khan value = yes }
+		save_scope_as = LR_turan_marked_khan
+		scope:LR_turan_situation = { add_to_variable_list = { name = LR_turan_marked target = scope:LR_turan_marked_khan } }
+		scope:LR_turan_situation = { set_variable = { name = LR_turan_rivals_east value = yes } }
+	}
+	if = { # the banner stands: does it still hold?
+		limit = { situation_sub_region:turan_east = { sub_region_current_phase = tur_one_banner } }
+		if = {
+			limit = {
+				var:LR_turan_khagan_east ?= {
+					is_alive = yes
+					has_variable = LR_turan_all
+					var:LR_turan_all >= { value = scope:LR_turan_situation.var:LR_turan_total_east multiply = 0.3 }
+				}
+			}
+			var:LR_turan_khagan_east = { LR_turan_mark_khagan_effect = yes }
+		}
+		else_if = { # a new khagan, strong enough to be followed
+			limit = {
+				scope:LR_turan_leader_east ?= {
+					var:LR_turan_all >= { value = scope:LR_turan_situation.var:LR_turan_total_east multiply = 0.4 }
+					LR_turan_strong_heir_trigger = yes
+				}
+			}
+			set_variable = { name = LR_turan_khagan_east value = scope:LR_turan_leader_east }
+			scope:LR_turan_leader_east = { LR_turan_mark_khagan_effect = yes }
+		}
+		else = {
+			situation_sub_region:turan_east = { change_phase = { phase = tur_banner_broken } }
+			set_variable = { name = LR_turan_broken_east value = yes years = 5 }
+			remove_variable = LR_turan_khagan_east
+			situation_sub_region:turan_east = { save_scope_as = LR_turan_region }
+			if = {
+				limit = { exists = scope:LR_turan_leader_east }
+				scope:LR_turan_leader_east = { save_scope_as = LR_turan_old_leader }
+			}
+			LR_turan_banner_breaks_effect = yes
+		}
+	}
+	else_if = { # nobody is followed for some years after a banner breaks
+		limit = { has_variable = LR_turan_broken_east }
+	}
+	else_if = {
+		limit = { scope:LR_turan_leader_east ?= { var:LR_turan_all >= { value = scope:LR_turan_situation.var:LR_turan_total_east multiply = 0.4 } } }
+		situation_sub_region:turan_east = { change_phase = { phase = tur_one_banner } }
+		set_variable = { name = LR_turan_khagan_east value = scope:LR_turan_leader_east }
+		scope:LR_turan_leader_east = {
+			LR_turan_mark_khagan_effect = yes
+			save_scope_as = LR_turan_new_khagan
+		}
+		situation_sub_region:turan_east = { save_scope_as = LR_turan_region }
+		LR_turan_banner_rises_effect = yes
+	}
+	else_if = {
+		limit = { has_variable = LR_turan_rivals_east }
+		if = {
+			limit = { situation_sub_region:turan_east = { NOT = { sub_region_current_phase = tur_rival_khans } } }
+			situation_sub_region:turan_east = { change_phase = { phase = tur_rival_khans } }
+		}
+	}
+	else_if = {
+		limit = { situation_sub_region:turan_east = { NOT = { sub_region_current_phase = tur_scattered_tribes } } }
+		situation_sub_region:turan_east = { change_phase = { phase = tur_scattered_tribes } }
+	}
+	if = {
+		limit = { has_variable = LR_turan_rivals_east }
+		remove_variable = LR_turan_rivals_east
+	}
+	every_in_list = {
+		list = LR_turan_seen_east
+		if = { limit = { has_variable = LR_turan_own } remove_variable = LR_turan_own }
+		if = { limit = { has_variable = LR_turan_all } remove_variable = LR_turan_all }
+	}
+}

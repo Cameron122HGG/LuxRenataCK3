@@ -1,83 +1,96 @@
 ﻿restore_western_rome_scripted_effect = {
-	add_trait = augustus
-	if = {
-		limit = { has_dlc_feature = legends }
-		create_legend_seed = {
-			type = legitimizing
-			quality = illustrious
-			chronicle = new_title
-			properties = {
-				title = title:e_warlord_roma
-				founder = root
+	if = { # LR 2026-12-29: the land is the fallen realm's now, so it is founded anew as a great kingdom
+		limit = { title:e_roma = { is_titular = no } }
+		LR_refound_fallen_realm_effect = { TITLE = e_roma }
+	}
+	else = {
+		add_trait = augustus
+		if = {
+			limit = { has_dlc_feature = legends }
+			create_legend_seed = {
+				type = legitimizing
+				quality = illustrious
+				chronicle = new_title
+				properties = {
+					title = title:e_warlord_roma
+					founder = root
+				}
 			}
 		}
-	}
 
-	hidden_effect = {
-		#Shift all Kingdoms.
-		title:k_warlord_magna_graecia = { 
-			set_de_jure_liege_title = title:e_warlord_roma
+		hidden_effect = {
+			#Shift all Kingdoms.
+			title:k_warlord_magna_graecia = { 
+				set_de_jure_liege_title = title:e_warlord_roma
+			}
+			title:k_warlord_lombardia = {
+				set_de_jure_liege_title = title:e_warlord_roma
+			}
+			title:k_warlord_venetia = {
+				set_de_jure_liege_title = title:e_warlord_roma
+			}
+			title:k_warlord_urbs_romae = {
+				set_de_jure_liege_title = title:e_warlord_roma
+			}
+			title:k_warlord_sardinia = {
+				set_de_jure_liege_title = title:e_warlord_roma
+			}
+			title:k_warlord_syracuse = {
+				set_de_jure_liege_title = title:e_warlord_roma
+			}
+			
+			if = {
+				limit = {
+					exists = title:k_mediterranean_sea.holder
+				}
+				title:k_mediterranean_sea = { set_de_jure_liege_title = title:e_warlord_roma }
+			}
 		}
-		title:k_warlord_lombardia = {
-			set_de_jure_liege_title = title:e_warlord_roma
-		}
-		title:k_warlord_venetia = {
-			set_de_jure_liege_title = title:e_warlord_roma
-		}
-		title:k_warlord_urbs_romae = {
-			set_de_jure_liege_title = title:e_warlord_roma
-		}
-		title:k_warlord_sardinia = {
-			set_de_jure_liege_title = title:e_warlord_roma
-		}
-		title:k_warlord_syracuse = {
-			set_de_jure_liege_title = title:e_warlord_roma
+
+		#Part 2: Re-establish the Empire
+		create_title_and_vassal_change = {
+			type = created
+			save_scope_as = change
+			add_claim_on_loss = no
 		}
 		
-		if = {
-			limit = {
-				exists = title:k_mediterranean_sea.holder
+		title:h_spqr = { # LR 2026-12-29: the crown comes with its court
+			change_title_holder = {
+				holder = root
+				change = scope:change
 			}
-			title:k_mediterranean_sea = { set_de_jure_liege_title = title:e_warlord_roma }
 		}
-	}
+		title:e_warlord_roma = {
+			change_title_holder = {
+				holder = root
+				change = scope:change
+			}
+		}
+		
+		resolve_title_and_vassal_change = scope:change
+		title:e_warlord_roma = { set_de_jure_liege_title = title:h_spqr }
+		set_primary_title_to = title:h_spqr
+		
+		every_held_title = { #Should destroy all kingdoms owned at the time.
+			limit = {
+				tier = tier_kingdom
+				NOT = { LR_roman_line_title_trigger = yes } # LR 2026-12-09 (Roman audit D16)
+			}
+			root = { destroy_title = prev }
+		}
 
-	#Part 2: Re-establish the Empire
-	create_title_and_vassal_change = {
-		type = created
-		save_scope_as = change
-		add_claim_on_loss = no
-	}
-	
-	title:e_warlord_roma = {
-		change_title_holder = {
-			holder = root
-			change = scope:change
+		every_held_title = { #Should destroy all other Empires owned at the time.
+			limit = {
+				tier = tier_empire
+				NOT = { LR_roman_line_title_trigger = yes } # LR 2026-12-09 (Roman audit D16)
+				NOT = { this = title:e_warlord_roma }
+			}
+			root = { destroy_title = prev }
 		}
-	}
-	
-	resolve_title_and_vassal_change = scope:change
-	
-	every_held_title = { #Should destroy all kingdoms owned at the time.
-		limit = {
-			tier = tier_kingdom
-			NOT = { LR_roman_line_title_trigger = yes } # LR 2026-12-09 (Roman audit D16)
-		}
-		root = { destroy_title = prev }
-	}
-
-	every_held_title = { #Should destroy all other Empires owned at the time.
-		limit = {
-			tier = tier_empire
-			NOT = { LR_roman_line_title_trigger = yes } # LR 2026-12-09 (Roman audit D16)
-			NOT = { this = title:e_warlord_roma }
-		}
-		root = { destroy_title = prev }
 	}
 }
 
 create_roman_empire_spqr_scripted_effect = {
-	LR_warlord_twins_to_courts_effect = yes # LR 2026-12-22
 	add_trait = augustus
 	#Create Roman Empire, shift dejure/history/laws, destroy e_warlord_roma.
 	hidden_effect = {
@@ -181,7 +194,6 @@ create_roman_empire_spqr_scripted_effect = {
 }
 
 create_roman_empire_holy_scripted_effect = {
-	LR_warlord_twins_to_courts_effect = yes # LR 2026-12-22
 	add_trait = augustus
 	#Create Roman Empire, shift dejure/history/laws, destroy e_hre.
 	hidden_effect = {
@@ -325,7 +337,6 @@ create_roman_empire_holy_scripted_effect = {
 }
 
 split_byzantine_empire_effect = {
-	LR_warlord_twins_to_courts_effect = yes # LR 2026-12-22
 	hidden_effect = {
 		every_sub_realm_title = { # First we check for held titles in the realm
 			limit = {
@@ -668,7 +679,10 @@ merge_pontus_effect = {
 			custom_tooltip = merge_pontus_decision_tooltip_2_$TEXT$
 		}
 	}
-	destroy_title = title:$SECONDARY$
+	if = { # LR 2026-12-29: it may have had no holder
+		limit = { has_title = title:$SECONDARY$ }
+		destroy_title = title:$SECONDARY$
+	}
 }
 
 restore_gallic_empire_provinces_viennensis_decision_effect = {
@@ -818,30 +832,6 @@ restore_gallic_empire_provinces_viennensis_decision_effect = {
 	LR_destroy_kingdoms_in_restored_diocese_effect = { DIOCESE = k_diocese_viennensis }
 }
 
-# LR 2026-12-22: in September 1066 the lands of Constantinople and Rome lie de jure under the Warlord titles
-# e_warlord_byzantium and e_warlord_spqr. A restoration first takes them back under the court. Any scope.
-LR_warlord_twin_to_court_effect = {
-	title:$TWIN$ = {
-		every_in_de_jure_hierarchy = {
-			continue = { tier >= tier_kingdom }
-			limit = { tier = tier_kingdom }
-			add_to_temporary_list = $TWIN$_kingdoms
-		}
-	}
-	every_in_list = {
-		list = $TWIN$_kingdoms
-		set_de_jure_liege_title = title:$COURT$
-	}
-	if = {
-		limit = { exists = title:$TWIN$.holder has_title = title:$TWIN$ }
-		destroy_title = title:$TWIN$
-	}
-}
-LR_warlord_twins_to_courts_effect = {
-	LR_warlord_twin_to_court_effect = { TWIN = e_warlord_byzantium COURT = e_byzantium }
-	LR_warlord_twin_to_court_effect = { TWIN = e_warlord_spqr COURT = e_warlord_roma }
-}
-
 # Moves root from the decayed empire title OLD to the line of NEW, a court (e_western_roman_empire, e_gallic_empire...).
 # LR 2026-12-17: courts are never held. Root's crown is their Roman hegemony, or else the line's own hegemony,
 # founded here with OLD's history and capital. NEW is put in force under that crown and takes OLD's de jure kingdoms;
@@ -923,8 +913,6 @@ LR_transfer_empire_title_effect = {
 				scope:lr_court_crown = { set_variable = refounded_praetorian_guard }
 			}
 
-			if = { limit = { title:$OLD$ = { this = title:e_byzantium } } LR_warlord_twin_to_court_effect = { TWIN = e_warlord_byzantium COURT = e_byzantium } }
-			else_if = { limit = { title:$OLD$ = { this = title:e_warlord_roma } } LR_warlord_twin_to_court_effect = { TWIN = e_warlord_spqr COURT = e_warlord_roma } }
 			# Move OLD's de jure kingdoms under NEW
 			title:$OLD$ = {
 				every_in_de_jure_hierarchy = {
@@ -948,24 +936,8 @@ LR_transfer_empire_title_effect = {
 		# LR 2026-12-17: decayed crowns (LR_court_ministries_plan_1217.md): a decayed court's own crown (h_tadmor...) goes with it
 		title:$OLD$ = {
 			if = {
-				limit = { this = title:e_tadmor exists = title:h_tadmor.holder }
-				title:h_tadmor = { save_scope_as = LR_old_decayed_crown }
-			}
-			else_if = {
-				limit = { this = title:e_syagria exists = title:h_syagria.holder }
-				title:h_syagria = { save_scope_as = LR_old_decayed_crown }
-			}
-			else_if = {
-				limit = { this = title:e_constantinid exists = title:h_constantinid.holder }
-				title:h_constantinid = { save_scope_as = LR_old_decayed_crown }
-			}
-			else_if = {
-				limit = { this = title:e_lepcis exists = title:h_lepcis.holder }
-				title:h_lepcis = { save_scope_as = LR_old_decayed_crown }
-			}
-			else_if = {
-				limit = { this = title:e_emerita exists = title:h_emerita.holder }
-				title:h_emerita = { save_scope_as = LR_old_decayed_crown }
+				limit = { de_jure_liege ?= { LR_is_decayed_roman_crown_trigger = yes NOT = { this = title:h_byzantium } NOT = { this = title:h_spqr } } }
+				de_jure_liege = { save_scope_as = LR_old_decayed_crown }
 			}
 		}
 		destroy_title = title:$OLD$

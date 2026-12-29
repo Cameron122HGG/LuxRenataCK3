@@ -183,6 +183,10 @@ use_same_authority_with_liege = {
 			liege = { realm_law_use_nilotic_bureaucracy = yes }
 		}
 		trigger_else_if = { # LR: before the imperial and meritocratic checks, which these governments also pass
+			limit = { realm_law_use_denendeh_bureaucracy = yes }
+			liege = { realm_law_use_denendeh_bureaucracy = yes }
+		}
+		trigger_else_if = { # LR: before the imperial and meritocratic checks, which these governments also pass
 			limit = { realm_law_use_carolingian_bureaucracy = yes }
 			liege = { realm_law_use_carolingian_bureaucracy = yes }
 		}
@@ -217,6 +221,10 @@ use_same_authority_with_liege = {
 		trigger_else_if = { # LR: before the imperial and meritocratic checks, which these governments also pass
 			limit = { realm_law_use_nilotic_imperial_bureaucracy = yes }
 			liege = { realm_law_use_nilotic_imperial_bureaucracy = yes }
+		}
+		trigger_else_if = { # LR: before the imperial and meritocratic checks, which these governments also pass
+			limit = { realm_law_use_denendeh_imperial_bureaucracy = yes }
+			liege = { realm_law_use_denendeh_imperial_bureaucracy = yes }
 		}
 		trigger_else_if = {
 			limit = { realm_law_use_imperial_bureaucracy = yes }
@@ -334,6 +342,7 @@ use_governor_appointment_law_trigger = {
 }
 
 can_have_confederate_partition_succession_law_trigger = {
+	NOT = { government_has_flag = government_is_classical } # LR 2026-12-28: Roman and Hellenistic realms are not divided
 	OR = {
 		government_has_flag = government_is_feudal
 		government_has_flag = government_is_sacral_dynastic # LR 2026-11-16
@@ -372,9 +381,11 @@ can_keep_partition_succession_law_trigger = {
 		}
 	}
 	NOT = { government_has_flag = government_is_clan }
+	NOT = { government_has_flag = government_is_classical } # LR 2026-12-28: Roman and Hellenistic realms are not divided
 }
 
 can_have_partition_succession_law_trigger = {
+	NOT = { government_has_flag = government_is_classical } # LR 2026-12-28: Roman and Hellenistic realms are not divided
 	culture = {
 		has_innovation = innovation_hereditary_rule
 	}
@@ -414,9 +425,11 @@ can_keep_high_partition_succession_law_trigger = {
 		}
 	}
 	NOT = { government_has_flag = government_is_clan }
+	NOT = { government_has_flag = government_is_classical } # LR 2026-12-28: Roman and Hellenistic realms are not divided
 }
 
 can_have_high_partition_succession_law_trigger = {
+	NOT = { government_has_flag = government_is_classical } # LR 2026-12-28: Roman and Hellenistic realms are not divided
 	trigger_if = {
 		limit = {
 			NOT = {
@@ -456,14 +469,18 @@ can_have_single_heir_succession_law_trigger = {
 		limit = {
 			OR = {
 				government_allows = merit
+				government_has_flag = government_is_classical # LR 2026-12-28: Roman and Hellenistic realms are not divided
 				government_has_flag = government_is_japan_feudal
 				government_has_flag = government_is_sacral_dynastic # LR 2026-11-16: sacral feudal is LR's soryo
+				LR_hereditary_admin_crown_trigger = yes # LR 2026-12-28: no innovation needed outside the Roman crowns
+				LR_detached_ritsuryo_trigger = yes # LR 2026-12-28: an independent Ritsuryo ruler has one heir
 			}
 		}
 		custom_tooltip = { # You are independent, have the innovation or are Ceremonial Monarch
 			text = can_have_single_heir_succession_law_trigger_merit_or_japan_tt
 			OR = {
 				is_independent_ruler = yes
+				government_has_flag = government_is_classical # LR 2026-12-28: Roman and Hellenistic realms are not divided
 				culture = {
 					has_innovation = innovation_primogeniture
 				}
@@ -714,7 +731,7 @@ can_have_herder_succession_law_trigger = {
 title_can_reduce_partition_law_trigger = {
 	holder ?= {
 		OR = {
-			has_realm_law = single_heir_succession_law
+			LR_has_one_heir_law_trigger = yes # LR 2026-12-29: one heir, by whichever law
 			can_have_high_partition_succession_law_trigger = yes
 		}
 		OR = {
@@ -757,6 +774,11 @@ can_pass_law_church_authority_3_trigger = {
 
 can_have_acclamation_succession_law_trigger = {
 	has_ep3_dlc_trigger = yes
+	# LR 2026-12-28: Roman crowns only; other administrative crowns are hereditary
+	custom_tooltip = {
+		text = LR_acclamation_crown_tt
+		LR_acclamation_crown_trigger = yes
+	}
 	top_liege = this
 	government_has_mechanic = administrative
 	NOR = {
@@ -774,10 +796,8 @@ can_keep_acclamation_succession_law_trigger = {
 		limit = {
 			has_realm_law = acclamation_succession_law
 		}
-		OR = {
-			can_have_acclamation_succession_law_trigger = yes
-			is_eastern_roman_emperor_trigger = yes
-		}
+		# LR 2026-12-28: no Eastern exception; a merit ruler (Dominate) kept a law whose candidates he could not support
+		can_have_acclamation_succession_law_trigger = yes
 	}
 }
 

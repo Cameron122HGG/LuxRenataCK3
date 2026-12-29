@@ -1,0 +1,559 @@
+﻿# LR 2026-12-29: the large city screen (tools/painted_scenes/build_city_screen.py, generated: do not edit by hand)
+types LR_great_city_types {
+	# what stands: its icon and its name
+	type LR_city_sign = widget {
+		size = { 200 40 }
+
+		button = {
+			position = { 24 6 }
+			size = { 100% 28 }
+			allow_outside = yes
+			texture = "gfx/interface/window_domiciles/domicile_banner.dds"
+			spriteType = Corneredstretched
+			spriteborder = { 20 12 }
+			texture_density = 2
+			block "LR_sign_button" {}
+			using = tooltip_ne
+
+			selection_glow = {
+				block "LR_sign_glow" {
+					visible = no
+				}
+			}
+			text_single = {
+				position = { 24 3 }
+				size = { 86% 22 }
+				autoresize = no
+				elide = right
+				block "LR_sign_name" {}
+				align = left|nobaseline
+				fontsize = 14
+				fontsize_min = 11
+				default_format = "#light_background"
+				using = Font_Type_Flavor
+			}
+		}
+		icon = {
+			size = { 40 40 }
+			alwaystransparent = yes
+			texture = "gfx/interface/window_domiciles/domicile_icon_bg.dds"
+
+			icon_building = {
+				parentanchor = center
+				size = { 26 26 }
+				alwaystransparent = yes
+				block "LR_sign_icon" {}
+			}
+		}
+	}
+
+	# what is not built: a plus, its name under the mouse
+	type LR_city_plus = widget {
+		size = { 40 40 }
+
+		button = {
+			size = { 100% 100% }
+			texture = "gfx/interface/window_domiciles/domicile_icon_bg.dds"
+			block "LR_sign_button" {}
+			using = tooltip_ne
+
+			state = {
+				name = _mouse_enter
+				using = Animation_Curve_Default
+				duration = 0.05
+				scale = 1.2
+			}
+			state = {
+				name = _mouse_leave
+				using = Animation_Curve_Default
+				duration = 0.05
+				scale = 1
+			}
+			selection_glow = {
+				block "LR_sign_glow" {
+					visible = no
+				}
+			}
+			text_single = {
+				size = { 100% 100% }
+				position = { 0 -1 }
+				autoresize = no
+				raw_text = "+"
+				align = center|nobaseline
+				fontsize = 24
+				default_format = "#high"
+			}
+		}
+	}
+
+	# the game's own panel for a building that stands or is being built
+	type vbox_LR_city_track = vbox {
+		visible = "[And( HoldingView.IsBuildingTracksViewShown, HoldingView.IsSelectingConstruction )]"
+		layoutpolicy_horizontal = expanding
+		layoutpolicy_vertical = expanding
+
+		vbox = {
+			visible = "[And( HoldingView.IsBuildingTracksViewShown, HoldingView.IsSelectingConstruction )]"
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = expanding
+			alwaystransparent = no
+			margin_bottom = -14
+
+			vbox = {
+				layoutpolicy_horizontal = expanding
+				datacontext = "[HoldingView.GetTrack]"
+				margin_left = 18
+
+				text_label_left = {
+					layoutpolicy_horizontal = expanding
+					text = "[GUITrackItem.GetSelectedBuilding.CalcTriggeredNameNoTooltip(HoldingView.GetProvince)]"
+					default_format = "#high"
+					using = Font_Size_Medium
+					autoresize = no
+
+					text_single = {
+						text = "[building|E]"
+						parentanchor = right
+						align = nobaseline
+						position = { -16 1 }
+					}
+				}
+
+				hbox = {
+					layoutpolicy_horizontal = expanding
+					hbox_building_level_track_standard = {}
+					expand = {}
+				}
+
+
+			}
+
+			## Upgrade Building
+			vbox = {
+				name = "upgrade"
+				datacontext = "[HoldingView.GetTrack]"
+				layoutpolicy_horizontal = expanding
+				layoutpolicy_vertical = expanding
+
+				scrollbox = {
+					layoutpolicy_horizontal = expanding
+					layoutpolicy_vertical = expanding
+					blockoverride "scrollbox_content" {
+						vbox = {
+							layoutpolicy_horizontal = expanding
+							layoutpolicy_vertical = expanding
+
+							vbox = {
+								visible = "[GUITrackItem.IsConstructing]"
+								layoutpolicy_horizontal = expanding
+								margin_bottom = 14
+								building_in_vassal_warning_hbox = {  }
+
+								text_single = {
+									text = "HOLDING_VIEW_IN_PROGRESS"
+									margin = { 0 2 }
+								}
+
+								spacer = {
+									size = { 0 6 }
+								}
+
+								hbox = {
+									spacing = 20
+
+									progressbar_standard = {
+										name = "construct_progressbar"
+										layoutpolicy_horizontal = expanding
+										layoutstretchfactor_horizontal = 1
+										size = { 300 25 }
+										alwaystransparent = yes
+										value = "[GUITrackItem.GetConstructionProgress]"
+
+										text_single = {
+											parentanchor = center
+											text = "[GUITrackItem.GetConstructTimeLeft]"
+											default_format = "#high"
+											align = nobaseline
+										}
+									}
+
+									widget = {
+										size = { 20 20 }
+										allow_outside = yes
+
+										button_round = {
+											name = "abort_button"
+											parentanchor = center
+											visible = "[GUITrackItem.CanShowCancel]"
+											enabled = "[GUITrackItem.CanCancel]"
+											onclick = "[GUITrackItem.Cancel]"
+											tooltip = "[GUITrackItem.GetCancelTooltip]"
+
+											button_cancel = {
+												parentanchor = center
+												alwaystransparent = yes
+											}
+										}
+									}
+								}
+							}
+
+							# TODO TIT-74550 - Remove if we decide to use new upgrade track
+							#hbox_building_level_track = {}
+							# Building Information
+
+
+
+							vbox = {
+								layoutpolicy_horizontal = expanding
+								layoutpolicy_vertical = expanding
+
+								vbox = {
+									name = "flavor_and_effect"
+									layoutpolicy_horizontal = expanding
+
+									vbox = {
+										layoutpolicy_horizontal = expanding
+										margin = { 0 6 }
+										spacing = 16
+										vbox_building_effect_and_needs = {
+											blockoverride "effect_description" {
+												text_multi = {
+													min_width = 500
+													max_width = 500
+													autoresize = yes
+													text = "[GUITrackItem.GetSelectedBuilding.GetEffectDescriptionAtProvinceWithoutNeedsOrMarketEffect( Character.Self, HoldingView.GetProvince )]"
+												}
+											}
+											blockoverride "market_effects" {
+												text_building_market_effects = {
+													datacontext = "[GUITrackItem.GetSelectedBuilding]"
+													datacontext = "[HoldingView.GetProvince]"
+												}
+											}
+											blockoverride "needs_list" {
+												vbox = {
+													name = "building_needs_list_tutorial_uses_this"
+													layoutpolicy_horizontal = expanding
+													datamodel = "[GUITrackItem.GetSelectedBuildingNeeds]"
+													spacing = 4
+
+													item = {
+														vbox = {
+															building_need_segment = {
+																visible = "[GUITrackItem.IsCurrentBuildingSelected]"
+															}
+
+															building_need_segment_preview = {
+																visible = "[Not(GUITrackItem.IsCurrentBuildingSelected)]"
+															}
+														}
+													}
+												}
+											}
+										}
+
+										text_building_flavor = {
+											datacontext = "[GUITrackItem.GetSelectedBuilding]"
+											max_width = 480
+										}
+									}
+
+									vbox = {
+										layoutpolicy_horizontal = expanding
+
+										text_single = {
+											datacontext = "[GUITrackItem.GetSelectedBuilding]"
+											visible = "[InDebugMode]"
+											layoutpolicy_horizontal = expanding
+											text = "BUILDING_DEBUG_FULL"
+											margin = { 5 5 }
+										}
+
+										hbox = {
+											visible = "[And( And( GreaterThan_int32( GUITrackItem.GetSelectedBuilding.GetLevel, GUITrackItem.GetCurrentBuilding.GetLevel ), GreaterThan_int32( GUITrackItem.GetSelectedBuilding.GetLevel, '(int32)1' )), Not( GUITrackItem.IsNextBuildingSelected ))]"
+											layoutpolicy_horizontal = expanding
+											margin_left = 5
+
+											text_label_left = {
+												layoutpolicy_horizontal = expanding
+												text = "UPGRADE_HOLDING"
+											}
+
+											hbox = {
+												layoutpolicy_horizontal = expanding
+												spacing = 10
+												margin = { 10 10 }
+
+												hbox = {
+													spacing = 10
+
+													text_single = {
+														datacontext = "[GUITrackItem.GetSelectedCost( GetPlayer.Self )]"
+														visible = "[GUITrackItem.HasSelectedCost]"
+														text = "[ValueBreakdown.GetValue]"
+														align = nobaseline
+														tooltip_visible = "[ValueBreakdown.HasTooltip]"
+
+														tooltipwidget = {
+															widget_value_breakdown_tooltip = {  }
+														}
+
+														background = {
+															visible = "[Not( GUITrackItem.CanAffordSelectedCost( GetPlayer.Self ) )]"
+															using = Status_Bad
+														}
+													}
+
+													text_single = {
+														datacontext = "[GUITrackItem.GetSelectedPrestigeCost]"
+														visible = "[GUITrackItem.HasSelectedPrestigeCost]"
+														text = "[ValueBreakdown.GetValue]"
+														align = nobaseline
+														tooltip_visible = "[ValueBreakdown.HasTooltip]"
+
+														tooltipwidget = {
+															widget_value_breakdown_tooltip = {  }
+														}
+													}
+
+													text_single = {
+														datacontext = "[GUITrackItem.GetSelectedPietyCost]"
+														visible = "[GUITrackItem.HasSelectedPietyCost]"
+														text = "[ValueBreakdown.GetValue]"
+														align = nobaseline
+														tooltip_visible = "[ValueBreakdown.HasTooltip]"
+
+														tooltipwidget = {
+															widget_value_breakdown_tooltip = {  }
+														}
+													}
+
+													text_single = {
+														datacontext = "[GUITrackItem.GetSelectedConstructionTime]"
+														text = "[ValueBreakdown.GetValue]"
+														align = nobaseline
+														tooltip_visible = "[ValueBreakdown.HasTooltip]"
+
+														tooltipwidget = {
+															widget_value_breakdown_tooltip = {  }
+														}
+													}
+												}
+
+												warning_icon = {
+													name = "cant_construct"
+													size = { 30 30 }
+													tooltip = "[GUITrackItem.GetSelectedBuildingBlockReasons]"
+													visible = "[Not(GUITrackItem.CanConstructSelectedBuilding)]"
+												}
+												expand = {  }
+											}
+										}
+									}
+									expand = {  }
+								}
+								expand = {}
+							}
+							# Constructing Building
+						}
+					}
+					blockoverride "scrollbox_margins" {
+						margin = { 10 4 }
+					}
+				}
+				# Footer Buttons
+				hbox_track_item_action_row = {  }
+			}
+		}
+	}
+
+	type vbox_LR_city_contents = vbox {
+		layoutpolicy_horizontal = expanding
+		alwaystransparent = no
+
+		building_in_vassal_warning_hbox = {  }
+
+		text_multi = {
+			name = "prompt"
+			text = "[HoldingView.GetTracksViewPrompt]"
+			margin_bottom = 5
+			autoresize = yes
+			min_width = 500
+			max_width = 500
+		}
+		block "track_content" {}
+	}
+
+	# the game's own list of what can be built; the choice made on the scene is LR_city_building
+	type vbox_LR_city_new_building = vbox_LR_city_contents {
+		layoutpolicy_vertical = expanding
+
+
+		blockoverride "track_content" {
+			text_single = {
+				name = "no_potential_buildings_text"
+				visible = "[IsDataModelEmpty(HoldingView.GetPotentialBuildings)]"
+				layoutpolicy_horizontal = shrinking
+				text = "NO_POTENTIAL_BUILDINGS_WARNING"
+				margin_bottom = 10
+			}
+
+			## Construct New Building
+			hbox = {
+				datacontext = "[HoldingView.GetProvince]"
+				visible = "[Not( And( IsDataModelEmpty( HoldingView.GetPotentialBuildings ), IsDataModelEmpty( HoldingView.GetLockedBuildings ) ) )]"
+				layoutpolicy_vertical = expanding
+				layoutpolicy_horizontal = expanding
+				spacing = 4
+
+				scrollbox = {
+					layoutpolicy_vertical = expanding
+					size = { 100 0 }
+					blockoverride "scrollbox_content" {
+						name = "potential_building_icons"
+
+						vbox = {
+							spacing = 8
+							oncreate = "[BindFoldOutContext]"
+
+							## Buildings you currently meet the requirements for
+							## (But may not currently be able to afford)
+							vbox = {
+								visible = "[Not( IsDataModelEmpty( HoldingView.GetPotentialBuildings ) )]"
+								spacing = 8
+								datamodel = "[HoldingView.GetPotentialBuildings]"
+
+								item = {
+									widget = {
+										datacontext = "[GUIPotentialBuildingItem.AccessAsPotentialItem]"
+										size = { 64 64 }
+
+										button_LR_city_potential_building = {}
+									}
+								}
+							}
+
+							widget = {
+								name = "collapse_future_buildings"
+								visible = "[DataModelHasItems( HoldingView.GetLockedBuildings)]"
+								layoutpolicy_horizontal = expanding
+								size = { 0 22 }
+
+								button_expand_fold_out_up_down = {
+									parentanchor = center
+									tooltip = "FUTURE_POSSIBLE_BUILDINGS"
+								}
+
+								divider_light = {
+									size = { 100% 3 }
+									parentanchor = center
+								}
+							}
+
+							## Buildings which currently don't meet 1 or more requirements
+							## But could be constructed in the future
+							vbox = {
+								visible = "[And( PdxGuiFoldOut.IsUnfolded, DataModelHasItems( HoldingView.GetLockedBuildings) )]"
+								spacing = 8
+								datamodel = "[HoldingView.GetLockedBuildings]"
+
+								item = {
+									button_standard = {
+										size = { 64 64 }
+										datacontext = "[GUIPotentialBuildingItem.AccessAsPotentialItem]"
+
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', GUIPotentialItem.GetBuilding.GetKey )]"
+
+										down = "[Or( GetVariableSystem.HasValue( 'LR_city_building', GUIPotentialItem.GetBuilding.GetKey ), And3( Not( GetVariableSystem.Exists( 'LR_city_building' ) ), IsDataModelEmpty( HoldingView.GetPotentialBuildings ), EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)0' ) ) )]"
+										alwaystransparent = "[Or( GetVariableSystem.HasValue( 'LR_city_building', GUIPotentialItem.GetBuilding.GetKey ), And3( Not( GetVariableSystem.Exists( 'LR_city_building' ) ), IsDataModelEmpty( HoldingView.GetPotentialBuildings ), EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)0' ) ) )]"
+
+										selection_glow = {
+											visible = "[Or( GetVariableSystem.HasValue( 'LR_city_building', GUIPotentialItem.GetBuilding.GetKey ), And3( Not( GetVariableSystem.Exists( 'LR_city_building' ) ), IsDataModelEmpty( HoldingView.GetPotentialBuildings ), EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)0' ) ) )]"
+										}
+
+										icon_building = {
+											parentanchor = center
+											size = { 56 56 }
+											texture = "[GUIPotentialItem.GetBuilding.GetTypeIcon]"
+											alpha = 0.5
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+
+				# picks out ONE item from the datamodel of all buildings to show
+				widget = {
+					name = "detail_view"
+					layoutpolicy_horizontal = expanding
+					layoutpolicy_vertical = expanding
+
+					vbox = {
+						visible = "[Not( IsDataModelEmpty( HoldingView.GetPotentialBuildings ) )]"
+						size = { 100% 100% }
+						datamodel = "[HoldingView.GetPotentialBuildings]"
+
+						item = {
+							vbox_potential_building_detail = {
+								datacontext = "[GUIPotentialBuildingItem.AccessAsPotentialItem]"
+								visible = "[Or( GetVariableSystem.HasValue( 'LR_city_building', GUIPotentialItem.GetBuilding.GetKey ), And( Not( GetVariableSystem.Exists( 'LR_city_building' ) ), EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)0' ) ) )]"
+							}
+						}
+					}
+
+					vbox = {
+						visible = "[Not( IsDataModelEmpty( HoldingView.GetLockedBuildings ) )]"
+						size = { 100% 100% }
+						datamodel = "[HoldingView.GetLockedBuildings]"
+
+						item = {
+							vbox_potential_building_detail = {
+								datacontext = "[GUIPotentialBuildingItem.AccessAsPotentialItem]"
+								visible = "[Or( GetVariableSystem.HasValue( 'LR_city_building', GUIPotentialItem.GetBuilding.GetKey ), And3( Not( GetVariableSystem.Exists( 'LR_city_building' ) ), IsDataModelEmpty( HoldingView.GetPotentialBuildings ), EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)0' ) ) )]"
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	# the game's own list of what can be built; the choice made on the scene is LR_city_building
+	type button_LR_city_potential_building = button_standard {
+		size = { 100% 100% }
+		onclick = "[GetVariableSystem.Set( 'LR_city_building', GUIPotentialItem.GetBuilding.GetKey )]"
+
+		down = "[Or( GetVariableSystem.HasValue( 'LR_city_building', GUIPotentialItem.GetBuilding.GetKey ), And( Not( GetVariableSystem.Exists( 'LR_city_building' ) ), EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)0' ) ) )]"
+		alwaystransparent = "[Or( GetVariableSystem.HasValue( 'LR_city_building', GUIPotentialItem.GetBuilding.GetKey ), And( Not( GetVariableSystem.Exists( 'LR_city_building' ) ), EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)0' ) ) )]"
+		tooltip = "[GUIPotentialItem.GetAIConstructionScoreDebugText]"
+		tooltip_visible = "[InDebugMode]"
+
+		selection_glow = {
+			visible = "[Or( GetVariableSystem.HasValue( 'LR_city_building', GUIPotentialItem.GetBuilding.GetKey ), And( Not( GetVariableSystem.Exists( 'LR_city_building' ) ), EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)0' ) ) )]"
+		}
+
+		icon_building = {
+			using = Cannot_Immediately_Build_GUIPotentialBuildingItem
+			parentanchor = center
+			size = { 56 56 }
+			texture = "[GUIPotentialItem.GetBuilding.GetTypeIcon]"
+		}
+
+		button_icon = {
+			using = Can_Immediately_Build_GUIPotentialBuildingItem
+			parentanchor = center
+			size = { 56 56 }
+			texture = "[GUIPotentialItem.GetBuilding.GetTypeIcon]"
+			alwaystransparent = yes
+		}
+
+		widget_icon_recommended_construction = {
+			visible = "[GUIPotentialItem.IsRecommendedConstruction]"
+			parentanchor = top|right
+			tooltip = "HOLDING_RECOMMENDED_CONSTRUCTION"
+		}
+	}
+}

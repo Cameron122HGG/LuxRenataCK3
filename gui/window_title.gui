@@ -23,6 +23,7 @@ window = {
 		name = _hide
 		position_x = -60
 		on_start = "[GetVariableSystem.Clear( 'hide_bottom_left_HUD' )]"
+		on_start = "[GetScriptedGui( 'LR_tw_forget' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]" # LR 2026-12-29 title sets (tools/title_window): the count is dropped with the window
 
 		using = Animation_FadeOut_Quick
 		using = Sound_WindowHide_Standard
@@ -151,6 +152,15 @@ window = {
 				max_width = 540
 			}
 
+			# LR 2026-12-29 title sets (tools/title_window): crown and court
+			vbox_LR_title_bond = {}
+
+			# LR 2026-12-29 title sets (tools/title_window): abolishing a foreign order
+			vbox_LR_title_abolish = {}
+
+			# LR 2026-12-29 title sets (tools/title_window): counts the land of the title on view
+			widget_LR_title_counter = {}
+
 			### Rulers in region label and portraits
 			vbox = {
 				visible = "[And( DataModelHasItems( TitleViewWindow.GetRealmsInRegion ), Title.HasHolder )]"
@@ -275,10 +285,13 @@ window = {
 					}
 				}
 
+				# LR 2026-12-29 title sets (tools/title_window): a crown over nothing but its court
+				widget_LR_title_crown_fill = {}
+
 				vbox = {
 					name = "dejure_tab_contents"
 					datacontext = "[TitleViewWindow.GetTitle]"
-					visible = "[And(DataModelHasItems(TitleViewWindow.GetVassalGroupItems), Not(Or(GetVariableSystem.Exists( 'display_allegiance' ), Or(Title.IsMercenaryCompany,Title.IsHolyOrder))))]"
+					visible = "[And4(DataModelHasItems(TitleViewWindow.GetVassalGroupItems), Not(Or(GetVariableSystem.Exists( 'display_allegiance' ), Or(Title.IsMercenaryCompany,Title.IsHolyOrder))), Not( GetScriptedGui( 'LR_tw_only_court' ).IsShown( GuiScope.SetRoot( Title.MakeScope ).End ) ), Not( GetScriptedGui( 'LR_tw_court_lands' ).IsShown( GuiScope.SetRoot( TitleViewWindow.GetTitle.MakeScope ).End ) ) )]"
 					layoutpolicy_horizontal = expanding
 					layoutpolicy_vertical = expanding
 
@@ -312,9 +325,11 @@ window = {
 										vbox = {
 											datamodel = "[DeJureVassalGroupItem.GetTitleItems]"
 											layoutpolicy_horizontal = expanding
+											ignoreinvisible = yes # LR 2026-12-29 title sets (tools/title_window): a crown's list leaves out its court
 											spacing = 5
 
 											text_single = {
+												visible = "[Not( GetScriptedGui( 'LR_tw_is_crown' ).IsShown( GuiScope.SetRoot( TitleViewWindow.GetTitle.MakeScope ).End ) )]"
 												layoutpolicy_horizontal = expanding
 												text = "[DeJureVassalGroupItem.GetOwnedBy]"
 												default_format = "#low"
@@ -325,6 +340,7 @@ window = {
 											item = {
 												button_standard_list = {
 													datacontext = "[TitleItem.GetTitle]"
+													visible = "[Not( And( GetScriptedGui( 'LR_tw_is_crown' ).IsShown( GuiScope.SetRoot( TitleViewWindow.GetTitle.MakeScope ).End ), GetScriptedGui( 'LR_tw_is_court' ).IsShown( GuiScope.SetRoot( Title.MakeScope ).End ) ) )]"
 													layoutpolicy_horizontal = expanding
 													minimumsize = { 0 60 }
 													onclick = "[DefaultOnCoatOfArmsClick(Title.GetID)]"
@@ -362,9 +378,15 @@ window = {
 					}
 				}
 
+				# LR 2026-12-29 title sets (tools/title_window): the land of a title not in force
+				vbox_LR_title_land = {}
+
+				# LR 2026-12-29 title sets (tools/title_window): the lands of a court
+				vbox_LR_title_court_lands = {}
+
 				scrollbox = {
 					name = "tab_contents_empty"
-					visible = "[And(Not(Or(DataModelHasItems(TitleViewWindow.GetVassalGroupItems), GetVariableSystem.Exists( 'display_allegiance' ))), Not(Or(Title.HasClericalRegion, Title.IsHolyOrder)))]"
+					visible = "[And3(Not( GetScriptedGui( 'LR_tw_covered' ).IsShown( GuiScope.SetRoot( TitleViewWindow.GetTitle.MakeScope ).End ) ), Not(Or(DataModelHasItems(TitleViewWindow.GetVassalGroupItems), GetVariableSystem.Exists( 'display_allegiance' ))), Not(Or(Title.HasClericalRegion, Title.IsHolyOrder)))]"
 					layoutpolicy_horizontal = expanding
 					layoutpolicy_vertical = expanding
 
@@ -870,7 +892,7 @@ window = {
 
 				vbox = {
 					name = "create_title"
-					visible = "[And( Nor4( Title.IsBarony, TitleViewWindow.GetTitle.HasHolder, Title.IsNobleFamilyTitle, Title.HasClericalRegion ), Or( Not( IsNomad( GetPlayer ) ), GreaterThanOrEqualTo_int32( GetPlayer.GetPrimaryTitle.GetTierFrame, Title.GetTierFrame ) ) )]"
+					visible = "[And3( Or( TitleViewWindow.HasEnoughCounties, Not( GetScriptedGui( 'LR_tw_covered' ).IsShown( GuiScope.SetRoot( TitleViewWindow.GetTitle.MakeScope ).End ) ) ), Nor4( Title.IsBarony, TitleViewWindow.GetTitle.HasHolder, Title.IsNobleFamilyTitle, Title.HasClericalRegion ), Or( Not( IsNomad( GetPlayer ) ), GreaterThanOrEqualTo_int32( GetPlayer.GetPrimaryTitle.GetTierFrame, Title.GetTierFrame ) ) )]"
 					margin = { 0 25 }
 					spacing = 15
 
@@ -1448,9 +1470,18 @@ types Title
 
 		text_single = {
 			layoutpolicy_horizontal = expanding
-			visible = "[StringIsEmpty(Title.GetSpecialDescription)]"
+			visible = "[And( StringIsEmpty(Title.GetSpecialDescription), StringIsEmpty(Title.GetTitleType.Custom('LR_title_set_line')) )]"
 			max_width = 340
 			text = "TV_TIER_INFO"
+		}
+
+		# LR 2026-12-29 title sets (tools/title_window): tier and kind in one line
+		text_single = {
+			layoutpolicy_horizontal = expanding
+			visible = "[And( StringIsEmpty(Title.GetSpecialDescription), Not(StringIsEmpty(Title.GetTitleType.Custom('LR_title_set_line'))) )]"
+			max_width = 340
+			fontsize_min = 12
+			text = "LR_TITLE_KIND_LINE"
 		}
 
 		text_single = {
@@ -1465,10 +1496,13 @@ types Title
 		# Shown only for LR set types (custom loc LR_title_set_line); also in the title tooltip, which uses this type.
 		text_single = {
 			layoutpolicy_horizontal = expanding
-			visible = "[Not(StringIsEmpty(Title.GetTitleType.Custom('LR_title_set_line')))]"
+			visible = "[And( Not(StringIsEmpty(Title.GetSpecialDescription)), Not(StringIsEmpty(Title.GetTitleType.Custom('LR_title_set_line'))) )]"
 			max_width = 340
 			text = "LR_TITLE_SET_GUI_LINE"
 		}
+
+		# LR 2026-12-29 title sets (tools/title_window): its state
+		vbox_LR_title_state = {}
 
 		# LR 2026-12-11 (user): the title's lore line, like a character's _obscured_desc. Text is <title>_lore in
 		# LR_title_lore_l_english.yml; custom loc LR_title_lore (tools/title_lore/title_lore.py) is empty for titles without one.
@@ -1479,6 +1513,15 @@ types Title
 			autoresize = yes
 			text = "[Title.Custom('LR_title_lore')]"
 			default_format = "#weak"
+		}
+
+		# LR 2026-12-29: what a holy order has sworn, and how it stands with its patron (tools/masters_and_gods/order_vows_36.py)
+		text_multi = {
+			layoutpolicy_horizontal = expanding
+			visible = "[Not(StringIsEmpty(Title.Custom('LR_order_vow')))]"
+			max_width = 340
+			autoresize = yes
+			text = "LR_VOW_LINE"
 		}
 	}
 

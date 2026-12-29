@@ -142,6 +142,11 @@ change_to_administrative_effect = {
 			change_to_administrative_holding_effect = yes
 			change_government = nilotic_administrative_government
 		}
+		else_if = { # LR 2026-11-19: Denendeh Dynastic becomes denendeh_administrative_government (they share the persianate_group_estate)
+			limit = { government_has_flag = government_is_denendeh_dynastic NOT = { exists = scope:has_selected_a_government } }
+			change_to_administrative_holding_effect = yes
+			change_government = denendeh_administrative_government
+		}
 		else_if = { # Gupta Dynastic becomes indic_administrative_government (they share the indic_group_estate)
 			limit = { government_has_flag = government_is_indic_dynastic NOT = { exists = scope:has_selected_a_government } }
 			change_to_administrative_holding_effect = yes
@@ -461,6 +466,25 @@ change_to_administrative_effect = {
 			}
 			change_government = nilotic_administrative_government
 		}
+		else_if = { ##Denendeh Admin (LR 2026-11-19)
+			limit = {
+				trigger_if = {
+					limit = {
+						exists = scope:has_selected_a_government
+					}
+					scope:has_selected_a_government = flag:denendeh_administrative
+				}
+				trigger_else = {
+					scope:governor_liege ?= { government_has_flag = government_is_denendeh_administrative }
+				}
+			}
+			change_to_administrative_holding_effect = yes
+			tgp_domicile_conversion_when_changing_government_type = {
+				NEW_DOMICILE_TYPE = estate # LR 2026-12-25: was persianate_group_estate; its governments use estate since 2026-12-13, so every conversion rebuilt the family title and estate
+				NEW_GOVERNMENT_TYPE = denendeh_administrative_government
+			}
+			change_government = denendeh_administrative_government
+		}
 		else_if = { ##Gupta Admin (Indic group)
 			limit = {
 				trigger_if = {
@@ -685,7 +709,7 @@ give_new_noble_family_title_effect = {
 set_up_domicile_estate_effect = {
 	if = {
 		limit = {
-			is_domicile_type = estate
+			LR_home_uses_estate_buildings_trigger = yes # LR 2026-12-29: was is_domicile_type = estate; the Domus uses the same buildings
 			has_ongoing_domicile_construction = no
 		}
 		# Intentionally one level lower than what you can get
@@ -805,6 +829,50 @@ set_up_domicile_estate_effect = {
 			}
 		}
 		fill_external_east_asian_estate_building_effect = yes
+	}
+	# LR 2026-12-29: Gaul's manor, as the homes above
+	else_if = {
+		limit = {
+			is_domicile_type = sacral_manor
+			has_ongoing_domicile_construction = no
+		}
+		# Intentionally one level lower than what you can get
+		if = {
+			limit = {
+				NOT = { has_domicile_building_or_higher = sacral_manor_main_02 }
+				owner.culture ?= { has_innovation = innovation_city_planning }
+			}
+			add_domicile_building = sacral_manor_main_02
+		}
+		if = {
+			limit = {
+				has_domicile_building = sacral_manor_main_02
+				NOT = { has_domicile_building_or_higher = sacral_manor_main_03 }
+				owner.culture ?= { has_innovation = innovation_manorialism }
+			}
+			add_domicile_building = sacral_manor_main_03
+		}
+		hidden_effect = {
+			switch = {
+				trigger = has_domicile_building
+				sacral_manor_main_03 = {
+					while = {
+						count = 2
+						if = {
+							limit = { domicile_building_has_free_internal_slot = sacral_manor_main_01 }
+							add_random_internal_sacral_manor_building = yes
+						}
+					}
+				}
+				sacral_manor_main_02 = {
+					if = {
+						limit = { domicile_building_has_free_internal_slot = sacral_manor_main_01 }
+						add_random_internal_sacral_manor_building = yes
+					}
+				}
+			}
+		}
+		fill_external_sacral_manor_building_effect = yes
 	}
 }
 

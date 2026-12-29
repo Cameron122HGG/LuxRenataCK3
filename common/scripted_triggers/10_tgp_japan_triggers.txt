@@ -1,8 +1,8 @@
 ﻿
 tgp_is_japanese_kampaku_trigger = {
-	has_title = title:e_japan
+	LR_holds_japanese_court_trigger = yes # LR 2026-12-29: either court
 	NOR = {
-		has_title = title:k_chrysanthemum_throne
+		LR_holds_japanese_throne_trigger = yes
 		has_global_variable = tenno_restored
 		has_global_variable = shogunate_established
 	}
@@ -34,7 +34,7 @@ can_keep_kampaku_acclamation_succession_law_trigger = {
 		}
 		OR = {
 			can_have_kampaku_acclamation_succession_law_trigger = yes
-			has_title = title:e_japan
+			LR_holds_japanese_court_trigger = yes # LR 2026-12-29: either court
 		}
 	}
 }
@@ -246,6 +246,8 @@ can_have_japanese_regency_succession_law_trigger = {
 		any_vassal_or_below = { has_title = title:k_chrysanthemum_throne }
 		has_title = title:k_chrysanthemum_throne_north # LR 2026-12-09: LR's Ten'nō holds the northern throne (error.log: e_north_japan "unhandled succession order")
 		any_vassal_or_below = { has_title = title:k_chrysanthemum_throne_north }
+		has_title = title:k_chrysanthemum_throne_south # LR 2026-12-29: the Southern court may choose it too; it starts on single heir
+		any_vassal_or_below = { has_title = title:k_chrysanthemum_throne_south }
 	}
 	NOT = {
 		has_global_variable = tenno_restored
@@ -257,6 +259,7 @@ can_have_japanese_appointment_succession_law_trigger = {
 	LR_japanese_governor_family_trigger = yes
 	is_independent_ruler = no
 	NOT = { has_title = title:k_chrysanthemum_throne }
+	NOT = { has_title = title:k_chrysanthemum_throne_south } # LR 2026-12-29: the Southern Ten'no had fallen onto the governors' law
 	NOT = { has_title = title:k_chrysanthemum_throne_north } # LR 2026-12-09: LR's Ten'nō holds the northern throne (error.log: e_north_japan "unhandled succession order")
 }
 
@@ -276,6 +279,8 @@ tgp_japan_single_heir_succession_override_trigger = {
 	save_temporary_scope_as = holder_temp
 	OR = {
 		title:k_chrysanthemum_throne.holder ?= scope:holder_temp
+		title:k_chrysanthemum_throne_north.holder ?= scope:holder_temp # LR 2026-12-29: both courts
+		title:k_chrysanthemum_throne_south.holder ?= scope:holder_temp
 		AND = {
 			has_global_variable = tenno_restored
 			title:e_japan.holder ?= scope:holder_temp
@@ -304,7 +309,14 @@ tgp_blocked_ruler_against_ceremonial_action_trigger = {
 	custom_description = {
 		text = tgp_blocked_ruler_against_ceremonial_action_trigger
 		NAND = {
-			$TENNO$ = { has_title = title:k_chrysanthemum_throne }
+			$TENNO$ = { # LR 2026-12-21: also LR's two court thrones and the Sacral King of Gaul (was k_chrysanthemum_throne only)
+				OR = {
+					has_title = title:k_chrysanthemum_throne
+					has_title = title:k_chrysanthemum_throne_north
+					has_title = title:k_chrysanthemum_throne_south
+					has_title = title:k_sacral_king_gaul_throne
+				}
+			}
 			$REGENT$ = $TENNO$.liege
 		}
 	}
@@ -386,7 +398,7 @@ japan_imperial_expansion_cb_allowed_against_character_trigger = {
 	NOT = { top_liege ?= scope:attacker.top_liege }
 	# Must own Japanese non-de-jure land
 	any_sub_realm_county = {
-		NOT = { empire = title:e_japan }
+		LR_is_japanese_court_land_trigger = no # LR 2026-12-29: was e_japan
 		title_province = {
 			OR = {
 				geographical_region = world_asia_japan
@@ -409,7 +421,7 @@ japan_imperial_reconquest_cb_allowed_against_character_trigger = {
 	# Cannot also be part of Japan
 	scope:defender.top_liege != scope:attacker.top_liege
 	# Must own Japanese de-jure land
-	any_sub_realm_county = { empire = title:e_japan }
+	any_sub_realm_county = { LR_is_japanese_court_land_trigger = yes } # LR 2026-12-29: was e_japan
 }
 
 realm_law_use_imperial_policy_trigger = {
@@ -421,9 +433,10 @@ realm_law_use_imperial_policy_trigger = {
 
 tgp_japan_defense_mobilization_valid_trigger = {
 	custom_tooltip = {
-		text = defense_mobilization_law_valid_trigger
+		text = LR_defense_mobilization_law_valid_trigger
 		exists = capital_county
 		OR = {
+			LR_rival_japanese_court_reigns_trigger = yes # LR 2026-12-29: the rival court is reason enough
 			AND = {
 				is_at_war = yes
 				save_temporary_scope_as = liege_temp
@@ -585,12 +598,26 @@ restore_ceremonial_liege_faction_can_create_trigger = {
 				}
 			}
 		}
-		custom_tooltip = {
-			text = bloc_leader_unlocks_restore_emperor_faction_tt
-			OR = {
-				house.house_confederation ?= { has_cohesion_level_parameter = bloc_leader_unlocks_restore_emperor_faction }
-				joined_faction ?= {
-					faction_is_at_war = yes
+		trigger_if = { # LR 2026-12-28: the same check, but in Gaul a Mercy bloc unlocks it, in Japan a Service bloc
+			limit = { government_is_sacral_trigger = yes }
+			custom_tooltip = {
+				text = LR_sacral_restore_king_faction_aspiration_tt
+				OR = {
+					house.house_confederation ?= { has_cohesion_level_parameter = LR_sacral_bloc_leader_unlocks_restore_king_faction }
+					joined_faction ?= {
+						faction_is_at_war = yes
+					}
+				}
+			}
+		}
+		trigger_else = {
+			custom_tooltip = {
+				text = bloc_leader_unlocks_restore_emperor_faction_tt
+				OR = {
+					house.house_confederation ?= { has_cohesion_level_parameter = bloc_leader_unlocks_restore_emperor_faction }
+					joined_faction ?= {
+						faction_is_at_war = yes
+					}
 				}
 			}
 		}

@@ -1,0 +1,45 @@
+﻿# LR 2026-12-29: Eastern Romans and the Hellenic peoples who live under the same emperor start 1066 used to one another
+on_game_start = {
+	on_actions = { LR_eastern_acceptance_start }
+}
+LR_eastern_acceptance_start = {
+	trigger = {
+		LR_vanilla_world_trigger = no
+		game_start_date >= 6066.1.1
+		game_start_date < 6077.1.1 # LR 2026-12-29: was 6067, before the start of 1076
+		exists = title:e_rhomania.holder
+	}
+	effect = {
+		title:e_rhomania.holder = { save_scope_as = LR_acc_emperor }
+		every_culture_global = {
+			limit = {
+				OR = {
+					has_cultural_pillar = heritage_byzantine
+					has_cultural_pillar = heritage_hellenistic
+					has_cultural_pillar = heritage_ancient_greek
+				}
+				NOT = { this = culture:greek }
+				OR = {
+					any_culture_county = { holder.top_liege ?= scope:LR_acc_emperor }
+					AND = { # LR 2026-12-29: in January the client kings rule for themselves; their peoples were under one emperor until lately
+						game_start_date < 6066.9.26
+						OR = {
+							this = culture:hellenistic
+							this = culture:isaurian
+							this = culture:perso_hellenistic
+						}
+					}
+				}
+				"cultural_acceptance(culture:greek)" < 40
+			}
+			change_cultural_acceptance = {
+				target = culture:greek
+				value = {
+					value = 40 # TEMP
+					subtract = "cultural_acceptance(culture:greek)"
+				}
+				desc = cultural_acceptance_historical_relations
+			}
+		}
+	}
+}

@@ -2,3 +2,42 @@
 # Piety for keeping a foreign cult (learned on travels), first and on a change (provisional)
 LR_cult_foreign_first_cost = 150
 LR_cult_foreign_change_cost = 750
+
+# County: how open the land is to strange gods. The faith of the lord (0 to 2), the realm's law Religious Tolerance (takes 1 or 2 away; Tolerant is the law every ruler starts with, so it adds nothing) and the culture of the county (1 up or down). 2 or more: strange shrines stand open
+LR_land_openness_value = {
+	value = 1
+	if = {
+		limit = { exists = holder }
+		if = {
+			limit = { holder.faith = { has_doctrine = doctrine_pluralism_pluralistic } }
+			add = 1
+		}
+		else_if = {
+			limit = { holder.faith = { has_doctrine = doctrine_pluralism_fundamentalist } }
+			subtract = 1
+		}
+		if = {
+			limit = { holder.top_liege = { has_realm_law = LR_religious_tolerance_1 } }
+			subtract = 1
+		}
+		else_if = {
+			limit = { holder.top_liege = { has_realm_law = LR_religious_tolerance_2 } }
+			subtract = 2
+		}
+	}
+	if = {
+		limit = {
+			culture = {
+				OR = {
+					has_cultural_tradition = tradition_xenophilic
+					has_cultural_tradition = tradition_religion_blending
+				}
+			}
+		}
+		add = 1
+	}
+	else_if = {
+		limit = { culture = { has_cultural_tradition = tradition_cultural_primacy } }
+		subtract = 1
+	}
+}

@@ -1,0 +1,170 @@
+﻿# LR 2026-12-29: the sights of a town, a page of the town's window (tools/painted_scenes/build_towns.py, generated: do not edit by hand)
+namespace = LR_town
+
+LR_town.0001 = {
+	type = character_event
+	window = LR_town_visit_window
+	title = LR_town.0001.t
+	desc = LR_town.0001.desc
+	theme = travel
+	override_background = { reference = LR_town_scene }
+	center_portrait = {
+		character = root
+		animation = survey
+	}
+	immediate = {
+		if = {
+			limit = {
+				NOT = { exists = scope:visiting_location }
+			}
+			location = { save_scope_as = visiting_location }
+		}
+		LR_town_open_sights_effect = yes
+	}
+
+	option = { # once for each place. Travellers already gain experience where the map marks a point of interest
+		name = LR_town.0001.a
+		trigger = {
+			NOT = {
+				is_target_in_variable_list = {
+					name = LR_town_sights_seen
+					target = scope:visiting_location
+				}
+			}
+		}
+		add_to_variable_list = {
+			name = LR_town_sights_seen
+			target = scope:visiting_location
+		}
+		add_stress = minor_stress_loss
+		if = {
+			limit = {
+				scope:visiting_location = { has_any_travel_poi_trigger = no }
+			}
+			add_learning_lifestyle_xp = minor_lifestyle_xp
+		}
+		trigger_event = LR_town.0001
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = LR_town.0001.b
+		LR_town_return_effect = yes
+		ai_chance = { base = 50 }
+	}
+}
+
+LR_town.0010 = { # a voice in the tavern
+	type = character_event
+	window = LR_town_visit_window
+	title = LR_town.0010.t
+	desc = {
+		random_valid = {
+			desc = LR_town.0010.storyteller
+			desc = LR_town.0010.sailor
+			desc = LR_town.0010.widow
+		}
+	}
+	theme = faith
+	override_background = { reference = LR_town_scene }
+	center_portrait = {
+		character = root
+		animation = thinking
+	}
+	immediate = {
+		if = { limit = { exists = scope:LR_whisper_county } } # does nothing; tells tiger the scope is set
+		if = { limit = { exists = scope:LR_whisper_god } }
+		set_variable = { name = LR_town_region value = flag:old }
+	}
+
+	option = {
+		name = LR_town.0010.a
+		custom_tooltip = LR_town.0010.a.tt
+		hidden_effect = {
+			LR_cult_list_add_effect = { LIST = LR_told_cults GOD = scope:LR_whisper_god }
+			clear_saved_scope = LR_whisper_god
+		}
+		trigger_event = ep3_laamp_decision_event.1030
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = LR_town.0010.b
+		clear_saved_scope = LR_whisper_god
+		trigger_event = ep3_laamp_decision_event.1030
+		ai_chance = { base = 10 }
+	}
+}
+
+LR_town.0011 = { # a friend tells
+	type = character_event
+	title = LR_town.0011.t
+	desc = LR_town.0011.desc
+	theme = faith
+	left_portrait = {
+		character = root
+		animation = thinking
+	}
+	right_portrait = {
+		character = scope:LR_confidant
+		animation = personality_honorable
+	}
+	immediate = {
+		if = { limit = { exists = scope:LR_whisper_county } } # does nothing; tells tiger the scope is set
+		if = { limit = { exists = scope:LR_whisper_god } }
+		if = { limit = { exists = scope:LR_confidant } }
+	}
+
+	option = {
+		name = LR_town.0011.a
+		custom_tooltip = LR_town.0010.a.tt
+		hidden_effect = { LR_cult_list_add_effect = { LIST = LR_told_cults GOD = scope:LR_whisper_god } }
+		reverse_add_opinion = {
+			target = scope:LR_confidant
+			modifier = grateful_opinion
+			opinion = 10
+		}
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = LR_town.0011.b
+		ai_chance = { base = 10 }
+	}
+}
+
+LR_town.0020 = { # the hidden cult is known
+	type = character_event
+	title = LR_town.0020.t
+	desc = LR_town.0020.desc
+	theme = faith
+	left_portrait = {
+		character = root
+		animation = shame
+	}
+	trigger = { has_variable = patron_god }
+
+	option = {
+		name = LR_town.0020.a
+		custom_tooltip = LR_town.0020.a.tt
+		add_piety = medium_piety_loss
+		hidden_effect = { LR_patron_god_clear_effect = yes }
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = LR_town.0020.b
+		custom_tooltip = LR_town.0020.b.tt
+		add_character_modifier = {
+			modifier = LR_hidden_cult_known_modifier
+			years = 10
+		}
+		ai_chance = {
+			base = 10
+			modifier = {
+				add = 60
+				has_trait = zealous
+			}
+			modifier = {
+				add = 60
+				has_trait = stubborn
+			}
+		}
+	}
+}
