@@ -1281,7 +1281,7 @@ window = {
 							name = "tutorial_highlight_skills"
 							datamodel = "[CharacterWindow.GetSkills]"
 							margin = { 2 0 }
-							spacing = 12 # LR 2026-12-29: spread over the place faith and culture left
+							spacing = 6 # LR 2026-12-29
 
 							using = Animation_Character_Window_Refresh
 
@@ -1396,8 +1396,7 @@ window = {
 						}
 					}
 
-					# LR 2026-12-29: faith and culture moved to the row below, their names were squeezed here
-					expand = {}
+					LR_bloodline_cell = {} # LR 2026-12-29: where faith and culture stood
 
 					vbox = {
 						layoutpolicy_vertical = expanding
@@ -1623,22 +1622,6 @@ window = {
 						align = top|hcenter
 					}
 
-					# LR 2026-12-29: the coin and the name of the focused bloodline
-					hbox = {
-						spacing = 4
-
-						LR_bloodline_coin = {}
-
-						text_multi = {
-							visible = "[Character.MakeScope.Var( 'LR_bloodline_focus' ).IsSet]"
-							text = "[Localize( Concatenate( 'trait_', Character.MakeScope.Var( 'LR_bloodline_focus' ).GetFlagKey ) )]"
-							maximumsize = { 76 42 }
-							autoresize = yes
-							align = left|vcenter
-							fontsize = 13
-							fontsize_min = 11
-						}
-					}
 					# LR 2026-12-15 (Mightus): bloodlines coin under the house coat of arms (gui/LR_bloodline_coin.gui)
 
 					expand = {}
@@ -1683,7 +1666,7 @@ window = {
 		widget = {
 			datacontext = "[GetIllustration( 'character_location_exterior' )]"
 			layoutpolicy_horizontal = expanding
-			size = { 0 318 } # LR 2026-12-29: was 232, room for the GRADUS plate and the state of the realm
+			size = { 0 240 } # LR 2026-12-29: was 232, room for the GRADUS plate; claims and the state of the realm stand under it
 			using = Animation_ShowHide_Quick
 			visible = "[Not( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var('hide_ui_realm').GetValue, '(CFixedPoint)0' ) )]"
 
@@ -2138,36 +2121,6 @@ window = {
 								using = Animation_Character_Window_Refresh
 							}
 
-							vbox_titles_claims_box = {
-								visible = "[And( Not( Character.IsAlive ), Not( Character.GetPrimaryTitle.HasFaction ) )]"
-								layoutpolicy_horizontal = expanding
-								layoutpolicy_vertical = expanding
-
-								using = Animation_Character_Window_Refresh
-
-								blockoverride "titles_extra_items"
-								{
-									visible = "[GreaterThan_int32( GetDataModelSize(CharacterWindow.GetTitles), '(int32)8' )]"
-									text = "[GetNumberAbove_int32( GetDataModelSize(CharacterWindow.GetTitles), '(int32)8' )|=]"
-								}
-
-								blockoverride "titles_max_slots"
-								{
-									datamodel_wrap = 8
-								}
-
-								blockoverride "claims_extra_items"
-								{
-									visible = "[GreaterThan_int32( GetDataModelSize(CharacterWindow.GetClaims), '(int32)8' )]"
-									text = "[GetNumberAbove_int32(GetDataModelSize(CharacterWindow.GetClaims), '(int32)8' )|=]"
-								}
-
-								blockoverride "claims_max_slots"
-								{
-									datamodel_wrap = 8
-								}
-							}
-
 							expand = {
 								layoutpolicy_horizontal = expanding
 								visible = "[Character.GetPrimaryTitle.HasFaction]"
@@ -2204,6 +2157,48 @@ window = {
 						}
 						expand = {}
 					}
+				}
+			}
+		}
+
+		# LR 2026-12-29: claims and the state of the realm; for the dead the base game's box of titles and claims
+		vbox = {
+			layoutpolicy_horizontal = expanding
+			ignoreinvisible = yes
+			datacontext = "[CharacterWindow.GetCharacter]"
+			visible = "[Not( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var('hide_ui_realm').GetValue, '(CFixedPoint)0' ) )]"
+
+			vbox_LR_claims_state = {
+				visible = "[And( Character.IsAlive, Not( Character.GetPrimaryTitle.HasFaction ) )]"
+				using = Animation_Character_Window_Refresh
+			}
+
+			vbox_titles_claims_box = {
+				visible = "[And( Not( Character.IsAlive ), Not( Character.GetPrimaryTitle.HasFaction ) )]"
+				layoutpolicy_horizontal = expanding
+
+				using = Animation_Character_Window_Refresh
+
+				blockoverride "titles_extra_items"
+				{
+					visible = "[GreaterThan_int32( GetDataModelSize(CharacterWindow.GetTitles), '(int32)8' )]"
+					text = "[GetNumberAbove_int32( GetDataModelSize(CharacterWindow.GetTitles), '(int32)8' )|=]"
+				}
+
+				blockoverride "titles_max_slots"
+				{
+					datamodel_wrap = 8
+				}
+
+				blockoverride "claims_extra_items"
+				{
+					visible = "[GreaterThan_int32( GetDataModelSize(CharacterWindow.GetClaims), '(int32)8' )]"
+					text = "[GetNumberAbove_int32(GetDataModelSize(CharacterWindow.GetClaims), '(int32)8' )|=]"
+				}
+
+				blockoverride "claims_max_slots"
+				{
+					datamodel_wrap = 8
 				}
 			}
 		}
