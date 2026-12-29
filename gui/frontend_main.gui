@@ -56,7 +56,20 @@ widget = {
 			parentanchor = center
 			size = { 100% 100% }
 			name = "main_menu_background"
+			visible = "[Not( GreaterThan_float( ScaleToFitElementOutside( '(int32)1920', '(int32)1080' ), Multiply_float( ScaleToFitElementInside( '(int32)1920', '(int32)1080' ), '(float)1.03' ) ) )]"
 			texture = "gfx/interface/illustrations/loading_screens/Lux_MM_04.dds"
+		}
+		# LR 2026-12-29: on a wider screen the picture's sides fade into the dim copy behind it
+		icon = {
+			parentanchor = center
+			size = { 100% 100% }
+			visible = "[GreaterThan_float( ScaleToFitElementOutside( '(int32)1920', '(int32)1080' ), Multiply_float( ScaleToFitElementInside( '(int32)1920', '(int32)1080' ), '(float)1.03' ) )]"
+			texture = "gfx/interface/illustrations/loading_screens/Lux_MM_04.dds"
+
+			modify_texture = {
+				texture = "gfx/interface/component_masks/mask_fade_horizontal_middle_thick.dds"
+				blend_mode = alphamultiply
+			}
 		}
 		icon = {
 			parentanchor = left
@@ -1194,7 +1207,7 @@ widget = {
 	widget = {
 		parentanchor = bottom|left
 		size = { 800 151 } # LR 2026-12-24: was 100 high; the LUX row
-		position = { 10 -20}
+		position = { 28 -20 } # LR 2026-12-29: was 10, against the edge of the screen
 		allow_outside = yes
 
 		hbox = {
@@ -1292,7 +1305,7 @@ widget = {
 						tooltip = "LR_UPDATE_OLD_TT"
 						using = tooltip_ne
 						onclick = "[GetVariableSystem.Toggle( 'LR_old_updates' )]"
-						checked = "[Not( GetVariableSystem.Exists( 'LR_old_updates' ) )]"
+						checked = "[GetVariableSystem.Exists( 'LR_old_updates' )]"
 					}
 
 					LR_minor_update_icon = {
@@ -1380,6 +1393,23 @@ widget = {
 		parentanchor = vcenter|right
 		position = { -20 -100 }
 		size = { 480 790 } # LR: was 400 wide. LR 2026-12-18: was 744; the content ran onto the bottom bar, which now sits under the buttons
+
+		# LR 2026-12-29: one ground for portrait, lines and text, as the ruler panel of the start screen
+		widget = {
+			position = { 0 -38 }
+			size = { 480 824 }
+
+			background = {
+				texture = "gfx/interface/colors/white.dds"
+				color = { 0.075 0.075 0.09 0.94 }
+			}
+			background = {
+				texture = "gfx/interface/component_tiles/tile_frame_thin_03.dds"
+				spriteType = Corneredtiled
+				spriteborder = { 3 3 }
+				color = { 0.55 0.45 0.29 1 }
+			}
+		}
 
 		widget = {
 			position = { 0 -40 }
@@ -1489,13 +1519,11 @@ widget = {
 			}
 		}
 
-		icon = {
-			texture = "gfx/interface/component_decoration/decoration_frame_top_clean.dds"
-			position = { -24 164 }
-			spriteType = Corneredtiled
-			spriteborder = { 100 0 }
-			size = { 528 20 } # LR: was 448, panel widened
-			texture_density = 2
+		icon = { # the gold line under the portrait
+			texture = "gfx/interface/colors/white.dds"
+			color = { 0.55 0.45 0.29 0.7 }
+			position = { 0 178 }
+			size = { 480 2 }
 		}
 
 		vbox = {
@@ -1511,21 +1539,14 @@ widget = {
 				layoutpolicy_horizontal = expanding
 				layoutpolicy_vertical = expanding
 
-				background = {
-					texture = "gfx/interface/component_masks/mask_rough_edges.dds"
-					spriteType = Corneredtiled
-					spriteborder = { 20 20 }
-					color = { 0.025 0.025 0.05 0.8 }
-					texture_density = 2
-					alpha = 0.75
-				}
-
 				vbox = {
 					layoutpolicy_horizontal = expanding
 					margin = {0 10}
 
 					background = {
-						using = Background_Area_Dark
+						texture = "gfx/interface/colors/white.dds"
+						color = { 0.125 0.13 0.165 1 }
+						margin = { -2 0 }
 					}
 
 					text_single = {
@@ -1698,13 +1719,6 @@ widget = {
 					layoutpolicy_horizontal = expanding
 					margin_bottom = 12
 
-					background = {
-						using = Background_Area_Light
-						using = Mask_Rough_Edges
-						margin_top = 20
-						margin_bottom = 12
-					}
-
 					# LR: long descriptions scroll instead of being cut off
 					scrollbox = {
 						name = "character_text_scroll"
@@ -1717,6 +1731,7 @@ widget = {
 							text_multi = {
 								name = "character_text"
 								text = "[BookmarkCharacter.GetDescription]"
+								using = Font_Size_Medium # LR 2026-12-29: larger
 								max_width = 380 # LR 2026-12-29: was 395, against the scrollbar
 								min_width = 380
 								autoresize = yes
@@ -1790,15 +1805,7 @@ widget = {
 				}
 			}
 		}
-		icon = {
-			parentanchor = bottom
-			texture = "gfx/interface/component_decoration/decoration_frame_bottom.dds"
-			position = { -20 10 }
-			spriteType = Corneredtiled
-			spriteborder = { 100 0 }
-			size = { 520 20 } # LR: was 440, panel widened
-			texture_density = 2
-		}
+
 	}
 }
 
