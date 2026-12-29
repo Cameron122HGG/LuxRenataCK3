@@ -1274,12 +1274,14 @@ window = {
 					}
 
 					hbox = {
+						spacing = 10 # LR 2026-12-29
 
 
 						hbox = {
 							name = "tutorial_highlight_skills"
 							datamodel = "[CharacterWindow.GetSkills]"
 							margin = { 2 0 }
+							spacing = 12 # LR 2026-12-29: spread over the place faith and culture left
 
 							using = Animation_Character_Window_Refresh
 
@@ -1474,6 +1476,29 @@ window = {
 					hbox = {
 						layoutpolicy_horizontal = expanding
 
+						icon = {
+							size = { 24 24 }
+							texture = "gfx/interface/icons/icon_culture.dds"
+						}
+
+						button_tertiary = {
+							datacontext = "[Character.GetCulture]"
+							layoutpolicy_horizontal = expanding
+							size = { 0 28 }
+							onclick = "[OpenGameViewData( 'culture_window', Culture.GetID )]"
+							text = "CULTURE_CHARACTER_WINDOW"
+							default_format = "#clickable;italic"
+							align = left|nobaseline
+							margin_left = 5
+							tooltipwidget = {
+								culture_tooltip_click = {}
+							}
+						}
+					}
+
+					hbox = {
+						layoutpolicy_horizontal = expanding
+
 						button_rite_icon = {
 							name = "faith_button"
 							datacontext = "[Character.GetRite]"
@@ -1496,28 +1521,7 @@ window = {
 						}
 					}
 
-					hbox = {
-						layoutpolicy_horizontal = expanding
-
-						icon = {
-							size = { 24 24 }
-							texture = "gfx/interface/icons/icon_culture.dds"
-						}
-
-						button_tertiary = {
-							datacontext = "[Character.GetCulture]"
-							layoutpolicy_horizontal = expanding
-							size = { 0 28 }
-							onclick = "[OpenGameViewData( 'culture_window', Culture.GetID )]"
-							text = "CULTURE_CHARACTER_WINDOW"
-							default_format = "#clickable;italic"
-							align = left|nobaseline
-							margin_left = 5
-							tooltipwidget = {
-								culture_tooltip_click = {}
-							}
-						}
-					}
+					LR_patron_cell = {} # LR 2026-12-29
 				}
 			}
 
@@ -1616,7 +1620,23 @@ window = {
 						align = top|hcenter
 					}
 
-					LR_bloodline_coin = {} # LR 2026-12-15 (Mightus): bloodlines coin under the house coat of arms (gui/LR_bloodline_coin.gui)
+					# LR 2026-12-29: the coin and the name of the focused bloodline
+					hbox = {
+						spacing = 4
+
+						LR_bloodline_coin = {}
+
+						text_multi = {
+							visible = "[Character.MakeScope.Var( 'LR_bloodline_focus' ).IsSet]"
+							text = "[Localize( Concatenate( 'trait_', Character.MakeScope.Var( 'LR_bloodline_focus' ).GetFlagKey ) )]"
+							maximumsize = { 76 42 }
+							autoresize = yes
+							align = left|vcenter
+							fontsize = 13
+							fontsize_min = 11
+						}
+					}
+					# LR 2026-12-15 (Mightus): bloodlines coin under the house coat of arms (gui/LR_bloodline_coin.gui)
 
 					expand = {}
 				}
@@ -1660,7 +1680,7 @@ window = {
 		widget = {
 			datacontext = "[GetIllustration( 'character_location_exterior' )]"
 			layoutpolicy_horizontal = expanding
-			size = { 0 276 } # LR 2026-12-29: was 232, room for the GRADUS plate
+			size = { 0 318 } # LR 2026-12-29: was 232, room for the GRADUS plate and the state of the realm
 			using = Animation_ShowHide_Quick
 			visible = "[Not( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var('hide_ui_realm').GetValue, '(CFixedPoint)0' ) )]"
 
@@ -1872,7 +1892,7 @@ window = {
 								visible = "[Character.HasLandedTitles]"
 								datacontext = "[Character.GetPrimaryTitle]"
 								layoutpolicy_horizontal = expanding
-								max_width = 250
+								max_width = 390
 
 								text_single = {
 									name = "character_title"
@@ -1881,7 +1901,7 @@ window = {
 									text = "TITLE_NAME_NO_TOOLTIP"
 									default_format = "#medium"
 									using = Font_Size_Medium
-									max_width = 250
+									max_width = 390
 								}
 
 								text_single = {
@@ -1891,7 +1911,7 @@ window = {
 									text = "[Title.GetNameAtDateNoTooltip( Character.GetDeathDate )|U]"
 									default_format = "#medium"
 									using = Font_Size_Medium
-									max_width = 250
+									max_width = 390
 								}
 
 								text_single = {
@@ -1913,18 +1933,11 @@ window = {
 									text = "[Character.Custom( 'LR_gradus_standing' )]"
 									default_format = "#low"
 									align = nobaseline
-									fontsize_min = 12
+									fontsize_min = 10
+									tooltip = "[Character.Custom( 'LR_gradus_standing' )]"
 								}
 							}
-							button_standard_small = {
-								name = "lr_basileia_ledger"
-								size = { 106 30 }
-								visible = "[And( Character.IsLocalPlayer, GetScriptedGui( 'LR_b_ledger' ).IsShown( GuiScope.SetRoot( Character.MakeScope ).End ) )]"
-								text = "LR_B_OPEN"
-								tooltip = "LR_B_TITLE"
-								onclick = "[GetScriptedGui( 'LR_b_ledger' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
-								onclick = "[GetVariableSystem.Toggle( 'lr_basileia' )]"
-							}
+							# LR 2026-12-29: the Synedrion button is on the GRADUS plate (LR_gradus_plate)
 							# LR 2026-12-16: the GRADUS button moved under the domain count (realm_shield column), with its own rank icons
 
 							expand = {}
@@ -2113,8 +2126,17 @@ window = {
 							layoutpolicy_horizontal = expanding
 							layoutpolicy_vertical = expanding
 
+							# LR 2026-12-29: titles by kind, claims and the state of the realm (gui/LR_shell_character.gui, tools/gui_shell); the base game's box is for the dead
+							vbox_LR_titles_claims = {
+								visible = "[And( Character.IsAlive, Not( Character.GetPrimaryTitle.HasFaction ) )]"
+								layoutpolicy_horizontal = expanding
+								layoutpolicy_vertical = expanding
+
+								using = Animation_Character_Window_Refresh
+							}
+
 							vbox_titles_claims_box = {
-								visible = "[Not( Character.GetPrimaryTitle.HasFaction )]"
+								visible = "[And( Not( Character.IsAlive ), Not( Character.GetPrimaryTitle.HasFaction ) )]"
 								layoutpolicy_horizontal = expanding
 								layoutpolicy_vertical = expanding
 
@@ -2949,6 +2971,10 @@ window = {
 								datamodel = "[CharacterWindow.GetChildren]"
 							}
 
+							blockoverride "portrait_head_widget" { # LR 2026-12-29: heir, named heir, claimant
+								LR_family_portrait = {}
+							}
+
 							blockoverride "header_text"
 							{
 								text = "CV_CHILDREN_HEADING"
@@ -2979,6 +3005,10 @@ window = {
 
 							blockoverride "portrait_datamodel" {
 								datamodel = "[CharacterWindow.GetSiblings]"
+							}
+
+							blockoverride "portrait_head_widget" { # LR 2026-12-29: heir, named heir, claimant
+								LR_family_portrait = {}
 							}
 
 							blockoverride "header_text"
@@ -3985,9 +4015,73 @@ window = {
 				}
 
 				blockoverride "container_implementation" {
+					# LR 2026-12-29: subjects by kind (gui/LR_shell_character.gui)
+					LR_subject_filters = {}
+
 					vbox = {
 						layoutpolicy_horizontal = expanding
-						visible = "[Not(GetVariableSystem.Exists('compact_vassal_list_character'))]"
+						visible = "[GetVariableSystem.Exists( 'LR_subj_filter' )]"
+
+						dynamicgridbox = {
+							datamodel = "[CharacterSelectionList.GetList]"
+							visible = "[Not( CharacterSelectionList.IsBuildingList )]"
+							ignoreinvisible = yes
+
+							item = {
+								widget = {
+									visible = "[GetScriptedGui( GetVariableSystem.Get( 'LR_subj_filter' ) ).IsShown( GuiScope.SetRoot( CharacterListItem.GetCharacter.MakeScope ).End )]"
+									size = { 575 125 }
+
+									widget_vassal_list_item = {
+									datacontext = "[CharacterListItem.GetCharacter]"
+
+									blockoverride "vassal_buttons" {
+										hbox = {
+											layoutpolicy_horizontal = expanding
+
+											text_single = {
+												visible = "[And( Character.IsPowerfulVassal, Character.IsVassalOf( Character.GetOverlord ) )]"
+												layoutpolicy_horizontal = expanding
+
+												text = "MY_REALM_WINDOW_POWERFUL_VASSAL"
+												align = nobaseline
+												max_width = 200
+											}
+
+											expand = {}
+										}
+									}
+									blockoverride "own_vassal" {}
+
+									blockoverride "realm_size_powerful_status" {
+										hbox = {
+											spacing = 10
+
+											text_single = {
+												visible = "[And(NotEqualTo_int32(Character.GetPrimaryTitle.GetTierFrame, '(int32)2'), Character.IsLandedRuler)]" #nonbaron
+												layoutpolicy_horizontal = expanding
+
+												text = "REALM_WINDOW_SIZE"
+												align = nobaseline
+												max_width = 200
+
+												tooltip = "REALM_WINDOW_SIZE_TT"
+											}
+
+											expand = {}
+										}
+									}
+
+									blockoverride "release_tributary_button" {}
+								}
+								}
+							}
+						}
+					}
+
+					vbox = {
+						layoutpolicy_horizontal = expanding
+						visible = "[And( Not( GetVariableSystem.Exists( 'compact_vassal_list_character' ) ), Not( GetVariableSystem.Exists( 'LR_subj_filter' ) ) )]"
 						fixedgridbox = {
 							name = "characters_grid"
 							datamodel = "[CharacterSelectionList.GetList]"
@@ -4047,7 +4141,7 @@ window = {
 						layoutpolicy_horizontal = expanding
 						margin_top = 5
 						margin_left = 5
-						visible = "[GetVariableSystem.Exists('compact_vassal_list_character')]"
+						visible = "[And( GetVariableSystem.Exists( 'compact_vassal_list_character' ), Not( GetVariableSystem.Exists( 'LR_subj_filter' ) ) )]"
 
 						fixedgridbox_compact_subjects = {
 							blockoverride "directive_button" {
@@ -4330,6 +4424,7 @@ window = {
 
 				text_label_center = {
 					text = "CV_TITLES_NOCOUNT"
+					visible = "[Not( CharacterWindow.GetCharacter.IsAlive )]" # LR 2026-12-29: the living have headings by kind
 				}
 
 				# LR 2026-12-28: a living character's titles are sorted into crowns, courts, lands, offices and the rest (gui/LR_titles_held.gui); the plain grid is for the dead
