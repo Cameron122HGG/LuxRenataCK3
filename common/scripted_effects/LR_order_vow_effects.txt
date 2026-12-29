@@ -153,7 +153,10 @@ LR_vow_leave_effect = {
 			faith = scope:LR_vow_master.faith
 			highest_held_title_tier >= tier_county
 			NOT = { top_liege = scope:LR_vow_host.top_liege }
-			any_held_title = { LR_vow_free_house_trigger = { HOLDER = prev } }
+			save_temporary_scope_as = LR_vow_candidate
+			any_held_county = {
+				any_in_de_jure_hierarchy = { LR_vow_free_house_trigger = { HOLDER = scope:LR_vow_candidate } }
+			}
 		}
 		order_by = highest_held_title_tier
 		save_scope_as = LR_vow_new_host
@@ -161,9 +164,14 @@ LR_vow_leave_effect = {
 	if = {
 		limit = { exists = scope:LR_vow_new_host }
 		scope:LR_vow_new_host = {
-			random_held_title = {
-				limit = { LR_vow_free_house_trigger = { HOLDER = scope:LR_vow_new_host } }
-				lease_out_to_holy_order = scope:LR_vow_ho
+			random_held_county = {
+				limit = {
+					any_in_de_jure_hierarchy = { LR_vow_free_house_trigger = { HOLDER = scope:LR_vow_new_host } }
+				}
+				random_in_de_jure_hierarchy = {
+					limit = { LR_vow_free_house_trigger = { HOLDER = scope:LR_vow_new_host } }
+					LR_lease_to_holy_order_effect = { ORDER = scope:LR_vow_ho }
+				}
 			}
 		}
 		scope:LR_vow_ho = {
