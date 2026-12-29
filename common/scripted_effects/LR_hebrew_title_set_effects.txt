@@ -296,3 +296,31 @@ LR_proclaim_mamlekhet_yisrael_effect = {
 	LR_title_set_grant_unheld_duchies_effect = { TITLE = h_mamlekhet_yisrael } # LR set standard (tools/set_standard/apply_duchy_handout.py)
 	dynasty ?= { add_dynasty_prestige = major_dynasty_prestige_gain }
 }
+
+# LR 2026-12-23: Raise the Eretz: root creates the great kingdom of ERETZ; it lies under Mamlekhet Yisra'el while that crown is held, else it is a realm of its own.
+LR_hebrew_raise_eretz_effect = {
+	if = {
+		limit = { NOT = { exists = title:$ERETZ$.holder } }
+		create_title_and_vassal_change = {
+			type = created
+			save_scope_as = LR_eretz_change
+			add_claim_on_loss = no
+		}
+		title:$ERETZ$ = {
+			change_title_holder = {
+				holder = root
+				change = scope:LR_eretz_change
+			}
+		}
+		resolve_title_and_vassal_change = scope:LR_eretz_change
+	}
+	if = {
+		limit = { exists = title:h_mamlekhet_yisrael.holder }
+		title:$ERETZ$ = { set_de_jure_liege_title = title:h_mamlekhet_yisrael }
+	}
+	if = {
+		limit = { highest_held_title_tier < tier_hegemony }
+		set_primary_title_to = title:$ERETZ$
+	}
+	LR_title_set_reorganise_realm_effect = yes
+}

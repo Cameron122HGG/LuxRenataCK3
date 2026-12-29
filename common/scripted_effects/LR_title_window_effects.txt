@@ -1736,6 +1736,7 @@ LR_tw_forget_effect = {
 			variable = LR_tw_today
 			remove_variable = LR_tw_n
 			remove_variable = LR_tw_h
+			if = { limit = { has_variable = LR_tw_row } remove_variable = LR_tw_row }
 		}
 		every_in_list = {
 			variable = LR_tw_same
@@ -1748,6 +1749,13 @@ LR_tw_forget_effect = {
 		clear_variable_list = LR_tw_out
 		clear_variable_list = LR_tw_missing
 		clear_variable_list = LR_tw_same
+		every_in_list = {
+			variable = LR_tw_first
+			remove_variable = LR_tw_n
+			remove_variable = LR_tw_h
+			remove_variable = LR_tw_row
+		}
+		clear_variable_list = LR_tw_first
 		remove_variable = LR_tw_seen
 		remove_variable = LR_tw_have
 		remove_variable = LR_tw_all
@@ -1756,6 +1764,19 @@ LR_tw_forget_effect = {
 		remove_variable = LR_tw_bar
 		remove_variable = LR_tw_map
 		remove_variable = LR_tw_set
+		remove_variable = LR_tw_nw
+		remove_variable = LR_tw_np
+		remove_variable = LR_tw_no
+		remove_variable = LR_tw_short
+		remove_variable = LR_tw_needbar
+		remove_variable = LR_tw_cap
+		if = {
+			limit = { has_variable = LR_tw_rn }
+			remove_variable = LR_tw_rn
+			remove_variable = LR_tw_rh
+			remove_variable = LR_tw_rshort
+			remove_variable = LR_tw_rbar
+		}
 		if = { limit = { has_variable = LR_tw_seat } remove_variable = LR_tw_seat }
 		if = { limit = { has_variable = LR_tw_seat_held } remove_variable = LR_tw_seat_held }
 		if = { limit = { has_variable = LR_tw_up } remove_variable = LR_tw_up }
@@ -1820,7 +1841,7 @@ LR_tw_sum_effect = {
 			kingdom ?= { change_variable = { name = LR_tw_h add = 1 } }
 		}
 		else_if = {
-			limit = { root = { OR = { NOT = { has_variable_list = LR_tw_missing } variable_list_size = { name = LR_tw_missing value < 8 } } } }
+			limit = { root = { OR = { NOT = { has_variable_list = LR_tw_missing } variable_list_size = { name = LR_tw_missing value < root.var:LR_tw_cap } } } }
 			root = { add_to_variable_list = { name = LR_tw_missing target = prev } }
 		}
 		else = {
@@ -1841,6 +1862,362 @@ LR_tw_sum_effect = {
 	}
 }
 
+# How full the row of a kingdom is. Scope = the kingdom
+LR_tw_row_effect = {
+	set_variable = {
+		name = LR_tw_row
+		value = {
+			value = var:LR_tw_h
+			multiply = 100
+			divide = {
+				value = var:LR_tw_n
+				min = 1
+			}
+		}
+	}
+}
+
+# How many counties are still missing, once LR_tw_need is known
+LR_tw_short_effect = {
+	set_variable = {
+		name = LR_tw_short
+		value = {
+			value = var:LR_tw_need
+			subtract = var:LR_tw_have
+			min = 0
+		}
+	}
+	set_variable = {
+		name = LR_tw_needbar
+		value = {
+			value = var:LR_tw_need
+			multiply = 100
+			divide = {
+				value = var:LR_tw_all
+				min = 1
+			}
+		}
+	}
+}
+
+# The land the restoration of an empire asks for
+LR_tw_road_effect = {
+	set_variable = { name = LR_tw_rn value = 0 }
+	set_variable = { name = LR_tw_rh value = 0 }
+	every_county_in_region = {
+		region = $REGION$
+		root = { change_variable = { name = LR_tw_rn add = 1 } }
+		if = {
+			limit = { holder ?= { LR_tw_in_realm_trigger = { RULER = root } } }
+			root = { change_variable = { name = LR_tw_rh add = 1 } }
+		}
+	}
+	set_variable = {
+		name = LR_tw_rshort
+		value = {
+			value = var:LR_tw_rn
+			subtract = var:LR_tw_rh
+		}
+	}
+	set_variable = {
+		name = LR_tw_rbar
+		value = {
+			value = var:LR_tw_rh
+			multiply = 100
+			divide = {
+				value = var:LR_tw_rn
+				min = 1
+			}
+		}
+	}
+}
+
+# A kingdom of the player's own set, not in force: kept if enough of its land is in the realm
+LR_tw_first_one_effect = {
+	if = {
+		limit = { $TITLE$ = { LR_tw_covered_trigger = yes } }
+		$TITLE$ = {
+			set_variable = { name = LR_tw_n value = 0 }
+			set_variable = { name = LR_tw_h value = 0 }
+		}
+		every_county_in_region = {
+			region = $REGION$
+			$TITLE$ = { change_variable = { name = LR_tw_n add = 1 } }
+			if = {
+				limit = { holder ?= { LR_tw_in_realm_trigger = { RULER = root } } }
+				$TITLE$ = { change_variable = { name = LR_tw_h add = 1 } }
+			}
+		}
+		$TITLE$ = {
+			if = {
+				limit = { var:LR_tw_h >= $NEED$ }
+				LR_tw_row_effect = yes
+				add_to_temporary_list = LR_tw_f
+			}
+			else = {
+				remove_variable = LR_tw_n
+				remove_variable = LR_tw_h
+			}
+		}
+	}
+}
+
+# The largest of them, three at most
+LR_tw_first_effect = {
+	if = {
+		limit = {
+			scope:title = {
+				OR = {
+					this = title:e_byzantium
+					this = title:e_roman_empire
+					this = title:e_roman_republic
+					this = title:e_eastern_roman_empire
+					this = title:e_eastern_roman_republic
+				}
+			}
+			LR_title_set_themes_native_trigger = yes
+		}
+		LR_tw_first_one_effect = { TITLE = title:k_medieval_catepanate_asia REGION = LR_area_catepanate_asia NEED = 54 }
+		LR_tw_first_one_effect = { TITLE = title:k_medieval_catepanate_iberia REGION = LR_area_catepanate_iberia NEED = 16 }
+		LR_tw_first_one_effect = { TITLE = title:k_medieval_catepanate_macedonia REGION = LR_area_catepanate_macedonia NEED = 39 }
+		LR_tw_first_one_effect = { TITLE = title:k_medieval_catepanate_mesopotamia REGION = LR_area_catepanate_mesopotamia NEED = 4 }
+		LR_tw_first_one_effect = { TITLE = title:k_medieval_catepanate_pontus REGION = LR_area_catepanate_pontus NEED = 25 }
+		LR_tw_first_one_effect = { TITLE = title:k_medieval_catepanate_thrace REGION = LR_area_catepanate_thrace NEED = 16 }
+	}
+	if = {
+		limit = {
+			scope:title = {
+				OR = {
+					this = title:e_byzantium
+					this = title:e_warlord_roma
+					this = title:e_roman_empire
+					this = title:e_roman_republic
+					this = title:e_western_roman_empire
+					this = title:e_western_roman_republic
+					this = title:e_eastern_roman_empire
+					this = title:e_eastern_roman_republic
+					this = title:e_gallic_empire
+					this = title:e_gallic_republic
+					this = title:e_palmyrene_empire
+					this = title:e_palmyrene_republic
+					this = title:e_britannic_empire
+					this = title:e_britannic_republic
+					this = title:e_southern_roman_empire
+					this = title:e_southern_roman_republic
+					this = title:e_hispanic_empire
+					this = title:e_hispanic_republic
+				}
+			}
+			LR_title_set_roman_native_trigger = yes
+		}
+		LR_tw_first_one_effect = { TITLE = title:k_diocese_aegyptus REGION = custom_roman_aegyptus NEED = 30 }
+		LR_tw_first_one_effect = { TITLE = title:k_diocese_africa REGION = custom_roman_africa NEED = 21 }
+		LR_tw_first_one_effect = { TITLE = title:k_diocese_armenia REGION = custom_roman_armenia NEED = 22 }
+		LR_tw_first_one_effect = { TITLE = title:k_diocese_asia REGION = custom_roman_asia NEED = 68 }
+		LR_tw_first_one_effect = { TITLE = title:k_diocese_britannia REGION = custom_roman_britannia NEED = 53 }
+		LR_tw_first_one_effect = { TITLE = title:k_diocese_dardania REGION = custom_roman_dardania NEED = 16 }
+		LR_tw_first_one_effect = { TITLE = title:k_diocese_germania REGION = custom_roman_germania NEED = 101 }
+		LR_tw_first_one_effect = { TITLE = title:k_diocese_gothia REGION = custom_roman_gothia NEED = 6 }
+		LR_tw_first_one_effect = { TITLE = title:k_diocese_hispania REGION = custom_roman_hispania NEED = 91 }
+		LR_tw_first_one_effect = { TITLE = title:k_diocese_illyricum REGION = custom_roman_illyricum NEED = 23 }
+		LR_tw_first_one_effect = { TITLE = title:k_diocese_italia_annonaria REGION = custom_roman_italia_annonaria NEED = 52 }
+		LR_tw_first_one_effect = { TITLE = title:k_diocese_italia_suburbicaria REGION = custom_roman_italia_suburbicaria NEED = 56 }
+		LR_tw_first_one_effect = { TITLE = title:k_diocese_lugdunensis REGION = custom_roman_lugdunensis NEED = 83 }
+		LR_tw_first_one_effect = { TITLE = title:k_diocese_macedonia REGION = custom_roman_macedonia NEED = 47 }
+		LR_tw_first_one_effect = { TITLE = title:k_diocese_noricum REGION = custom_roman_noricum NEED = 26 }
+		LR_tw_first_one_effect = { TITLE = title:k_diocese_palestine REGION = custom_roman_palestine NEED = 18 }
+		LR_tw_first_one_effect = { TITLE = title:k_diocese_pannonia REGION = custom_roman_pannonia NEED = 18 }
+		LR_tw_first_one_effect = { TITLE = title:k_diocese_pontus REGION = custom_roman_pontus NEED = 38 }
+		LR_tw_first_one_effect = { TITLE = title:k_diocese_syria REGION = custom_roman_syria NEED = 34 }
+		LR_tw_first_one_effect = { TITLE = title:k_diocese_thracia REGION = custom_roman_thracia NEED = 28 }
+		LR_tw_first_one_effect = { TITLE = title:k_diocese_viennensis REGION = custom_roman_viennensis NEED = 58 }
+	}
+	if = {
+		limit = {
+			scope:title = {
+				OR = {
+					this = title:e_lotus_throne
+					this = title:e_argead_great_kingdom
+					this = title:e_antigonid_great_kingdom
+					this = title:e_antipatrid_great_kingdom
+					this = title:e_attalid_great_kingdom
+					this = title:e_eumenid_great_kingdom
+					this = title:e_graeco_bactrian_great_kingdom
+					this = title:e_lysimachid_great_kingdom
+					this = title:e_mithridatid_great_kingdom
+					this = title:e_peithonid_great_kingdom
+					this = title:e_ptolemaic_great_kingdom
+					this = title:e_seleukid_great_kingdom
+				}
+			}
+			LR_title_set_hellenistic_native_trigger = yes
+		}
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_amdonia REGION = LR_cm_hellenistic_k_satrapy_amdonia NEED = 26 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_andaria REGION = LR_cm_hellenistic_k_satrapy_andaria NEED = 12 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_arachosia REGION = LR_cm_hellenistic_k_satrapy_arachosia NEED = 15 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_argyre REGION = LR_cm_hellenistic_k_satrapy_argyre NEED = 8 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_armenia REGION = LR_cm_hellenistic_k_satrapy_armenia NEED = 18 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_axomitis REGION = LR_cm_hellenistic_k_satrapy_axomitis NEED = 9 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_babylon REGION = LR_cm_hellenistic_k_satrapy_babylon NEED = 20 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_bactria REGION = LR_cm_hellenistic_k_satrapy_bactria NEED = 23 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_barousia REGION = LR_cm_hellenistic_k_satrapy_barousia NEED = 26 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_besyngitis REGION = LR_cm_hellenistic_k_satrapy_besyngitis NEED = 20 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_bithynia REGION = LR_cm_hellenistic_k_satrapy_bithynia NEED = 10 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_bornia REGION = LR_cm_hellenistic_k_satrapy_bornia NEED = 21 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_cappadocia REGION = LR_cm_hellenistic_k_satrapy_cappadocia NEED = 14 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_chamia REGION = LR_cm_hellenistic_k_satrapy_chamia NEED = 27 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_chatramotitis REGION = LR_cm_hellenistic_k_satrapy_chatramotitis NEED = 7 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_chorasmia REGION = LR_cm_hellenistic_k_satrapy_chorasmia NEED = 11 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_chryse_chersonesos REGION = LR_cm_hellenistic_k_satrapy_chryse_chersonesos NEED = 11 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_chryse_chora REGION = LR_cm_hellenistic_k_satrapy_chryse_chora NEED = 8 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_cilicia REGION = LR_cm_hellenistic_k_satrapy_cilicia NEED = 6 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_clochis REGION = LR_cm_hellenistic_k_satrapy_clochis NEED = 12 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_cyprus REGION = LR_cm_hellenistic_k_satrapy_cyprus NEED = 4 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_damirike REGION = LR_cm_hellenistic_k_satrapy_damirike NEED = 14 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_dvaravatia REGION = LR_cm_hellenistic_k_satrapy_dvaravatia NEED = 16 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_egypt REGION = LR_cm_hellenistic_k_satrapy_egypt NEED = 24 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_gangesia REGION = LR_cm_hellenistic_k_satrapy_gangesia NEED = 19 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_gedrosia REGION = LR_cm_hellenistic_k_satrapy_gedrosia NEED = 9 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_gerrhaia REGION = LR_cm_hellenistic_k_satrapy_gerrhaia NEED = 7 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_gialrongitis REGION = LR_cm_hellenistic_k_satrapy_gialrongitis NEED = 18 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_gougeia REGION = LR_cm_hellenistic_k_satrapy_gougeia NEED = 14 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_greece REGION = LR_cm_hellenistic_k_satrapy_greece NEED = 29 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_iabadia REGION = LR_cm_hellenistic_k_satrapy_iabadia NEED = 10 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_iaxartia REGION = LR_cm_hellenistic_k_satrapy_iaxartia NEED = 14 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_ionia REGION = LR_cm_hellenistic_k_satrapy_ionia NEED = 17 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_issedonia REGION = LR_cm_hellenistic_k_satrapy_issedonia NEED = 10 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_kasia REGION = LR_cm_hellenistic_k_satrapy_kasia NEED = 10 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_kaspeiria REGION = LR_cm_hellenistic_k_satrapy_kaspeiria NEED = 6 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_kirrhadia REGION = LR_cm_hellenistic_k_satrapy_kirrhadia NEED = 8 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_kosalia REGION = LR_cm_hellenistic_k_satrapy_kosalia NEED = 13 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_kountale REGION = LR_cm_hellenistic_k_satrapy_kountale NEED = 18 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_kouria REGION = LR_cm_hellenistic_k_satrapy_kouria NEED = 9 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_ladakia REGION = LR_cm_hellenistic_k_satrapy_ladakia NEED = 14 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_lasitis REGION = LR_cm_hellenistic_k_satrapy_lasitis NEED = 17 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_libya REGION = LR_cm_hellenistic_k_satrapy_libya NEED = 6 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_lioukioua REGION = LR_cm_hellenistic_k_satrapy_lioukioua NEED = 5 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_lomonia REGION = LR_cm_hellenistic_k_satrapy_lomonia NEED = 18 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_loussonia REGION = LR_cm_hellenistic_k_satrapy_loussonia NEED = 13 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_lydia REGION = LR_cm_hellenistic_k_satrapy_lydia NEED = 27 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_macedonia REGION = LR_cm_hellenistic_k_satrapy_macedonia NEED = 26 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_magan REGION = LR_cm_hellenistic_k_satrapy_magan NEED = 6 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_maloukia REGION = LR_cm_hellenistic_k_satrapy_maloukia NEED = 16 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_mandalene REGION = LR_cm_hellenistic_k_satrapy_mandalene NEED = 4 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_marasthene REGION = LR_cm_hellenistic_k_satrapy_marasthene NEED = 17 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_media_major REGION = LR_cm_hellenistic_k_satrapy_media_major NEED = 13 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_media_minor REGION = LR_cm_hellenistic_k_satrapy_media_minor NEED = 12 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_mesopotamia REGION = LR_cm_hellenistic_k_satrapy_mesopotamia NEED = 16 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_nabataia REGION = LR_cm_hellenistic_k_satrapy_nabataia NEED = 7 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_nepalia REGION = LR_cm_hellenistic_k_satrapy_nepalia NEED = 16 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_nubia REGION = LR_cm_hellenistic_k_satrapy_nubia NEED = 21 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_ozene REGION = LR_cm_hellenistic_k_satrapy_ozene NEED = 13 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_paphlagonia REGION = LR_cm_hellenistic_k_satrapy_paphlagonia NEED = 12 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_parthia REGION = LR_cm_hellenistic_k_satrapy_parthia NEED = 15 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_persia REGION = LR_cm_hellenistic_k_satrapy_persia NEED = 15 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_phoenicia REGION = LR_cm_hellenistic_k_satrapy_phoenicia NEED = 18 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_poklais REGION = LR_cm_hellenistic_k_satrapy_poklais NEED = 19 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_pontus REGION = LR_cm_hellenistic_k_satrapy_pontus NEED = 17 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_sabaia REGION = LR_cm_hellenistic_k_satrapy_sabaia NEED = 9 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_sandrakotte REGION = LR_cm_hellenistic_k_satrapy_sandrakotte NEED = 16 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_saraostos REGION = LR_cm_hellenistic_k_satrapy_saraostos NEED = 13 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_selebia REGION = LR_cm_hellenistic_k_satrapy_selebia NEED = 14 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_sigerdis REGION = LR_cm_hellenistic_k_satrapy_sigerdis NEED = 9 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_sina_daibei REGION = LR_cm_hellenistic_k_satrapy_sina_daibei NEED = 14 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_sina_dali REGION = LR_cm_hellenistic_k_satrapy_sina_dali NEED = 18 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_sina_dongchuan REGION = LR_cm_hellenistic_k_satrapy_sina_dongchuan NEED = 12 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_sina_fujian REGION = LR_cm_hellenistic_k_satrapy_sina_fujian NEED = 9 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_sina_guannei REGION = LR_cm_hellenistic_k_satrapy_sina_guannei NEED = 27 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_sina_hebei REGION = LR_cm_hellenistic_k_satrapy_sina_hebei NEED = 15 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_sina_hedong REGION = LR_cm_hellenistic_k_satrapy_sina_hedong NEED = 15 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_sina_henan REGION = LR_cm_hellenistic_k_satrapy_sina_henan NEED = 15 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_sina_hexi REGION = LR_cm_hellenistic_k_satrapy_sina_hexi NEED = 24 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_sina_huainan REGION = LR_cm_hellenistic_k_satrapy_sina_huainan NEED = 10 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_sina_hunan REGION = LR_cm_hellenistic_k_satrapy_sina_hunan NEED = 9 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_sina_jiangdong REGION = LR_cm_hellenistic_k_satrapy_sina_jiangdong NEED = 8 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_sina_jiangxi REGION = LR_cm_hellenistic_k_satrapy_sina_jiangxi NEED = 14 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_sina_kuizhou REGION = LR_cm_hellenistic_k_satrapy_sina_kuizhou NEED = 17 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_sina_liangzhe REGION = LR_cm_hellenistic_k_satrapy_sina_liangzhe NEED = 11 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_sina_lingnan REGION = LR_cm_hellenistic_k_satrapy_sina_lingnan NEED = 14 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_sina_lingxi REGION = LR_cm_hellenistic_k_satrapy_sina_lingxi NEED = 29 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_sina_qianzhong REGION = LR_cm_hellenistic_k_satrapy_sina_qianzhong NEED = 18 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_sina_qingxu REGION = LR_cm_hellenistic_k_satrapy_sina_qingxu NEED = 17 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_sina_shannan REGION = LR_cm_hellenistic_k_satrapy_sina_shannan NEED = 19 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_sina_viet REGION = LR_cm_hellenistic_k_satrapy_sina_viet NEED = 9 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_sina_xia REGION = LR_cm_hellenistic_k_satrapy_sina_xia NEED = 25 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_sina_xichuan REGION = LR_cm_hellenistic_k_satrapy_sina_xichuan NEED = 12 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_sina_xingyuan REGION = LR_cm_hellenistic_k_satrapy_sina_xingyuan NEED = 13 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_sina_youji REGION = LR_cm_hellenistic_k_satrapy_sina_youji NEED = 10 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_sogdiana REGION = LR_cm_hellenistic_k_satrapy_sogdiana NEED = 16 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_sourasene REGION = LR_cm_hellenistic_k_satrapy_sourasene NEED = 20 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_susiana REGION = LR_cm_hellenistic_k_satrapy_susiana NEED = 9 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_syria REGION = LR_cm_hellenistic_k_satrapy_syria NEED = 19 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_taprobane REGION = LR_cm_hellenistic_k_satrapy_taprobane NEED = 8 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_thrace REGION = LR_cm_hellenistic_k_satrapy_thrace NEED = 25 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_tosalia REGION = LR_cm_hellenistic_k_satrapy_tosalia NEED = 16 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_tourphane REGION = LR_cm_hellenistic_k_satrapy_tourphane NEED = 8 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_trogodytike REGION = LR_cm_hellenistic_k_satrapy_trogodytike NEED = 13 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_tsampaia REGION = LR_cm_hellenistic_k_satrapy_tsampaia NEED = 6 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_tsangia REGION = LR_cm_hellenistic_k_satrapy_tsangia NEED = 13 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_tsenlaia REGION = LR_cm_hellenistic_k_satrapy_tsenlaia NEED = 8 }
+		LR_tw_first_one_effect = { TITLE = title:k_satrapy_zabaia REGION = LR_cm_hellenistic_k_satrapy_zabaia NEED = 18 }
+	}
+	if = {
+		limit = {
+			scope:title = {
+				this = title:e_sassanid
+			}
+			LR_title_set_persian_native_trigger = yes
+		}
+		LR_tw_first_one_effect = { TITLE = title:k_shahr_arachosia REGION = LR_cm_persian_k_shahr_arachosia NEED = 15 }
+		LR_tw_first_one_effect = { TITLE = title:k_shahr_armenia REGION = LR_cm_persian_k_shahr_armenia NEED = 18 }
+		LR_tw_first_one_effect = { TITLE = title:k_shahr_babylon REGION = LR_cm_persian_k_shahr_babylon NEED = 20 }
+		LR_tw_first_one_effect = { TITLE = title:k_shahr_bactria REGION = LR_cm_persian_k_shahr_bactria NEED = 23 }
+		LR_tw_first_one_effect = { TITLE = title:k_shahr_bithynia REGION = LR_cm_persian_k_shahr_bithynia NEED = 10 }
+		LR_tw_first_one_effect = { TITLE = title:k_shahr_cappadocia REGION = LR_cm_persian_k_shahr_cappadocia NEED = 14 }
+		LR_tw_first_one_effect = { TITLE = title:k_shahr_chorasmia REGION = LR_cm_persian_k_shahr_chorasmia NEED = 11 }
+		LR_tw_first_one_effect = { TITLE = title:k_shahr_cilicia REGION = LR_cm_persian_k_shahr_cilicia NEED = 7 }
+		LR_tw_first_one_effect = { TITLE = title:k_shahr_clochis REGION = LR_cm_persian_k_shahr_clochis NEED = 12 }
+		LR_tw_first_one_effect = { TITLE = title:k_shahr_cyprus REGION = LR_cm_persian_k_shahr_cyprus NEED = 4 }
+		LR_tw_first_one_effect = { TITLE = title:k_shahr_egypt REGION = LR_cm_persian_k_shahr_egypt NEED = 24 }
+		LR_tw_first_one_effect = { TITLE = title:k_shahr_gedrosia REGION = LR_cm_persian_k_shahr_gedrosia NEED = 9 }
+		LR_tw_first_one_effect = { TITLE = title:k_shahr_ionia REGION = LR_cm_persian_k_shahr_ionia NEED = 17 }
+		LR_tw_first_one_effect = { TITLE = title:k_shahr_libya REGION = LR_cm_persian_k_shahr_libya NEED = 6 }
+		LR_tw_first_one_effect = { TITLE = title:k_shahr_lydia REGION = LR_cm_persian_k_shahr_lydia NEED = 26 }
+		LR_tw_first_one_effect = { TITLE = title:k_shahr_macedonia REGION = LR_cm_persian_k_shahr_macedonia NEED = 24 }
+		LR_tw_first_one_effect = { TITLE = title:k_shahr_magan REGION = LR_cm_persian_k_shahr_magan NEED = 6 }
+		LR_tw_first_one_effect = { TITLE = title:k_shahr_media_major REGION = LR_cm_persian_k_shahr_media_major NEED = 13 }
+		LR_tw_first_one_effect = { TITLE = title:k_shahr_media_minor REGION = LR_cm_persian_k_shahr_media_minor NEED = 13 }
+		LR_tw_first_one_effect = { TITLE = title:k_shahr_mesopotamia REGION = LR_cm_persian_k_shahr_mesopotamia NEED = 16 }
+		LR_tw_first_one_effect = { TITLE = title:k_shahr_nubia REGION = LR_cm_persian_k_shahr_nubia NEED = 21 }
+		LR_tw_first_one_effect = { TITLE = title:k_shahr_paphlagonia REGION = LR_cm_persian_k_shahr_paphlagonia NEED = 12 }
+		LR_tw_first_one_effect = { TITLE = title:k_shahr_parthia REGION = LR_cm_persian_k_shahr_parthia NEED = 15 }
+		LR_tw_first_one_effect = { TITLE = title:k_shahr_persia REGION = LR_cm_persian_k_shahr_persia NEED = 14 }
+		LR_tw_first_one_effect = { TITLE = title:k_shahr_phoenicia REGION = LR_cm_persian_k_shahr_phoenicia NEED = 19 }
+		LR_tw_first_one_effect = { TITLE = title:k_shahr_poklais REGION = LR_cm_persian_k_shahr_poklais NEED = 19 }
+		LR_tw_first_one_effect = { TITLE = title:k_shahr_pontus REGION = LR_cm_persian_k_shahr_pontus NEED = 17 }
+		LR_tw_first_one_effect = { TITLE = title:k_shahr_sigerdis REGION = LR_cm_persian_k_shahr_sigerdis NEED = 9 }
+		LR_tw_first_one_effect = { TITLE = title:k_shahr_sogdiana REGION = LR_cm_persian_k_shahr_sogdiana NEED = 16 }
+		LR_tw_first_one_effect = { TITLE = title:k_shahr_susiana REGION = LR_cm_persian_k_shahr_susiana NEED = 9 }
+		LR_tw_first_one_effect = { TITLE = title:k_shahr_syria REGION = LR_cm_persian_k_shahr_syria NEED = 19 }
+		LR_tw_first_one_effect = { TITLE = title:k_shahr_thrace REGION = LR_cm_persian_k_shahr_thrace NEED = 24 }
+	}
+	ordered_in_list = {
+		list = LR_tw_f
+		order_by = var:LR_tw_h
+		min = 0
+		max = 3
+		check_range_bounds = no
+		root = { add_to_variable_list = { name = LR_tw_first target = prev } }
+	}
+	every_in_list = {
+		list = LR_tw_f
+		limit = { NOT = { root = { is_target_in_variable_list = { name = LR_tw_first target = prev } } } }
+		remove_variable = LR_tw_n
+		remove_variable = LR_tw_h
+		remove_variable = LR_tw_row
+	}
+}
+
 # Root = the player, scope:title = the title on view. Runs once for each title opened.
 LR_tw_count_effect = {
 	LR_tw_forget_effect = yes
@@ -1851,25 +2228,58 @@ LR_tw_count_effect = {
 	set_variable = { name = LR_tw_need value = 0 }
 	set_variable = { name = LR_tw_map value = 0 }
 	set_variable = { name = LR_tw_set value = 0 }
+	set_variable = { name = LR_tw_bar value = 0 }
+	set_variable = { name = LR_tw_nw value = 0 }
+	set_variable = { name = LR_tw_np value = 0 }
+	set_variable = { name = LR_tw_no value = 0 }
+	set_variable = { name = LR_tw_short value = 0 }
+	set_variable = { name = LR_tw_needbar value = 0 }
+	set_variable = { name = LR_tw_cap value = 8 }
+	if = {
+		limit = { scope:title = { OR = { this = title:h_byzantium this = title:e_rhomania } } }
+		LR_tw_road_effect = { REGION = LR_eastern_roman_restoration }
+	}
+	else_if = {
+		limit = { scope:title = { OR = { this = title:h_spqr this = title:e_roma } } }
+		LR_tw_road_effect = { REGION = custom_western_roman_imperial_core }
+	}
 	if = { # a crown or a court: the lands of the court
 		limit = { scope:title = { has_variable = LR_tw_court } }
 		scope:title.var:LR_tw_court = {
 			every_de_jure_county = { add_to_list = LR_tw_c }
 		}
 		LR_tw_sum_effect = yes
-		every_in_list = {
+		ordered_in_list = {
 			variable = LR_tw_today
+			order_by = var:LR_tw_h
+			min = 0
+			max = 100
+			check_range_bounds = no
+			LR_tw_row_effect = yes
 			if = {
 				limit = { var:LR_tw_h >= var:LR_tw_n }
-				root = { add_to_variable_list = { name = LR_tw_whole target = prev } }
+				root = {
+					add_to_variable_list = { name = LR_tw_whole target = prev }
+					change_variable = { name = LR_tw_nw add = 1 }
+				}
 			}
 			else_if = {
 				limit = { var:LR_tw_h > 0 }
-				root = { add_to_variable_list = { name = LR_tw_part target = prev } }
+				root = {
+					add_to_variable_list = { name = LR_tw_part target = prev }
+					change_variable = { name = LR_tw_np add = 1 }
+				}
 			}
 			else = {
-				root = { add_to_variable_list = { name = LR_tw_out target = prev } }
+				root = {
+					add_to_variable_list = { name = LR_tw_out target = prev }
+					change_variable = { name = LR_tw_no add = 1 }
+				}
 			}
+		}
+		if = {
+			limit = { scope:title = { LR_tw_is_court_trigger = yes } }
+			LR_tw_first_effect = yes
 		}
 	}
 	else_if = { # a foreign order that stands on this land: what abolishing it asks for (tools/abolish_order)
@@ -1877,6 +2287,7 @@ LR_tw_count_effect = {
 		scope:title = {
 			every_de_jure_county = { add_to_list = LR_tw_c }
 		}
+		set_variable = { name = LR_tw_cap value = 4 } # its window has a list of its own below
 		LR_tw_sum_effect = yes
 		set_variable = {
 			name = LR_tw_need
@@ -1886,6 +2297,7 @@ LR_tw_count_effect = {
 				ceiling = yes
 			}
 		}
+		LR_tw_short_effect = yes
 		if = {
 			limit = { scope:title = { LR_abolish_seat_inside_trigger = yes } }
 			LR_tw_seat_effect = { SEAT = scope:title.title_capital_county }
@@ -1915,5 +2327,6 @@ LR_tw_count_effect = {
 		else_if = { limit = { var:LR_tw_set = 19 } LR_tw_count_slavic_effect = yes }
 		else_if = { limit = { var:LR_tw_set = 20 } LR_tw_count_themes_effect = yes }
 		LR_tw_sum_effect = yes
+		LR_tw_short_effect = yes
 	}
 }
