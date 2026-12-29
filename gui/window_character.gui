@@ -1230,6 +1230,8 @@ window = {
 					hbox = {
 						layoutpolicy_horizontal = expanding
 
+						LR_bloodline_cell = {} # LR 2026-12-29: before the traits
+
 						hbox_traits_list = {
 							name = "tutorial_highlight_traits"
 							datacontext = "[CharacterWindow.GetTraitArrays]"
@@ -1394,7 +1396,7 @@ window = {
 						}
 					}
 
-					LR_bloodline_cell = {} # LR 2026-12-29: where faith and culture stood
+					expand = {}
 
 					vbox = {
 						layoutpolicy_vertical = expanding
@@ -1620,7 +1622,7 @@ window = {
 						align = top|hcenter
 					}
 
-					# LR 2026-12-15 (Mightus): bloodlines coin under the house coat of arms (gui/LR_bloodline_coin.gui)
+					LR_bloodline_name = {} # LR 2026-12-29: the focused bloodline; its picture stands beside the skills
 
 					expand = {}
 				}
@@ -1664,7 +1666,7 @@ window = {
 		widget = {
 			datacontext = "[GetIllustration( 'character_location_exterior' )]"
 			layoutpolicy_horizontal = expanding
-			size = { 0 240 } # LR 2026-12-29: was 232, room for the GRADUS plate; claims and the state of the realm stand under it
+			size = { 0 206 } # LR 2026-12-29: was 232, room for the GRADUS plate; claims and the state of the realm stand under it
 			using = Animation_ShowHide_Quick
 			visible = "[Not( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var('hide_ui_realm').GetValue, '(CFixedPoint)0' ) )]"
 
@@ -2456,15 +2458,18 @@ window = {
 
 				using = Animation_Tab_Switch
 
+				# LR 2026-12-29: whole portraits; what does not fit is scrolled to
+				scrollbox = {
+					size = { 100% 100% }
+					visible = "[Not( Or(CharacterWindow.IsRelationExpanded( 'children' ), Or(CharacterWindow.IsRelationExpanded( 'siblings' ), Or(CharacterWindow.IsRelationExpanded( 'concubines' ), CharacterWindow.IsRelationExpanded( 'secondary_spouses') ), ) ) )]"
+
+					blockoverride "scrollbox_content" {
 				vbox = {
 					name = "family_main_view"
-					visible = "[Not( Or(CharacterWindow.IsRelationExpanded( 'children' ), Or(CharacterWindow.IsRelationExpanded( 'siblings' ), Or(CharacterWindow.IsRelationExpanded( 'concubines' ), CharacterWindow.IsRelationExpanded( 'secondary_spouses') ), ) ) )]"
 
 					widget = {
 						name = "parents_grandparents_spouses"
-						layoutpolicy_horizontal = expanding
-						layoutpolicy_vertical = expanding
-						maximumsize = { -1 110 }
+						size = { 580 114 }
 						scissor = yes
 
 						hbox = {
@@ -2955,9 +2960,7 @@ window = {
 
 					widget = {
 						name = "children"
-						layoutpolicy_horizontal = expanding
-						layoutpolicy_vertical = expanding
-						maximumsize = { -1 110 }
+						size = { 580 114 }
 						scissor = yes
 
 						vbox_character_row_item = {
@@ -2991,9 +2994,7 @@ window = {
 
 					widget = {
 						name = "siblings"
-						layoutpolicy_horizontal = expanding
-						layoutpolicy_vertical = expanding
-						maximumsize = { -1 110 }
+						size = { 580 114 }
 						scissor = yes
 
 						vbox_character_row_item = {
@@ -3026,6 +3027,8 @@ window = {
 					}
 
 					expand = {}
+				}
+					}
 				}
 
 				### SIBLINGS EXPANDED
@@ -5119,7 +5122,8 @@ types CharacterWindow
 			text_single = {
 				maximumsize = { 281 -1 }
 				name = "character_relation_to_you"
-				text = "[Character.GetRelationToString( GetPlayer )]"
+				# LR 2026-12-29: a ruler who serves the player is named by what they are, not only a vassal
+				text = "[Select_CString( And( Character.IsRuler, Character.IsVassalOf( GetPlayer ) ), Concatenate( Localize( 'LR_SUBJECT_YOUR' ), Character.Custom( 'LR_subject_kind' ) ), Character.GetRelationToString( GetPlayer ) )]"
 				tooltip = "EXTENDED_RELATIONS_TOOLTIP"
 				using = tooltip_se
 

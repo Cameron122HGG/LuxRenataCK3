@@ -529,24 +529,51 @@
 									expand = {}
 								}
 
-								hbox = {
+								vbox = { # LR 2026-12-29: third test, a row each with its icon
 									name = "faith_and_culture"
 									layoutpolicy_horizontal = expanding
-									layoutpolicy_vertical = expanding
 
-									button_rite_icon = {
-										alwaystransparent = yes
-										datacontext = "[Character.GetRite]"
-										size = { 45 45 }
-
-										tooltipwidget = {
-											rite_tooltip = {}
+									hbox = {
+										layoutpolicy_horizontal = expanding
+										spacing = 6
+									
+										text_single = {
+											raw_text = "[Character.Custom( 'LR_culture_icon' )]"
+											align = nobaseline
 										}
-
-										using = tooltip_ws
+									
+										text_single = {
+											datacontext = "[Character.GetCulture]"
+											layoutpolicy_horizontal = expanding
+											text = "CULTURE_LOBBY_WINDOW"
+											default_format = "#clickable;italic"
+											align = nobaseline
+											max_width = 220
+										
+											tooltipwidget = {
+												ruler_designer_culture_tooltip = {}
+											}
+										
+											using = tooltip_ws
+										}
 									}
 
-									vbox = {
+									hbox = {
+										layoutpolicy_horizontal = expanding
+										spacing = 6
+									
+										button_rite_icon = {
+											alwaystransparent = yes
+											datacontext = "[Character.GetRite]"
+											size = { 26 26 }
+										
+											tooltipwidget = {
+												rite_tooltip = {}
+											}
+										
+											using = tooltip_ws
+										}
+									
 										text_single = {
 											datacontext = "[Character.GetFaith]"
 											datacontext = "[Character.GetRite]"
@@ -555,31 +582,14 @@
 											default_format = "#clickable;italic"
 											align = nobaseline
 											max_width = 220
-
+										
 											tooltipwidget = {
 												rite_tooltip = {}
 											}
-
-											using = tooltip_ws
-										}
-
-										text_single = {
-											datacontext = "[Character.GetCulture]"
-											layoutpolicy_horizontal = expanding
-											text = "CULTURE_LOBBY_WINDOW"
-											default_format = "#clickable;italic"
-											align = nobaseline
-											max_width = 220
-
-											tooltipwidget = {
-												ruler_designer_culture_tooltip = {}
-											}
-
+										
 											using = tooltip_ws
 										}
 									}
-
-									expand = {}
 								}
 
 								expand = {}
@@ -671,9 +681,14 @@
 									alwaystransparent = no
 
 									icon = {
-										visible = "[GreaterThan_CFixedPoint( Character.MakeScope.ScriptValue( 'LR_bloodline_trait_count' ), '(CFixedPoint)0' )]"
+										visible = "[And( Not( Character.MakeScope.Var( 'LR_bloodline_focus' ).IsSet ), GreaterThan_CFixedPoint( Character.MakeScope.ScriptValue( 'LR_bloodline_trait_count' ), '(CFixedPoint)0' ) )]"
 										size = { 100% 100% }
 										texture = "gfx/interface/icons/traits/Lux_Bloodline.dds"
+									}
+									icon = { # the focused bloodline's own picture
+										visible = "[Character.MakeScope.Var( 'LR_bloodline_focus' ).IsSet]"
+										size = { 100% 100% }
+										texture = "[GetTrait( Character.MakeScope.Var( 'LR_bloodline_focus' ).GetFlagKey ).GetIcon( Character.Self )]"
 									}
 									icon = {
 										visible = "[Not( GreaterThan_CFixedPoint( Character.MakeScope.ScriptValue( 'LR_bloodline_trait_count' ), '(CFixedPoint)0' ) )]"
@@ -778,6 +793,7 @@
 							text_multi = {
 								name = "character_title"
 								layoutpolicy_horizontal = expanding
+								visible = no # LR 2026-12-29: the name stands under the ruler's
 
 								align = left
 								autoresize = yes
