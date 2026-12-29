@@ -3,7 +3,8 @@ widget = {
 	name = "window_LR_great_city_luoyang"
 	size = { 100% 100% }
 	layer = top
-	visible = "[GetVariableSystem.Exists( 'county_view_open' )]"
+	# our own variable: county_view_open is also set by the army window and the rally points, where no HoldingView exists and every test on it comes out true
+	visible = "[GetVariableSystem.Exists( 'LR_holding_view_open' )]"
 	alwaystransparent = yes
 
 	# read HoldingView only inside, while the holding window is open
@@ -35,24 +36,25 @@ widget = {
 					name = _hide
 					using = Animation_FadeOut_Quick
 				}
-				# the plain window makes way only after this has run
-				state = {
-					name = "LR_city_seen"
-					trigger_when = "[Not( GetVariableSystem.Exists( 'LR_city_seen' ) )]"
-					on_start = "[GetVariableSystem.Set( 'LR_city_seen', 'yes' )]"
-				}
-
 				# the map around the city, below the game's top bar: a click closes the screen
-				button_normal = {
+				# Nothing below exists before a city is open: the items of a list are made only once the list is filled. At the start of a game a scripted widget is drawn
+				# before any of its conditions is read, all of them counting as true, and 22 screens lay over the map.
+				flowcontainer = {
 					position = { 0 52 }
-					size = { 100% 100% }
-					onclick = "[GetVariableSystem.Clear( 'LR_city_panel' )]"
-					onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
-					onclick = "[HoldingView.CloseTracksView]"
+					datamodel = "[DataModelFirst( HoldingView.GetCountyHoldings, '(int32)1' )]"
 
-					background = {
-						texture = "gfx/interface/colors/black.dds"
-						alpha = 0.72
+					item = {
+						button_normal = {
+							size = { 12000 6000 }
+							onclick = "[GetVariableSystem.Clear( 'LR_city_panel' )]"
+							onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+							onclick = "[HoldingView.CloseTracksView]"
+
+							background = {
+								texture = "gfx/interface/colors/black.dds"
+								alpha = 0.72
+							}
+						}
 					}
 				}
 
@@ -63,54 +65,74 @@ widget = {
 					scale = "[ScaleToFitElementInside( '(int32)1920', '(int32)1080' )]"
 					alwaystransparent = yes
 
-					widget = {
-						position = { 34 56 }
-						size = { 1852 1010 }
-						using = Window_Background
+					flowcontainer = {
+						datamodel = "[DataModelFirst( HoldingView.GetCountyHoldings, '(int32)1' )]"
 
-						header_pattern = {
-							position = { 6 4 }
+						item = {
+							widget = {
+								size = { 1920 1080 }
+								alwaystransparent = yes
+								datacontext = "[HoldingView.GetHolding]"
+								datacontext = "[HoldingView.GetProvince]"
+								datacontext = "[HoldingView.GetHolder]"
+								datacontext = "[Province.GetCounty]"
+								datacontext = "[HoldingView.GetDistrict]"
 
-							blockoverride "size" {
-								size = { 1840 46 }
-							}
-							blockoverride "header_text" {
-								text = "[HoldingView.GetTitle.GetNameNoTierNoTooltip]"
-							}
-							blockoverride "button_close" {
-								onclick = "[GetVariableSystem.Clear( 'LR_city_panel' )]"
-								onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
-								onclick = "[HoldingView.CloseTracksView]"
-								shortcut = "close_window"
-							}
+								# the plain window makes way only after this has run
+								state = {
+									name = "LR_city_seen"
+									trigger_when = "[Not( GetVariableSystem.Exists( 'LR_city_seen' ) )]"
+									on_start = "[GetVariableSystem.Set( 'LR_city_seen', 'yes' )]"
+								}
 
-							button_standard = {
-								parentanchor = left|vcenter
-								position = { 14 0 }
-								size = { 150 32 }
-								text = "LR_CITY_PLAIN"
-								tooltip = "LR_CITY_PLAIN_TT"
-								onclick = "[GetVariableSystem.Set( 'LR_city_plain', 'yes' )]"
-							}
-							button_standard = {
-								parentanchor = left|vcenter
-								position = { 174 0 }
-								size = { 170 32 }
-								text = "LR_CITY_SELF"
-								tooltip = "LR_CITY_SELF_TT"
-								onclick = "[HoldingView.SetViewToHoldingDistrict]"
+								widget = {
+									position = { 34 56 }
+									size = { 1852 1010 }
+									using = Window_Background
+
+									header_pattern = {
+										position = { 6 4 }
+
+										blockoverride "size" {
+											size = { 1840 46 }
+										}
+										blockoverride "header_text" {
+											text = "[HoldingView.GetTitle.GetNameNoTierNoTooltip]"
+										}
+										blockoverride "button_close" {
+											onclick = "[GetVariableSystem.Clear( 'LR_city_panel' )]"
+											onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+											onclick = "[HoldingView.CloseTracksView]"
+											shortcut = "close_window"
+										}
+
+										button_standard = {
+											parentanchor = left|vcenter
+											position = { 14 0 }
+											size = { 150 32 }
+											text = "LR_CITY_PLAIN"
+											tooltip = "LR_CITY_PLAIN_TT"
+											onclick = "[GetVariableSystem.Set( 'LR_city_plain', 'yes' )]"
+										}
+										button_standard = {
+											parentanchor = left|vcenter
+											position = { 174 0 }
+											size = { 170 32 }
+											text = "LR_CITY_SELF"
+											tooltip = "LR_CITY_SELF_TT"
+																onclick = "[HoldingView.SetViewToHoldingDistrict]"
 							onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 							onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'main' )]"
-							}
-						}
+										}
+									}
 
-						# the scene
-						widget = {
-							position = { 6 54 }
-							size = { 1840 950 }
-							scissor = yes
+									# the scene
+									widget = {
+										position = { 6 54 }
+										size = { 1840 950 }
+										scissor = yes
 
-								icon = {
+																icon = {
 								position = { 0 0 }
 								size = { 1840 950 }
 								alwaystransparent = yes
@@ -405,6 +427,7 @@ widget = {
 									position = { 1310 258 }
 									blockoverride "LR_sign_button" {
 										onclick = "[HoldingView.SetViewToSpecialDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_luoyang_longmen_01' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
@@ -415,6 +438,7 @@ widget = {
 									position = { 540 428 }
 									blockoverride "LR_sign_button" {
 										onclick = "[HoldingView.SetViewToSpecialDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_luoyang_mingtang_01' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
@@ -425,6 +449,7 @@ widget = {
 									position = { 940 478 }
 									blockoverride "LR_sign_button" {
 										onclick = "[HoldingView.SetViewToSpecialDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_luoyang_granaries_01' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
@@ -435,6 +460,7 @@ widget = {
 									position = { 680 558 }
 									blockoverride "LR_sign_button" {
 										onclick = "[HoldingView.SetViewToSpecialDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_luoyang_white_horse_01' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
@@ -445,6 +471,7 @@ widget = {
 									position = { 1410 738 }
 									blockoverride "LR_sign_button" {
 										onclick = "[HoldingView.SetViewToSpecialDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_luoyang_peonies_01' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
@@ -455,6 +482,7 @@ widget = {
 									position = { 1110 848 }
 									blockoverride "LR_sign_button" {
 										onclick = "[HoldingView.SetViewToSpecialDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_luoyang_canal_port_01' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
@@ -477,6 +505,7 @@ widget = {
 												size = { 225 40 }
 												blockoverride "LR_sign_button" {
 													onclick = "[HoldingView.SetViewToSpecialDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_luoyang_longmen_01' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'm_longmen' )]"
@@ -495,6 +524,7 @@ widget = {
 												size = { 174 40 }
 												blockoverride "LR_sign_button" {
 													onclick = "[HoldingView.SetViewToSpecialDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_luoyang_mingtang_01' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'm_mingtang' )]"
@@ -513,6 +543,7 @@ widget = {
 												size = { 200 40 }
 												blockoverride "LR_sign_button" {
 													onclick = "[HoldingView.SetViewToSpecialDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_luoyang_granaries_01' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'm_granaries' )]"
@@ -531,6 +562,7 @@ widget = {
 												size = { 217 40 }
 												blockoverride "LR_sign_button" {
 													onclick = "[HoldingView.SetViewToSpecialDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_luoyang_white_horse_01' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'm_white_horse' )]"
@@ -549,6 +581,7 @@ widget = {
 												size = { 174 40 }
 												blockoverride "LR_sign_button" {
 													onclick = "[HoldingView.SetViewToSpecialDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_luoyang_peonies_01' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'm_peonies' )]"
@@ -567,6 +600,7 @@ widget = {
 												size = { 268 40 }
 												blockoverride "LR_sign_button" {
 													onclick = "[HoldingView.SetViewToSpecialDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_luoyang_canal_port_01' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'm_canal_port' )]"
@@ -605,6 +639,7 @@ widget = {
 												blockoverride "LR_sign_button" {
 													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
 													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_luoyang_longmen_01' )]"
 													tooltip = "LR_CITY_TT_luoyang_m_longmen"
@@ -619,6 +654,7 @@ widget = {
 												blockoverride "LR_sign_button" {
 													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
 													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_luoyang_mingtang_01' )]"
 													tooltip = "LR_CITY_TT_luoyang_m_mingtang"
@@ -633,6 +669,7 @@ widget = {
 												blockoverride "LR_sign_button" {
 													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
 													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_luoyang_granaries_01' )]"
 													tooltip = "LR_CITY_TT_luoyang_m_granaries"
@@ -647,6 +684,7 @@ widget = {
 												blockoverride "LR_sign_button" {
 													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
 													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_luoyang_white_horse_01' )]"
 													tooltip = "LR_CITY_TT_luoyang_m_white_horse"
@@ -661,6 +699,7 @@ widget = {
 												blockoverride "LR_sign_button" {
 													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
 													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_luoyang_peonies_01' )]"
 													tooltip = "LR_CITY_TT_luoyang_m_peonies"
@@ -675,6 +714,7 @@ widget = {
 												blockoverride "LR_sign_button" {
 													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
 													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_luoyang_canal_port_01' )]"
 													tooltip = "LR_CITY_TT_luoyang_m_canal_port"
@@ -703,6 +743,7 @@ widget = {
 												blockoverride "LR_sign_button" {
 													onclick = "[GUIBuildingItem.OnClick]"
 													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_luoyang_longmen_01' )]"
 													tooltip = "[GUIBuildingItem.GetTooltip]"
@@ -724,6 +765,7 @@ widget = {
 												blockoverride "LR_sign_button" {
 													onclick = "[GUIBuildingItem.OnClick]"
 													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_luoyang_mingtang_01' )]"
 													tooltip = "[GUIBuildingItem.GetTooltip]"
@@ -745,6 +787,7 @@ widget = {
 												blockoverride "LR_sign_button" {
 													onclick = "[GUIBuildingItem.OnClick]"
 													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_luoyang_granaries_01' )]"
 													tooltip = "[GUIBuildingItem.GetTooltip]"
@@ -766,6 +809,7 @@ widget = {
 												blockoverride "LR_sign_button" {
 													onclick = "[GUIBuildingItem.OnClick]"
 													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_luoyang_white_horse_01' )]"
 													tooltip = "[GUIBuildingItem.GetTooltip]"
@@ -787,6 +831,7 @@ widget = {
 												blockoverride "LR_sign_button" {
 													onclick = "[GUIBuildingItem.OnClick]"
 													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_luoyang_peonies_01' )]"
 													tooltip = "[GUIBuildingItem.GetTooltip]"
@@ -808,6 +853,7 @@ widget = {
 												blockoverride "LR_sign_button" {
 													onclick = "[GUIBuildingItem.OnClick]"
 													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_luoyang_canal_port_01' )]"
 													tooltip = "[GUIBuildingItem.GetTooltip]"
@@ -836,6 +882,7 @@ widget = {
 									position = { 990 298 }
 									blockoverride "LR_sign_button" {
 										onclick = "[HoldingView.SetViewToHoldingDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_luoyang_walls_1' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
@@ -846,6 +893,7 @@ widget = {
 									position = { 320 558 }
 									blockoverride "LR_sign_button" {
 										onclick = "[HoldingView.SetViewToHoldingDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_luoyang_guilds_1' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
@@ -856,6 +904,7 @@ widget = {
 									position = { 1160 618 }
 									blockoverride "LR_sign_button" {
 										onclick = "[HoldingView.SetViewToHoldingDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_luoyang_markets_1' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
@@ -866,6 +915,7 @@ widget = {
 									position = { 920 638 }
 									blockoverride "LR_sign_button" {
 										onclick = "[HoldingView.SetViewToHoldingDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_luoyang_people_1' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
@@ -876,6 +926,7 @@ widget = {
 									position = { 1600 818 }
 									blockoverride "LR_sign_button" {
 										onclick = "[HoldingView.SetViewToHoldingDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_luoyang_patricians_1' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
@@ -886,6 +937,7 @@ widget = {
 									position = { 680 898 }
 									blockoverride "LR_sign_button" {
 										onclick = "[HoldingView.SetViewToHoldingDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_luoyang_temples_1' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
@@ -896,6 +948,7 @@ widget = {
 									position = { 960 898 }
 									blockoverride "LR_sign_button" {
 										onclick = "[HoldingView.SetViewToHoldingDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_luoyang_garrison_1' )]"
 										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
@@ -918,6 +971,7 @@ widget = {
 												size = { 337 40 }
 												blockoverride "LR_sign_button" {
 													onclick = "[HoldingView.SetViewToHoldingDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_luoyang_walls_1' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'walls' )]"
@@ -936,6 +990,7 @@ widget = {
 												size = { 286 40 }
 												blockoverride "LR_sign_button" {
 													onclick = "[HoldingView.SetViewToHoldingDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_luoyang_guilds_1' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'guilds' )]"
@@ -954,6 +1009,7 @@ widget = {
 												size = { 260 40 }
 												blockoverride "LR_sign_button" {
 													onclick = "[HoldingView.SetViewToHoldingDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_luoyang_markets_1' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'markets' )]"
@@ -972,6 +1028,7 @@ widget = {
 												size = { 234 40 }
 												blockoverride "LR_sign_button" {
 													onclick = "[HoldingView.SetViewToHoldingDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_luoyang_people_1' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'people' )]"
@@ -990,6 +1047,7 @@ widget = {
 												size = { 225 40 }
 												blockoverride "LR_sign_button" {
 													onclick = "[HoldingView.SetViewToHoldingDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_luoyang_patricians_1' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'patricians' )]"
@@ -1008,6 +1066,7 @@ widget = {
 												size = { 286 40 }
 												blockoverride "LR_sign_button" {
 													onclick = "[HoldingView.SetViewToHoldingDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_luoyang_temples_1' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'temples' )]"
@@ -1026,6 +1085,7 @@ widget = {
 												size = { 320 40 }
 												blockoverride "LR_sign_button" {
 													onclick = "[HoldingView.SetViewToHoldingDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_luoyang_garrison_1' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'garrison' )]"
@@ -1064,6 +1124,7 @@ widget = {
 												blockoverride "LR_sign_button" {
 													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
 													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_luoyang_walls_1' )]"
 													tooltip = "LR_CITY_TT_luoyang_walls"
@@ -1078,6 +1139,7 @@ widget = {
 												blockoverride "LR_sign_button" {
 													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
 													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_luoyang_guilds_1' )]"
 													tooltip = "LR_CITY_TT_luoyang_guilds"
@@ -1092,6 +1154,7 @@ widget = {
 												blockoverride "LR_sign_button" {
 													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
 													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_luoyang_markets_1' )]"
 													tooltip = "LR_CITY_TT_luoyang_markets"
@@ -1106,6 +1169,7 @@ widget = {
 												blockoverride "LR_sign_button" {
 													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
 													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_luoyang_people_1' )]"
 													tooltip = "LR_CITY_TT_luoyang_people"
@@ -1120,6 +1184,7 @@ widget = {
 												blockoverride "LR_sign_button" {
 													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
 													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_luoyang_patricians_1' )]"
 													tooltip = "LR_CITY_TT_luoyang_patricians"
@@ -1134,6 +1199,7 @@ widget = {
 												blockoverride "LR_sign_button" {
 													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
 													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_luoyang_temples_1' )]"
 													tooltip = "LR_CITY_TT_luoyang_temples"
@@ -1148,6 +1214,7 @@ widget = {
 												blockoverride "LR_sign_button" {
 													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
 													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_luoyang_garrison_1' )]"
 													tooltip = "LR_CITY_TT_luoyang_garrison"
@@ -1176,6 +1243,7 @@ widget = {
 												blockoverride "LR_sign_button" {
 													onclick = "[GUIBuildingItem.OnClick]"
 													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_luoyang_walls_1' )]"
 													tooltip = "[GUIBuildingItem.GetTooltip]"
@@ -1197,6 +1265,7 @@ widget = {
 												blockoverride "LR_sign_button" {
 													onclick = "[GUIBuildingItem.OnClick]"
 													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_luoyang_guilds_1' )]"
 													tooltip = "[GUIBuildingItem.GetTooltip]"
@@ -1218,6 +1287,7 @@ widget = {
 												blockoverride "LR_sign_button" {
 													onclick = "[GUIBuildingItem.OnClick]"
 													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_luoyang_markets_1' )]"
 													tooltip = "[GUIBuildingItem.GetTooltip]"
@@ -1239,6 +1309,7 @@ widget = {
 												blockoverride "LR_sign_button" {
 													onclick = "[GUIBuildingItem.OnClick]"
 													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_luoyang_people_1' )]"
 													tooltip = "[GUIBuildingItem.GetTooltip]"
@@ -1260,6 +1331,7 @@ widget = {
 												blockoverride "LR_sign_button" {
 													onclick = "[GUIBuildingItem.OnClick]"
 													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_luoyang_patricians_1' )]"
 													tooltip = "[GUIBuildingItem.GetTooltip]"
@@ -1281,6 +1353,7 @@ widget = {
 												blockoverride "LR_sign_button" {
 													onclick = "[GUIBuildingItem.OnClick]"
 													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_luoyang_temples_1' )]"
 													tooltip = "[GUIBuildingItem.GetTooltip]"
@@ -1302,6 +1375,7 @@ widget = {
 												blockoverride "LR_sign_button" {
 													onclick = "[GUIBuildingItem.OnClick]"
 													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
 													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_luoyang_garrison_1' )]"
 													tooltip = "[GUIBuildingItem.GetTooltip]"
@@ -1338,7 +1412,7 @@ widget = {
 
 											state = {
 												name = "LR_pick_new"
-												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'new' ), And( Not( GUIBuildingItem.IsPrimaryBuilding ), Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) ) ) )]"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'new' ), And( GUIBuildingItem.IsBuildingButtonEnabled, And( Not( GUIBuildingItem.IsPrimaryBuilding ), Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) ) ) ) )]"
 												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 												on_start = "[GUIBuildingItem.OnClick]"
 											}
@@ -1400,7 +1474,7 @@ widget = {
 
 											state = {
 												name = "LR_pick_new"
-												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'new' ), And( Not( GUIBuildingItem.IsPrimaryBuilding ), Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) ) ) )]"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'new' ), And( GUIBuildingItem.IsBuildingButtonEnabled, And( Not( GUIBuildingItem.IsPrimaryBuilding ), Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) ) ) ) )]"
 												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
 												on_start = "[GUIBuildingItem.OnClick]"
 											}
@@ -1456,47 +1530,50 @@ widget = {
 									}
 								}
 							}
-						}
+									}
 
-						# the panel lies over the scene while something is chosen
-						widget = {
-							visible = "[GetVariableSystem.Exists( 'LR_city_panel' )]"
-							position = { 1272 66 }
-							size = { 562 926 }
+									# the panel lies over the scene while something is chosen
+									widget = {
+										visible = "[GetVariableSystem.Exists( 'LR_city_panel' )]"
+										position = { 1272 66 }
+										size = { 562 926 }
 
-							background = {
-								texture = "gfx/interface/colors/black.dds"
-								alpha = 0.9
-							}
-							background = {
-								using = Background_Area_Dark
-							}
+										background = {
+											texture = "gfx/interface/colors/black.dds"
+											alpha = 0.9
+										}
+										background = {
+											using = Background_Area_Dark
+										}
 
-							# clicks on the panel stay on the panel
-							button_normal = {
-								size = { 100% 100% }
-							}
+										# clicks on the panel stay on the panel
+										button_normal = {
+											size = { 100% 100% }
+										}
 
-							vbox = {
-								size = { 100% 100% }
-								ignoreinvisible = yes
+										vbox = {
+											size = { 100% 100% }
+											ignoreinvisible = yes
 
-								hbox = {
-									layoutpolicy_horizontal = expanding
-									margin = { 10 4 }
+											hbox = {
+												layoutpolicy_horizontal = expanding
+												margin = { 10 4 }
 
-									expand = {}
+												expand = {}
 
-									button_close = {
-										size = { 30 30 }
-										tooltip = "LR_CITY_CLOSE_PANEL"
-										onclick = "[GetVariableSystem.Clear( 'LR_city_panel' )]"
+												button_close = {
+													size = { 30 30 }
+													tooltip = "LR_CITY_CLOSE_PANEL"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_panel' )]"
+												}
+											}
+											vbox_LR_city_new_building = {
+												visible = "[Or( HoldingView.IsSelectingNewBuilding, HoldingView.IsReplacingBuilding )]"
+											}
+											vbox_LR_city_track = {}
+										}
 									}
 								}
-								vbox_LR_city_new_building = {
-									visible = "[Or( HoldingView.IsSelectingNewBuilding, HoldingView.IsReplacingBuilding )]"
-								}
-								vbox_LR_city_track = {}
 							}
 						}
 					}
