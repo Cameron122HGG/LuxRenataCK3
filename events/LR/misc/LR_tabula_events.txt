@@ -1,0 +1,169 @@
+﻿# LR 2026-12-29: the board game in the tavern (tools/tavern_game/build_game.py, generated: do not edit by hand)
+namespace = LR_tabula
+
+# the person at the board, and the stake
+LR_tabula.0001 = {
+	type = character_event
+	window = LR_town_visit_window
+	title = LR_tabula.0001.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:LR_tab_reckless }
+				desc = LR_tabula.0001.desc_reckless
+			}
+			triggered_desc = {
+				trigger = { exists = scope:LR_tab_master }
+				desc = LR_tabula.0001.desc_master
+			}
+			desc = LR_tabula.0001.desc_steady
+		}
+	}
+	theme = travel
+	override_background = { reference = LR_town_scene }
+	right_portrait = {
+		character = scope:LR_tab_foe
+		animation = chess_cocky
+	}
+
+	immediate = {
+		set_variable = { name = LR_town_region value = flag:old }
+		set_variable = { name = LR_town_people value = flag:r }
+		LR_tab_find_foe_effect = yes
+	}
+
+	option = {
+		name = LR_tabula.0001.a
+		add_internal_flag = LR_town_card_r
+		hidden_effect = {
+			set_variable = { name = LR_tab_stake value = 0 }
+			LR_tab_begin_effect = yes
+		}
+		trigger_event = LR_tabula.0002
+	}
+	option = {
+		name = LR_tabula.0001.b
+		add_internal_flag = LR_town_card_r
+		trigger = {
+			custom_tooltip = {
+				text = LR_tabula_staked_tt
+				NOT = { exists = scope:LR_tab_staked }
+			}
+			short_term_gold >= minor_gold_value
+		}
+		show_as_unavailable = { always = yes }
+		custom_tooltip = LR_tabula.0001.b.tt
+		hidden_effect = {
+			set_variable = { name = LR_tab_stake value = minor_gold_value }
+			save_scope_as = LR_tab_staked
+			LR_tab_begin_effect = yes
+		}
+		trigger_event = LR_tabula.0002
+	}
+	option = {
+		name = LR_tabula.0001.c
+		add_internal_flag = LR_town_card_r
+		trigger = {
+			exists = scope:LR_tab_master
+			custom_tooltip = {
+				text = LR_tabula_staked_tt
+				NOT = { exists = scope:LR_tab_staked }
+			}
+			short_term_gold >= medium_gold_value
+		}
+		show_as_unavailable = { exists = scope:LR_tab_master }
+		custom_tooltip = LR_tabula.0001.c.tt
+		hidden_effect = {
+			set_variable = { name = LR_tab_stake value = medium_gold_value }
+			save_scope_as = LR_tab_staked
+			LR_tab_begin_effect = yes
+		}
+		trigger_event = LR_tabula.0002
+	}
+	option = {
+		name = LR_tabula.0001.d
+		hidden_effect = { LR_tab_clear_effect = yes }
+		trigger_event = ep3_laamp_decision_event.1030
+	}
+}
+
+# the board. All of the game happens by the buttons of the window (scripted GUIs LR_tab_g_); the choice only ends it
+LR_tabula.0002 = {
+	type = character_event
+	window = LR_tabula_window
+	title = LR_tabula.0002.t
+	desc = LR_tabula.0002.desc
+	theme = travel
+	override_background = { reference = LR_town_scene }
+	right_portrait = {
+		character = scope:LR_tab_foe
+		animation = chess_cocky
+	}
+
+	immediate = {
+		# a game that was lost on the way begins anew
+		if = {
+			limit = {
+				NOT = { has_variable = LR_tab_ph }
+			}
+			LR_tab_find_foe_effect = yes
+			set_variable = { name = LR_tab_stake value = 0 }
+			LR_tab_begin_effect = yes
+		}
+	}
+
+	option = {
+		name = LR_tabula.0002.a
+		custom_tooltip = LR_tabula.0002.a.tt
+		trigger_event = LR_tabula.0003
+	}
+}
+
+# the end
+LR_tabula.0003 = {
+	type = character_event
+	window = LR_town_visit_window
+	title = LR_tabula.0003.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { var:LR_tab_ph ?= 3 }
+				desc = LR_tabula.0003.desc_won
+			}
+			triggered_desc = {
+				trigger = { var:LR_tab_ph ?= 4 }
+				desc = LR_tabula.0003.desc_lost
+			}
+			desc = LR_tabula.0003.desc_left
+		}
+	}
+	theme = travel
+	override_background = { reference = LR_town_scene }
+	right_portrait = {
+		character = scope:LR_tab_foe
+		animation = thinking
+	}
+
+	immediate = {
+		if = { limit = { exists = scope:LR_tab_foe } } # does nothing; tells tiger the scope is set
+		set_variable = { name = LR_town_region value = flag:old }
+		set_variable = { name = LR_town_people value = flag:r }
+	}
+
+	option = {
+		name = LR_tabula.0003.a
+		LR_tab_settle_effect = yes
+		hidden_effect = { LR_tab_clear_effect = yes }
+		trigger_event = ep3_laamp_decision_event.1030
+	}
+	option = {
+		name = LR_tabula.0003.b
+		add_internal_flag = LR_town_card_r
+		LR_tab_settle_effect = yes
+		hidden_effect = {
+			set_variable = { name = LR_tab_stake value = 0 }
+			LR_tab_begin_effect = yes
+		}
+		trigger_event = LR_tabula.0002
+	}
+}
