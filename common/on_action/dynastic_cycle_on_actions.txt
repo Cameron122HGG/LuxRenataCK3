@@ -26,7 +26,7 @@ dynastic_cycle_yearly_pulse = {
 				# for holding any kingdom or higher tier title
 				every_held_title = {
 					limit = {
-						hegemony = title:h_china
+						OR = { hegemony ?= title:h_china hegemony ?= title:h_warlord_mandate } # LR 2026-12-22: or the Contested Mandate zone
 						tier >= tier_kingdom
 					}
 					prev = {
@@ -249,12 +249,7 @@ dynastic_cycle_yearly_pulse = {
 			if = {
 				limit = {
 					situation_top_has_catalyst = catalyst_hegemony_far_too_few_lands
-					scope:hegemon_title = {
-						any_de_jure_county = {
-							percent < catalyst_hegemony_far_too_few_lands_value
-							holder.top_liege = scope:hegemon
-						}
-					}
+					scope:hegemon = { LR_china_realm_share_value < catalyst_hegemony_far_too_few_lands_value } # LR 2026-12-22: of all China, the zone included (was the title's de jure counties)
 				}
 				trigger_situation_catalyst = catalyst_hegemony_far_too_few_lands
 			}
@@ -262,12 +257,7 @@ dynastic_cycle_yearly_pulse = {
 			if = {
 				limit = {
 					situation_top_has_catalyst = catalyst_hegemony_too_few_lands
-					scope:hegemon_title = {
-						any_de_jure_county = {
-							percent < catalyst_hegemony_too_few_lands_value
-							holder.top_liege = scope:hegemon
-						}
-					}
+					scope:hegemon = { LR_china_realm_share_value < catalyst_hegemony_too_few_lands_value } # LR 2026-12-22: of all China, the zone included (was the title's de jure counties)
 				}
 				trigger_situation_catalyst = catalyst_hegemony_too_few_lands
 			}
@@ -304,7 +294,7 @@ dynastic_cycle_yearly_pulse = {
 	        save_scope_as = china_core
 			every_situation_sub_region_county = {
 				limit = {
-					hegemony != title:h_china
+					LR_is_dynastic_cycle_land_trigger = no # LR 2026-12-22: was hegemony != title:h_china
 				}
 				scope:china_core = {
 					remove_dejure_title_from_sub_region = prev
@@ -312,6 +302,36 @@ dynastic_cycle_yearly_pulse = {
 			}
 	    }
 		title:h_china = {
+		    every_de_jure_county = {
+		        limit = {
+		            NOT = {
+		                any_county_situation = {
+		                	this = situation:dynastic_cycle
+		                }
+		            }
+		        }
+				scope:china_core = {
+					add_dejure_title_to_sub_region = prev
+				}
+		    }
+		}
+		# LR 2026-12-22: the Contested Mandate zone
+		title:h_warlord_mandate = {
+		    every_de_jure_county = {
+		        limit = {
+		            NOT = {
+		                any_county_situation = {
+		                	this = situation:dynastic_cycle
+		                }
+		            }
+		        }
+				scope:china_core = {
+					add_dejure_title_to_sub_region = prev
+				}
+		    }
+		}
+		# LR 2026-12-22: Arche Serika's land stays in the cycle
+		title:h_archeserika = {
 		    every_de_jure_county = {
 		        limit = {
 		            NOT = {

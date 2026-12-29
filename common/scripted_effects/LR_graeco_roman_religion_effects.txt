@@ -30,6 +30,8 @@ LR_pass_vestal_college_effect = {
 
 # Root (a Roman-faith ruler holding Rome and Constantinople) becomes Pontifex Maximus, head of the Roman faith
 LR_create_pontifex_maximus_effect = {
+	# LR 2026-12-21: Lay Clergy and the temporal head come before the head title, or the ruler turns theocratic
+	faith:religio_romana = { LR_faith_temporal_head_doctrines_effect = yes }
 	create_title_and_vassal_change = {
 		type = created
 		save_scope_as = LR_pontifex_change
@@ -42,11 +44,40 @@ LR_create_pontifex_maximus_effect = {
 		}
 	}
 	resolve_title_and_vassal_change = scope:LR_pontifex_change
-	faith:religio_romana = {
-		every_faith_rite = {
-			limit = { rite_has_doctrine = doctrine_no_head }
+	faith:religio_romana = { set_religious_head_title = title:d_pontifex_maximus }
+}
+
+# LR 2026-12-21: a faith whose head is a landed ruler: Lay Clergy and a temporal head on the faith and all its rites (as vanilla's
+# create_dar_al_islam_effect). With Theocratic clergy the game makes the ruler a theocracy. Run it before giving the head title. Faith scope.
+LR_faith_temporal_head_doctrines_effect = {
+	if = {
+		limit = { has_doctrine = doctrine_theocracy_temporal }
+		remove_doctrine = doctrine_theocracy_temporal
+	}
+	if = {
+		limit = { NOT = { has_doctrine = doctrine_theocracy_lay_clergy } }
+		add_doctrine = doctrine_theocracy_lay_clergy
+	}
+	if = {
+		limit = { has_doctrine = doctrine_no_head }
+		remove_doctrine = doctrine_no_head
+	}
+	else_if = {
+		limit = { has_doctrine = doctrine_spiritual_head }
+		remove_doctrine = doctrine_spiritual_head
+	}
+	if = {
+		limit = { NOT = { has_doctrine = doctrine_temporal_head } }
+		add_doctrine = doctrine_temporal_head
+	}
+	every_faith_rite = {
+		if = {
+			limit = { NOT = { rite_has_doctrine = doctrine_theocracy_lay_clergy } }
+			change_rite_doctrine = doctrine_theocracy_lay_clergy
+		}
+		if = {
+			limit = { NOT = { rite_has_doctrine = doctrine_temporal_head } }
 			change_rite_doctrine = doctrine_temporal_head
 		}
-		set_religious_head_title = title:d_pontifex_maximus
 	}
 }

@@ -5,9 +5,123 @@ LR_palace_is_court_of_root_trigger = {
 	var:LR_palace_city ?= {
 		has_variable = LR_palace_open
 		de_jure_liege ?= {
-			has_variable = LR_court_active
-			de_jure_liege ?= { holder ?= root }
+			LR_palace_court_in_force_trigger = yes
+			LR_palace_court_ruled_by_trigger = { RULER = root }
 		}
+	}
+}
+
+# County title (root = the character): the same for a fallen empire's court only
+LR_palace_is_decayed_court_of_root_trigger = {
+	var:LR_palace_city ?= {
+		has_variable = LR_palace_open
+		de_jure_liege ?= {
+			LR_palace_decayed_court_in_force_trigger = yes
+			holder ?= root
+		}
+	}
+}
+
+# Title (a court): in force, restored or fallen
+LR_palace_court_in_force_trigger = {
+	OR = {
+		has_variable = LR_court_active
+		LR_palace_decayed_court_in_force_trigger = yes
+	}
+}
+
+# Title: a fallen empire's court held together with its own crown (not in the vanilla world, whose Byzantium keeps
+# its own duchies). LR 2026-12-22: crown and court are matched by name, since the court's de jure liege may be a conflict zone
+LR_palace_decayed_court_in_force_trigger = {
+	LR_vanilla_world_trigger = no
+	exists = holder
+	LR_decayed_court_held_with_crown_trigger = yes
+}
+
+# Title: a fallen empire's court whose holder also holds its crown
+LR_decayed_court_held_with_crown_trigger = {
+	OR = {
+		AND = { this = title:e_byzantium exists = title:h_byzantium.holder holder ?= title:h_byzantium.holder }
+		AND = { this = title:e_warlord_roma exists = title:h_spqr.holder holder ?= title:h_spqr.holder }
+		AND = { this = title:e_tadmor exists = title:h_tadmor.holder holder ?= title:h_tadmor.holder }
+		AND = { this = title:e_syagria exists = title:h_syagria.holder holder ?= title:h_syagria.holder }
+		AND = { this = title:e_constantinid exists = title:h_constantinid.holder holder ?= title:h_constantinid.holder }
+		AND = { this = title:e_lepcis exists = title:h_lepcis.holder holder ?= title:h_lepcis.holder }
+		AND = { this = title:e_emerita exists = title:h_emerita.holder holder ?= title:h_emerita.holder }
+	}
+}
+
+# Title: a fallen empire's court
+LR_palace_decayed_court_title_trigger = {
+	OR = {
+		this = title:e_byzantium
+		this = title:e_warlord_roma
+		this = title:e_tadmor
+		this = title:e_syagria
+		this = title:e_constantinid
+		this = title:e_lepcis
+		this = title:e_emerita
+	}
+}
+
+# Title (a court): RULER rules through it, as holder of the crown above it or of a fallen empire's own crown
+LR_palace_court_ruled_by_trigger = {
+	OR = {
+		de_jure_liege ?= { holder ?= $RULER$ }
+		AND = {
+			LR_decayed_court_held_with_crown_trigger = yes
+			holder ?= $RULER$
+		}
+	}
+}
+
+# Character: rules a fallen empire's court COURT
+LR_palace_rules_decayed_court_trigger = {
+	has_title = title:$COURT$
+	title:$COURT$ = { LR_palace_decayed_court_in_force_trigger = yes }
+}
+
+# Character: rules any fallen empire's court
+LR_palace_rules_a_decayed_court_trigger = {
+	any_held_title = { tier = tier_empire LR_palace_decayed_court_in_force_trigger = yes }
+}
+
+# Character: rules any court, restored or fallen (the court regency asks for a restored one)
+LR_palace_rules_any_court_trigger = {
+	OR = {
+		LR_palace_rules_a_court_trigger = yes
+		LR_palace_rules_a_decayed_court_trigger = yes
+	}
+}
+
+# City (k_lr_palatium_*): the Primary Court of the court it is under
+LR_palace_primary_of_liege_trigger = {
+	OR = {
+		AND = { this = title:k_lr_palatium_roma de_jure_liege ?= title:e_roman_empire }
+		AND = { this = title:k_lr_palatium_constantinopolis de_jure_liege ?= title:e_roman_empire }
+		AND = { this = title:k_lr_palatium_roma de_jure_liege ?= title:e_roman_republic }
+		AND = { this = title:k_lr_palatium_constantinopolis de_jure_liege ?= title:e_roman_republic }
+		AND = { this = title:k_lr_palatium_roma de_jure_liege ?= title:e_western_roman_empire }
+		AND = { this = title:k_lr_palatium_roma de_jure_liege ?= title:e_western_roman_republic }
+		AND = { this = title:k_lr_palatium_constantinopolis de_jure_liege ?= title:e_eastern_roman_empire }
+		AND = { this = title:k_lr_palatium_constantinopolis de_jure_liege ?= title:e_eastern_roman_republic }
+		AND = { this = title:k_lr_palatium_treveri de_jure_liege ?= title:e_gallic_empire }
+		AND = { this = title:k_lr_palatium_treveri de_jure_liege ?= title:e_gallic_republic }
+		AND = { this = title:k_lr_palatium_palmyra de_jure_liege ?= title:e_palmyrene_empire }
+		AND = { this = title:k_lr_palatium_palmyra de_jure_liege ?= title:e_palmyrene_republic }
+		AND = { this = title:k_lr_palatium_londinium de_jure_liege ?= title:e_britannic_empire }
+		AND = { this = title:k_lr_palatium_londinium de_jure_liege ?= title:e_britannic_republic }
+		AND = { this = title:k_lr_palatium_carthago de_jure_liege ?= title:e_southern_roman_empire }
+		AND = { this = title:k_lr_palatium_carthago de_jure_liege ?= title:e_southern_roman_republic }
+		AND = { this = title:k_lr_palatium_emerita de_jure_liege ?= title:e_hispanic_empire }
+		AND = { this = title:k_lr_palatium_emerita de_jure_liege ?= title:e_hispanic_republic }
+		AND = { this = title:k_lr_palatium_constantinopolis de_jure_liege ?= title:e_byzantium }
+		AND = { this = title:k_lr_palatium_roma de_jure_liege ?= title:e_warlord_roma }
+		AND = { this = title:k_lr_palatium_palmyra de_jure_liege ?= title:e_tadmor }
+		AND = { this = title:k_lr_palatium_viromandui de_jure_liege ?= title:e_syagria }
+		AND = { this = title:k_lr_palatium_lindinis de_jure_liege ?= title:e_constantinid }
+		AND = { this = title:k_lr_palatium_lepcis de_jure_liege ?= title:e_lepcis }
+		AND = { this = title:k_lr_palatium_emerita de_jure_liege ?= title:e_emerita }
 	}
 }
 
@@ -29,6 +143,7 @@ LR_palace_declarable_for_root_trigger = {
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_roman_republic }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_western_roman_empire }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_western_roman_republic }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_warlord_roma }
 				}
 			}
 		}
@@ -40,6 +155,7 @@ LR_palace_declarable_for_root_trigger = {
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_roman_republic }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_eastern_roman_empire }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_eastern_roman_republic }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_byzantium }
 				}
 			}
 		}
@@ -51,6 +167,7 @@ LR_palace_declarable_for_root_trigger = {
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_roman_republic }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_western_roman_empire }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_western_roman_republic }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_warlord_roma }
 				}
 			}
 		}
@@ -64,6 +181,8 @@ LR_palace_declarable_for_root_trigger = {
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_western_roman_republic }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_gallic_empire }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_gallic_republic }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_warlord_roma }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_syagria }
 				}
 			}
 		}
@@ -75,6 +194,7 @@ LR_palace_declarable_for_root_trigger = {
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_roman_republic }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_western_roman_empire }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_western_roman_republic }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_warlord_roma }
 				}
 			}
 		}
@@ -86,6 +206,7 @@ LR_palace_declarable_for_root_trigger = {
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_roman_republic }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_eastern_roman_empire }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_eastern_roman_republic }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_byzantium }
 				}
 			}
 		}
@@ -99,6 +220,8 @@ LR_palace_declarable_for_root_trigger = {
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_eastern_roman_republic }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_palmyrene_empire }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_palmyrene_republic }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_byzantium }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_tadmor }
 				}
 			}
 		}
@@ -110,6 +233,7 @@ LR_palace_declarable_for_root_trigger = {
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_roman_republic }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_western_roman_empire }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_western_roman_republic }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_warlord_roma }
 				}
 			}
 		}
@@ -123,6 +247,8 @@ LR_palace_declarable_for_root_trigger = {
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_western_roman_republic }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_gallic_empire }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_gallic_republic }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_warlord_roma }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_syagria }
 				}
 			}
 		}
@@ -134,6 +260,7 @@ LR_palace_declarable_for_root_trigger = {
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_roman_republic }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_western_roman_empire }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_western_roman_republic }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_warlord_roma }
 				}
 			}
 		}
@@ -145,6 +272,7 @@ LR_palace_declarable_for_root_trigger = {
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_roman_republic }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_western_roman_empire }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_western_roman_republic }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_warlord_roma }
 				}
 			}
 		}
@@ -158,6 +286,8 @@ LR_palace_declarable_for_root_trigger = {
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_western_roman_republic }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_gallic_empire }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_gallic_republic }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_warlord_roma }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_syagria }
 				}
 			}
 		}
@@ -169,6 +299,7 @@ LR_palace_declarable_for_root_trigger = {
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_roman_republic }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_eastern_roman_empire }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_eastern_roman_republic }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_byzantium }
 				}
 			}
 		}
@@ -180,6 +311,7 @@ LR_palace_declarable_for_root_trigger = {
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_roman_republic }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_eastern_roman_empire }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_eastern_roman_republic }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_byzantium }
 				}
 			}
 		}
@@ -191,6 +323,7 @@ LR_palace_declarable_for_root_trigger = {
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_roman_republic }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_eastern_roman_empire }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_eastern_roman_republic }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_byzantium }
 				}
 			}
 		}
@@ -202,6 +335,7 @@ LR_palace_declarable_for_root_trigger = {
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_roman_republic }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_eastern_roman_empire }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_eastern_roman_republic }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_byzantium }
 				}
 			}
 		}
@@ -213,6 +347,7 @@ LR_palace_declarable_for_root_trigger = {
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_roman_republic }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_eastern_roman_empire }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_eastern_roman_republic }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_byzantium }
 				}
 			}
 		}
@@ -224,6 +359,7 @@ LR_palace_declarable_for_root_trigger = {
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_roman_republic }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_britannic_empire }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_britannic_republic }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_constantinid }
 				}
 			}
 		}
@@ -233,6 +369,7 @@ LR_palace_declarable_for_root_trigger = {
 				OR = {
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_gallic_empire }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_gallic_republic }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_syagria }
 				}
 			}
 		}
@@ -242,6 +379,17 @@ LR_palace_declarable_for_root_trigger = {
 				OR = {
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_gallic_empire }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_gallic_republic }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_syagria }
+				}
+			}
+		}
+		AND = {
+			this = title:c_vermandois
+			root = {
+				OR = {
+					LR_palace_rules_unfolded_court_trigger = { COURT = e_gallic_empire }
+					LR_palace_rules_unfolded_court_trigger = { COURT = e_gallic_republic }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_syagria }
 				}
 			}
 		}
@@ -251,6 +399,7 @@ LR_palace_declarable_for_root_trigger = {
 				OR = {
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_palmyrene_empire }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_palmyrene_republic }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_tadmor }
 				}
 			}
 		}
@@ -260,6 +409,7 @@ LR_palace_declarable_for_root_trigger = {
 				OR = {
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_palmyrene_empire }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_palmyrene_republic }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_tadmor }
 				}
 			}
 		}
@@ -269,6 +419,7 @@ LR_palace_declarable_for_root_trigger = {
 				OR = {
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_palmyrene_empire }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_palmyrene_republic }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_tadmor }
 				}
 			}
 		}
@@ -278,6 +429,7 @@ LR_palace_declarable_for_root_trigger = {
 				OR = {
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_britannic_empire }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_britannic_republic }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_constantinid }
 				}
 			}
 		}
@@ -287,6 +439,17 @@ LR_palace_declarable_for_root_trigger = {
 				OR = {
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_britannic_empire }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_britannic_republic }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_constantinid }
+				}
+			}
+		}
+		AND = {
+			this = title:c_somerset
+			root = {
+				OR = {
+					LR_palace_rules_unfolded_court_trigger = { COURT = e_britannic_empire }
+					LR_palace_rules_unfolded_court_trigger = { COURT = e_britannic_republic }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_constantinid }
 				}
 			}
 		}
@@ -296,6 +459,7 @@ LR_palace_declarable_for_root_trigger = {
 				OR = {
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_southern_roman_empire }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_southern_roman_republic }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_lepcis }
 				}
 			}
 		}
@@ -305,6 +469,7 @@ LR_palace_declarable_for_root_trigger = {
 				OR = {
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_southern_roman_empire }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_southern_roman_republic }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_lepcis }
 				}
 			}
 		}
@@ -314,6 +479,7 @@ LR_palace_declarable_for_root_trigger = {
 				OR = {
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_southern_roman_empire }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_southern_roman_republic }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_lepcis }
 				}
 			}
 		}
@@ -323,6 +489,7 @@ LR_palace_declarable_for_root_trigger = {
 				OR = {
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_southern_roman_empire }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_southern_roman_republic }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_lepcis }
 				}
 			}
 		}
@@ -332,6 +499,7 @@ LR_palace_declarable_for_root_trigger = {
 				OR = {
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_hispanic_empire }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_hispanic_republic }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_emerita }
 				}
 			}
 		}
@@ -341,6 +509,7 @@ LR_palace_declarable_for_root_trigger = {
 				OR = {
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_hispanic_empire }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_hispanic_republic }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_emerita }
 				}
 			}
 		}
@@ -350,6 +519,7 @@ LR_palace_declarable_for_root_trigger = {
 				OR = {
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_hispanic_empire }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_hispanic_republic }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_emerita }
 				}
 			}
 		}
@@ -359,6 +529,7 @@ LR_palace_declarable_for_root_trigger = {
 				OR = {
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_hispanic_empire }
 					LR_palace_rules_unfolded_court_trigger = { COURT = e_hispanic_republic }
+					LR_palace_rules_decayed_court_trigger = { COURT = e_emerita }
 				}
 			}
 		}
@@ -389,11 +560,22 @@ LR_palace_rules_a_court_trigger = {
 
 # Character: their capital is a Primary Court of theirs
 LR_palace_at_primary_court_trigger = {
+	save_temporary_scope_as = lr_palace_seated # LR 2026-12-21: was root, which the yearly pulse does not have
 	capital_county ?= {
 		var:LR_palace_city ?= {
 			has_variable = LR_palace_primary
-			de_jure_liege ?= { de_jure_liege ?= { holder ?= root } }
+			de_jure_liege ?= { LR_palace_court_ruled_by_trigger = { RULER = scope:lr_palace_seated } }
 		}
+	}
+}
+
+# Character: one of their courts is an open Primary Court (a fallen empire may not have its home city)
+LR_palace_has_primary_court_trigger = {
+	save_temporary_scope_as = lr_palace_seated
+	any_in_global_list = {
+		variable = LR_open_palaces
+		has_variable = LR_palace_primary
+		de_jure_liege ?= { LR_palace_court_ruled_by_trigger = { RULER = scope:lr_palace_seated } }
 	}
 }
 

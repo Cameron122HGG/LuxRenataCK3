@@ -1,0 +1,122 @@
+﻿# LR 2026-12-21: The Court and the Generals, Vanilla World only (LR_orbis_vetus_eastern_update_proposal_1221.md, Part B)
+
+# Character: the emperor in Constantinople
+LR_vw_cg_emperor_trigger = {
+	LR_vanilla_world_trigger = yes
+	has_title = title:h_byzantium
+}
+
+# Character: a soldier. The history marks (LR_vw_cg_cast_effect) win over training
+LR_vw_cg_general_trigger = {
+	NOT = { has_character_flag = LR_vw_cg_court }
+	OR = {
+		has_character_flag = LR_vw_cg_soldier
+		has_trait = education_martial
+		martial >= 15
+	}
+}
+
+# Character: a governor or landed lord of the empire, duke or higher
+LR_vw_cg_great_lord_trigger = {
+	is_landed = yes
+	highest_held_title_tier >= tier_duchy
+	is_independent_ruler = no
+	top_liege ?= { LR_vw_cg_emperor_trigger = yes }
+}
+
+# Global
+LR_vw_cg_running_trigger = {
+	exists = struggle:LR_vw_court_generals_struggle
+}
+LR_vw_cg_secured_trigger = {
+	exists = global_var:LR_vw_cg_secured
+}
+
+# Character: an emperor who cannot rule
+LR_vw_cg_weak_emperor_trigger = {
+	OR = {
+		is_adult = no
+		is_incapable = yes
+		is_imprisoned = yes
+	}
+}
+
+# Character: a great lord with a reason to rise against scope:LR_vw_emperor
+LR_vw_cg_grievance_trigger = {
+	OR = {
+		opinion = { target = scope:LR_vw_emperor value < 0 }
+		has_claim_on = title:h_byzantium
+		has_relation_rival = scope:LR_vw_emperor
+		scope:LR_vw_emperor = { LR_vw_cg_weak_emperor_trigger = yes }
+	}
+}
+
+# Character: may be proclaimed emperor
+LR_vw_cg_can_be_raised_trigger = {
+	LR_vw_cg_great_lord_trigger = yes
+	is_available_adult = yes
+	is_at_war = no
+	custom_tooltip = {
+		text = LR_vw_cg_is_general_tt
+		LR_vw_cg_general_trigger = yes
+	}
+}
+
+# Character: can take one of the endings
+LR_vw_cg_can_end_trigger = {
+	is_available_adult = yes
+	is_at_war = no
+	custom_tooltip = {
+		text = LR_vw_cg_secured_tt
+		LR_vw_cg_secured_trigger = yes
+	}
+}
+
+# Character (an emperor): every county of REGION answers to him
+LR_vw_cg_holds_region_trigger = {
+	save_temporary_scope_as = LR_vw_region_emperor
+	NOT = {
+		any_county_in_region = {
+			region = $REGION$
+			NOT = { holder ?= { top_liege = scope:LR_vw_region_emperor } }
+		}
+	}
+}
+
+# Character: a possible husband for the widowed empress, scope:LR_vw_empress; scope:LR_vw_heir is the young emperor.
+# A married man is only considered if history chose him (his wife enters a convent)
+LR_vw_cg_empress_suitor_trigger = {
+	LR_vw_cg_great_lord_trigger = yes
+	is_available_adult = yes
+	is_male = yes
+	age <= 60
+	LR_vw_cg_general_trigger = yes
+	NOT = { is_close_family_of = scope:LR_vw_empress }
+	NOT = { house ?= scope:LR_vw_heir.house }
+	OR = {
+		is_married = no
+		has_character_flag = LR_vw_cg_empress_choice
+	}
+}
+
+# Character: kin free to seal a pact
+LR_vw_cg_pact_kin_trigger = {
+	is_alive = yes
+	is_married = no
+	is_betrothed = no
+	is_imprisoned = no
+	is_incapable = no
+	age >= 5
+	age <= 40
+	is_clergy = no
+}
+
+# Character: the head of another great house of the empire who might join OTHER's
+LR_vw_cg_pact_partner_trigger = {
+	LR_vw_cg_great_lord_trigger = yes
+	is_available_adult = yes
+	is_house_head = yes
+	NOT = { house ?= $OTHER$.house }
+	NOT = { is_allied_to = $OTHER$ }
+	any_close_family_member = { LR_vw_cg_pact_kin_trigger = yes }
+}

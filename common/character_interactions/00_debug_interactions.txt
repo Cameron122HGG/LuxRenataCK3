@@ -5161,3 +5161,347 @@ debug_change_the_christian_church = {
 		}
 	}
 }
+
+# LR 2026-12-21: vanilla 1.21's newer debug interactions, missing from this copy until now
+debug_set_gg_phase = {
+	category = interaction_debug_gdp
+	desc = debug_set_gg_phase_desc
+	use_diplomatic_range = no
+	ignores_pending_interaction_block = yes
+	icon = debug_guelph_ghibelline_interaction
+	common_interaction = yes
+
+	is_shown = {
+		debug_only = yes
+		situation:guelph_ghibelline ?= { 
+			any_situation_participant = { this = scope:recipient }
+		}
+		scope:actor = scope:recipient
+	}
+
+	#Progenitor phases
+	#In nomine Domini
+	send_option = {
+		is_valid = {
+			NOT = {
+				situation:guelph_ghibelline ?= { situation_current_phase = in_nomine_domini }
+			}
+		}
+		flag = in_nomine_domini
+		localization = debug_set_gg_phase_in_nomine_domini
+	}
+
+	#Dictatus Papae
+	send_option = {
+		is_valid = {
+			NOT = {
+				situation:guelph_ghibelline ?= { situation_current_phase = dictatus_papae }
+			}
+		}
+		flag = dictatus_papae
+		localization = debug_set_gg_phase_dictatus_papae
+	}
+
+	#Interim
+	send_option = {
+		is_valid = {
+			NOT = {
+				situation:guelph_ghibelline ?= { situation_current_phase = ad_interim }
+			}
+		}
+		flag = ad_interim
+		localization = debug_set_gg_phase_ad_interim
+	}
+
+	#Actual phases
+	#Repose
+	send_option = {
+		is_valid = {
+			NOT = {
+				situation:guelph_ghibelline ?= { situation_current_phase = repose }
+			}
+		}
+		flag = repose
+		localization = debug_set_gg_phase_repose
+	}
+
+	#Agitation
+	send_option = {
+		is_valid = {
+			NOT = {
+				situation:guelph_ghibelline ?= { situation_current_phase = agitation }
+			}
+		}
+		flag = agitation
+		localization = debug_set_gg_phase_agitation
+	}
+
+	#Guelph Advantage
+	send_option = {
+		is_valid = {
+			NOT = {
+				situation:guelph_ghibelline ?= { situation_current_phase = guelph_advantage }
+			}
+		}
+		flag = guelph_advantage
+		localization = debug_set_gg_phase_guelph_advantage
+	}
+
+	#Ghibelline Advantage
+	send_option = {
+		is_valid = {
+			NOT = {
+				situation:guelph_ghibelline ?= { situation_current_phase = ghibelline_advantage }
+			}
+		}
+		flag = ghibelline_advantage
+		localization = debug_set_gg_phase_ghibelline_advantage
+	}
+
+	on_accept = {
+		switch = {
+			trigger = yes
+			scope:in_nomine_domini = { 
+				situation:guelph_ghibelline ?= {
+					every_situation_sub_region = { change_phase = in_nomine_domini }
+				}
+			}
+			scope:dictatus_papae = { 
+				situation:guelph_ghibelline ?= {
+					every_situation_sub_region = { change_phase = dictatus_papae }
+				}
+			}
+			scope:ad_interim = { 
+				situation:guelph_ghibelline ?= {
+					every_situation_sub_region = { change_phase = ad_interim }
+				}
+			}
+			scope:repose = { 
+				situation:guelph_ghibelline ?= {
+					every_situation_sub_region = { change_phase = repose }
+				}
+			}
+			scope:agitation = { 
+				situation:guelph_ghibelline ?= {
+					every_situation_sub_region = { change_phase = agitation }
+				}
+			}
+			scope:guelph_advantage = { 
+				situation:guelph_ghibelline ?= {
+					every_situation_sub_region = { change_phase = guelph_advantage }
+				}
+			}
+			scope:ghibelline_advantage = { 
+				situation:guelph_ghibelline ?= {
+					every_situation_sub_region = { change_phase = ghibelline_advantage }
+				}
+			}
+		}
+	}
+	auto_accept = yes
+}
+
+debug_make_guelph_ghibelline = {
+	category = interaction_debug_gdp
+	desc = debug_make_guelph_ghibelline_desc
+	use_diplomatic_range = no
+	ignores_pending_interaction_block = yes
+	icon = icon_scheme_gg_switch_sides
+	common_interaction = yes
+
+	is_shown = {
+		debug_only = yes
+		scope:actor != scope:recipient
+		scope:recipient = {
+			OR = {
+				is_gg_undecided_trigger = yes
+				is_guelph_or_ghibelline_trigger = yes
+			}
+			is_guelph_leader_trigger = no
+			is_ghibelline_leader_trigger = no
+		}
+	}
+
+	#Guelph
+	send_option = {
+		is_valid = {
+			scope:recipient = { is_guelph_trigger = no }
+		}
+		flag = guelph
+		localization = guelph
+	}
+
+	#Ghibelline
+	send_option = {
+		is_valid = {
+			scope:recipient = { is_ghibelline_trigger = no }
+		}
+		flag = ghibelline
+		localization = ghibelline
+	}
+
+	on_accept = {
+		scope:recipient = {
+			switch = {
+				trigger = yes
+				scope:guelph = { 
+					gg_change_side_to_guelph_effect = { REASON = flag:schemed }
+				}
+				scope:ghibelline = {
+					gg_change_side_to_ghibelline_effect = { REASON = flag:schemed }
+				}
+			}
+			hidden_effect = { recalculate_participant_group = situation:guelph_ghibelline }
+		}
+	}
+	auto_accept = yes
+}
+
+debug_change_house_unity_interaction = {
+	category = interaction_debug_gdp
+	icon = unity_harmonious
+	use_diplomatic_range = no
+	ignores_pending_interaction_block = yes
+	common_interaction = no
+	auto_accept = yes
+
+	is_shown = {
+		debug_only = yes
+		scope:recipient = {
+			house ?= { has_house_unity = yes }
+		}
+	}
+
+	is_valid = {
+		scope:recipient = {
+			house ?= { has_house_unity = yes }
+		}
+	}
+
+	send_option = {
+		flag = unity_max
+		localization = "Max"
+	}
+
+	send_option = {
+		flag = unity_gain
+		localization = INCREASE_HOUSE_UNITY
+		starts_enabled = { always = yes	}
+	}
+
+	send_option = {
+		flag = unity_loss
+		localization = DECREASE_HOUSE_UNITY
+	}
+
+	send_option = {
+		flag = unity_min
+		localization = "DESTROY_ACCOLADE"
+	}
+
+	on_accept = {
+		scope:recipient.house = {
+			add_unity_value = {
+				value = {
+					if = {
+						limit = { scope:unity_max = yes }
+						add = 200
+					}
+					else_if = {
+						limit = { scope:unity_gain = yes }
+						add = major_unity_gain
+					}
+					else_if = {
+						limit = { scope:unity_loss = yes }
+						add = major_unity_loss
+					}
+					else_if = {
+						limit = { scope:unity_min = yes }
+						add = -200
+					}
+				}
+				character = scope:recipient
+				desc = debug_change_house_unity_interaction
+			}
+		}
+	}
+}
+
+debug_set_republican_war_law = {
+	category = interaction_debug_gdp
+	desc = debug_set_republican_war_law_desc
+	use_diplomatic_range = no
+	ignores_pending_interaction_block = yes
+	icon = icon_combat
+	common_interaction = yes
+
+	is_shown = {
+		debug_only = yes
+		scope:actor = { government_has_flag = government_is_republic }
+		scope:actor = scope:recipient
+	}
+
+	is_valid = {
+		scope:actor = { 
+			NOT = { has_realm_law = republic_war_declaration_2_unlimited }
+		}
+	}
+
+	on_accept = {
+		scope:actor = { add_realm_law = republic_war_declaration_2_unlimited }
+	}
+	auto_accept = yes
+}
+
+debug_add_schism_progress = {
+	category = interaction_debug_pam
+	common_interaction = yes
+	use_diplomatic_range = no
+	ignores_pending_interaction_block = yes
+	icon = religious
+
+	interface_priority = -1
+	auto_accept = yes
+
+	is_available = {
+		any_character_situation = {
+			situation_type = the_christian_church
+		}
+	}
+
+	send_option = {
+		flag = one
+		localization = "number_one"
+	}
+
+	send_option = {
+		flag = all
+		localization = "number_thirteen"
+	}
+
+	is_shown = {
+		debug_only = yes
+
+		NOT = { has_global_variable = pam_great_schism_decision_taken }
+	}
+
+	on_accept = {
+		scope:recipient = {
+			switch = {
+				trigger = always
+				scope:one = {
+					pam_change_great_schism_progress_effect = {
+						VALUE = 1
+						TT = pam_great_schism_progress_rite_war_tt
+					}
+				}
+				scope:all = {
+					pam_change_great_schism_progress_effect = {
+						VALUE = pam_great_schism_progress_threshold_value
+						TT = "pam_the_christian_church.0064.t"
+					}
+				}
+			}
+		}
+	}
+}

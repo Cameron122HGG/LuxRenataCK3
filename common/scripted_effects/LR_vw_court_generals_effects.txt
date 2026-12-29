@@ -1,0 +1,486 @@
+﻿# LR 2026-12-21: The Court and the Generals, Vanilla World only (LR_orbis_vetus_eastern_update_proposal_1221.md, Part B)
+
+# Global: start the struggle, once a game
+LR_vw_cg_try_start_effect = {
+	if = {
+		limit = {
+			LR_vanilla_world_trigger = yes
+			LR_vw_cg_running_trigger = no
+			LR_vw_cg_secured_trigger = no
+			NOT = { exists = global_var:LR_vw_cg_outcome }
+			title:h_byzantium.holder ?= { is_alive = yes }
+		}
+		start_struggle = {
+			struggle_type = LR_vw_court_generals_struggle
+			start_phase = struggle_LR_vw_cg_phase_court
+		}
+		title:h_byzantium.holder = { trigger_event = LR_vw_cg.0001 }
+	}
+}
+
+# Any scope: CATALYST for scope:CHARACTER, if this phase counts it
+LR_vw_cg_catalyst_effect = {
+	struggle:LR_vw_court_generals_struggle ?= {
+		if = {
+			limit = { phase_has_catalyst = $CATALYST$ }
+			activate_struggle_catalyst = {
+				catalyst = $CATALYST$
+				character = scope:$CHARACTER$
+			}
+		}
+	}
+}
+
+# Global: OUTCOME (a flag) settles the struggle
+LR_vw_cg_end_effect = {
+	set_global_variable = { name = LR_vw_cg_outcome value = flag:$OUTCOME$ }
+	struggle:LR_vw_court_generals_struggle ?= { end_struggle = yes }
+	if = {
+		limit = { LR_vw_cg_secured_trigger = yes }
+		remove_global_variable = LR_vw_cg_secured
+	}
+}
+
+# root = the struggle
+LR_vw_cg_phase_events_effect = {
+	if = {
+		limit = { is_struggle_phase = struggle_LR_vw_cg_phase_court }
+		title:h_byzantium.holder ?= { trigger_event = LR_vw_cg.0002 }
+	}
+	else_if = {
+		limit = { is_struggle_phase = struggle_LR_vw_cg_phase_soldier }
+		title:h_byzantium.holder ?= { trigger_event = LR_vw_cg.0003 }
+	}
+	else_if = {
+		limit = { is_struggle_phase = struggle_LR_vw_cg_phase_war }
+		title:h_byzantium.holder ?= { trigger_event = LR_vw_cg.0004 }
+	}
+	else_if = {
+		limit = { is_struggle_phase = struggle_LR_vw_cg_ending_phase_secured }
+		title:h_byzantium.holder ?= { trigger_event = LR_vw_cg.0005 }
+	}
+}
+
+# Global, yearly
+LR_vw_cg_yearly_effect = {
+	title:h_byzantium.holder ?= {
+		save_scope_as = LR_vw_emperor
+		if = {
+			limit = { LR_vw_cg_running_trigger = yes }
+			if = {
+				limit = { LR_vw_cg_weak_emperor_trigger = yes }
+				LR_vw_cg_catalyst_effect = { CATALYST = catalyst_LR_vw_weak_emperor CHARACTER = LR_vw_emperor }
+			}
+			random_vassal = {
+				limit = {
+					LR_vw_cg_great_lord_trigger = yes
+					LR_vw_cg_general_trigger = yes
+					opinion = { target = scope:LR_vw_emperor value < -10 }
+				}
+				save_scope_as = LR_vw_grieved
+			}
+			if = {
+				limit = { exists = scope:LR_vw_grieved }
+				LR_vw_cg_catalyst_effect = { CATALYST = catalyst_LR_vw_general_grievance CHARACTER = LR_vw_grieved }
+			}
+			random_vassal = {
+				limit = {
+					LR_vw_cg_great_lord_trigger = yes
+					LR_vw_cg_general_trigger = no
+					opinion = { target = scope:LR_vw_emperor value < -10 }
+				}
+				save_scope_as = LR_vw_plotter
+			}
+			if = {
+				limit = { exists = scope:LR_vw_plotter }
+				LR_vw_cg_catalyst_effect = { CATALYST = catalyst_LR_vw_court_plots CHARACTER = LR_vw_plotter }
+			}
+			if = {
+				limit = {
+					exists = house
+					any_vassal = {
+						count >= 3
+						LR_vw_cg_great_lord_trigger = yes
+						house ?= scope:LR_vw_emperor.house
+					}
+				}
+				LR_vw_cg_catalyst_effect = { CATALYST = catalyst_LR_vw_house_in_office CHARACTER = LR_vw_emperor }
+			}
+		}
+	}
+	# The Loss of Anatolia: under a third of Asia and Pontus still answers to Constantinople
+	if = {
+		limit = {
+			OR = {
+				LR_vw_cg_running_trigger = yes
+				LR_vw_cg_secured_trigger = yes
+			}
+			OR = {
+				NOT = { exists = title:h_byzantium.holder }
+				NOT = {
+					any_county_in_region = {
+						region = custom_LR_vw_asia_pontus
+						percent >= 0.33
+						holder ?= { top_liege ?= { LR_vw_cg_emperor_trigger = yes } }
+					}
+				}
+			}
+		}
+		LR_vw_cg_end_effect = { OUTCOME = anatolia_lost }
+		title:h_byzantium.holder ?= {
+			add_legitimacy = major_legitimacy_loss
+			add_character_modifier = { modifier = LR_vw_cg_anatolia_lost_modifier years = 15 }
+		}
+		LR_vw_cg_tell_players_effect = yes
+	}
+	LR_vw_cg_outcome_yearly_effect = yes
+}
+
+# Global, yearly: the settlement follows the crown while its terms hold
+LR_vw_cg_outcome_yearly_effect = {
+	title:h_byzantium.holder ?= {
+		if = {
+			limit = {
+				global_var:LR_vw_cg_outcome ?= flag:komnenian
+				exists = house
+				house = global_var:LR_vw_cg_settled_house
+				NOT = { has_character_modifier = LR_vw_cg_komnenian_settlement_modifier }
+			}
+			add_character_modifier = LR_vw_cg_komnenian_settlement_modifier
+		}
+		else_if = {
+			limit = {
+				global_var:LR_vw_cg_outcome ?= flag:court
+				NOT = { has_character_modifier = LR_vw_cg_court_rule_modifier }
+			}
+			add_character_modifier = LR_vw_cg_court_rule_modifier
+		}
+		else_if = {
+			limit = { global_var:LR_vw_cg_outcome ?= flag:themes }
+			if = {
+				limit = {
+					NOT = { has_character_modifier = LR_vw_cg_themes_restored_modifier }
+					LR_vw_cg_holds_region_trigger = { REGION = custom_LR_vw_asia_pontus }
+				}
+				add_character_modifier = LR_vw_cg_themes_restored_modifier
+			}
+			else_if = {
+				limit = {
+					has_character_modifier = LR_vw_cg_themes_restored_modifier
+					NOT = { LR_vw_cg_holds_region_trigger = { REGION = custom_LR_vw_asia_pontus } }
+				}
+				remove_character_modifier = LR_vw_cg_themes_restored_modifier
+			}
+		}
+	}
+}
+
+# Global: how it ended, to every player in or next to the empire
+LR_vw_cg_tell_players_effect = {
+	every_player = {
+		limit = {
+			OR = {
+				top_liege ?= { LR_vw_cg_emperor_trigger = yes }
+				any_character_struggle = {
+					involvement = involved
+					is_struggle_type = LR_vw_court_generals_struggle
+				}
+				capital_province ?= { geographical_region = custom_LR_vw_court_generals }
+			}
+		}
+		trigger_event = LR_vw_cg.0010
+	}
+}
+
+# root = the new emperor, scope:previous_holder (on_title_gain)
+LR_vw_cg_new_emperor_effect = {
+	save_scope_as = LR_vw_new_emperor
+	if = {
+		limit = { LR_vw_cg_running_trigger = yes }
+		if = {
+			limit = { LR_vw_cg_general_trigger = yes }
+			LR_vw_cg_catalyst_effect = { CATALYST = catalyst_LR_vw_general_crowned CHARACTER = LR_vw_new_emperor }
+		}
+		else = {
+			LR_vw_cg_catalyst_effect = { CATALYST = catalyst_LR_vw_court_emperor_crowned CHARACTER = LR_vw_new_emperor }
+		}
+		# The Empress's Oath: a young heir whose mother is the last emperor's widow
+		if = {
+			limit = {
+				scope:previous_holder ?= { is_alive = no }
+				age < 21
+				mother ?= {
+					is_alive = yes
+					is_married = no
+					is_imprisoned = no
+					is_incapable = no
+					age <= 45
+					any_former_spouse = { this = scope:previous_holder }
+				}
+			}
+			trigger_event = { id = LR_vw_cg.0101 days = { 30 90 } }
+		}
+	}
+}
+
+# Character scope = the new emperor. Moves the crown, its court, the City and the emperor's own theme from the old emperor,
+# who keeps his other lands. A crown and its court always move together. Saves scope:LR_vw_deposed.
+LR_vw_cg_take_throne_effect = {
+	save_scope_as = LR_vw_taker
+	title:h_byzantium.holder ?= {
+		if = {
+			limit = { this != scope:LR_vw_taker }
+			save_scope_as = LR_vw_deposed
+		}
+	}
+	custom_tooltip = LR_vw_cg_take_throne_tt
+	hidden_effect = {
+		create_title_and_vassal_change = {
+			type = usurped
+			save_scope_as = LR_vw_throne_change
+			add_claim_on_loss = no
+		}
+		LR_vw_cg_move_title_effect = { TITLE = h_byzantium }
+		LR_vw_cg_move_title_effect = { TITLE = e_byzantium }
+		LR_vw_cg_move_title_effect = { TITLE = d_medieval_theme_thrace }
+		LR_vw_cg_move_title_effect = { TITLE = c_byzantion }
+		resolve_title_and_vassal_change = scope:LR_vw_throne_change
+		if = {
+			limit = { has_title = title:h_byzantium }
+			set_primary_title_to = title:h_byzantium
+			if = {
+				limit = {
+					scope:LR_vw_deposed ?= { has_government = politeia_government }
+					NOT = { has_government = politeia_government }
+				}
+				change_government = politeia_government
+			}
+		}
+		if = {
+			limit = { has_title = title:c_byzantion }
+			set_realm_capital = title:c_byzantion
+		}
+		scope:LR_vw_deposed ?= {
+			add_pressed_claim = title:h_byzantium
+			add_pressed_claim = title:e_byzantium
+			add_opinion = { target = scope:LR_vw_taker modifier = LR_vw_cg_deposed_me_opinion }
+			if = {
+				limit = { is_landed = yes }
+				LR_normalize_dynastic_government_effect = yes
+			}
+		}
+	}
+}
+LR_vw_cg_move_title_effect = {
+	if = {
+		limit = {
+			exists = scope:LR_vw_deposed
+			title:$TITLE$.holder ?= scope:LR_vw_deposed
+		}
+		title:$TITLE$ = {
+			change_title_holder_include_vassals = {
+				holder = scope:LR_vw_taker
+				change = scope:LR_vw_throne_change
+			}
+		}
+	}
+}
+
+# Character scope = a governor. Proclaims himself emperor against scope:LR_vw_emperor (Raised on the Shield, the returned emperor)
+LR_vw_cg_raise_shield_effect = {
+	save_scope_as = LR_vw_pretender
+	add_character_flag = LR_vw_cg_raised
+	add_pressed_claim = title:h_byzantium
+	add_pressed_claim = title:e_byzantium
+	set_global_variable = { name = LR_vw_cg_shield_cooldown value = yes years = 3 }
+	start_war = {
+		casus_belli = LR_vw_purple_cb
+		target = scope:LR_vw_emperor
+	}
+	spawn_army = {
+		levies = LR_vw_cg_revolt_levies_value
+		men_at_arms = {
+			type = cataphract
+			men = 300
+		}
+		location = capital_province
+		inheritable = no
+		name = LR_vw_cg_revolt_army
+	}
+	LR_vw_cg_catalyst_effect = { CATALYST = catalyst_LR_vw_shield_raised CHARACTER = LR_vw_pretender }
+	hidden_effect = {
+		scope:LR_vw_emperor = { trigger_event = LR_vw_cg.0602 }
+		scope:LR_vw_emperor = {
+			every_vassal = { # the other generals and great men choose a side
+				limit = {
+					LR_vw_cg_great_lord_trigger = yes
+					is_available_adult = yes
+					is_at_war = no
+					this != scope:LR_vw_pretender
+					OR = {
+						LR_vw_cg_general_trigger = yes
+						is_allied_to = scope:LR_vw_pretender
+						is_powerful_vassal_of = scope:LR_vw_emperor
+					}
+				}
+				trigger_event = { id = LR_vw_cg.0601 days = { 5 20 } }
+			}
+		}
+	}
+}
+
+# Character scope joins the war for the purple on SIDE (attacker or defender)
+LR_vw_cg_join_purple_war_effect = {
+	save_scope_as = LR_vw_joiner
+	scope:LR_vw_pretender = {
+		random_character_war = {
+			limit = {
+				using_cb = LR_vw_purple_cb
+				primary_attacker = scope:LR_vw_pretender
+			}
+			add_$SIDE$ = scope:LR_vw_joiner
+		}
+	}
+}
+
+# scope:LR_vw_emperor is held by scope:LR_vw_captor: whoever speaks for the empire decides
+LR_vw_cg_captive_effect = {
+	scope:LR_vw_emperor = {
+		player_heir ?= {
+			if = {
+				limit = {
+					is_available_adult = yes
+					top_liege = scope:LR_vw_emperor
+				}
+				save_scope_as = LR_vw_speaker
+			}
+		}
+		if = {
+			limit = { NOT = { exists = scope:LR_vw_speaker } }
+			random_vassal = {
+				limit = {
+					LR_vw_cg_great_lord_trigger = yes
+					is_available_adult = yes
+				}
+				weight = {
+					base = 10
+					modifier = {
+						add = 200
+						has_character_flag = LR_vw_cg_court
+					}
+					modifier = {
+						add = 50
+						is_powerful_vassal_of = scope:LR_vw_emperor
+					}
+				}
+				save_scope_as = LR_vw_speaker
+			}
+		}
+	}
+	scope:LR_vw_speaker ?= { trigger_event = { id = LR_vw_cg.0401 days = { 10 25 } } }
+}
+
+# scope:LR_vw_captain founds a state in Anatolia out of scope:LR_vw_emperor's realm
+LR_vw_cg_frankish_state_effect = {
+	custom_tooltip = LR_vw_cg_frankish_state_tt
+	hidden_effect = {
+		LR_vw_cg_list_captain_county_effect = { COUNTY = c_galatia }
+		LR_vw_cg_list_captain_county_effect = { COUNTY = c_tectosagia_galatia }
+		LR_vw_cg_list_captain_county_effect = { COUNTY = c_galatia_salutaris }
+		LR_vw_cg_list_captain_county_effect = { COUNTY = c_amorion }
+		if = {
+			limit = {
+				any_in_list = {
+					list = LR_vw_captain_counties
+					always = yes
+				}
+			}
+			create_title_and_vassal_change = {
+				type = conquest
+				save_scope_as = LR_vw_captain_change
+				add_claim_on_loss = yes
+			}
+			every_in_list = {
+				list = LR_vw_captain_counties
+				change_title_holder = {
+					holder = scope:LR_vw_captain
+					change = scope:LR_vw_captain_change
+				}
+			}
+			scope:LR_vw_captain = { becomes_independent = { change = scope:LR_vw_captain_change } }
+			resolve_title_and_vassal_change = scope:LR_vw_captain_change
+			scope:LR_vw_captain = {
+				if = {
+					limit = { is_landed = yes }
+					LR_normalize_dynastic_government_effect = yes
+					spawn_army = {
+						levies = 1000
+						men_at_arms = {
+							type = conrois
+							men = 400
+						}
+						location = capital_province
+						inheritable = yes
+						name = LR_vw_cg_company_army
+					}
+				}
+			}
+			LR_vw_cg_catalyst_effect = { CATALYST = catalyst_LR_vw_frankish_state CHARACTER = LR_vw_emperor }
+		}
+		scope:LR_vw_emperor = {
+			if = {
+				limit = { has_character_modifier = LR_vw_cg_frankish_company_modifier }
+				remove_character_modifier = LR_vw_cg_frankish_company_modifier
+			}
+		}
+	}
+}
+LR_vw_cg_list_captain_county_effect = { # a player's own county is never taken
+	title:$COUNTY$ = {
+		if = {
+			limit = {
+				holder ?= {
+					top_liege = scope:LR_vw_emperor
+					OR = {
+						is_ai = yes
+						this = scope:LR_vw_emperor
+					}
+				}
+			}
+			add_to_list = LR_vw_captain_counties
+		}
+	}
+}
+
+# War scopes: every county of Iberia and Mesopotamia in LOSER's realm goes to WINNER. A player's own counties change their liege only by conquest, like the rest
+LR_vw_cg_frontier_to_winner_effect = {
+	custom_tooltip = LR_vw_cg_frontier_$WINNER$_tt
+	hidden_effect = {
+		every_county_in_region = {
+			region = custom_LR_vw_eastern_frontier
+			limit = { holder ?= { top_liege = scope:$LOSER$ } }
+			add_to_list = LR_vw_frontier_counties
+		}
+		if = {
+			limit = {
+				any_in_list = {
+					list = LR_vw_frontier_counties
+					always = yes
+				}
+			}
+			create_title_and_vassal_change = {
+				type = conquest
+				save_scope_as = LR_vw_frontier_change
+				add_claim_on_loss = yes
+			}
+			every_in_list = {
+				list = LR_vw_frontier_counties
+				change_title_holder = {
+					holder = scope:$WINNER$
+					change = scope:LR_vw_frontier_change
+				}
+			}
+			resolve_title_and_vassal_change = scope:LR_vw_frontier_change
+		}
+	}
+}

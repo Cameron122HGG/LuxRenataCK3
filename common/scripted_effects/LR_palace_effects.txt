@@ -44,6 +44,42 @@ LR_palace_appointment_effect = {
 	}
 }
 
+# Root is h_byzantium's holder at a 1066 start: the Palace houses, and Philaretos Skleros as Parakoimomenos. LR 2026-12-23: only
+# while the Struggle for the Sacred Palace is on (LR_sacred_palace_struggle_rule).
+LR_palace_1066_seat_effect = {
+	if = {
+		limit = { LR_sacred_palace_struggle_enabled_trigger = yes }
+		save_scope_as = palace_emperor
+		# The Palace houses: the court families (landless noble families) and the Skleroi
+		every_vassal = {
+			limit = {
+				exists = house
+				any_held_title = { is_noble_family_title = yes }
+			}
+			house = { save_temporary_scope_as = LR_palace_house }
+			add_to_global_variable_list = { name = LR_palace_houses target = scope:LR_palace_house }
+		}
+		# Philaretos Skleros, Duke of Thrace, is the Parakoimomenos
+		if = {
+			limit = {
+				exists = character:LR_eastern_roman_philaretos_skleros_6044
+				character:LR_eastern_roman_philaretos_skleros_6044 = { is_alive = yes }
+			}
+			character:LR_eastern_roman_philaretos_skleros_6044 = {
+				save_scope_as = parakoimomenos
+				house ?= { save_temporary_scope_as = LR_palace_house }
+			}
+			if = {
+				limit = { exists = scope:LR_palace_house }
+				add_to_global_variable_list = { name = LR_palace_houses target = scope:LR_palace_house }
+			}
+			designate_diarch = scope:parakoimomenos
+			try_start_diarchy = LR_parakoimomenos_diarchy
+			set_diarch = scope:parakoimomenos
+		}
+	}
+}
+
 # Root is the Palace's ruler (h_byzantium's holder in January). LR 2026-12-15: the Palace's ministers in January 1066, Bardas Phokas as
 # Master of Offices and Gregorios Kamateros as Prefect of the City. Runs at game start and again before the Palace
 # opens (in case the game's own council fill took the seats), so it never costs the emperor anything.

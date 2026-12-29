@@ -18,7 +18,13 @@ LR_palace_open_effect = {
 		}
 	}
 	LR_palace_displace_effect = yes
-	scope:lr_palace_home_duchy ?= { LR_palace_displace_title_effect = yes }
+	scope:lr_palace_home_duchy ?= {
+		LR_palace_displace_title_effect = yes
+		if = { # LR 2026-12-21: the kingdom above it too
+			limit = { de_jure_liege ?= { tier = tier_kingdom } }
+			de_jure_liege = { LR_palace_displace_title_effect = yes }
+		}
+	}
 	title:$COUNTY$ = { set_de_jure_liege_title = title:d_lr_palatium_$PALACE$ }
 	title:d_lr_palatium_$PALACE$ = { set_de_jure_liege_title = title:k_lr_palatium_$PALACE$ }
 	title:k_lr_palatium_$PALACE$ = {
@@ -453,11 +459,20 @@ LR_palace_displace_effect = {
 
 # Any scope. Closes the courts of crowns gone out of force, keeps each palace county in its City, and opens the
 # Primary Courts of every court in force (and not folded into united Rome's).
+# LR 2026-12-22: waits for LR_palaces_ready, set after the lobby. Trade markets are placed from the duchies at the start of
+# the game, so a palace county must not leave its duchy before that (it keeps its market afterwards, as with de jure drift).
 LR_palace_sync_effect = {
+	if = {
+		limit = { has_global_variable = LR_palaces_ready }
+		LR_palace_sync_body_effect = yes
+	}
+}
+
+LR_palace_sync_body_effect = {
 	clear_saved_scope = lr_palace_ruler
 	every_in_global_list = {
 		variable = LR_open_palaces
-		limit = { NOT = { de_jure_liege ?= { has_variable = LR_court_active } } }
+		limit = { NOT = { de_jure_liege ?= { LR_palace_court_in_force_trigger = yes } } }
 		LR_palace_close_effect = yes
 	}
 	every_in_global_list = {
@@ -478,8 +493,9 @@ LR_palace_sync_effect = {
 				NOT = { has_variable = LR_court_folded_into }
 				exists = de_jure_liege.holder
 			}
-			title:k_lr_palatium_roma = { NOT = { has_variable = LR_palace_open } }
+			title:k_lr_palatium_roma = { OR = { NOT = { has_variable = LR_palace_open } de_jure_liege ?= { LR_palace_decayed_court_title_trigger = yes } } }
 		}
+		if = { limit = { title:k_lr_palatium_roma = { has_variable = LR_palace_open } } title:k_lr_palatium_roma = { LR_palace_close_effect = yes } } # a fallen court yields it
 		LR_palace_open_effect = { PALACE = roma COUNTY = c_roma_urbs COURT = e_roman_empire KIND = primary }
 	}
 	if = {
@@ -489,8 +505,9 @@ LR_palace_sync_effect = {
 				NOT = { has_variable = LR_court_folded_into }
 				exists = de_jure_liege.holder
 			}
-			title:k_lr_palatium_constantinopolis = { NOT = { has_variable = LR_palace_open } }
+			title:k_lr_palatium_constantinopolis = { OR = { NOT = { has_variable = LR_palace_open } de_jure_liege ?= { LR_palace_decayed_court_title_trigger = yes } } }
 		}
+		if = { limit = { title:k_lr_palatium_constantinopolis = { has_variable = LR_palace_open } } title:k_lr_palatium_constantinopolis = { LR_palace_close_effect = yes } } # a fallen court yields it
 		LR_palace_open_effect = { PALACE = constantinopolis COUNTY = c_byzantion COURT = e_roman_empire KIND = primary }
 	}
 	if = {
@@ -500,8 +517,9 @@ LR_palace_sync_effect = {
 				NOT = { has_variable = LR_court_folded_into }
 				exists = de_jure_liege.holder
 			}
-			title:k_lr_palatium_roma = { NOT = { has_variable = LR_palace_open } }
+			title:k_lr_palatium_roma = { OR = { NOT = { has_variable = LR_palace_open } de_jure_liege ?= { LR_palace_decayed_court_title_trigger = yes } } }
 		}
+		if = { limit = { title:k_lr_palatium_roma = { has_variable = LR_palace_open } } title:k_lr_palatium_roma = { LR_palace_close_effect = yes } } # a fallen court yields it
 		LR_palace_open_effect = { PALACE = roma COUNTY = c_roma_urbs COURT = e_roman_republic KIND = primary }
 	}
 	if = {
@@ -511,8 +529,9 @@ LR_palace_sync_effect = {
 				NOT = { has_variable = LR_court_folded_into }
 				exists = de_jure_liege.holder
 			}
-			title:k_lr_palatium_constantinopolis = { NOT = { has_variable = LR_palace_open } }
+			title:k_lr_palatium_constantinopolis = { OR = { NOT = { has_variable = LR_palace_open } de_jure_liege ?= { LR_palace_decayed_court_title_trigger = yes } } }
 		}
+		if = { limit = { title:k_lr_palatium_constantinopolis = { has_variable = LR_palace_open } } title:k_lr_palatium_constantinopolis = { LR_palace_close_effect = yes } } # a fallen court yields it
 		LR_palace_open_effect = { PALACE = constantinopolis COUNTY = c_byzantion COURT = e_roman_republic KIND = primary }
 	}
 	if = {
@@ -522,8 +541,9 @@ LR_palace_sync_effect = {
 				NOT = { has_variable = LR_court_folded_into }
 				exists = de_jure_liege.holder
 			}
-			title:k_lr_palatium_roma = { NOT = { has_variable = LR_palace_open } }
+			title:k_lr_palatium_roma = { OR = { NOT = { has_variable = LR_palace_open } de_jure_liege ?= { LR_palace_decayed_court_title_trigger = yes } } }
 		}
+		if = { limit = { title:k_lr_palatium_roma = { has_variable = LR_palace_open } } title:k_lr_palatium_roma = { LR_palace_close_effect = yes } } # a fallen court yields it
 		LR_palace_open_effect = { PALACE = roma COUNTY = c_roma_urbs COURT = e_western_roman_empire KIND = primary }
 	}
 	if = {
@@ -533,8 +553,9 @@ LR_palace_sync_effect = {
 				NOT = { has_variable = LR_court_folded_into }
 				exists = de_jure_liege.holder
 			}
-			title:k_lr_palatium_roma = { NOT = { has_variable = LR_palace_open } }
+			title:k_lr_palatium_roma = { OR = { NOT = { has_variable = LR_palace_open } de_jure_liege ?= { LR_palace_decayed_court_title_trigger = yes } } }
 		}
+		if = { limit = { title:k_lr_palatium_roma = { has_variable = LR_palace_open } } title:k_lr_palatium_roma = { LR_palace_close_effect = yes } } # a fallen court yields it
 		LR_palace_open_effect = { PALACE = roma COUNTY = c_roma_urbs COURT = e_western_roman_republic KIND = primary }
 	}
 	if = {
@@ -544,8 +565,9 @@ LR_palace_sync_effect = {
 				NOT = { has_variable = LR_court_folded_into }
 				exists = de_jure_liege.holder
 			}
-			title:k_lr_palatium_constantinopolis = { NOT = { has_variable = LR_palace_open } }
+			title:k_lr_palatium_constantinopolis = { OR = { NOT = { has_variable = LR_palace_open } de_jure_liege ?= { LR_palace_decayed_court_title_trigger = yes } } }
 		}
+		if = { limit = { title:k_lr_palatium_constantinopolis = { has_variable = LR_palace_open } } title:k_lr_palatium_constantinopolis = { LR_palace_close_effect = yes } } # a fallen court yields it
 		LR_palace_open_effect = { PALACE = constantinopolis COUNTY = c_byzantion COURT = e_eastern_roman_empire KIND = primary }
 	}
 	if = {
@@ -555,8 +577,9 @@ LR_palace_sync_effect = {
 				NOT = { has_variable = LR_court_folded_into }
 				exists = de_jure_liege.holder
 			}
-			title:k_lr_palatium_constantinopolis = { NOT = { has_variable = LR_palace_open } }
+			title:k_lr_palatium_constantinopolis = { OR = { NOT = { has_variable = LR_palace_open } de_jure_liege ?= { LR_palace_decayed_court_title_trigger = yes } } }
 		}
+		if = { limit = { title:k_lr_palatium_constantinopolis = { has_variable = LR_palace_open } } title:k_lr_palatium_constantinopolis = { LR_palace_close_effect = yes } } # a fallen court yields it
 		LR_palace_open_effect = { PALACE = constantinopolis COUNTY = c_byzantion COURT = e_eastern_roman_republic KIND = primary }
 	}
 	if = {
@@ -566,8 +589,9 @@ LR_palace_sync_effect = {
 				NOT = { has_variable = LR_court_folded_into }
 				exists = de_jure_liege.holder
 			}
-			title:k_lr_palatium_treveri = { NOT = { has_variable = LR_palace_open } }
+			title:k_lr_palatium_treveri = { OR = { NOT = { has_variable = LR_palace_open } de_jure_liege ?= { LR_palace_decayed_court_title_trigger = yes } } }
 		}
+		if = { limit = { title:k_lr_palatium_treveri = { has_variable = LR_palace_open } } title:k_lr_palatium_treveri = { LR_palace_close_effect = yes } } # a fallen court yields it
 		LR_palace_open_effect = { PALACE = treveri COUNTY = c_trier COURT = e_gallic_empire KIND = primary }
 	}
 	if = {
@@ -577,8 +601,9 @@ LR_palace_sync_effect = {
 				NOT = { has_variable = LR_court_folded_into }
 				exists = de_jure_liege.holder
 			}
-			title:k_lr_palatium_treveri = { NOT = { has_variable = LR_palace_open } }
+			title:k_lr_palatium_treveri = { OR = { NOT = { has_variable = LR_palace_open } de_jure_liege ?= { LR_palace_decayed_court_title_trigger = yes } } }
 		}
+		if = { limit = { title:k_lr_palatium_treveri = { has_variable = LR_palace_open } } title:k_lr_palatium_treveri = { LR_palace_close_effect = yes } } # a fallen court yields it
 		LR_palace_open_effect = { PALACE = treveri COUNTY = c_trier COURT = e_gallic_republic KIND = primary }
 	}
 	if = {
@@ -588,8 +613,9 @@ LR_palace_sync_effect = {
 				NOT = { has_variable = LR_court_folded_into }
 				exists = de_jure_liege.holder
 			}
-			title:k_lr_palatium_palmyra = { NOT = { has_variable = LR_palace_open } }
+			title:k_lr_palatium_palmyra = { OR = { NOT = { has_variable = LR_palace_open } de_jure_liege ?= { LR_palace_decayed_court_title_trigger = yes } } }
 		}
+		if = { limit = { title:k_lr_palatium_palmyra = { has_variable = LR_palace_open } } title:k_lr_palatium_palmyra = { LR_palace_close_effect = yes } } # a fallen court yields it
 		LR_palace_open_effect = { PALACE = palmyra COUNTY = c_palmyra COURT = e_palmyrene_empire KIND = primary }
 	}
 	if = {
@@ -599,8 +625,9 @@ LR_palace_sync_effect = {
 				NOT = { has_variable = LR_court_folded_into }
 				exists = de_jure_liege.holder
 			}
-			title:k_lr_palatium_palmyra = { NOT = { has_variable = LR_palace_open } }
+			title:k_lr_palatium_palmyra = { OR = { NOT = { has_variable = LR_palace_open } de_jure_liege ?= { LR_palace_decayed_court_title_trigger = yes } } }
 		}
+		if = { limit = { title:k_lr_palatium_palmyra = { has_variable = LR_palace_open } } title:k_lr_palatium_palmyra = { LR_palace_close_effect = yes } } # a fallen court yields it
 		LR_palace_open_effect = { PALACE = palmyra COUNTY = c_palmyra COURT = e_palmyrene_republic KIND = primary }
 	}
 	if = {
@@ -610,8 +637,9 @@ LR_palace_sync_effect = {
 				NOT = { has_variable = LR_court_folded_into }
 				exists = de_jure_liege.holder
 			}
-			title:k_lr_palatium_londinium = { NOT = { has_variable = LR_palace_open } }
+			title:k_lr_palatium_londinium = { OR = { NOT = { has_variable = LR_palace_open } de_jure_liege ?= { LR_palace_decayed_court_title_trigger = yes } } }
 		}
+		if = { limit = { title:k_lr_palatium_londinium = { has_variable = LR_palace_open } } title:k_lr_palatium_londinium = { LR_palace_close_effect = yes } } # a fallen court yields it
 		LR_palace_open_effect = { PALACE = londinium COUNTY = c_middlesex COURT = e_britannic_empire KIND = primary }
 	}
 	if = {
@@ -621,8 +649,9 @@ LR_palace_sync_effect = {
 				NOT = { has_variable = LR_court_folded_into }
 				exists = de_jure_liege.holder
 			}
-			title:k_lr_palatium_londinium = { NOT = { has_variable = LR_palace_open } }
+			title:k_lr_palatium_londinium = { OR = { NOT = { has_variable = LR_palace_open } de_jure_liege ?= { LR_palace_decayed_court_title_trigger = yes } } }
 		}
+		if = { limit = { title:k_lr_palatium_londinium = { has_variable = LR_palace_open } } title:k_lr_palatium_londinium = { LR_palace_close_effect = yes } } # a fallen court yields it
 		LR_palace_open_effect = { PALACE = londinium COUNTY = c_middlesex COURT = e_britannic_republic KIND = primary }
 	}
 	if = {
@@ -632,8 +661,9 @@ LR_palace_sync_effect = {
 				NOT = { has_variable = LR_court_folded_into }
 				exists = de_jure_liege.holder
 			}
-			title:k_lr_palatium_carthago = { NOT = { has_variable = LR_palace_open } }
+			title:k_lr_palatium_carthago = { OR = { NOT = { has_variable = LR_palace_open } de_jure_liege ?= { LR_palace_decayed_court_title_trigger = yes } } }
 		}
+		if = { limit = { title:k_lr_palatium_carthago = { has_variable = LR_palace_open } } title:k_lr_palatium_carthago = { LR_palace_close_effect = yes } } # a fallen court yields it
 		LR_palace_open_effect = { PALACE = carthago COUNTY = c_tunis COURT = e_southern_roman_empire KIND = primary }
 	}
 	if = {
@@ -643,8 +673,9 @@ LR_palace_sync_effect = {
 				NOT = { has_variable = LR_court_folded_into }
 				exists = de_jure_liege.holder
 			}
-			title:k_lr_palatium_carthago = { NOT = { has_variable = LR_palace_open } }
+			title:k_lr_palatium_carthago = { OR = { NOT = { has_variable = LR_palace_open } de_jure_liege ?= { LR_palace_decayed_court_title_trigger = yes } } }
 		}
+		if = { limit = { title:k_lr_palatium_carthago = { has_variable = LR_palace_open } } title:k_lr_palatium_carthago = { LR_palace_close_effect = yes } } # a fallen court yields it
 		LR_palace_open_effect = { PALACE = carthago COUNTY = c_tunis COURT = e_southern_roman_republic KIND = primary }
 	}
 	if = {
@@ -654,8 +685,9 @@ LR_palace_sync_effect = {
 				NOT = { has_variable = LR_court_folded_into }
 				exists = de_jure_liege.holder
 			}
-			title:k_lr_palatium_emerita = { NOT = { has_variable = LR_palace_open } }
+			title:k_lr_palatium_emerita = { OR = { NOT = { has_variable = LR_palace_open } de_jure_liege ?= { LR_palace_decayed_court_title_trigger = yes } } }
 		}
+		if = { limit = { title:k_lr_palatium_emerita = { has_variable = LR_palace_open } } title:k_lr_palatium_emerita = { LR_palace_close_effect = yes } } # a fallen court yields it
 		LR_palace_open_effect = { PALACE = emerita COUNTY = c_merida COURT = e_hispanic_empire KIND = primary }
 	}
 	if = {
@@ -665,9 +697,74 @@ LR_palace_sync_effect = {
 				NOT = { has_variable = LR_court_folded_into }
 				exists = de_jure_liege.holder
 			}
+			title:k_lr_palatium_emerita = { OR = { NOT = { has_variable = LR_palace_open } de_jure_liege ?= { LR_palace_decayed_court_title_trigger = yes } } }
+		}
+		if = { limit = { title:k_lr_palatium_emerita = { has_variable = LR_palace_open } } title:k_lr_palatium_emerita = { LR_palace_close_effect = yes } } # a fallen court yields it
+		LR_palace_open_effect = { PALACE = emerita COUNTY = c_merida COURT = e_hispanic_republic KIND = primary }
+	}
+	# LR 2026-12-21: a fallen empire's Primary Court opens once its city is in the realm
+	if = {
+		limit = {
+			title:e_byzantium = { LR_palace_decayed_court_in_force_trigger = yes }
+			title:c_byzantion.holder ?= { OR = { this = title:h_byzantium.holder top_liege = title:h_byzantium.holder } }
+			title:k_lr_palatium_constantinopolis = { NOT = { has_variable = LR_palace_open } }
+		}
+		LR_palace_open_effect = { PALACE = constantinopolis COUNTY = c_byzantion COURT = e_byzantium KIND = primary }
+	}
+	if = {
+		limit = {
+			title:e_warlord_roma = { LR_palace_decayed_court_in_force_trigger = yes }
+			title:c_roma_urbs.holder ?= { OR = { this = title:h_spqr.holder top_liege = title:h_spqr.holder } }
+			title:k_lr_palatium_roma = { NOT = { has_variable = LR_palace_open } }
+		}
+		LR_palace_open_effect = { PALACE = roma COUNTY = c_roma_urbs COURT = e_warlord_roma KIND = primary }
+	}
+	if = {
+		limit = {
+			title:e_tadmor = { LR_palace_decayed_court_in_force_trigger = yes }
+			title:c_palmyra.holder ?= { OR = { this = title:h_tadmor.holder top_liege = title:h_tadmor.holder } }
+			title:k_lr_palatium_palmyra = { NOT = { has_variable = LR_palace_open } }
+		}
+		LR_palace_open_effect = { PALACE = palmyra COUNTY = c_palmyra COURT = e_tadmor KIND = primary }
+	}
+	if = {
+		limit = {
+			title:e_syagria = { LR_palace_decayed_court_in_force_trigger = yes }
+			title:c_vermandois.holder ?= { OR = { this = title:h_syagria.holder top_liege = title:h_syagria.holder } }
+			title:k_lr_palatium_viromandui = { NOT = { has_variable = LR_palace_open } }
+		}
+		LR_palace_open_effect = { PALACE = viromandui COUNTY = c_vermandois COURT = e_syagria KIND = primary }
+	}
+	if = {
+		limit = {
+			title:e_constantinid = { LR_palace_decayed_court_in_force_trigger = yes }
+			title:c_somerset.holder ?= { OR = { this = title:h_constantinid.holder top_liege = title:h_constantinid.holder } }
+			title:k_lr_palatium_lindinis = { NOT = { has_variable = LR_palace_open } }
+		}
+		LR_palace_open_effect = { PALACE = lindinis COUNTY = c_somerset COURT = e_constantinid KIND = primary }
+	}
+	if = {
+		limit = {
+			title:e_lepcis = { LR_palace_decayed_court_in_force_trigger = yes }
+			title:c_tripolitana.holder ?= { OR = { this = title:h_lepcis.holder top_liege = title:h_lepcis.holder } }
+			title:k_lr_palatium_lepcis = { NOT = { has_variable = LR_palace_open } }
+		}
+		LR_palace_open_effect = { PALACE = lepcis COUNTY = c_tripolitana COURT = e_lepcis KIND = primary }
+	}
+	if = {
+		limit = {
+			title:e_emerita = { LR_palace_decayed_court_in_force_trigger = yes }
+			title:c_merida.holder ?= { OR = { this = title:h_emerita.holder top_liege = title:h_emerita.holder } }
 			title:k_lr_palatium_emerita = { NOT = { has_variable = LR_palace_open } }
 		}
-		LR_palace_open_effect = { PALACE = emerita COUNTY = c_merida COURT = e_hispanic_republic KIND = primary }
+		LR_palace_open_effect = { PALACE = emerita COUNTY = c_merida COURT = e_emerita KIND = primary }
+	}
+	# LR 2026-12-21: a proclaimed empire keeps the fallen realm's home palace as a declared court
+	every_in_global_list = {
+		variable = LR_open_palaces
+		limit = { has_variable = LR_palace_primary LR_palace_primary_of_liege_trigger = no }
+		remove_variable = LR_palace_primary
+		set_variable = LR_palace_secondary
 	}
 }
 
@@ -689,7 +786,7 @@ LR_palace_recount_effect = {
 		variable = LR_open_palaces
 		limit = {
 			has_variable = LR_palace_secondary
-			de_jure_liege ?= { de_jure_liege ?= { holder ?= scope:lr_palace_counted } }
+			de_jure_liege ?= { LR_palace_court_ruled_by_trigger = { RULER = scope:lr_palace_counted } }
 		}
 		scope:lr_palace_counted = { change_variable = { name = LR_secondary_courts add = 1 } }
 	}
@@ -712,13 +809,14 @@ LR_palace_yearly_ruler_effect = {
 		remove_character_modifier = LR_court_far_from_primary_modifier
 	}
 	if = {
-		limit = { LR_palace_at_primary_court_trigger = no }
+		limit = { LR_palace_has_primary_court_trigger = yes LR_palace_at_primary_court_trigger = no }
 		add_character_modifier = { modifier = LR_court_far_from_primary_modifier years = 1 }
 	}
 }
 
 # Any scope, yearly: sync, then each ruler of a court in force
 LR_palace_yearly_effect = {
+	set_global_variable = LR_palaces_ready # LR 2026-12-22: for saves from before the variable
 	LR_palace_sync_effect = yes
 	if = {
 		limit = { title:e_roman_empire = { has_variable = LR_court_active NOT = { has_variable = LR_court_folded_into } } }
@@ -784,11 +882,45 @@ LR_palace_yearly_effect = {
 		limit = { title:e_hispanic_republic = { has_variable = LR_court_active NOT = { has_variable = LR_court_folded_into } } }
 		title:e_hispanic_republic.de_jure_liege.holder ?= { LR_palace_yearly_ruler_effect = yes }
 	}
+	if = {
+		limit = { title:e_byzantium = { LR_palace_decayed_court_in_force_trigger = yes } }
+		title:h_byzantium.holder = { LR_palace_yearly_ruler_effect = yes trigger_event = LR_imperial_court.0002 }
+	}
+	if = {
+		limit = { title:e_warlord_roma = { LR_palace_decayed_court_in_force_trigger = yes } }
+		title:h_spqr.holder = { LR_palace_yearly_ruler_effect = yes trigger_event = LR_imperial_court.0002 }
+	}
+	if = {
+		limit = { title:e_tadmor = { LR_palace_decayed_court_in_force_trigger = yes } }
+		title:h_tadmor.holder = { LR_palace_yearly_ruler_effect = yes trigger_event = LR_imperial_court.0002 }
+	}
+	if = {
+		limit = { title:e_syagria = { LR_palace_decayed_court_in_force_trigger = yes } }
+		title:h_syagria.holder = { LR_palace_yearly_ruler_effect = yes trigger_event = LR_imperial_court.0002 }
+	}
+	if = {
+		limit = { title:e_constantinid = { LR_palace_decayed_court_in_force_trigger = yes } }
+		title:h_constantinid.holder = { LR_palace_yearly_ruler_effect = yes trigger_event = LR_imperial_court.0002 }
+	}
+	if = {
+		limit = { title:e_lepcis = { LR_palace_decayed_court_in_force_trigger = yes } }
+		title:h_lepcis.holder = { LR_palace_yearly_ruler_effect = yes trigger_event = LR_imperial_court.0002 }
+	}
+	if = {
+		limit = { title:e_emerita = { LR_palace_decayed_court_in_force_trigger = yes } }
+		title:h_emerita.holder = { LR_palace_yearly_ruler_effect = yes trigger_event = LR_imperial_court.0002 }
+	}
 }
 
 # Any scope: the court names follow their palace (a hidden event per affected ruler gives the rename a root)
 LR_roman_court_names_after_palace_effect = {
 	scope:lr_palace_city ?= {
-		de_jure_liege ?= { de_jure_liege ?= { holder ?= { trigger_event = LR_imperial_court.0002 } } }
+		de_jure_liege ?= {
+			if = { # LR 2026-12-22: a fallen empire's court may sit under a conflict zone
+				limit = { LR_palace_decayed_court_title_trigger = yes }
+				holder ?= { trigger_event = LR_imperial_court.0002 }
+			}
+			else = { de_jure_liege ?= { holder ?= { trigger_event = LR_imperial_court.0002 } } }
+		}
 	}
 }

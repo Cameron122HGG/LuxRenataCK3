@@ -46,6 +46,14 @@ change_to_administrative_holding_effect = {
 
 change_to_administrative_effect = {
 	save_scope_as = governor
+	# LR 2026-12-25: a governor under an Imperial liege never shares his government, so every title grant ran the estate setup again
+	if = {
+		limit = {
+			government_has_mechanic = administrative
+			domicile ?= { is_domicile_type = estate }
+		}
+		save_scope_as = LR_had_admin_estate
+	}
 	if = {
 		limit = { exists = scope:new_liege }
 		scope:new_liege = { save_scope_as = governor_liege }
@@ -170,7 +178,7 @@ change_to_administrative_effect = {
 			}
 			change_government = japan_ritsuryo_government
 		}
-		if = { # Palatine
+		else_if = { # Palatine # LR 2026-12-24: was `if`, so a dynastic vassal took its group's administration and then vanilla Administrative as well
 			limit = {
 				trigger_if = {
 					limit = {
@@ -320,7 +328,7 @@ change_to_administrative_effect = {
 			}
 			change_to_administrative_holding_effect = yes
 			tgp_domicile_conversion_when_changing_government_type = {
-				NEW_DOMICILE_TYPE = roman_villa # LR 2026-11-25 Roman villa (tools/roman_villa/build_roman_villa.py)
+				NEW_DOMICILE_TYPE = estate # LR 2026-12-25: was roman_villa; its governments use estate since 2026-12-13, so every conversion rebuilt the family title and estate
 				NEW_GOVERNMENT_TYPE = roman_administrative_government
 			}
 			change_government = roman_administrative_government
@@ -346,7 +354,7 @@ change_to_administrative_effect = {
 			}
 			change_to_administrative_holding_effect = yes
 			tgp_domicile_conversion_when_changing_government_type = {
-				NEW_DOMICILE_TYPE = classical_group_estate
+				NEW_DOMICILE_TYPE = estate # LR 2026-12-25: was classical_group_estate; its governments use estate since 2026-12-13, so every conversion rebuilt the family title and estate
 				NEW_GOVERNMENT_TYPE = hellenistic_administrative_government
 			}
 			change_government = hellenistic_administrative_government
@@ -372,7 +380,7 @@ change_to_administrative_effect = {
 			}
 			change_to_administrative_holding_effect = yes
 			tgp_domicile_conversion_when_changing_government_type = {
-				NEW_DOMICILE_TYPE = western_group_estate
+				NEW_DOMICILE_TYPE = estate # LR 2026-12-25: was western_group_estate; its governments use estate since 2026-12-13, so every conversion rebuilt the family title and estate
 				NEW_GOVERNMENT_TYPE = western_administrative_government
 			}
 			change_government = western_administrative_government
@@ -391,7 +399,7 @@ change_to_administrative_effect = {
 			}
 			change_to_administrative_holding_effect = yes
 			tgp_domicile_conversion_when_changing_government_type = {
-				NEW_DOMICILE_TYPE = persianate_group_estate
+				NEW_DOMICILE_TYPE = estate # LR 2026-12-25: was persianate_group_estate; its governments use estate since 2026-12-13, so every conversion rebuilt the family title and estate
 				NEW_GOVERNMENT_TYPE = persianate_administrative_government
 			}
 			change_government = persianate_administrative_government
@@ -410,7 +418,7 @@ change_to_administrative_effect = {
 			}
 			change_to_administrative_holding_effect = yes
 			tgp_domicile_conversion_when_changing_government_type = {
-				NEW_DOMICILE_TYPE = persianate_group_estate
+				NEW_DOMICILE_TYPE = estate # LR 2026-12-25: was persianate_group_estate; its governments use estate since 2026-12-13, so every conversion rebuilt the family title and estate
 				NEW_GOVERNMENT_TYPE = mamlakah_administrative_government
 			}
 			change_government = mamlakah_administrative_government
@@ -429,7 +437,7 @@ change_to_administrative_effect = {
 			}
 			change_to_administrative_holding_effect = yes
 			tgp_domicile_conversion_when_changing_government_type = {
-				NEW_DOMICILE_TYPE = persianate_group_estate
+				NEW_DOMICILE_TYPE = estate # LR 2026-12-25: was persianate_group_estate; its governments use estate since 2026-12-13, so every conversion rebuilt the family title and estate
 				NEW_GOVERNMENT_TYPE = sudanic_administrative_government
 			}
 			change_government = sudanic_administrative_government
@@ -448,7 +456,7 @@ change_to_administrative_effect = {
 			}
 			change_to_administrative_holding_effect = yes
 			tgp_domicile_conversion_when_changing_government_type = {
-				NEW_DOMICILE_TYPE = persianate_group_estate
+				NEW_DOMICILE_TYPE = estate # LR 2026-12-25: was persianate_group_estate; its governments use estate since 2026-12-13, so every conversion rebuilt the family title and estate
 				NEW_GOVERNMENT_TYPE = nilotic_administrative_government
 			}
 			change_government = nilotic_administrative_government
@@ -467,7 +475,7 @@ change_to_administrative_effect = {
 			}
 			change_to_administrative_holding_effect = yes
 			tgp_domicile_conversion_when_changing_government_type = {
-				NEW_DOMICILE_TYPE = indic_group_estate
+				NEW_DOMICILE_TYPE = estate # LR 2026-12-25: was indic_group_estate; its governments use estate since 2026-12-13, so every conversion rebuilt the family title and estate
 				NEW_GOVERNMENT_TYPE = indic_administrative_government
 			}
 			change_government = indic_administrative_government
@@ -486,7 +494,7 @@ change_to_administrative_effect = {
 			}
 			change_to_administrative_holding_effect = yes
 			tgp_domicile_conversion_when_changing_government_type = {
-				NEW_DOMICILE_TYPE = islamicate_group_estate
+				NEW_DOMICILE_TYPE = estate # LR 2026-12-25: was islamicate_group_estate; its governments use estate since 2026-12-13, so every conversion rebuilt the family title and estate
 				NEW_GOVERNMENT_TYPE = iqta_administrative_government
 			}
 			change_government = iqta_administrative_government
@@ -532,6 +540,7 @@ change_to_administrative_effect = {
 		limit = {
 			exists = scope:new_admin
 			exists = domicile
+			NOT = { scope:LR_had_admin_estate ?= this } # LR 2026-12-25: only a new estate is set up
 		}
 		domicile ?= {
 			set_up_domicile_estate_effect = yes
@@ -701,11 +710,17 @@ set_up_domicile_estate_effect = {
 				estate_main_03 = {
 					while = {
 						count = 2
-						add_random_internal_estate_building = yes
+						if = { # LR 2026-12-25: no free slot, no building (error.log), as the East Asian estate below
+							limit = { domicile_building_has_free_internal_slot = estate_main_01 }
+							add_random_internal_estate_building = yes
+						}
 					}
 				}
 				estate_main_02 = {
-					add_random_internal_estate_building = yes
+					if = {
+						limit = { domicile_building_has_free_internal_slot = estate_main_01 }
+						add_random_internal_estate_building = yes
+					}
 				}
 			}
 		}
