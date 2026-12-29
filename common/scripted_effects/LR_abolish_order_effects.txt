@@ -36,19 +36,26 @@ LR_fading_titles_check_effect = {
 	}
 }
 
-# Root = the ruler who abolishes the kingdom TITLE of the set SET.
+# Root = the ruler who abolishes the kingdom TITLE of the set SET, whose duchies belong to the set DUCHIES.
 LR_abolish_order_effect = {
 	if = { # a save begun before the Warlord duchies were recorded
 		limit = { title:c_byzantion = { NOT = { has_variable = LR_warlord_duchy } } }
 		LR_mark_warlord_duchy_map_effect = yes
 	}
+	if = {
+		limit = { title:d_warlord_thrace = { NOT = { has_variable = LR_warlord_kingdom } } }
+		LR_mark_warlord_kingdom_map_effect = yes
+	}
+	save_scope_as = LR_ab_conqueror
+	$TITLE$ = { save_scope_as = LR_ab_order }
+	LR_abolish_notice_effect = { SET = $SET$ }
 	$TITLE$ = {
 		every_de_jure_county = {
 			limit = { has_variable = LR_warlord_duchy }
 			duchy ?= {
 				if = {
 					limit = {
-						LR_title_set_$SET$_member_trigger = yes
+						LR_title_set_$DUCHIES$_member_trigger = yes
 						NOT = { is_in_list = LR_ab_old }
 					}
 					add_to_temporary_list = LR_ab_old
@@ -63,15 +70,27 @@ LR_abolish_order_effect = {
 			add_to_temporary_list = LR_ab_counties
 		}
 		set_variable = { name = LR_kingdom_redrawn years = 25 }
+		if = { # a regnum: no later crown lays it out again unasked
+			limit = { has_variable = LR_frankish_layout }
+			remove_variable = LR_frankish_layout
+		}
 	}
 	every_in_list = {
 		list = LR_ab_counties
 		set_de_jure_liege_title = var:LR_warlord_duchy
 	}
+	every_in_list = { # sets that hold ordinary duchies: those go back under their own kingdoms
+		list = LR_ab_new
+		limit = {
+			has_variable = LR_warlord_kingdom
+			kingdom ?= $TITLE$
+		}
+		set_de_jure_liege_title = var:LR_warlord_kingdom
+	}
 	LR_fading_titles_check_effect = yes
 	every_in_list = {
 		list = LR_ab_old
-		LR_abolish_one_title_effect = { SET = $SET$ }
+		LR_abolish_one_title_effect = { SET = $DUCHIES$ }
 	}
 	$TITLE$ = { LR_abolish_one_title_effect = { SET = $SET$ } }
 	# Warlord duchies nobody holds go to the vassal with most of their land, if the land is mostly in the realm
@@ -97,10 +116,30 @@ LR_abolish_order_effect = {
 		add_opinion = { target = root modifier = LR_abolished_order_opinion }
 	}
 	LR_tsm_mark_stale_effect = yes
+	LR_imp_mark_dirty_effect = yes
 	LR_title_set_refresh_effect = yes
 	every_vassal_or_below = {
 		limit = { any_held_title = { LR_is_set_title_trigger = yes } }
 		LR_title_set_refresh_effect = yes
+	}
+}
+
+# Root = the ruler. Word goes to players who hold land in the kingdom, serve him, or live within reach.
+LR_abolish_notice_effect = {
+	every_player = {
+		limit = {
+			NOT = { this = root }
+			is_ruler = yes
+			OR = {
+				any_liege_or_above = { this = root }
+				in_diplomatic_range = root
+			}
+		}
+		if = {
+			limit = { LR_title_set_$SET$_native_trigger = yes }
+			add_character_flag = { flag = LR_ab_native days = 30 }
+		}
+		trigger_event = { id = LR_abolish_order.0001 days = 2 }
 	}
 }
 
