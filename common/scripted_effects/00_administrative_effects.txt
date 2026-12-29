@@ -709,7 +709,7 @@ give_new_noble_family_title_effect = {
 set_up_domicile_estate_effect = {
 	if = {
 		limit = {
-			is_domicile_type = estate
+			LR_home_uses_estate_buildings_trigger = yes # LR 2026-12-29: was is_domicile_type = estate; the Domus uses the same buildings
 			has_ongoing_domicile_construction = no
 		}
 		# Intentionally one level lower than what you can get
@@ -829,6 +829,50 @@ set_up_domicile_estate_effect = {
 			}
 		}
 		fill_external_east_asian_estate_building_effect = yes
+	}
+	# LR 2026-12-29: Gaul's manor, as the homes above
+	else_if = {
+		limit = {
+			is_domicile_type = sacral_manor
+			has_ongoing_domicile_construction = no
+		}
+		# Intentionally one level lower than what you can get
+		if = {
+			limit = {
+				NOT = { has_domicile_building_or_higher = sacral_manor_main_02 }
+				owner.culture ?= { has_innovation = innovation_city_planning }
+			}
+			add_domicile_building = sacral_manor_main_02
+		}
+		if = {
+			limit = {
+				has_domicile_building = sacral_manor_main_02
+				NOT = { has_domicile_building_or_higher = sacral_manor_main_03 }
+				owner.culture ?= { has_innovation = innovation_manorialism }
+			}
+			add_domicile_building = sacral_manor_main_03
+		}
+		hidden_effect = {
+			switch = {
+				trigger = has_domicile_building
+				sacral_manor_main_03 = {
+					while = {
+						count = 2
+						if = {
+							limit = { domicile_building_has_free_internal_slot = sacral_manor_main_01 }
+							add_random_internal_sacral_manor_building = yes
+						}
+					}
+				}
+				sacral_manor_main_02 = {
+					if = {
+						limit = { domicile_building_has_free_internal_slot = sacral_manor_main_01 }
+						add_random_internal_sacral_manor_building = yes
+					}
+				}
+			}
+		}
+		fill_external_sacral_manor_building_effect = yes
 	}
 }
 
