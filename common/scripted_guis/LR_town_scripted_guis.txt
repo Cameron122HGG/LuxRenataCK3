@@ -16,13 +16,23 @@ LR_shrine_openly = { # the own faith allows this cult
 	is_shown = { LR_cult_permitted_trigger = { GOD = scope:patron_god_name } }
 }
 
-LR_shrine_knock = {
+LR_shrine_learn = { # hearing of a cult is not learning it. The gods of the own faith need not be learned
 	scope = character
 	saved_scopes = { patron_god_name }
-	is_valid = { NOT = { LR_cult_known_trigger = { GOD = scope:patron_god_name } } }
+	is_shown = {
+		NOR = {
+			LR_cult_known_trigger = { GOD = scope:patron_god_name }
+			LR_patron_god_honoured_trigger = { GOD = scope:patron_god_name }
+		}
+	}
+	is_valid = { piety >= 50 }
 	effect = {
+		add_piety = -50
 		LR_cult_list_add_effect = { LIST = LR_known_cults GOD = scope:patron_god_name }
-		LR_cult_list_add_effect = { LIST = LR_told_cults GOD = scope:patron_god_name }
+		if = {
+			limit = { is_target_in_variable_list = { name = LR_heard_cults target = scope:patron_god_name } }
+			remove_list_variable = { name = LR_heard_cults target = scope:patron_god_name }
+		}
 	}
 }
 
