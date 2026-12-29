@@ -1,0 +1,43 @@
+﻿# LR 2026-12-29: Roman and Hellenistic realms (governments with the flag government_is_classical) are never divided by law.
+# The laws themselves are closed to them (00_law_triggers.txt, 00_succession_laws.txt); this replaces a partition law a ruler still
+# holds: at game start, once governments have settled, after a change of government, and yearly for running saves.
+on_game_start_after_lobby = {
+	on_actions = { LR_classical_undivided_start }
+}
+on_government_change = {
+	on_actions = { LR_classical_undivided_on_government_change }
+}
+yearly_global_pulse = {
+	on_actions = { LR_classical_undivided_sweep }
+}
+
+LR_classical_undivided_start = {
+	effect = {
+		every_ruler = {
+			limit = { LR_classical_divided_trigger = yes }
+			LR_classical_undivided_effect = yes
+		}
+	}
+}
+
+# root = the ruler. A day later, when the new government has settled
+LR_classical_undivided_on_government_change = {
+	trigger = { government_has_flag = government_is_classical }
+	effect = { trigger_event = { on_action = LR_classical_undivided_check days = 1 } }
+}
+LR_classical_undivided_check = {
+	trigger = {
+		is_alive = yes
+		LR_classical_divided_trigger = yes
+	}
+	effect = { LR_classical_undivided_effect = yes }
+}
+
+LR_classical_undivided_sweep = {
+	effect = {
+		every_ruler = {
+			limit = { LR_classical_divided_trigger = yes }
+			LR_classical_undivided_effect = yes
+		}
+	}
+}
