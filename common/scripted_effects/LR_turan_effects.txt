@@ -51,14 +51,16 @@ LR_turan_yearly_effect = {
 		limit = { situation_sub_region:turan_west = { sub_region_current_phase = tur_one_banner } }
 		random = {
 			chance = 15
-			LR_turan_frontier_crossed_effect = { REGION = turan_west }
+			situation_sub_region:turan_west = { save_scope_as = LR_turan_region }
+			LR_turan_frontier_crossed_effect = yes
 		}
 	}
 	if = {
 		limit = { situation_sub_region:turan_central = { sub_region_current_phase = tur_one_banner } }
 		random = {
 			chance = 15
-			LR_turan_frontier_crossed_effect = { REGION = turan_central }
+			situation_sub_region:turan_central = { save_scope_as = LR_turan_region }
+			LR_turan_frontier_crossed_effect = yes
 		}
 	}
 	# a khagan in the east weakens the throne of China
@@ -108,12 +110,11 @@ LR_turan_banner_rises_effect = {
 	}
 }
 
-# Situation scope: tributaries of the strongest realm may walk away
+# Situation scope; scope:LR_turan_region, and scope:LR_turan_old_leader if there is one: tributaries of the strongest realm may walk away
 LR_turan_banner_breaks_effect = {
-	situation_sub_region:$REGION$ = { save_scope_as = LR_turan_region }
 	if = {
-		limit = { exists = scope:$LEADER$ }
-		scope:$LEADER$ = {
+		limit = { exists = scope:LR_turan_old_leader }
+		scope:LR_turan_old_leader = {
 			every_tributary = {
 				limit = {
 					is_ai = yes
@@ -132,7 +133,7 @@ LR_turan_banner_breaks_effect = {
 	}
 }
 
-# Situation scope: a khan who will not bend moves on, and takes land beyond the frontier by war
+# Situation scope; scope:LR_turan_region: a khan who will not bend moves on, and takes land beyond the frontier by war
 LR_turan_frontier_crossed_effect = {
 	random_situation_participant = {
 		limit = {
@@ -147,9 +148,7 @@ LR_turan_frontier_crossed_effect = {
 				has_variable = LR_turan_great_khan
 			}
 			save_temporary_scope_as = LR_turan_wanderer_check
-			scope:LR_turan_situation = {
-				situation_sub_region:$REGION$ = { situation_sub_region_has_county = scope:LR_turan_wanderer_check.capital_county }
-			}
+			scope:LR_turan_region = { situation_sub_region_has_county = scope:LR_turan_wanderer_check.capital_county }
 			any_neighboring_top_liege_realm_owner = {
 				LR_turan_steppe_ruler_trigger = no
 				LR_turan_steppe_neighbour_target_trigger = yes
@@ -247,7 +246,12 @@ LR_turan_judge_west_effect = {
 			situation_sub_region:turan_west = { change_phase = { phase = tur_banner_broken } }
 			set_variable = { name = LR_turan_broken_west value = yes years = 5 }
 			remove_variable = LR_turan_khagan_west
-			LR_turan_banner_breaks_effect = { LEADER = LR_turan_leader_west REGION = turan_west }
+			situation_sub_region:turan_west = { save_scope_as = LR_turan_region }
+			if = {
+				limit = { exists = scope:LR_turan_leader_west }
+				scope:LR_turan_leader_west = { save_scope_as = LR_turan_old_leader }
+			}
+			LR_turan_banner_breaks_effect = yes
 		}
 	}
 	else_if = { # nobody is followed for some years after a banner breaks
@@ -344,7 +348,12 @@ LR_turan_judge_central_effect = {
 			situation_sub_region:turan_central = { change_phase = { phase = tur_banner_broken } }
 			set_variable = { name = LR_turan_broken_central value = yes years = 5 }
 			remove_variable = LR_turan_khagan_central
-			LR_turan_banner_breaks_effect = { LEADER = LR_turan_leader_central REGION = turan_central }
+			situation_sub_region:turan_central = { save_scope_as = LR_turan_region }
+			if = {
+				limit = { exists = scope:LR_turan_leader_central }
+				scope:LR_turan_leader_central = { save_scope_as = LR_turan_old_leader }
+			}
+			LR_turan_banner_breaks_effect = yes
 		}
 	}
 	else_if = { # nobody is followed for some years after a banner breaks
@@ -441,7 +450,12 @@ LR_turan_judge_east_effect = {
 			situation_sub_region:turan_east = { change_phase = { phase = tur_banner_broken } }
 			set_variable = { name = LR_turan_broken_east value = yes years = 5 }
 			remove_variable = LR_turan_khagan_east
-			LR_turan_banner_breaks_effect = { LEADER = LR_turan_leader_east REGION = turan_east }
+			situation_sub_region:turan_east = { save_scope_as = LR_turan_region }
+			if = {
+				limit = { exists = scope:LR_turan_leader_east }
+				scope:LR_turan_leader_east = { save_scope_as = LR_turan_old_leader }
+			}
+			LR_turan_banner_breaks_effect = yes
 		}
 	}
 	else_if = { # nobody is followed for some years after a banner breaks
