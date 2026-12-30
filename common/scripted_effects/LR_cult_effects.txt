@@ -719,26 +719,75 @@ LR_cult_seed_all_effect = {
 	}
 }
 
-# Character: learn the cults of scope:LR_cult_county whose shrines stand open. Sets LR_cult_learned_new (1 day) when something was new.
-LR_cult_learn_from_county_effect = {
+# Character: hear of the cults of scope:LR_cult_county whose shrines stand open. To learn one is a choice of its own (LR_shrine_learn, the oracles).
+# Sets LR_cult_learned_new (1 day) when something was new. The AI, which does not go into town, learns one now and then.
+LR_cult_hear_from_county_effect = {
 	save_scope_as = LR_cult_learner
 	scope:LR_cult_county = {
 		every_in_list = {
 			variable = LR_cults_open
 			if = {
 				limit = {
-					NOT = { scope:LR_cult_learner = { is_target_in_variable_list = { name = LR_known_cults target = prev } } }
+					scope:LR_cult_learner = {
+						NOR = {
+							is_target_in_variable_list = { name = LR_known_cults target = prev }
+							is_target_in_variable_list = { name = LR_heard_cults target = prev }
+						}
+					}
 				}
 				scope:LR_cult_learner = {
-					add_to_variable_list = { name = LR_known_cults target = prev }
+					add_to_variable_list = { name = LR_heard_cults target = prev }
 					set_variable = { name = LR_cult_learned_new value = yes days = 1 }
+				}
+				if = {
+					limit = {
+						scope:LR_cult_learner = { is_ai = yes }
+					}
+					random = {
+						chance = 5
+						scope:LR_cult_learner = {
+							add_to_variable_list = { name = LR_known_cults target = prev }
+						}
+					}
 				}
 			}
 		}
 	}
 }
 
-# Character travelling (on_travel_plan_movement): the traveller and their entourage learn the cults of the county they enter.
+# Player, once: before 29 December every cult one passed was learned at once. Those become cults heard of, the one that is kept stays learned
+LR_cults_heard_apart_effect = {
+	if = {
+		limit = {
+			NOT = { has_variable = LR_cults_heard_apart }
+		}
+		set_variable = { name = LR_cults_heard_apart value = yes }
+		save_scope_as = LR_cult_learner
+		every_in_list = {
+			variable = LR_known_cults
+			if = {
+				limit = {
+					scope:LR_cult_learner = {
+						NOR = {
+							var:patron_god ?= prev
+							is_target_in_variable_list = { name = LR_heard_cults target = prev }
+						}
+					}
+				}
+				scope:LR_cult_learner = {
+					add_to_variable_list = { name = LR_heard_cults target = prev }
+				}
+			}
+		}
+		clear_variable_list = LR_known_cults
+		if = {
+			limit = { has_variable = patron_god }
+			add_to_variable_list = { name = LR_known_cults target = var:patron_god }
+		}
+	}
+}
+
+# Character travelling (on_travel_plan_movement): the traveller and their entourage hear of the cults of the county they enter.
 LR_cult_travel_effect = {
 	location.county ?= { save_scope_as = LR_cult_county }
 	if = {
@@ -746,11 +795,11 @@ LR_cult_travel_effect = {
 			exists = scope:LR_cult_county
 			scope:LR_cult_county = { has_variable_list = LR_cults_open }
 		}
-		LR_cult_learn_from_county_effect = yes
+		LR_cult_hear_from_county_effect = yes
 		current_travel_plan ?= {
 			every_entourage_character = {
 				limit = { NOT = { this = root } }
-				LR_cult_learn_from_county_effect = yes
+				LR_cult_hear_from_county_effect = yes
 			}
 		}
 		if = { # LR 2026-12-29: no event any more. The shrines are a place in the town (LR_town_visit_window)
@@ -785,7 +834,8 @@ LR_cult_shrines_open_effect = {
 	set_variable = { name = LR_town_region value = flag:shrines }
 	set_variable = { name = LR_shrine_place value = scope:LR_cult_place }
 	scope:LR_cult_place = { save_scope_as = LR_cult_county }
-	LR_cult_learn_from_county_effect = yes
+	LR_cults_heard_apart_effect = yes
+	LR_cult_hear_from_county_effect = yes
 	remove_variable ?= LR_cult_learned_new
 	clear_variable_list = LR_shrine_cults
 	clear_variable_list = LR_shrine_hidden
@@ -845,6 +895,25 @@ LR_cult_judge_start_effect = {
 
 # County, afterwards: the global list of counties with a shrine in hiding (for those who can tell of one)
 LR_cult_judge_end_effect = {
+	save_temporary_scope_as = LR_judged_county
+	every_in_list = { # cults an oracle has woken stand open whatever the lord thinks (tools/oracles/build.py)
+		variable = LR_cults_woken
+		save_temporary_scope_as = LR_woken_cult
+		scope:LR_judged_county = {
+			if = {
+				limit = { NOT = { is_target_in_variable_list = { name = LR_cults_open target = scope:LR_woken_cult } } }
+				add_to_variable_list = { name = LR_cults_open target = scope:LR_woken_cult }
+			}
+			if = {
+				limit = { is_target_in_variable_list = { name = LR_cults_hidden target = scope:LR_woken_cult } }
+				remove_list_variable = { name = LR_cults_hidden target = scope:LR_woken_cult }
+			}
+			if = {
+				limit = { is_target_in_variable_list = { name = LR_cults_closed target = scope:LR_woken_cult } }
+				remove_list_variable = { name = LR_cults_closed target = scope:LR_woken_cult }
+			}
+		}
+	}
 	if = {
 		limit = { has_variable_list = LR_cults_hidden }
 		if = {
