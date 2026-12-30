@@ -1,0 +1,99 @@
+﻿# LR 2026-12-30: the anointing of the Sacral King (tools/sacral_gaul/anointing_1230.py)
+# Scopes: scope:lr_anoint_king, scope:lr_anoint_mayor
+namespace = LR_anointing
+
+# To a Mayor played by a person: the king asks for the oil
+LR_anointing.0001 = {
+	type = character_event
+	title = LR_anointing.0001.t
+	desc = LR_anointing.0001.desc
+	theme = faith
+	left_portrait = {
+		character = scope:lr_anoint_king
+		animation = personality_zealous
+	}
+	right_portrait = {
+		character = scope:lr_anoint_mayor
+		animation = thinking
+	}
+
+	trigger = {
+		has_government = sacral_administrative_government
+		LR_rules_for_the_sacral_king_trigger = yes
+	}
+
+	option = { # Let him be anointed
+		name = LR_anointing.0001.a
+		LR_anoint_the_sacral_king_effect = yes
+		scope:lr_anoint_king = {
+			add_opinion = {
+				target = root
+				modifier = grateful_opinion
+				opinion = 30
+			}
+			trigger_event = LR_anointing.0002
+		}
+	}
+
+	option = { # Not while I govern
+		name = LR_anointing.0001.b
+		scope:lr_anoint_king = {
+			add_piety = { value = 1000 multiply = LR_gradus_pace_cost_factor }
+			add_prestige = { value = 250 multiply = LR_gradus_pace_cost_factor }
+			add_opinion = {
+				target = root
+				modifier = disappointed_opinion
+				opinion = -30
+			}
+			trigger_event = LR_anointing.0003
+		}
+	}
+}
+
+# The king is anointed: to whichever of the two did not decide it
+LR_anointing.0002 = {
+	type = character_event
+	title = LR_anointing.0002.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { this = scope:lr_anoint_king }
+				desc = LR_anointing.0002.desc_king
+			}
+			desc = LR_anointing.0002.desc_mayor
+		}
+	}
+	theme = faith
+	left_portrait = {
+		character = scope:lr_anoint_king
+		animation = personality_zealous
+	}
+	right_portrait = {
+		character = scope:lr_anoint_mayor
+		animation = personality_honorable
+	}
+
+	option = {
+		name = LR_anointing.0002.a
+	}
+}
+
+# To the king: the Mayor refuses
+LR_anointing.0003 = {
+	type = character_event
+	title = LR_anointing.0003.t
+	desc = LR_anointing.0003.desc
+	theme = faith
+	left_portrait = {
+		character = scope:lr_anoint_king
+		animation = disappointed
+	}
+	right_portrait = {
+		character = scope:lr_anoint_mayor
+		animation = dismissal
+	}
+
+	option = {
+		name = LR_anointing.0003.a
+	}
+}

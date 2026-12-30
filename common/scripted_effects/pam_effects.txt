@@ -14683,13 +14683,23 @@ pam_save_holy_myron_artifact_effect = {
 		limit = { pam_is_holy_myron_artifact_trigger = yes }
 		save_scope_as = pam_holy_myron_artifact
 	}
+	random_character_artifact = { # LR 2026-12-30: the Sainte Ampoule first, since it never runs out
+		limit = {
+			has_variable = LR_sainte_ampoule
+			pam_is_holy_myron_artifact_trigger = yes
+		}
+		save_scope_as = pam_holy_myron_artifact
+	}
 }
 
 # $ARTIFACT$ = the ampulla
 # trigger_event with no delay runs after this script, so destroy (0002) never leaves a live empty vessel
 pam_holy_myron_consume_charge_effect = {
 	if = {
-		limit = { exists = $ARTIFACT$ }
+		limit = {
+			exists = $ARTIFACT$
+			NOT = { $ARTIFACT$ = { has_variable = LR_sainte_ampoule } } # LR 2026-12-30: the Sainte Ampoule fills itself again
+		}
 		$ARTIFACT$ = {
 			change_variable = {
 				name = pam_holy_myron_charges
@@ -14730,7 +14740,13 @@ pam_holy_myron_consume_charge_effect = {
 
 # Character scope on the owner, run alongside pam_holy_myron_consume_charge_effect at every spend site
 pam_holy_myron_spend_warning_effect = {
-	if = {
+	if = { # LR 2026-12-30: the Sainte Ampoule
+		limit = {
+			any_character_artifact = { has_variable = LR_sainte_ampoule }
+		}
+		custom_tooltip = LR_sainte_ampoule_spend_tt
+	}
+	else_if = {
 		limit = {
 			any_character_artifact = {
 				pam_is_holy_myron_artifact_trigger = yes
