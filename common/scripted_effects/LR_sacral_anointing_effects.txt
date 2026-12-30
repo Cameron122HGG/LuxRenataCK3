@@ -1,0 +1,69 @@
+﻿# LR 2026-12-30: the anointing of the Sacral King (tools/sacral_gaul/anointing_1230.py)
+
+# Scope: the Mayor. The king is anointed, and the realm the Mayor governs in his name rises to Unctio
+LR_anoint_the_sacral_king_effect = {
+	change_government = sacral_imperial_government
+	custom_tooltip = LR_imperial_rise_governors_tt
+	hidden_effect = {
+		LR_raise_realm_administrations_effect = { FROM = sacral_administrative_government TO = sacral_imperial_government }
+	}
+	title:k_sacral_king_gaul_throne.holder ?= {
+		add_piety = medium_piety_gain
+		add_prestige = medium_prestige_gain
+	}
+}
+
+# At the start: with the Sacral King, else with the last of them
+LR_sainte_ampoule_setup_effect = {
+	if = {
+		limit = {
+			NOT = { exists = global_var:LR_sainte_ampoule }
+			exists = title:k_sacral_king_gaul_throne.holder
+		}
+		title:k_sacral_king_gaul_throne.holder = { LR_create_sainte_ampoule_effect = yes }
+	}
+	else_if = {
+		limit = {
+			NOT = { exists = global_var:LR_sainte_ampoule }
+			current_date >= 6066.1.1
+			exists = character:LR_french_clotaire_merovingian_6042
+			character:LR_french_clotaire_merovingian_6042 = {
+				is_alive = yes
+				is_ruler = yes
+			}
+		}
+		character:LR_french_clotaire_merovingian_6042 = { LR_create_sainte_ampoule_effect = yes }
+	}
+}
+
+# Scope: the owner. Its oil never runs out: pam_holy_myron_consume_charge_effect passes over the variable LR_sainte_ampoule
+LR_create_sainte_ampoule_effect = {
+	save_scope_as = owner
+	set_artifact_rarity_illustrious = yes
+	create_artifact = {
+		name = artifact_lr_sainte_ampoule_name
+		description = artifact_lr_sainte_ampoule_desc
+		type = miscellaneous
+		template = pam_holy_myron_template
+		visuals = flask
+		wealth = scope:wealth
+		quality = scope:quality
+		history = { type = created_before_history }
+		modifier = lr_sainte_ampoule_modifier
+		save_scope_as = newly_created_artifact
+		decaying = no
+	}
+	scope:newly_created_artifact = {
+		set_variable = { name = historical_unique_artifact value = yes }
+		set_variable = { name = LR_sainte_ampoule value = yes }
+		if = { # the oil has uses only with By God Alone
+			limit = { has_pam_dlc_trigger = yes }
+			set_variable = { name = pam_holy_myron_charges value = 4 }
+		}
+		save_scope_as = LR_sainte_ampoule_artifact
+	}
+	set_global_variable = {
+		name = LR_sainte_ampoule
+		value = scope:LR_sainte_ampoule_artifact
+	}
+}
