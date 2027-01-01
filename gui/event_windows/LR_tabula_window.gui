@@ -1,0 +1,1639 @@
+﻿# LR 2026-12-29: the board game in the tavern (tools/tavern_game/build_game.py, generated: do not edit by hand)
+window = {
+	name = "LR_tabula_window"
+	parentanchor = center
+	widgetanchor = center
+	allow_outside = yes
+	size = { 1500 850 }
+	layer = events
+	datacontext = "[EventWindow.AccessEventWindowData]"
+	using = Event_Window_Debug_EventTools
+	blockoverride "is_event_on_top" {
+		enabled = "[EventWindow.IsOnTop]"
+	}
+	blockoverride "is_event_on_top_close" {
+		trigger_when = "[Not(EventWindow.IsOnTop)]"
+	}
+	state = {
+		name = show
+		trigger_on_create = yes
+		using = Animation_FadeIn_Standard
+		duration = 0
+		on_start = "[GetVariableSystem.Clear( 'event_window_mouse_leave' )]"
+	}
+	state = {
+		name = _hide
+		using = Animation_FadeOut_Standard
+		duration = 0
+	}
+	state = {
+		name = _mouse_hierarchy_leave
+		on_start = "[GetVariableSystem.Set( 'event_window_mouse_leave', 'true' )]"
+	}
+	event_window_dimmer_widget = {}
+	widget = {
+		size = { 100% 100% }
+		using = Window_Background
+		using = Window_Decoration_Frontend_Flat
+	}
+	widget = {
+		position = { 20 40 }
+		size = { 1460 790 }
+		alwaystransparent = yes
+		datacontext = "[EventWindowData.GetEventBackgroundData]"
+		icon = {
+			size = { 1460 790 }
+			alpha = 0.35
+			texture = "[EventWindowBackgroundData.GetTexture]"
+		}
+	}
+	text_single = {
+		parentanchor = top|hcenter
+		position = { 0 48 }
+		text = "[EventWindowData.GetTitle]"
+		default_format = "#high"
+		fontsize = 24
+		using = Font_Type_Flavor
+	}
+
+	# the board: every picture reads counts that the script keeps (LR_tab_draw_effect)
+	widget = {
+		position = { 550 100 }
+		size = { 900 520 }
+		icon = {
+			size = { 100% 100% }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/board.dds"
+		}
+		text_single = {
+			position = { 758 30 }
+			size = { 128 22 }
+			autoresize = no
+			text = "LR_TAB_HOME"
+			align = center|nobaseline
+			fontsize = 14
+		}
+		text_single = {
+			position = { 758 302 }
+			size = { 128 22 }
+			autoresize = no
+			text = "LR_TAB_ENTER"
+			align = center|nobaseline
+			fontsize = 14
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_0' ).GetValue, '(CFixedPoint)0' )]"
+			position = { 828 330 }
+			size = { 52 52 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_0' ).GetValue, '(CFixedPoint)0' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_0' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 764 330 }
+			size = { 52 52 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_0' ).GetValue, '(CFixedPoint)0' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_0' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 764 330 }
+			size = { 52 52 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_0' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_0' ).GetValue, '(CFixedPoint)1' )]"
+			position = { 828 364 }
+			size = { 52 52 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_0' ).GetValue, '(CFixedPoint)1' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_0' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 764 364 }
+			size = { 52 52 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_0' ).GetValue, '(CFixedPoint)1' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_0' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 764 364 }
+			size = { 52 52 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_0' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_0' ).GetValue, '(CFixedPoint)2' )]"
+			position = { 828 398 }
+			size = { 52 52 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_0' ).GetValue, '(CFixedPoint)2' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_0' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 764 398 }
+			size = { 52 52 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_0' ).GetValue, '(CFixedPoint)2' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_0' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 764 398 }
+			size = { 52 52 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_0' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_1' ).GetValue, '(CFixedPoint)0' )]"
+			position = { 54 426 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_1' ).GetValue, '(CFixedPoint)0' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_1' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 54 426 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_1' ).GetValue, '(CFixedPoint)0' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_1' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 54 426 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_1' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_1' ).GetValue, '(CFixedPoint)1' )]"
+			position = { 54 370 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_1' ).GetValue, '(CFixedPoint)1' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_1' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 54 370 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_1' ).GetValue, '(CFixedPoint)1' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_1' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 54 370 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_1' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_1' ).GetValue, '(CFixedPoint)2' )]"
+			position = { 54 314 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_1' ).GetValue, '(CFixedPoint)2' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_1' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 54 314 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_1' ).GetValue, '(CFixedPoint)2' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_1' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 54 314 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_1' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_1' ).GetValue, '(CFixedPoint)0' ), Or( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_m1' ).GetValue, '(CFixedPoint)1' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_m2' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 51 423 }
+			size = { 70 70 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/mark.dds"
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_2' ).GetValue, '(CFixedPoint)0' )]"
+			position = { 174 426 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_2' ).GetValue, '(CFixedPoint)0' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_2' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 174 426 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_2' ).GetValue, '(CFixedPoint)0' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_2' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 174 426 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_2' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_2' ).GetValue, '(CFixedPoint)1' )]"
+			position = { 174 370 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_2' ).GetValue, '(CFixedPoint)1' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_2' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 174 370 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_2' ).GetValue, '(CFixedPoint)1' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_2' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 174 370 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_2' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_2' ).GetValue, '(CFixedPoint)2' )]"
+			position = { 174 314 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_2' ).GetValue, '(CFixedPoint)2' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_2' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 174 314 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_2' ).GetValue, '(CFixedPoint)2' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_2' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 174 314 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_2' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_2' ).GetValue, '(CFixedPoint)0' ), Or( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_m1' ).GetValue, '(CFixedPoint)2' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_m2' ).GetValue, '(CFixedPoint)2' ) ) )]"
+			position = { 171 423 }
+			size = { 70 70 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/mark.dds"
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_3' ).GetValue, '(CFixedPoint)0' )]"
+			position = { 293 426 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_3' ).GetValue, '(CFixedPoint)0' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_3' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 293 426 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_3' ).GetValue, '(CFixedPoint)0' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_3' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 293 426 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_3' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_3' ).GetValue, '(CFixedPoint)1' )]"
+			position = { 293 370 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_3' ).GetValue, '(CFixedPoint)1' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_3' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 293 370 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_3' ).GetValue, '(CFixedPoint)1' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_3' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 293 370 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_3' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_3' ).GetValue, '(CFixedPoint)2' )]"
+			position = { 293 314 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_3' ).GetValue, '(CFixedPoint)2' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_3' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 293 314 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_3' ).GetValue, '(CFixedPoint)2' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_3' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 293 314 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_3' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_3' ).GetValue, '(CFixedPoint)0' ), Or( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_m1' ).GetValue, '(CFixedPoint)3' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_m2' ).GetValue, '(CFixedPoint)3' ) ) )]"
+			position = { 290 423 }
+			size = { 70 70 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/mark.dds"
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_4' ).GetValue, '(CFixedPoint)0' )]"
+			position = { 413 426 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_4' ).GetValue, '(CFixedPoint)0' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_4' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 413 426 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_4' ).GetValue, '(CFixedPoint)0' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_4' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 413 426 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_4' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_4' ).GetValue, '(CFixedPoint)1' )]"
+			position = { 413 370 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_4' ).GetValue, '(CFixedPoint)1' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_4' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 413 370 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_4' ).GetValue, '(CFixedPoint)1' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_4' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 413 370 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_4' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_4' ).GetValue, '(CFixedPoint)2' )]"
+			position = { 413 314 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_4' ).GetValue, '(CFixedPoint)2' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_4' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 413 314 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_4' ).GetValue, '(CFixedPoint)2' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_4' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 413 314 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_4' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_4' ).GetValue, '(CFixedPoint)0' ), Or( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_m1' ).GetValue, '(CFixedPoint)4' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_m2' ).GetValue, '(CFixedPoint)4' ) ) )]"
+			position = { 410 423 }
+			size = { 70 70 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/mark.dds"
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_5' ).GetValue, '(CFixedPoint)0' )]"
+			position = { 532 426 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_5' ).GetValue, '(CFixedPoint)0' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_5' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 532 426 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_5' ).GetValue, '(CFixedPoint)0' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_5' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 532 426 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_5' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_5' ).GetValue, '(CFixedPoint)1' )]"
+			position = { 532 370 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_5' ).GetValue, '(CFixedPoint)1' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_5' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 532 370 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_5' ).GetValue, '(CFixedPoint)1' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_5' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 532 370 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_5' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_5' ).GetValue, '(CFixedPoint)2' )]"
+			position = { 532 314 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_5' ).GetValue, '(CFixedPoint)2' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_5' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 532 314 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_5' ).GetValue, '(CFixedPoint)2' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_5' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 532 314 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_5' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_5' ).GetValue, '(CFixedPoint)0' ), Or( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_m1' ).GetValue, '(CFixedPoint)5' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_m2' ).GetValue, '(CFixedPoint)5' ) ) )]"
+			position = { 530 423 }
+			size = { 70 70 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/mark.dds"
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_6' ).GetValue, '(CFixedPoint)0' )]"
+			position = { 652 426 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_6' ).GetValue, '(CFixedPoint)0' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_6' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 652 426 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_6' ).GetValue, '(CFixedPoint)0' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_6' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 652 426 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_6' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_6' ).GetValue, '(CFixedPoint)1' )]"
+			position = { 652 370 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_6' ).GetValue, '(CFixedPoint)1' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_6' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 652 370 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_6' ).GetValue, '(CFixedPoint)1' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_6' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 652 370 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_6' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_6' ).GetValue, '(CFixedPoint)2' )]"
+			position = { 652 314 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_6' ).GetValue, '(CFixedPoint)2' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_6' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 652 314 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_6' ).GetValue, '(CFixedPoint)2' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_6' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 652 314 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_6' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_6' ).GetValue, '(CFixedPoint)0' ), Or( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_m1' ).GetValue, '(CFixedPoint)6' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_m2' ).GetValue, '(CFixedPoint)6' ) ) )]"
+			position = { 649 423 }
+			size = { 70 70 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/mark.dds"
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_7' ).GetValue, '(CFixedPoint)0' )]"
+			position = { 652 30 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_7' ).GetValue, '(CFixedPoint)0' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_7' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 652 30 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_7' ).GetValue, '(CFixedPoint)0' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_7' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 652 30 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_7' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_7' ).GetValue, '(CFixedPoint)1' )]"
+			position = { 652 86 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_7' ).GetValue, '(CFixedPoint)1' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_7' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 652 86 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_7' ).GetValue, '(CFixedPoint)1' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_7' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 652 86 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_7' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_7' ).GetValue, '(CFixedPoint)2' )]"
+			position = { 652 142 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_7' ).GetValue, '(CFixedPoint)2' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_7' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 652 142 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_7' ).GetValue, '(CFixedPoint)2' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_7' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 652 142 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_7' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_7' ).GetValue, '(CFixedPoint)0' ), Or( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_m1' ).GetValue, '(CFixedPoint)7' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_m2' ).GetValue, '(CFixedPoint)7' ) ) )]"
+			position = { 649 27 }
+			size = { 70 70 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/mark.dds"
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_8' ).GetValue, '(CFixedPoint)0' )]"
+			position = { 532 30 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_8' ).GetValue, '(CFixedPoint)0' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_8' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 532 30 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_8' ).GetValue, '(CFixedPoint)0' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_8' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 532 30 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_8' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_8' ).GetValue, '(CFixedPoint)1' )]"
+			position = { 532 86 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_8' ).GetValue, '(CFixedPoint)1' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_8' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 532 86 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_8' ).GetValue, '(CFixedPoint)1' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_8' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 532 86 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_8' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_8' ).GetValue, '(CFixedPoint)2' )]"
+			position = { 532 142 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_8' ).GetValue, '(CFixedPoint)2' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_8' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 532 142 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_8' ).GetValue, '(CFixedPoint)2' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_8' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 532 142 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_8' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_8' ).GetValue, '(CFixedPoint)0' ), Or( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_m1' ).GetValue, '(CFixedPoint)8' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_m2' ).GetValue, '(CFixedPoint)8' ) ) )]"
+			position = { 530 27 }
+			size = { 70 70 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/mark.dds"
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_9' ).GetValue, '(CFixedPoint)0' )]"
+			position = { 413 30 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_9' ).GetValue, '(CFixedPoint)0' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_9' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 413 30 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_9' ).GetValue, '(CFixedPoint)0' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_9' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 413 30 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_9' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_9' ).GetValue, '(CFixedPoint)1' )]"
+			position = { 413 86 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_9' ).GetValue, '(CFixedPoint)1' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_9' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 413 86 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_9' ).GetValue, '(CFixedPoint)1' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_9' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 413 86 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_9' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_9' ).GetValue, '(CFixedPoint)2' )]"
+			position = { 413 142 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_9' ).GetValue, '(CFixedPoint)2' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_9' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 413 142 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_9' ).GetValue, '(CFixedPoint)2' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_9' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 413 142 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_9' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_9' ).GetValue, '(CFixedPoint)0' ), Or( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_m1' ).GetValue, '(CFixedPoint)9' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_m2' ).GetValue, '(CFixedPoint)9' ) ) )]"
+			position = { 410 27 }
+			size = { 70 70 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/mark.dds"
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_10' ).GetValue, '(CFixedPoint)0' )]"
+			position = { 293 30 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_10' ).GetValue, '(CFixedPoint)0' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_10' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 293 30 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_10' ).GetValue, '(CFixedPoint)0' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_10' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 293 30 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_10' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_10' ).GetValue, '(CFixedPoint)1' )]"
+			position = { 293 86 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_10' ).GetValue, '(CFixedPoint)1' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_10' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 293 86 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_10' ).GetValue, '(CFixedPoint)1' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_10' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 293 86 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_10' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_10' ).GetValue, '(CFixedPoint)2' )]"
+			position = { 293 142 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_10' ).GetValue, '(CFixedPoint)2' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_10' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 293 142 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_10' ).GetValue, '(CFixedPoint)2' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_10' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 293 142 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_10' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_10' ).GetValue, '(CFixedPoint)0' ), Or( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_m1' ).GetValue, '(CFixedPoint)10' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_m2' ).GetValue, '(CFixedPoint)10' ) ) )]"
+			position = { 290 27 }
+			size = { 70 70 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/mark.dds"
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_11' ).GetValue, '(CFixedPoint)0' )]"
+			position = { 174 30 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_11' ).GetValue, '(CFixedPoint)0' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_11' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 174 30 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_11' ).GetValue, '(CFixedPoint)0' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_11' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 174 30 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_11' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_11' ).GetValue, '(CFixedPoint)1' )]"
+			position = { 174 86 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_11' ).GetValue, '(CFixedPoint)1' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_11' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 174 86 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_11' ).GetValue, '(CFixedPoint)1' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_11' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 174 86 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_11' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_11' ).GetValue, '(CFixedPoint)2' )]"
+			position = { 174 142 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_11' ).GetValue, '(CFixedPoint)2' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_11' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 174 142 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_11' ).GetValue, '(CFixedPoint)2' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_11' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 174 142 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_11' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_11' ).GetValue, '(CFixedPoint)0' ), Or( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_m1' ).GetValue, '(CFixedPoint)11' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_m2' ).GetValue, '(CFixedPoint)11' ) ) )]"
+			position = { 171 27 }
+			size = { 70 70 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/mark.dds"
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_12' ).GetValue, '(CFixedPoint)0' )]"
+			position = { 54 30 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_12' ).GetValue, '(CFixedPoint)0' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_12' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 54 30 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_12' ).GetValue, '(CFixedPoint)0' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_12' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 54 30 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_12' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_12' ).GetValue, '(CFixedPoint)1' )]"
+			position = { 54 86 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_12' ).GetValue, '(CFixedPoint)1' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_12' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 54 86 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_12' ).GetValue, '(CFixedPoint)1' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_12' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 54 86 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_12' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_12' ).GetValue, '(CFixedPoint)2' )]"
+			position = { 54 142 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_12' ).GetValue, '(CFixedPoint)2' ), Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_12' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 54 142 }
+			size = { 64 64 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		button_normal = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_12' ).GetValue, '(CFixedPoint)2' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_go_12' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 54 142 }
+			size = { 64 64 }
+			onclick = "[GetScriptedGui( 'LR_tab_g_from_12' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "LR_TAB_MAN_TT"
+			icon = {
+				size = { 100% 100% }
+				alwaystransparent = yes
+				texture = "gfx/interface/illustrations/LR_tabula/man_w_lit.dds"
+			}
+		}
+		icon = {
+			visible = "[And( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_12' ).GetValue, '(CFixedPoint)0' ), Or( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_m1' ).GetValue, '(CFixedPoint)12' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_m2' ).GetValue, '(CFixedPoint)12' ) ) )]"
+			position = { 51 27 }
+			size = { 70 70 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/mark.dds"
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_13' ).GetValue, '(CFixedPoint)0' )]"
+			position = { 828 56 }
+			size = { 52 52 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_13' ).GetValue, '(CFixedPoint)0' )]"
+			position = { 764 56 }
+			size = { 52 52 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_13' ).GetValue, '(CFixedPoint)1' )]"
+			position = { 828 90 }
+			size = { 52 52 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_13' ).GetValue, '(CFixedPoint)1' )]"
+			position = { 764 90 }
+			size = { 52 52 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_r_at_13' ).GetValue, '(CFixedPoint)2' )]"
+			position = { 828 124 }
+			size = { 52 52 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_r.dds"
+		}
+		icon = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_w_at_13' ).GetValue, '(CFixedPoint)2' )]"
+			position = { 764 124 }
+			size = { 52 52 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/man_w.dds"
+		}
+		icon = {
+			visible = "[And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_d1' ).GetValue, '(CFixedPoint)1' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_f1' ).GetValue, '(CFixedPoint)0' ) )]"
+			position = { 765 211 }
+			size = { 50 50 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_1.dds"
+		}
+		icon = {
+			visible = "[And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_d1' ).GetValue, '(CFixedPoint)1' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_f1' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 765 211 }
+			size = { 50 50 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_1.dds"
+			alpha = 0.35
+		}
+		icon = {
+			visible = "[And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_d1' ).GetValue, '(CFixedPoint)2' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_f1' ).GetValue, '(CFixedPoint)0' ) )]"
+			position = { 765 211 }
+			size = { 50 50 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_2.dds"
+		}
+		icon = {
+			visible = "[And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_d1' ).GetValue, '(CFixedPoint)2' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_f1' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 765 211 }
+			size = { 50 50 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_2.dds"
+			alpha = 0.35
+		}
+		icon = {
+			visible = "[And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_d1' ).GetValue, '(CFixedPoint)3' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_f1' ).GetValue, '(CFixedPoint)0' ) )]"
+			position = { 765 211 }
+			size = { 50 50 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_3.dds"
+		}
+		icon = {
+			visible = "[And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_d1' ).GetValue, '(CFixedPoint)3' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_f1' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 765 211 }
+			size = { 50 50 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_3.dds"
+			alpha = 0.35
+		}
+		icon = {
+			visible = "[And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_d1' ).GetValue, '(CFixedPoint)4' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_f1' ).GetValue, '(CFixedPoint)0' ) )]"
+			position = { 765 211 }
+			size = { 50 50 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_4.dds"
+		}
+		icon = {
+			visible = "[And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_d1' ).GetValue, '(CFixedPoint)4' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_f1' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 765 211 }
+			size = { 50 50 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_4.dds"
+			alpha = 0.35
+		}
+		icon = {
+			visible = "[And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_d1' ).GetValue, '(CFixedPoint)5' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_f1' ).GetValue, '(CFixedPoint)0' ) )]"
+			position = { 765 211 }
+			size = { 50 50 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_5.dds"
+		}
+		icon = {
+			visible = "[And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_d1' ).GetValue, '(CFixedPoint)5' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_f1' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 765 211 }
+			size = { 50 50 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_5.dds"
+			alpha = 0.35
+		}
+		icon = {
+			visible = "[And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_d1' ).GetValue, '(CFixedPoint)6' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_f1' ).GetValue, '(CFixedPoint)0' ) )]"
+			position = { 765 211 }
+			size = { 50 50 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_6.dds"
+		}
+		icon = {
+			visible = "[And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_d1' ).GetValue, '(CFixedPoint)6' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_f1' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 765 211 }
+			size = { 50 50 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_6.dds"
+			alpha = 0.35
+		}
+		icon = {
+			visible = "[And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_ph' ).GetValue, '(CFixedPoint)2' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_u' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 761 207 }
+			size = { 58 58 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_ring.dds"
+		}
+		icon = {
+			visible = "[And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_d2' ).GetValue, '(CFixedPoint)1' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_f2' ).GetValue, '(CFixedPoint)0' ) )]"
+			position = { 829 211 }
+			size = { 50 50 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_1.dds"
+		}
+		icon = {
+			visible = "[And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_d2' ).GetValue, '(CFixedPoint)1' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_f2' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 829 211 }
+			size = { 50 50 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_1.dds"
+			alpha = 0.35
+		}
+		icon = {
+			visible = "[And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_d2' ).GetValue, '(CFixedPoint)2' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_f2' ).GetValue, '(CFixedPoint)0' ) )]"
+			position = { 829 211 }
+			size = { 50 50 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_2.dds"
+		}
+		icon = {
+			visible = "[And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_d2' ).GetValue, '(CFixedPoint)2' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_f2' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 829 211 }
+			size = { 50 50 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_2.dds"
+			alpha = 0.35
+		}
+		icon = {
+			visible = "[And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_d2' ).GetValue, '(CFixedPoint)3' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_f2' ).GetValue, '(CFixedPoint)0' ) )]"
+			position = { 829 211 }
+			size = { 50 50 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_3.dds"
+		}
+		icon = {
+			visible = "[And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_d2' ).GetValue, '(CFixedPoint)3' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_f2' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 829 211 }
+			size = { 50 50 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_3.dds"
+			alpha = 0.35
+		}
+		icon = {
+			visible = "[And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_d2' ).GetValue, '(CFixedPoint)4' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_f2' ).GetValue, '(CFixedPoint)0' ) )]"
+			position = { 829 211 }
+			size = { 50 50 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_4.dds"
+		}
+		icon = {
+			visible = "[And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_d2' ).GetValue, '(CFixedPoint)4' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_f2' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 829 211 }
+			size = { 50 50 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_4.dds"
+			alpha = 0.35
+		}
+		icon = {
+			visible = "[And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_d2' ).GetValue, '(CFixedPoint)5' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_f2' ).GetValue, '(CFixedPoint)0' ) )]"
+			position = { 829 211 }
+			size = { 50 50 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_5.dds"
+		}
+		icon = {
+			visible = "[And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_d2' ).GetValue, '(CFixedPoint)5' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_f2' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 829 211 }
+			size = { 50 50 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_5.dds"
+			alpha = 0.35
+		}
+		icon = {
+			visible = "[And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_d2' ).GetValue, '(CFixedPoint)6' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_f2' ).GetValue, '(CFixedPoint)0' ) )]"
+			position = { 829 211 }
+			size = { 50 50 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_6.dds"
+		}
+		icon = {
+			visible = "[And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_d2' ).GetValue, '(CFixedPoint)6' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_f2' ).GetValue, '(CFixedPoint)1' ) )]"
+			position = { 829 211 }
+			size = { 50 50 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_6.dds"
+			alpha = 0.35
+		}
+		icon = {
+			visible = "[And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_ph' ).GetValue, '(CFixedPoint)2' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_u' ).GetValue, '(CFixedPoint)2' ) )]"
+			position = { 825 207 }
+			size = { 58 58 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_ring.dds"
+		}
+	}
+
+	# the opponent, the last throw of the other side
+	widget = {
+		position = { 50 100 }
+		size = { 440 232 }
+		background = {
+			using = Background_Area_ExtraDark
+			alpha = 0.92
+		}
+		widget = {
+			datacontext = "[EventWindowData.GetPortraitCharacter( 'right_portrait' )]"
+			visible = "[EventWindowData.HasPortraitCharacter( 'right_portrait' )]"
+			position = { 12 14 }
+			size = { 420 206 }
+			portrait_torso = {}
+			text_single = {
+				position = { 184 0 }
+				size = { 234 26 }
+				autoresize = no
+				text = "[Character.GetNameNoTooltip]"
+				elide = right
+				fontsize = 19
+				fontsize_min = 13
+				default_format = "#high"
+				using = Font_Type_Flavor
+			}
+			text_multi = {
+				position = { 184 32 }
+				size = { 234 44 }
+				autoresize = no
+				text = "[GetPlayer.Custom('LR_tab_level')]"
+				fontsize = 15
+			}
+		}
+		icon = {
+			visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_h1' ).GetValue, '(CFixedPoint)1' )]"
+			position = { 204 130 }
+			size = { 40 40 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_r_1.dds"
+		}
+		icon = {
+			visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_h1' ).GetValue, '(CFixedPoint)2' )]"
+			position = { 204 130 }
+			size = { 40 40 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_r_2.dds"
+		}
+		icon = {
+			visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_h1' ).GetValue, '(CFixedPoint)3' )]"
+			position = { 204 130 }
+			size = { 40 40 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_r_3.dds"
+		}
+		icon = {
+			visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_h1' ).GetValue, '(CFixedPoint)4' )]"
+			position = { 204 130 }
+			size = { 40 40 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_r_4.dds"
+		}
+		icon = {
+			visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_h1' ).GetValue, '(CFixedPoint)5' )]"
+			position = { 204 130 }
+			size = { 40 40 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_r_5.dds"
+		}
+		icon = {
+			visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_h1' ).GetValue, '(CFixedPoint)6' )]"
+			position = { 204 130 }
+			size = { 40 40 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_r_6.dds"
+		}
+		icon = {
+			visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_h2' ).GetValue, '(CFixedPoint)1' )]"
+			position = { 250 130 }
+			size = { 40 40 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_r_1.dds"
+		}
+		icon = {
+			visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_h2' ).GetValue, '(CFixedPoint)2' )]"
+			position = { 250 130 }
+			size = { 40 40 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_r_2.dds"
+		}
+		icon = {
+			visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_h2' ).GetValue, '(CFixedPoint)3' )]"
+			position = { 250 130 }
+			size = { 40 40 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_r_3.dds"
+		}
+		icon = {
+			visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_h2' ).GetValue, '(CFixedPoint)4' )]"
+			position = { 250 130 }
+			size = { 40 40 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_r_4.dds"
+		}
+		icon = {
+			visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_h2' ).GetValue, '(CFixedPoint)5' )]"
+			position = { 250 130 }
+			size = { 40 40 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_r_5.dds"
+		}
+		icon = {
+			visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'LR_tab_h2' ).GetValue, '(CFixedPoint)6' )]"
+			position = { 250 130 }
+			size = { 40 40 }
+			alwaystransparent = yes
+			texture = "gfx/interface/illustrations/LR_tabula/die_r_6.dds"
+		}
+		text_multi = {
+			position = { 196 176 }
+			size = { 236 48 }
+			autoresize = no
+			text = "LR_TAB_STAKE"
+			fontsize = 15
+		}
+	}
+
+	# what happened, what is to be done, the buttons
+	widget = {
+		position = { 50 344 }
+		size = { 440 440 }
+		background = {
+			using = Background_Area_ExtraDark
+			alpha = 0.92
+		}
+		text_multi = {
+			position = { 16 14 }
+			size = { 408 70 }
+			autoresize = no
+			text = "[GetPlayer.Custom('LR_tab_said')]"
+			fontsize = 16
+		}
+		text_multi = {
+			position = { 16 90 }
+			size = { 408 70 }
+			autoresize = no
+			text = "LR_TAB_ASK"
+			fontsize = 16
+			default_format = "#high"
+		}
+		flowcontainer = {
+			position = { 16 168 }
+			direction = vertical
+			ignoreinvisible = yes
+			spacing = 5
+			button_standard = {
+				visible = "[GetScriptedGui( 'LR_tab_g_throw' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+				size = { 408 38 }
+				text = "LR_TAB_THROW"
+				onclick = "[GetScriptedGui( 'LR_tab_g_throw' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+				tooltip = "LR_TAB_THROW_TT"
+			}
+			button_standard = {
+				visible = "[GetScriptedGui( 'LR_tab_g_pass' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+				size = { 408 38 }
+				text = "LR_TAB_PASS"
+				onclick = "[GetScriptedGui( 'LR_tab_g_pass' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+				tooltip = "LR_TAB_PASS_TT"
+			}
+			button_standard = {
+				visible = "[GetScriptedGui( 'LR_tab_g_other' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+				size = { 408 38 }
+				text = "LR_TAB_OTHER"
+				onclick = "[GetScriptedGui( 'LR_tab_g_other' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+				tooltip = "LR_TAB_OTHER_TT"
+			}
+			button_standard = {
+				visible = "[GetScriptedGui( 'LR_tab_g_again' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+				size = { 408 38 }
+				text = "LR_TAB_AGAIN"
+				onclick = "[GetScriptedGui( 'LR_tab_g_again' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+				tooltip = "LR_TAB_AGAIN_TT"
+			}
+			button_standard = {
+				visible = "[GetScriptedGui( 'LR_tab_g_decide' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+				size = { 408 38 }
+				text = "LR_TAB_DECIDE"
+				onclick = "[GetScriptedGui( 'LR_tab_g_decide' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+				tooltip = "LR_TAB_DECIDE_TT"
+			}
+		}
+		text_multi = {
+			position = { 16 366 }
+			size = { 408 62 }
+			autoresize = no
+			text = "LR_TAB_RULES"
+			fontsize = 13
+			default_format = "#weak"
+		}
+	}
+
+	# the event's own choice
+	flowcontainer = {
+		position = { 775 660 }
+		direction = vertical
+		ignoreinvisible = yes
+		spacing = 4
+		datamodel = "[EventWindowData.GetOptions]"
+		item = {
+			widget = {
+				size = { 452 38 }
+				button_eventoption = {
+					parentanchor = center
+					blockoverride "button_size" {
+						size = { 450 36 }
+					}
+				}
+			}
+		}
+	}
+}

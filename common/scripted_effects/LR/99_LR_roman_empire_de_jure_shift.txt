@@ -81,6 +81,13 @@ restore_western_roman_provinces_system_decision_effect = {
 		title:k_diocese_italia_suburbicaria = { set_de_jure_liege_title = title:e_warlord_roma }
 	}
 	else_if = { 
+		limit = { has_title = title:e_roma }
+		title:k_diocese_illyricum = { set_de_jure_liege_title = title:e_roma }
+		title:k_diocese_dardania = { set_de_jure_liege_title = title:e_roma }
+		title:k_diocese_italia_annonaria = { set_de_jure_liege_title = title:e_roma }
+		title:k_diocese_italia_suburbicaria = { set_de_jure_liege_title = title:e_roma }
+	}
+	else_if = { 
 		limit = { LR_holds_court_title_trigger = { TITLE = e_western_roman_empire } }
 		title:k_diocese_illyricum = { set_de_jure_liege_title = title:e_western_roman_empire }
 		title:k_diocese_dardania = { set_de_jure_liege_title = title:e_western_roman_empire }
@@ -1579,6 +1586,10 @@ LR_sort_existing_western_dioceses_effect = {
 		LR_sort_germanic_diocese_effect = { DIOCESE = k_diocese_germania OLD = e_praetorian_prefecture_gallia } # LR 2026-12-09: the Prefecture of Germania once founded
 	}
 	if = {
+		limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = germania_magna } }
+		LR_sort_germanic_diocese_effect = { DIOCESE = k_diocese_germania_magna OLD = e_praetorian_prefecture_gallia } # LR 2026-12-09: the Prefecture of Germania once founded
+	}
+	if = {
 		limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = pannonia } }
 		LR_sort_illyrian_diocese_effect = { DIOCESE = k_diocese_pannonia } # LR 2026-12-09: the Illyrian Prefecture once founded
 	}
@@ -1648,6 +1659,10 @@ LR_sort_existing_eastern_dioceses_effect = {
 		limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = germania } }
 		LR_sort_germanic_diocese_effect = { DIOCESE = k_diocese_germania OLD = e_praetorian_prefecture_gallia } # LR 2026-12-09: the Prefecture of Germania once founded
 	}
+	if = {
+		limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = germania_magna } }
+		LR_sort_germanic_diocese_effect = { DIOCESE = k_diocese_germania_magna OLD = e_praetorian_prefecture_gallia } # LR 2026-12-09: the Prefecture of Germania once founded
+	}
 	# LR additions BEGIN (tools/register_roman_additions.py)
 	if = { limit = { LR_roman_restoration_diocese_held_trigger = { DIOCESE = assyria } }
 		LR_route_frontier_diocese_effect = { DIOCESE = k_diocese_assyria }
@@ -1684,6 +1699,31 @@ restore_roman_provinces_germania_decision_effect = {
 	# LR 2026-11-06 (user): one rule replaces the old kingdom lists. A landed kingdom held in the restorer's realm
 	# whose capital is now de jure in the diocese is destroyed; independent rivals keep their crowns.
 	LR_destroy_kingdoms_in_restored_diocese_effect = { DIOCESE = k_diocese_germania }
+}
+
+# LR 2026-12-29: the lands beyond the Rhine
+restore_roman_provinces_germania_magna_decision_effect = {
+	LR_record_territorial_kingdoms_effect = yes
+	LR_move_region_duchies_to_diocese_effect = { REGION = custom_roman_germania_magna DIOCESE = k_diocese_germania_magna }
+	# Literal line so the Title Set Map preview (tools/gen_title_set_preview.py) sees the prefecture
+	if = {
+		limit = {
+			OR = {
+				has_title = title:h_roman_empire
+				has_title = title:h_western_roman_empire
+				has_title = title:h_eastern_roman_empire
+				has_title = title:h_roman_republic # LR 2026-11-19: the Republic twins
+				has_title = title:h_western_roman_republic
+				has_title = title:h_eastern_roman_republic
+			}
+			LR_new_prefecture_founded_trigger = { PREFECTURE = e_praetorian_prefecture_germania } # LR 2026-12-09: else it stays in its old prefecture
+		}
+		title:k_diocese_germania_magna = { set_de_jure_liege_title = title:e_praetorian_prefecture_germania }
+	}
+	LR_sort_germanic_diocese_effect = { DIOCESE = k_diocese_germania_magna OLD = e_praetorian_prefecture_gallia }
+	# LR 2026-11-06 (user): one rule replaces the old kingdom lists. A landed kingdom held in the restorer's realm
+	# whose capital is now de jure in the diocese is destroyed; independent rivals keep their crowns.
+	LR_destroy_kingdoms_in_restored_diocese_effect = { DIOCESE = k_diocese_germania_magna }
 }
 
 # LR 2026-11-06: a German diocese goes to the Prefecture of Germania under your hegemony or Rome
@@ -1743,7 +1783,8 @@ LR_destroy_kingdoms_in_restored_diocese_effect = {
             }
             set_capital_county = scope:LR_remaining_seat
         }
-        else = {
+        else_if = { # LR 2026-12-28: old royal lines and crowns still needed stay
+            limit = { LR_kept_crown_title_trigger = no }
             save_temporary_scope_as = absorbed_kingdom
             holder = { destroy_title = scope:absorbed_kingdom }
         }

@@ -415,6 +415,18 @@ widget = {
 				texture = "gfx/interface/skinned/hud_maintab_bg_bottom.dds"
 			}
 
+			# LR sidebar 2026-12-29 (tools/gui_shell/build_shell.py): five groups, rule, arms and trade, people, the world, Lux Renata. The base game's tabs
+			# are moved whole and keep their names; with the mouse on the bar the names slide out.
+			state = {
+				name = _mouse_hierarchy_enter
+				on_start = "[GetVariableSystem.Set( 'LR_sb_names', 'yes' )]"
+			}
+
+			state = {
+				name = _mouse_hierarchy_leave
+				on_finish = "[GetVariableSystem.Clear( 'LR_sb_names' )]"
+			}
+
 			vbox = {
 				state = {
 					name = _show
@@ -447,7 +459,7 @@ widget = {
 						blockoverride "maintab_button"
 						{
 							# TODO_GDP_ART Skinned icon for republics
-							texture = "gfx/interface/icons/hud_maintab/maintab_republic.dds"
+							texture = "[GetPlayer.GetGovernment.GetIcon]" # LR 2026-12-29: the icon of the player's own government
 
 							onclick = "[ToggleGameView( 'government_republic' )]"
 							down = "[IsGameViewOpen( 'government_republic' )]"
@@ -455,14 +467,18 @@ widget = {
 
 							tooltip = "REPUBLIC_BUTTON"
 						}
+
+					blockoverride "LR_tab_name" {
+						text = "LR_SB_GOVERNMENT"
 					}
+				}
 
 					widget_hud_main_tab = {
 						datacontext = "[GetPlayer.GetTopLiege]"
 						visible = "[And( Character.GetGovernment.UsesStandardAdminView, Not( GetPlayer.GetGovernment.IsType( 'roman_principate_government' ) ) )]" # LR 2026-11-19: not for the Principate (republic window)
 						blockoverride "maintab_button"
 						{
-							texture = "gfx/interface/icons/hud_maintab/maintab_administrative.dds"
+							texture = "[GetPlayer.GetGovernment.GetIcon]" # LR 2026-12-29: the icon of the player's own government
 
 							shortcut = government_hud
 							onclick = "[ToggleGameView( 'government_administration' )]"
@@ -470,7 +486,11 @@ widget = {
 
 							tooltip = "ADMINISTRATIVE_BUTTON"
 						}
+
+					blockoverride "LR_tab_name" {
+						text = "LR_SB_GOVERNMENT"
 					}
+				}
 
 					widget_hud_main_tab = {
 						datacontext = "[GetPlayer.GetTopLiege]"
@@ -487,7 +507,11 @@ widget = {
 
 							tooltip = "ADMINISTRATIVE_BUTTON"
 						}
+
+					blockoverride "LR_tab_name" {
+						text = "LR_SB_GOVERNMENT"
 					}
+				}
 
 					widget_hud_main_tab = {
 						datacontext = "[GetPlayer.GetTopLiege]"
@@ -503,7 +527,11 @@ widget = {
 
 							tooltip = "ADMINISTRATIVE_BUTTON"
 						}
+
+					blockoverride "LR_tab_name" {
+						text = "LR_SB_GOVERNMENT"
 					}
+				}
 
 					widget_hud_main_tab = {
 						datacontext = "[GetPlayer.GetTopLiege]"
@@ -519,7 +547,11 @@ widget = {
 
 							tooltip = "ADMINISTRATIVE_BUTTON"
 						}
+
+					blockoverride "LR_tab_name" {
+						text = "LR_SB_GOVERNMENT"
 					}
+				}
 
 					widget_hud_main_tab = {
 						name = "hud_college_of_cardinals_button_tutorial_uses_this"
@@ -536,22 +568,11 @@ widget = {
 
 							tooltip = "COLLEGE_OF_CARDINALS_TT"
 						}
+
+					blockoverride "LR_tab_name" {
+						text = "LR_SB_COLLEGE"
 					}
 				}
-
-				widget = {
-					datacontext = "[GetPlayer.GetTopLiege]"
-					visible = "[NotZero( PdxGuiWidget.AccessParent.FindChild( 'tab_government_administration' ).CountVisibleChildren )]"
-					layoutpolicy_horizontal = expanding
-					size = { 0 15 }
-
-					icon = {
-						size = { 25 15 }
-						parentanchor = right|vcenter
-
-						texture = "gfx/interface/skinned/hud_spike_big.dds"
-						using = Animation_ShowHide_Standard
-					}
 				}
 
 				widget_hud_main_tab = {
@@ -565,19 +586,9 @@ widget = {
 						tooltip = "MY_REALM_BUTTON"
 						down = "[IsGameViewOpen('my_realm')]"
 					}
-				}
 
-				widget_hud_main_tab = {
-					name = "tab_military_tutorial_uses_this"
-
-					blockoverride "maintab_button"
-					{
-						texture = "gfx/interface/icons/hud_maintab/maintab_military.dds"
-
-						onclick = "[ToggleGameViewData('military', GetPlayer.GetID)]"
-						shortcut = "military_window"
-						tooltip = "MILITARY_BUTTON"
-						down = "[IsGameViewOpen('military')]"
+					blockoverride "LR_tab_name" {
+						text = "LR_SB_REALM"
 					}
 				}
 
@@ -594,207 +605,9 @@ widget = {
 						tooltip = "COUNCIL_BUTTON"
 						down = "[IsGameViewOpen('council_window')]"
 					}
-				}
 
-				widget_hud_main_tab = {
-					name = "tab_trade" # tutorial uses this
-					visible = "[Or( GetPlayer.GetGovernment.HasRule( 'profit_trade_routes' ), GetPlayer.IsLandedRuler )]"
-
-					blockoverride "maintab_button"
-					{
-						texture = "gfx/interface/icons/hud_maintab/maintab_trade.dds"
-						onclick = "[ToggleGameView('trade_window')]"
-						shortcut = "trade_window"
-						tooltip = "TRADE_BUTTON"
-						down = "[IsGameViewOpen('trade_window')]"
-					}
-				}
-
-			}
-
-			widget = {
-				layoutpolicy_horizontal = expanding
-				size = { 0 15 }
-
-				icon = {
-					visible = "[And( Not( IsPauseMenuShown ), And(Or(Not(IsObserver), GetPlayer.IsValid), IsDefaultGUIMode))]"
-					parentanchor = right|vcenter
-					texture = "gfx/interface/skinned/hud_spike_big.dds"
-					size = { 25 15 }
-
-					using = Animation_ShowHide_Standard
-				}
-			}
-
-			vbox = {
-				widget_hud_main_tab = {
-					name = "tab_court_tutorial_uses_this"
-
-					blockoverride "maintab_button"
-					{
-						texture = "gfx/interface/icons/hud_maintab/maintab_court.dds"
-
-						onclick = "[ToggleGameViewData( 'court_window', GetPlayer.GetID )]"
-						shortcut = "court_window"
-						tooltip = "COURT_BUTTON"
-						down = "[IsGameViewOpen( 'court_window' )]"
-					}
-				}
-
-				widget_hud_main_tab = {
-					name = "tab_intrigue" #tutorial uses this
-
-					blockoverride "maintab_button"
-					{
-						texture = "gfx/interface/icons/hud_maintab/maintab_intrigue.dds"
-
-						onclick = "[ToggleGameViewData('intrigue_window', GetPlayer.GetID)]"
-						shortcut = "intrigue_window"
-						tooltip = "INTRIGUE_BUTTON"
-						down = "[IsGameViewOpen('intrigue_window')]"
-					}
-
-				}
-
-				widget_hud_main_tab = {
-					name = "tab_factions" #tutorial uses this
-					visible = "[And( Not( IsPatrician( GetPlayer ) ), Or( Or( GetPlayer.IsInAFaction, GetPlayer.IsLandedRuler ), GetPlayer.HasLiege) )]"
-
-					blockoverride "maintab_button"
-					{
-						texture = "gfx/interface/icons/hud_maintab/maintab_factions.dds"
-
-						onclick = "[ToggleGameView('factions_window')]"
-						shortcut = "factions_window"
-						tooltip = "FACTION_BUTTON"
-						down = "[IsGameViewOpen('factions_window')]"
-					}
-				}
-			}
-
-			widget = {
-				layoutpolicy_horizontal = expanding
-				size = { 0 15 }
-
-				icon = {
-					visible = "[And( Not( IsPauseMenuShown ), And(Or(Not(IsObserver), GetPlayer.IsValid), IsDefaultGUIMode))]"
-					parentanchor = right|vcenter
-					texture = "gfx/interface/skinned/hud_spike_big.dds"
-					size = { 25 15 }
-
-					using = Animation_ShowHide_Standard
-				}
-			}
-
-			vbox = {
-				widget_hud_main_tab = {
-					name = "tab_decisions" #tutorial uses this
-					visible = "[Not(GetPlayer.GetGovernment.IsType( 'landless_adventurer_government' ))]"
-
-					blockoverride "maintab_button"
-					{
-						texture = "gfx/interface/icons/hud_maintab/maintab_decisions.dds"
-
-						onclick = "[ToggleGameView('decisions')]"
-						shortcut = "decision_window"
-						tooltip = "DECISIONS_BUTTON"
-						down = "[IsGameViewOpen('decisions')]"
-					}
-				}
-
-				widget_hud_main_tab = {
-					name = "tab_activities"  #tutorial uses this
-
-					blockoverride "maintab_button"
-					{
-						texture = "gfx/interface/icons/hud_maintab/maintab_activities.dds"
-
-						onclick = "[ToggleGameView('activity_list_window')]"
-						tooltip = "ACTIVITY_LIST_BUTTON"
-						down = "[IsGameViewOpen('activity_list_window')]"
-					}
-				}
-
-				widget_hud_main_tab = {
-					name = "tab_contracts"
-					visible = "[GetPlayer.GetGovernment.IsType( 'landless_adventurer_government' )]"
-
-					blockoverride "maintab_button"
-					{
-						texture = "gfx/interface/icons/hud_maintab/maintab_contracts.dds"
-
-						onclick = "[ToggleGameView('decisions')]"
-						shortcut = "decision_window"
-						tooltip = "DECISIONS_BUTTON"
-						down = "[IsGameViewOpen('decisions')]"
-					}
-				}
-
-				widget_hud_main_tab = {
-					name = "tab_situation"
-					datacontext = "[AccessLocalPlayerCachedData]"
-					datacontext = "[LocalPlayerCachedData.AccessSituationData]"
-
-					blockoverride "maintab_button"
-					{
-						texture = "gfx/interface/icons/hud_maintab/maintab_situations.dds"
-
-						# Looping glow when you have a new story
-						using = Animation_Glow_Pulse
-
-						glow = {
-							glow_radius = 8
-							using = Glow_Standard
-							using = Color_Bright_Yellow
-							visible = "[Or( Or( LocalPlayerSituationData.HasNewStories, LocalPlayerSituationData.HasNewSituations ), LocalPlayerSituationData.HasNewStruggles )]"
-						}
-
-						# Pulse when you get a new story
-						state = {
-							name = "new_situation_start"
-							next = "new_situation_a"
-							position_x = 0
-							duration = 0.2
-							size = { 45 45 }
-							using = Animation_Curve_Default
-							trigger_when = "[Or( Or( LocalPlayerSituationData.HasNewStories, LocalPlayerSituationData.HasNewSituations ), LocalPlayerSituationData.HasNewStruggles )]"
-
-							start_sound = {
-								soundeffect = "event:/DLC/EP1/SFX/UI/Notifications/royal_court_event_available"
-							}
-						}
-
-						state = {
-							name = "new_situation_a"
-							next = "new_situation_b"
-							position_x = -30
-							duration = 0.45
-							size = { 85 85 }
-							using = Animation_Curve_Default
-						}
-
-						state = {
-							name = "new_situation_b"
-							position_x = 0
-							duration = 0.25
-							size = { 45 45 }
-							bezier = { 0.43 0 0.2 2.2 }
-						}
-
-						flowcontainer = {
-							position = { -5 0 }
-							direction = vertical
-							ignoreinvisible = yes
-
-							widget_new_situations = {
-								visible = "[LocalPlayerSituationData.HasAnyNewSituation]"
-							}
-						}
-
-						onclick = "[ToggleGameView( 'situations' )]"
-						tooltip = "SITUATIONS_BUTTON"
-						shortcut = "situations"
-						down = "[IsGameViewOpen( 'situations' )]"
+					blockoverride "LR_tab_name" {
+						text = "LR_SB_COUNCIL"
 					}
 				}
 
@@ -876,6 +689,99 @@ widget = {
 								visible = "[LessThan_int32( CourtGrandeurData.GetCurrentLevel, CourtGrandeurData.GetMinimumExpectedLevel )]"
 							}
 						}
+					}
+
+					blockoverride "LR_tab_name" {
+						text = "LR_SB_ROYAL_COURT"
+					}
+				}
+
+				widget_hud_main_tab = {
+					name = "LR_tab_synedrion"
+					visible = "[And( GetPlayer.IsValid, GetScriptedGui( 'LR_b_ledger' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) )]"
+
+					blockoverride "maintab_button"
+					{
+						texture = "gfx/interface/icons/hud_maintab/LR_maintab_synedrion.dds"
+						onclick = "[GetScriptedGui( 'LR_b_ledger' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+						onclick = "[GetVariableSystem.Toggle( 'lr_basileia' )]"
+						tooltip = "LR_GRADUS_PLATE_SYNEDRION_TT"
+						down = "[GetVariableSystem.Exists( 'lr_basileia' )]"
+					}
+
+					blockoverride "LR_tab_name" {
+						text = "LR_SB_SYNEDRION"
+					}
+				}
+			}
+
+			widget = {
+				layoutpolicy_horizontal = expanding
+				size = { 0 9 }
+
+				divider_light = {
+					parentanchor = center
+					size = { 34 4 }
+				}
+			}
+
+			vbox = {
+				widget_hud_main_tab = {
+					name = "tab_military_tutorial_uses_this"
+
+					blockoverride "maintab_button"
+					{
+						texture = "gfx/interface/icons/hud_maintab/maintab_military.dds"
+
+						onclick = "[ToggleGameViewData('military', GetPlayer.GetID)]"
+						shortcut = "military_window"
+						tooltip = "MILITARY_BUTTON"
+						down = "[IsGameViewOpen('military')]"
+					}
+
+					blockoverride "LR_tab_name" {
+						text = "LR_SB_MILITARY"
+					}
+				}
+
+				widget_hud_main_tab = {
+					name = "LR_tab_commands"
+					visible = "[And( GetPlayer.IsValid, GetScriptedGui( 'LR_cmdw_available' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) )]"
+
+					blockoverride "maintab_button"
+					{
+						texture = "gfx/interface/icons/hud_maintab/LR_maintab_commands.dds"
+						onclick = "[GetScriptedGui( 'LR_cmdw_available' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+						onclick = "[GetVariableSystem.Set( 'lr_cmdw_tab', Select_CString( GetScriptedGui( 'LR_cmdw_only_commissions' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), 'commissions', 'all' ) )]"
+						onclick = "[GetVariableSystem.SetOrToggle( 'lr_commands_window', 'open' )]"
+						tooltip = "LR_SB_COMMANDS_TT"
+						down = "[GetVariableSystem.Exists( 'lr_commands_window' )]"
+					}
+
+					blockoverride "LR_tab_name" {
+						text = "LR_SB_COMMANDS"
+					}
+
+					blockoverride "LR_tab_mark" {
+						visible = "[And( GetPlayer.IsValid, Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'LR_cmdw_vacant' ) ) ) )]"
+					}
+				}
+
+				widget_hud_main_tab = {
+					name = "tab_trade" # tutorial uses this
+					visible = "[Or( GetPlayer.GetGovernment.HasRule( 'profit_trade_routes' ), GetPlayer.IsLandedRuler )]"
+
+					blockoverride "maintab_button"
+					{
+						texture = "gfx/interface/icons/hud_maintab/maintab_trade.dds"
+						onclick = "[ToggleGameView('trade_window')]"
+						shortcut = "trade_window"
+						tooltip = "TRADE_BUTTON"
+						down = "[IsGameViewOpen('trade_window')]"
+					}
+
+					blockoverride "LR_tab_name" {
+						text = "LR_SB_TRADE"
 					}
 				}
 
@@ -966,15 +872,307 @@ widget = {
 							}
 						}
 					}
+
+					blockoverride "LR_tab_name" {
+						text = "LR_SB_TAX"
+					}
 				}
 			}
-		}
 
-		# Invisible button to ensure that these shortcuts don't get hidden
-		button = {
-			size = { 0 0 }
-			onclick = "[ToggleGameViewData( 'character', GetPlayer.GetID )]"
-			shortcut = "character_window"
+			widget = {
+				layoutpolicy_horizontal = expanding
+				size = { 0 9 }
+
+				divider_light = {
+					parentanchor = center
+					size = { 34 4 }
+				}
+			}
+
+			vbox = {
+				widget_hud_main_tab = {
+					name = "tab_court_tutorial_uses_this"
+
+					blockoverride "maintab_button"
+					{
+						texture = "gfx/interface/icons/hud_maintab/maintab_court.dds"
+
+						onclick = "[ToggleGameViewData( 'court_window', GetPlayer.GetID )]"
+						shortcut = "court_window"
+						tooltip = "COURT_BUTTON"
+						down = "[IsGameViewOpen( 'court_window' )]"
+					}
+
+					blockoverride "LR_tab_name" {
+						text = "LR_SB_COURTIERS"
+					}
+				}
+
+				widget_hud_main_tab = {
+					name = "tab_intrigue" #tutorial uses this
+
+					blockoverride "maintab_button"
+					{
+						texture = "gfx/interface/icons/hud_maintab/maintab_intrigue.dds"
+
+						onclick = "[ToggleGameViewData('intrigue_window', GetPlayer.GetID)]"
+						shortcut = "intrigue_window"
+						tooltip = "INTRIGUE_BUTTON"
+						down = "[IsGameViewOpen('intrigue_window')]"
+					}
+
+
+					blockoverride "LR_tab_name" {
+						text = "LR_SB_INTRIGUE"
+					}
+				}
+
+				widget_hud_main_tab = {
+					name = "tab_factions" #tutorial uses this
+					visible = "[And( Not( IsPatrician( GetPlayer ) ), Or( Or( GetPlayer.IsInAFaction, GetPlayer.IsLandedRuler ), GetPlayer.HasLiege) )]"
+
+					blockoverride "maintab_button"
+					{
+						texture = "gfx/interface/icons/hud_maintab/maintab_factions.dds"
+
+						onclick = "[ToggleGameView('factions_window')]"
+						shortcut = "factions_window"
+						tooltip = "FACTION_BUTTON"
+						down = "[IsGameViewOpen('factions_window')]"
+					}
+
+					blockoverride "LR_tab_name" {
+						text = "LR_SB_FACTIONS"
+					}
+
+					blockoverride "LR_tab_mark" {
+						visible = "[And( GetPlayer.IsValid, GetScriptedGui( 'LR_sb_faction_rising' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) )]"
+					}
+				}
+			}
+
+			widget = {
+				layoutpolicy_horizontal = expanding
+				size = { 0 9 }
+
+				divider_light = {
+					parentanchor = center
+					size = { 34 4 }
+				}
+			}
+
+			vbox = {
+				widget_hud_main_tab = {
+					name = "tab_decisions" #tutorial uses this
+					visible = "[Not(GetPlayer.GetGovernment.IsType( 'landless_adventurer_government' ))]"
+
+					blockoverride "maintab_button"
+					{
+						texture = "gfx/interface/icons/hud_maintab/maintab_decisions.dds"
+
+						onclick = "[ToggleGameView('decisions')]"
+						shortcut = "decision_window"
+						tooltip = "DECISIONS_BUTTON"
+						down = "[IsGameViewOpen('decisions')]"
+					}
+
+					blockoverride "LR_tab_name" {
+						text = "LR_SB_DECISIONS"
+					}
+				}
+
+				widget_hud_main_tab = {
+					name = "tab_contracts"
+					visible = "[GetPlayer.GetGovernment.IsType( 'landless_adventurer_government' )]"
+
+					blockoverride "maintab_button"
+					{
+						texture = "gfx/interface/icons/hud_maintab/maintab_contracts.dds"
+
+						onclick = "[ToggleGameView('decisions')]"
+						shortcut = "decision_window"
+						tooltip = "DECISIONS_BUTTON"
+						down = "[IsGameViewOpen('decisions')]"
+					}
+
+					blockoverride "LR_tab_name" {
+						text = "LR_SB_CONTRACTS"
+					}
+				}
+
+				widget_hud_main_tab = {
+					name = "tab_activities"  #tutorial uses this
+
+					blockoverride "maintab_button"
+					{
+						texture = "gfx/interface/icons/hud_maintab/maintab_activities.dds"
+
+						onclick = "[ToggleGameView('activity_list_window')]"
+						tooltip = "ACTIVITY_LIST_BUTTON"
+						down = "[IsGameViewOpen('activity_list_window')]"
+					}
+
+					blockoverride "LR_tab_name" {
+						text = "LR_SB_ACTIVITIES"
+					}
+				}
+
+				widget_hud_main_tab = {
+					name = "tab_situation"
+					datacontext = "[AccessLocalPlayerCachedData]"
+					datacontext = "[LocalPlayerCachedData.AccessSituationData]"
+
+					blockoverride "maintab_button"
+					{
+						texture = "gfx/interface/icons/hud_maintab/maintab_situations.dds"
+
+						# Looping glow when you have a new story
+						using = Animation_Glow_Pulse
+
+						glow = {
+							glow_radius = 8
+							using = Glow_Standard
+							using = Color_Bright_Yellow
+							visible = "[Or( Or( LocalPlayerSituationData.HasNewStories, LocalPlayerSituationData.HasNewSituations ), LocalPlayerSituationData.HasNewStruggles )]"
+						}
+
+						# Pulse when you get a new story
+						state = {
+							name = "new_situation_start"
+							next = "new_situation_a"
+							position_x = 0
+							duration = 0.2
+							size = { 45 45 }
+							using = Animation_Curve_Default
+							trigger_when = "[Or( Or( LocalPlayerSituationData.HasNewStories, LocalPlayerSituationData.HasNewSituations ), LocalPlayerSituationData.HasNewStruggles )]"
+
+							start_sound = {
+								soundeffect = "event:/DLC/EP1/SFX/UI/Notifications/royal_court_event_available"
+							}
+						}
+
+						state = {
+							name = "new_situation_a"
+							next = "new_situation_b"
+							position_x = -30
+							duration = 0.45
+							size = { 85 85 }
+							using = Animation_Curve_Default
+						}
+
+						state = {
+							name = "new_situation_b"
+							position_x = 0
+							duration = 0.25
+							size = { 45 45 }
+							bezier = { 0.43 0 0.2 2.2 }
+						}
+
+						flowcontainer = {
+							position = { -5 0 }
+							direction = vertical
+							ignoreinvisible = yes
+
+							widget_new_situations = {
+								visible = "[LocalPlayerSituationData.HasAnyNewSituation]"
+							}
+						}
+
+						onclick = "[ToggleGameView( 'situations' )]"
+						tooltip = "SITUATIONS_BUTTON"
+						shortcut = "situations"
+						down = "[IsGameViewOpen( 'situations' )]"
+					}
+
+					blockoverride "LR_tab_name" {
+						text = "LR_SB_SITUATIONS"
+					}
+				}
+			}
+
+			widget = {
+				layoutpolicy_horizontal = expanding
+				size = { 0 9 }
+
+				divider_light = {
+					parentanchor = center
+					size = { 34 4 }
+				}
+			}
+
+			vbox = {
+				widget_hud_main_tab = {
+					name = "LR_tab_roman"
+					visible = "[And( GetScriptedGui( 'LR_civ_screens_enabled' ).IsShown( GuiScope.End ), And( GetPlayer.IsValid, GetScriptedGui( 'LR_sb_road_roman' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) )]"
+
+					blockoverride "maintab_button"
+					{
+						texture = "gfx/interface/icons/hud_maintab/LR_maintab_roman.dds"
+						onclick = "[GetScriptedGui( 'LR_civ_roman_open' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+						onclick = "[GetVariableSystem.SetOrToggle( 'LR_civ_screen', 'roman' )]"
+						tooltip = "LR_IMP_MAP_MODE_BUTTON_TT"
+						down = "[GetVariableSystem.HasValue( 'LR_civ_screen', 'roman' )]"
+					}
+
+					blockoverride "LR_tab_name" {
+						text = "LR_SB_ROMAN"
+					}
+				}
+
+				widget_hud_main_tab = {
+					name = "LR_tab_hellenistic"
+					visible = "[And( GetScriptedGui( 'LR_civ_screens_enabled' ).IsShown( GuiScope.End ), And( GetPlayer.IsValid, GetScriptedGui( 'LR_civ_hellenistic_button' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) )]"
+
+					blockoverride "maintab_button"
+					{
+						texture = "gfx/interface/icons/hud_maintab/LR_maintab_hellenistic.dds"
+						onclick = "[GetScriptedGui( 'LR_civ_hellenistic_open' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+						onclick = "[GetVariableSystem.SetOrToggle( 'LR_civ_screen', 'hellenistic' )]"
+						tooltip = "LR_CIV_HELLENISTIC_BUTTON_TT"
+						down = "[GetVariableSystem.HasValue( 'LR_civ_screen', 'hellenistic' )]"
+					}
+
+					blockoverride "LR_tab_name" {
+						text = "LR_SB_HELLENISTIC"
+					}
+				}
+
+				widget_hud_main_tab = {
+					name = "LR_tab_ranks"
+					visible = "[And( GetScriptedGui( 'LR_civ_screens_enabled' ).IsShown( GuiScope.End ), And( GetPlayer.IsValid, GetScriptedGui( 'LR_civ_ranks_button' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) )]"
+
+					blockoverride "maintab_button"
+					{
+						texture = "gfx/interface/icons/hud_maintab/LR_maintab_ranks.dds"
+						onclick = "[GetScriptedGui( 'LR_civ_ranks_open' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+						onclick = "[GetVariableSystem.SetOrToggle( 'LR_civ_screen', 'ranks' )]"
+						tooltip = "LR_CIV_RANKS_BUTTON_TT"
+						down = "[GetVariableSystem.HasValue( 'LR_civ_screen', 'ranks' )]"
+					}
+
+					blockoverride "LR_tab_name" {
+						text = "LR_SB_RANKS"
+					}
+				}
+
+				widget_hud_main_tab = {
+					name = "LR_tab_guide"
+					visible = "[And( GetPlayer.IsValid, GetScriptedGui( 'LR_guide_screen_enabled' ).IsShown( GuiScope.End ) )]"
+
+					blockoverride "maintab_button"
+					{
+						texture = "gfx/interface/icons/hud_maintab/LR_maintab_guide.dds"
+						onclick = "[GetScriptedGui( 'LR_civ_guide_open' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+						onclick = "[GetVariableSystem.SetOrToggle( 'LR_civ_screen', 'guide' )]"
+						tooltip = "LR_CIV_GUIDE_BUTTON_TT"
+						down = "[GetVariableSystem.HasValue( 'LR_civ_screen', 'guide' )]"
+					}
+
+					blockoverride "LR_tab_name" {
+						text = "LR_SB_GUIDE"
+					}
+				}
+			}
 		}
 	}
 
@@ -3920,65 +4118,8 @@ types HUD
 			# Culture
 			# Rite
 			# LR imperium BEGIN (tools/imperium_gui/gen_imperium_gui.py)
-			button_hud_character_bar = {
-				name = "LR_imperium_button"
-				visible = "[GetScriptedGui( 'LR_civ_screens_enabled' ).IsShown( GuiScope.End )]" # LR 2026-12-19: hidden for the Twin Suns release (LR_civ_screens_enabled_trigger)
-				onclick = "[GetScriptedGui( 'LR_civ_roman_open' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
-				onclick = "[GetVariableSystem.SetOrToggle( 'LR_civ_screen', 'roman' )]"
-				tooltip = "LR_IMP_MAP_MODE_BUTTON_TT"
-				tooltip_offset = { 20 0 }
-				highlight_icon = {
-					parentanchor = center
-					position = { 0 1 }
-					size = { 40 40 }
-					texture = "gfx/interface/icons/situation_types/LR_imperium.dds"
-					glow = {
-						color = { 0 0 0 0.8 }
-						glow_radius = 3
-						using = Glow_Standard
-					}
-				}
-			}
 			# LR imperium END
 			# LR civ screen BEGIN (tools/civ_screens/build.py)
-			button_hud_character_bar = {
-				name = "LR_civ_hellenistic_button"
-				visible = "[And( GetScriptedGui( 'LR_civ_hellenistic_button' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), GetScriptedGui( 'LR_civ_screens_enabled' ).IsShown( GuiScope.End ) )]" # LR 2026-12-19: hidden for the Twin Suns release (LR_civ_screens_enabled_trigger)
-				onclick = "[GetScriptedGui( 'LR_civ_hellenistic_open' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
-				onclick = "[GetVariableSystem.SetOrToggle( 'LR_civ_screen', 'hellenistic' )]"
-				tooltip = "LR_CIV_HELLENISTIC_BUTTON_TT"
-				tooltip_offset = { 20 0 }
-				highlight_icon = {
-					parentanchor = center
-					position = { 0 1 }
-					size = { 40 40 }
-					texture = "gfx/interface/icons/situation_types/LR_civ_hellenistic.dds"
-					glow = {
-						color = { 0 0 0 0.8 }
-						glow_radius = 3
-						using = Glow_Standard
-					}
-				}
-			}
-			button_hud_character_bar = {
-				name = "LR_civ_guide_button"
-				visible = "[And( GetScriptedGui( 'LR_civ_guide_button' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), GetScriptedGui( 'LR_guide_screen_enabled' ).IsShown( GuiScope.End ) )]" # LR 2026-12-19: the guide shows while the other civ screens are off (LR_guide_screen_enabled_trigger)
-				onclick = "[GetScriptedGui( 'LR_civ_guide_open' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
-				onclick = "[GetVariableSystem.SetOrToggle( 'LR_civ_screen', 'guide' )]"
-				tooltip = "LR_CIV_GUIDE_BUTTON_TT"
-				tooltip_offset = { 20 0 }
-				highlight_icon = {
-					parentanchor = center
-					position = { 0 1 }
-					size = { 40 40 }
-					texture = "gfx/interface/icons/situation_types/LR_civ_guide.dds"
-					glow = {
-						color = { 0 0 0 0.8 }
-						glow_radius = 3
-						using = Glow_Standard
-					}
-				}
-			}
 			# LR civ screen END
 			widget = {
 				name = "faith_button_container"
@@ -6288,13 +6429,14 @@ types HUD
 	}
 
 	type widget_hud_main_tab = widget {
-		size = { 45 45 }
+		size = { 36 36 } # LR 2026-12-29: was 45
 		using = tooltip_ws
-		tooltip_offset = { 35 0 }
+		tooltip_offset = { -95 0 } # LR 2026-12-29: clear of the names (was 35)
+		allow_outside = yes
 
 		button_normal = {
 			parentanchor = center
-			size = { 45 45 }
+			size = { 36 36 } # LR 2026-12-29: was 45
 
 			scale = 1
 
@@ -6337,6 +6479,45 @@ types HUD
 					alpha = 0
 				}
 			}
+		}
+
+		# LR 2026-12-29: the tab's name, while the mouse is on the bar
+		widget = {
+			visible = "[And( GetVariableSystem.Exists( 'LR_sb_names' ), Not( IsRightWindowOpen ) )]"
+			parentanchor = left|vcenter
+			widgetanchor = right|vcenter
+			position = { -4 0 }
+			size = { 118 30 }
+			alwaystransparent = yes
+
+			using = Animation_ShowHide_Quick
+
+			background = {
+				using = Background_Area_Solid
+			}
+
+			text_single = {
+				parentanchor = right|vcenter
+				position = { -8 0 }
+				align = right|nobaseline
+				max_width = 104
+				default_format = "#high"
+
+				block "LR_tab_name" {
+					text = "LR_gradus_plate_none"
+				}
+			}
+		}
+
+		# LR 2026-12-29: something wants attention
+		icon = {
+			block "LR_tab_mark" {
+				visible = no
+			}
+			position = { -4 0 }
+			size = { 20 20 }
+			alwaystransparent = yes
+			texture = "gfx/interface/icons/symbols/icon_warning.dds"
 		}
 	}
 
@@ -9373,6 +9554,7 @@ types HUD
 
 				### MERIT EXAMINATIONS
 				vbox = {
+					visible = "[GetScriptedGui( 'LR_realm_has_examinations' ).IsShown( GuiScope.SetRoot( Character.MakeScope ).End )]" # LR 2026-12-29: only where they are held
 					layoutpolicy_horizontal = expanding
 					spacing = 5
 

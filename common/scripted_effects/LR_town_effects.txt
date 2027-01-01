@@ -1,0 +1,199 @@
+﻿# LR 2026-12-29: going into town (tools/painted_scenes/build_towns.py, generated: do not edit by hand)
+# A ruler needs no supplies and takes no contracts: both count as done, so that the visit can come to its end
+LR_town_ruler_setup_effect = {
+	if = {
+		limit = { LR_town_adventurer_trigger = no }
+		save_scope_value_as = {
+			name = laamp_decision_bought_supplies
+			value = flag:no
+		}
+		save_scope_value_as = {
+			name = laamp_decision_has_contracted
+			value = flag:no
+		}
+	}
+}
+
+# From the shrines or the sights back to the square the visitor came from
+LR_town_return_effect = {
+	if = {
+		limit = { exists = scope:LR_town_merchant }
+		trigger_event = gdp_visit_holding_decision_event.1000
+	}
+	else = { trigger_event = ep3_laamp_decision_event.1000 }
+}
+
+# Root: into the town where root is now. Each town once a year
+LR_town_enter_effect = {
+	hidden_effect = {
+		location = { save_temporary_scope_as = LR_town_entered }
+		add_to_variable_list = {
+			name = LR_town_visited
+			target = scope:LR_town_entered
+			years = 1
+		}
+		temporarily_lock_visit_settlement_effect = yes
+		trigger_event = ep3_laamp_decision_event.1000
+	}
+}
+
+# Root: into the town of scope:town, by a journey if root is elsewhere. The visit begins on arrival (LR_town.0030)
+LR_town_go_effect = {
+	if = {
+		limit = { location ?= scope:town }
+		custom_tooltip = LR_go_into_town_here_tt
+		LR_town_enter_effect = yes
+	}
+	else = {
+		custom_tooltip = LR_go_into_town_journey_tt
+		start_travel_plan = {
+			destination = scope:town
+			players_use_planner = yes
+			return_trip = yes
+			on_arrival_event = LR_town.0030
+			on_arrival_destinations = all_but_last
+		}
+	}
+}
+
+# Root: the visit is over, the journey goes on
+LR_town_journey_on_effect = {
+	if = {
+		limit = { has_variable = LR_town_journey }
+		remove_variable = LR_town_journey
+		hidden_effect = {
+			current_travel_plan ?= { resume_travel_plan = yes }
+		}
+	}
+}
+
+# Root: choose a shrine in hiding that root has not been told of (scope:LR_whisper_county, scope:LR_whisper_god): here, else not too far away, else anywhere
+LR_town_whisper_pick_effect = {
+	if = {
+		limit = {
+			location.county ?= { LR_county_has_untold_shrine_trigger = { VISITOR = root } }
+		}
+		location.county = { save_scope_as = LR_whisper_county }
+	}
+	else = {
+		random_in_global_list = {
+			variable = LR_hidden_shrine_counties
+			limit = {
+				LR_county_has_untold_shrine_trigger = { VISITOR = root }
+				title_province = { squared_distance = { target = root.location value < squared_distance_huge } }
+			}
+			save_scope_as = LR_whisper_county
+		}
+		if = {
+			limit = {
+				NOT = { exists = scope:LR_whisper_county }
+			}
+			random_in_global_list = {
+				variable = LR_hidden_shrine_counties
+				limit = { LR_county_has_untold_shrine_trigger = { VISITOR = root } }
+				save_scope_as = LR_whisper_county
+			}
+		}
+	}
+	scope:LR_whisper_county ?= {
+		random_in_list = {
+			variable = LR_cults_hidden
+			limit = {
+				save_temporary_scope_as = LR_whisper_check
+				root = { NOT = { LR_cult_told_trigger = { GOD = scope:LR_whisper_check } } }
+			}
+			save_scope_as = LR_whisper_god
+		}
+	}
+}
+
+# Root, in the tavern: once in a visit there may be a voice. More often where something is hidden
+LR_town_whisper_roll_effect = {
+	if = {
+		limit = {
+			is_ai = no
+			LR_cult_system_enabled_trigger = yes
+			NOT = { exists = scope:LR_whisper_rolled }
+		}
+		save_scope_as = LR_whisper_rolled
+		random = {
+			chance = 35
+			modifier = {
+				add = 40
+				location.county ?= { LR_county_has_untold_shrine_trigger = { VISITOR = root } }
+			}
+			random_list = {
+				20 = { LR_town_whisper_pick_effect = yes }
+				10 = {
+					trigger = { LR_has_untold_mystery_trigger = yes }
+					LR_mystery_pick_untold_effect = yes
+				}
+			}
+		}
+	}
+}
+
+# Player, yearly: a friend, spouse or courtier whose own faith honours the hidden god may tell of the shrine
+LR_cult_confidant_effect = {
+	random = {
+		chance = 25
+		save_scope_as = LR_confidant_asks
+		random_in_global_list = {
+			variable = LR_hidden_shrine_counties
+			limit = { LR_county_has_untold_shrine_trigger = { VISITOR = scope:LR_confidant_asks } }
+			save_scope_as = LR_whisper_county
+		}
+		scope:LR_whisper_county ?= {
+			random_in_list = {
+				variable = LR_cults_hidden
+				limit = {
+					save_temporary_scope_as = LR_whisper_check
+					scope:LR_confidant_asks = { NOT = { LR_cult_told_trigger = { GOD = scope:LR_whisper_check } } }
+				}
+				save_scope_as = LR_whisper_god
+			}
+		}
+		if = {
+			limit = { exists = scope:LR_whisper_god }
+			random_relation = {
+				type = friend
+				type = lover
+				limit = { LR_cult_confidant_trigger = yes }
+				save_scope_as = LR_confidant
+			}
+			if = {
+				limit = {
+					NOT = { exists = scope:LR_confidant }
+				}
+				random_consort = {
+					limit = { LR_cult_confidant_trigger = yes }
+					save_scope_as = LR_confidant
+				}
+			}
+			if = {
+				limit = {
+					NOT = { exists = scope:LR_confidant }
+				}
+				random_courtier = {
+					limit = {
+						LR_cult_confidant_trigger = yes
+						opinion = { target = scope:LR_confidant_asks value >= 40 }
+					}
+					save_scope_as = LR_confidant
+				}
+			}
+			if = {
+				limit = { exists = scope:LR_confidant }
+				trigger_event = LR_town.0011
+			}
+		}
+	}
+}
+
+LR_town_open_sights_effect = {
+	set_variable = { name = LR_town_region value = flag:sights }
+	if = {
+		limit = { LR_town_has_sights_trigger = yes }
+		set_variable = { name = LR_town_district value = location.special_district }
+	}
+}

@@ -110,7 +110,7 @@ LR_roman_title_names_refresh_effect = {
 		}
 		else = { reset_title_name = yes }
 	}
-	else = { LR_roman_title_names_refresh_lr_effect = yes }
+	else = { hidden_effect = { LR_roman_title_names_refresh_lr_effect = yes } } # LR 2026-12-29: hidden, else a tooltip over a decision fills the log
 }
 
 # scope = h_byzantium in the Vanilla World: named by the name_of_byzantium rule; the default and dynamic settings keep its
@@ -412,6 +412,43 @@ LR_roman_title_names_pick_style_effect = {
 	}
 	else = {
 		set_variable = { name = LR_rtn_pick value = flag:foreign }
+	}
+	# LR 2026-12-28: h_byzantium is the Palace only under the Sekretocracy and h_spqr the Patriciate only under the Patriciate; on any other government they are empires
+	if = {
+		limit = {
+			this = title:h_byzantium
+			holder = { has_government = roman_sekretocracy_government }
+		}
+		if = {
+			limit = { var:LR_rtn_pick = flag:foreign }
+			set_variable = { name = LR_rtn_pick value = flag:palace_foreign }
+		}
+		else_if = {
+			limit = { var:LR_rtn_pick = flag:latin }
+			set_variable = { name = LR_rtn_pick value = flag:palace_latin }
+		}
+		else_if = {
+			limit = { var:LR_rtn_pick = flag:greek }
+			set_variable = { name = LR_rtn_pick value = flag:palace_greek }
+		}
+	}
+	if = {
+		limit = {
+			this = title:h_spqr
+			holder = { has_government = roman_patriciate_government }
+		}
+		if = {
+			limit = { var:LR_rtn_pick = flag:foreign }
+			set_variable = { name = LR_rtn_pick value = flag:palace_foreign }
+		}
+		else_if = {
+			limit = { var:LR_rtn_pick = flag:latin }
+			set_variable = { name = LR_rtn_pick value = flag:palace_latin }
+		}
+		else_if = {
+			limit = { var:LR_rtn_pick = flag:greek }
+			set_variable = { name = LR_rtn_pick value = flag:palace_greek }
+		}
 	}
 }
 
@@ -1058,6 +1095,18 @@ LR_roman_title_names_apply_effect = {
 			set_title_name = LR_rtn_h_byzantium_greek
 		}
 		else_if = {
+			limit = { var:LR_rtn_pick = flag:palace_foreign }
+			set_title_name = LR_rtn_h_byzantium_palace_foreign
+		}
+		else_if = {
+			limit = { var:LR_rtn_pick = flag:palace_latin }
+			set_title_name = LR_rtn_h_byzantium_palace_latin
+		}
+		else_if = {
+			limit = { var:LR_rtn_pick = flag:palace_greek }
+			set_title_name = LR_rtn_h_byzantium_palace_greek
+		}
+		else_if = {
 			limit = { var:LR_rtn_pick = flag:restored_foreign }
 			set_title_name = LR_rtn_h_eastern_roman_empire_foreign
 		}
@@ -1083,6 +1132,18 @@ LR_roman_title_names_apply_effect = {
 		else_if = {
 			limit = { var:LR_rtn_pick = flag:greek }
 			set_title_name = LR_rtn_h_spqr_greek
+		}
+		else_if = {
+			limit = { var:LR_rtn_pick = flag:palace_foreign }
+			set_title_name = LR_rtn_h_spqr_patriciate_foreign
+		}
+		else_if = {
+			limit = { var:LR_rtn_pick = flag:palace_latin }
+			set_title_name = LR_rtn_h_spqr_patriciate_latin
+		}
+		else_if = {
+			limit = { var:LR_rtn_pick = flag:palace_greek }
+			set_title_name = LR_rtn_h_spqr_patriciate_greek
 		}
 		else_if = {
 			limit = { var:LR_rtn_pick = flag:restored_foreign }
@@ -3852,9 +3913,17 @@ LR_roman_title_names_shadow_effect = {
 	}
 	else_if = {
 		limit = { this = title:e_warlord_roma }
-		if = { limit = { OR = { var:LR_rtn_pick = flag:latin var:LR_rtn_pick = flag:restored_latin } } set_title_name = LR_rtn_e_spqr_shadow_latin }
-		else_if = { limit = { OR = { var:LR_rtn_pick = flag:greek var:LR_rtn_pick = flag:restored_greek } } set_title_name = LR_rtn_e_spqr_shadow_greek }
-		else = { set_title_name = LR_rtn_e_spqr_shadow_foreign }
+		if = { # LR 2026-12-28: the Court of the Patriciate only under the Patriciate; on any other government the Imperial Court of the West
+			limit = { holder ?= { NOT = { has_government = roman_patriciate_government } } }
+			if = { limit = { OR = { var:LR_rtn_pick = flag:latin var:LR_rtn_pick = flag:restored_latin } } set_title_name = LR_rtn_e_western_roman_empire_shadow_latin }
+			else_if = { limit = { OR = { var:LR_rtn_pick = flag:greek var:LR_rtn_pick = flag:restored_greek } } set_title_name = LR_rtn_e_western_roman_empire_shadow_greek }
+			else = { set_title_name = LR_rtn_e_western_roman_empire_shadow_foreign }
+		}
+		else = {
+			if = { limit = { OR = { var:LR_rtn_pick = flag:latin var:LR_rtn_pick = flag:restored_latin } } set_title_name = LR_rtn_e_spqr_shadow_latin }
+			else_if = { limit = { OR = { var:LR_rtn_pick = flag:greek var:LR_rtn_pick = flag:restored_greek } } set_title_name = LR_rtn_e_spqr_shadow_greek }
+			else = { set_title_name = LR_rtn_e_spqr_shadow_foreign }
+		}
 	}
 	else_if = {
 		limit = { this = title:e_tadmor }

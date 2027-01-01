@@ -1,0 +1,167 @@
+﻿# LR 2026-12-28: Turan (working name): who leads each part of the steppe. Stands beside the seasons of the_great_steppe and needs no DLC.
+# The phases are set once a year by LR_turan_yearly_effect. Written by tools/masters_and_gods/turan_30.py. Values TEMP, icons TEMP.
+LR_turan = {
+	is_unique = yes
+	keep_full_history = yes
+	situation_group_type = major
+	gui_window_name = "window_LR_world_situation"
+	map_mode = sub_regions
+	illustration = "gfx/interface/illustrations/event_story/mpo_steppe_region.dds"
+
+	sub_regions = {
+		turan_west = {
+			map_color = { 205 169 0 }
+			geographical_regions = { world_steppe_west }
+		}
+		turan_central = {
+			map_color = { 14 122 25 }
+			geographical_regions = { world_steppe_central dlc_mpo_steppe_central_siberia_addon }
+		}
+		turan_east = {
+			map_color = { 10 47 202 }
+			geographical_regions = { world_steppe_east dlc_mpo_steppe_east_buryatia_addon dlc_mpo_steppe_east_andong_addon dlc_mpo_steppe_east_china_addon }
+		}
+	}
+
+	on_yearly = {
+		LR_turan_yearly_effect = yes
+	}
+
+	participant_groups = {
+		tur_khagan = { # the leader of a region under one banner
+			icon = "gfx/interface/icons/dynastic_cycle/dynastic_cycle_group_emperor.dds"
+			map_color = hsv { 0.12 0.9 0.85 }
+			auto_add_landless_rulers = no
+			is_character_valid = { has_variable = LR_turan_khagan }
+		}
+		tur_great_khans = { # each holds a fifth of a region or more
+			icon = "gfx/interface/icons/dynastic_cycle/dynastic_cycle_group_expand.dds"
+			map_color = hsv { 0.04 0.8 0.8 }
+			auto_add_landless_rulers = no
+			is_character_valid = {
+				has_variable = LR_turan_great_khan
+				NOT = { has_variable = LR_turan_khagan }
+			}
+		}
+		tur_khans = { # the other rulers of the steppe peoples
+			icon = "gfx/interface/icons/dynastic_cycle/dynastic_cycle_group_unaligned.dds"
+			map_color = hsv { 0.35 0.6 0.7 }
+			auto_add_landless_rulers = no
+			is_character_valid = {
+				LR_turan_steppe_ruler_trigger = yes
+				highest_held_title_tier >= tier_county
+				NOR = {
+					has_variable = LR_turan_khagan
+					has_variable = LR_turan_great_khan
+				}
+			}
+		}
+		tur_settled = {
+			icon = "gfx/interface/icons/dynastic_cycle/dynastic_cycle_group_independent.dds"
+			map_color = hsv { 0.0 0.0 0.5 }
+			require_capital_in_sub_region = yes
+			auto_add_landless_rulers = no
+			is_character_valid = {
+				LR_turan_steppe_ruler_trigger = no
+				highest_held_title_tier >= tier_county
+				NOR = {
+					has_variable = LR_turan_khagan
+					has_variable = LR_turan_great_khan
+				}
+			}
+		}
+	}
+
+	start_phase = tur_scattered_tribes
+
+	phases = {
+		tur_scattered_tribes = {
+			icon = "gfx/interface/icons/seasons/abudant_grazing.dds"
+			illustration = "gfx/interface/illustrations/event_story/mpo_steppe_region.dds"
+			modifier_sets = {
+				LR_turan_rule_effects = {
+					icon = "gfx/interface/icons/situations/situation_modifier_character.dds"
+					tur_khans = {
+						character_modifier = {
+							monthly_prestige_gain_mult = 0.05
+							vassal_opinion = 5
+						}
+					}
+				}
+			}
+		}
+
+		tur_rival_khans = {
+			icon = "gfx/interface/icons/seasons/severe_drought.dds"
+			illustration = "gfx/interface/illustrations/event_story/mpo_steppe_region.dds"
+			modifier_sets = {
+				LR_turan_rule_effects = {
+					icon = "gfx/interface/icons/situations/situation_modifier_character.dds"
+					tur_great_khans = {
+						character_modifier = {
+							monthly_prestige_gain_mult = 0.1
+							men_at_arms_maintenance = -0.1
+							legitimacy_gain_mult = 0.1
+						}
+					}
+					tur_khans = {
+						character_modifier = {
+							men_at_arms_maintenance = -0.05
+							vassal_opinion = -5
+						}
+					}
+				}
+			}
+		}
+
+		tur_one_banner = {
+			icon = "gfx/interface/icons/seasons/blue_sky.dds"
+			illustration = "gfx/interface/illustrations/event_story/mpo_steppe_region.dds"
+			modifier_sets = {
+				LR_turan_rule_effects = {
+					icon = "gfx/interface/icons/situations/situation_modifier_character.dds"
+					tur_khagan = {
+						character_modifier = {
+							monthly_prestige_gain_mult = 0.2
+							vassal_opinion = 10
+							men_at_arms_maintenance = -0.15
+						}
+					}
+					tur_khans = {
+						character_modifier = {
+							opinion_of_liege = 5
+							monthly_prestige_gain_mult = -0.05
+						}
+					}
+					tur_settled = {
+						character_modifier = {
+							vassal_opinion = -5
+						}
+					}
+				}
+			}
+		}
+
+		tur_banner_broken = {
+			icon = "gfx/interface/icons/seasons/cold_zud.dds"
+			illustration = "gfx/interface/illustrations/event_story/mpo_steppe_region.dds"
+			modifier_sets = {
+				LR_turan_rule_effects = {
+					icon = "gfx/interface/icons/situations/situation_modifier_character.dds"
+					tur_great_khans = {
+						character_modifier = {
+							vassal_opinion = -15
+							opinion_of_liege = -15
+						}
+					}
+					tur_khans = {
+						character_modifier = {
+							vassal_opinion = -10
+							opinion_of_liege = -20
+						}
+					}
+				}
+			}
+		}
+	}
+}

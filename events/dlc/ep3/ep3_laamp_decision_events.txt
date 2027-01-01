@@ -141,6 +141,7 @@ scripted_effect 1000_clean_up_effect = {
 	clear_variable_list = list_of_options
 	remove_variable ?= list_of_options
 	remove_variable ?= return_from_location
+	LR_town_journey_on_effect = yes # LR town screen 2026-12-29
 	#Un-engage us from the decision
 	remove_variable ?= ep3_laamp_decision_1000_is_visiting
 }
@@ -360,7 +361,7 @@ scripted_trigger 1011_has_no_applicable_traits = {
 ep3_laamp_decision_event.1000 = {
 	type = character_event
 	title = ep3_laamp_decision_event.1000.t	
-	window = visit_settlement_window
+	window = LR_town_visit_window # LR 2026-12-29: was visit_settlement_window
 	desc = {
 		#INTRO: Action / Unique Location / Holding Variations
 		first_valid = {
@@ -1003,6 +1004,7 @@ ep3_laamp_decision_event.1000 = {
 		}
 	}
 	theme = landless_adventurer
+	override_background = { reference = LR_town_scene } # LR town screen 2026-12-29
 	#Backgrounds & fx
 		#Church Holding
 		override_sound = { 
@@ -1161,6 +1163,8 @@ ep3_laamp_decision_event.1000 = {
 		animation = personality_content
 	}
 	immediate = {
+		set_variable = { name = LR_town_region value = flag:square } # LR town screen 2026-12-29
+		set_variable = { name = LR_town_people value = flag:none } # LR town screen 2026-12-29
 		#To prevent the character, for whatever reason, managing to not have the variable be removed when exiting VS
 		temporarily_lock_visit_settlement_effect = yes
 		#For loc purposes
@@ -1250,6 +1254,7 @@ ep3_laamp_decision_event.1000 = {
 			limit = {
 				NOT = { exists = scope:first_pass }
 			}
+			LR_town_ruler_setup_effect = yes # LR town screen 2026-12-29
 			#Buy supply option - not really any gate since it might change during your visit
 
 			#Sell artifact option
@@ -1415,6 +1420,8 @@ ep3_laamp_decision_event.1000 = {
 			trigger_else = { always = no }
 		}
 		reason = church_holding
+		add_internal_flag = LR_town_place # LR town screen 2026-12-29
+		add_internal_flag = LR_town_temple # LR town screen 2026-12-29
 		#Actual transition event
 		custom_tooltip = ep3_laamp_decision_event.1000.b.tt
 		trigger_event = ep3_laamp_decision_event.1040
@@ -1458,6 +1465,8 @@ ep3_laamp_decision_event.1000 = {
 			trigger_else = { always = no }
 		}
 		reason = castle_holding
+		add_internal_flag = LR_town_place # LR town screen 2026-12-29
+		add_internal_flag = LR_town_castle # LR town screen 2026-12-29
 		#Actual transition event
 		custom_tooltip = ep3_laamp_decision_event.1000.c.tt
 		trigger_event = ep3_laamp_decision_event.1050
@@ -1502,6 +1511,8 @@ ep3_laamp_decision_event.1000 = {
 			trigger_else = { always = no }
 		}
 		reason = city_holding
+		add_internal_flag = LR_town_place # LR town screen 2026-12-29
+		add_internal_flag = LR_town_craftsmen # LR town screen 2026-12-29
 		#We got kick-off!
 		1000_update_last_location_effect = { LOCATION_FLAG = flag:main_square }
 		#Actual transition event
@@ -1552,6 +1563,8 @@ ep3_laamp_decision_event.1000 = {
 			trigger_else = { always = no }
 		}
 		reason = visit_tavern
+		add_internal_flag = LR_town_place # LR town screen 2026-12-29
+		add_internal_flag = LR_town_tavern # LR town screen 2026-12-29
 		#Actual transition event
 		if = {
 			limit = { 1000_is_a_nomadic_holding_trigger = yes }
@@ -1564,7 +1577,10 @@ ep3_laamp_decision_event.1000 = {
 	#Page 2: Consider additional options
 	option = {
 		name = ep3_laamp_decision_event.1000.h
+		add_internal_flag = LR_town_place # LR town screen 2026-12-29
+		add_internal_flag = LR_town_market # LR town screen 2026-12-29
 		trigger = {
+			LR_town_market_open_trigger = yes # LR town screen 2026-12-29
 			#If we were initially maxed out on provisions but lost provisions while visiting other parts...
 			trigger_if = {
 				limit = { 
@@ -1615,6 +1631,61 @@ ep3_laamp_decision_event.1000 = {
 		custom_tooltip = ep3_laamp_decision_event.1000.h.tt
 		trigger_event = ep3_laamp_decision_event.1001
 	}
+	# LR town screen 2026-12-29 BEGIN
+	option = {
+		name = LR_town.shrines
+		add_internal_flag = LR_town_place
+		add_internal_flag = LR_town_shrines
+		trigger = {
+			is_ai = no
+			LR_town_has_shrines_trigger = yes
+		}
+		custom_tooltip = LR_town.shrines.tt
+		#For the text of the square
+		1000_update_last_location_effect = { LOCATION_FLAG = flag:main_square }
+		location.county = { save_scope_as = LR_cult_county }
+		hidden_effect = { LR_cult_shrines_event_effect = yes }
+	}
+	option = {
+		name = LR_town.mystery
+		add_internal_flag = LR_town_place
+		add_internal_flag = LR_town_mystery
+		trigger = {
+			is_ai = no
+			LR_town_has_mystery_trigger = yes
+		}
+		custom_tooltip = LR_town.mystery.tt
+		#For the text of the square
+		1000_update_last_location_effect = { LOCATION_FLAG = flag:main_square }
+		hidden_effect = { LR_mystery_door_effect = yes }
+	}
+	option = {
+		name = LR_town.oracle
+		add_internal_flag = LR_town_place
+		add_internal_flag = LR_town_oracle
+		trigger = {
+			is_ai = no
+			LR_town_has_oracle_trigger = yes
+		}
+		custom_tooltip = LR_town.oracle.tt
+		#For the text of the square
+		1000_update_last_location_effect = { LOCATION_FLAG = flag:main_square }
+		trigger_event = LR_oracle.0001
+	}
+	option = {
+		name = LR_town.sights
+		add_internal_flag = LR_town_place
+		add_internal_flag = LR_town_sights
+		trigger = {
+			is_ai = no
+			LR_town_has_sights_trigger = yes
+		}
+		custom_tooltip = LR_town.sights.tt
+		#For the text of the square
+		1000_update_last_location_effect = { LOCATION_FLAG = flag:main_square }
+		trigger_event = LR_town.0001
+	}
+	# LR town screen 2026-12-29 END
 	#Let's go back to the camp
 	option = {
 		name = {
@@ -1690,7 +1761,7 @@ scripted_effect 1001_been_to_second_effect = {
 ep3_laamp_decision_event.1001 = {
 	type = character_event
 	title = ep3_laamp_decision_event.1000.t	
-	window = visit_settlement_window
+	window = LR_town_visit_window # LR 2026-12-29: was visit_settlement_window
 	desc = {
 		#INTRO
 		first_valid = {
@@ -2095,6 +2166,7 @@ ep3_laamp_decision_event.1001 = {
 		}
 	}
 	theme = landless_adventurer
+	override_background = { reference = LR_town_scene } # LR town screen 2026-12-29
 	override_sound = { reference = "event:/SFX/Events/Themes/sfx_event_theme_type_generic" }
 	#Indenting backgrounds for easier folding
 		#HOME: Tribe
@@ -2218,6 +2290,8 @@ ep3_laamp_decision_event.1001 = {
 		animation = personality_rational
 	}
 	immediate = {
+		set_variable = { name = LR_town_region value = flag:market } # LR town screen 2026-12-29
+		set_variable = { name = LR_town_people value = flag:none } # LR town screen 2026-12-29
 		#To prevent the character, for whatever reason, managing to not have the variable be removed when exiting VS
 		temporarily_lock_visit_settlement_effect = yes
 		#It just works. (To get the appropriate loc when you snub the artifact vendor at the last minute, then refresh when we exit & re-enter)
@@ -2274,8 +2348,10 @@ ep3_laamp_decision_event.1001 = {
 			}
 		}
 		#Since this is semi-dynamic, show it always
-		show_as_unavailable = { always = yes }
+		show_as_unavailable = { LR_town_adventurer_trigger = yes } # LR town 2026-12-29: was always = yes
 		reason = buy_provisions
+		add_internal_flag = LR_town_place # LR town screen 2026-12-29
+		add_internal_flag = LR_town_supplies # LR town screen 2026-12-29
 		#For loc
 		1001_been_to_second_effect = yes
 		#Actual transition event
@@ -2327,6 +2403,8 @@ ep3_laamp_decision_event.1001 = {
 			trigger_else = { always = no }
 		}
 		reason = sell_artifacts
+		add_internal_flag = LR_town_place # LR town screen 2026-12-29
+		add_internal_flag = LR_town_dealer # LR town screen 2026-12-29
 		#For loc
 		1001_been_to_second_effect = yes
 		#Actual transition event
@@ -2380,8 +2458,10 @@ ep3_laamp_decision_event.1001 = {
 			trigger_else = { is_ai = no }
 		}
 		#Notice board can be empty, so no real cooldown?
-		show_as_unavailable = { always = yes }
+		show_as_unavailable = { LR_town_adventurer_trigger = yes } # LR town 2026-12-29: was always = yes
 		reason = spawn_contracts
+		add_internal_flag = LR_town_place # LR town screen 2026-12-29
+		add_internal_flag = LR_town_crier # LR town screen 2026-12-29
 		#For loc
 		1001_been_to_second_effect = yes
 		#Actual transition event
@@ -2898,7 +2978,7 @@ scripted_effect 1010_duel_effect = {
 ep3_laamp_decision_event.1010 = {
 	type = character_event
 	title = ep3_laamp_decision_event.1010.t
-	window = visit_settlement_window
+	window = LR_town_visit_window # LR 2026-12-29: was visit_settlement_window
 	desc = {
 		#Intro
 		first_valid = {
@@ -3262,6 +3342,7 @@ ep3_laamp_decision_event.1010 = {
 		}
 	}
 	theme = stewardship
+	override_background = { reference = LR_town_scene } # LR town screen 2026-12-29
 	override_background = {
 		trigger = {
 			scope:visiting_location = { holding_is_tribal = yes }
@@ -3373,6 +3454,8 @@ ep3_laamp_decision_event.1010 = {
 		character = scope:other_parent
 	}
 	immediate = {
+		set_variable = { name = LR_town_region value = flag:market } # LR town screen 2026-12-29
+		set_variable = { name = LR_town_people value = flag:none } # LR town screen 2026-12-29
 		#To prevent the character, for whatever reason, managing to not have the variable be removed when exiting VS
 		temporarily_lock_visit_settlement_effect = yes
 		#Find our merchant
@@ -4097,7 +4180,7 @@ scripted_effect 1020_calculate_artifact_value_effect = {
 ep3_laamp_decision_event.1020 = {
 	type = character_event
 	title = ep3_laamp_decision_event.1020.t 
-	window = visit_settlement_window
+	window = LR_town_visit_window # LR 2026-12-29: was visit_settlement_window
 	desc = {
 		#Intro
 		first_valid = {
@@ -4239,6 +4322,7 @@ ep3_laamp_decision_event.1020 = {
 		}
 	}
 	theme = stewardship
+	override_background = { reference = LR_town_scene } # LR town screen 2026-12-29
 	override_background = { reference = ep2_village_festival }
 	left_portrait = {
 		trigger = { exists = scope:visiting_partner }
@@ -4344,6 +4428,8 @@ ep3_laamp_decision_event.1020 = {
 		position = lower_right_portrait
 	}
 	immediate = {
+		set_variable = { name = LR_town_region value = flag:market } # LR town screen 2026-12-29
+		set_variable = { name = LR_town_people value = flag:none } # LR town screen 2026-12-29
 		#To prevent the character, for whatever reason, managing to not have the variable be removed when exiting VS
 		temporarily_lock_visit_settlement_effect = yes
 		#Do we have someone more clever in our company?
@@ -4775,7 +4861,7 @@ scripted_effect ep3_laamp_decision_1021_sell_artifact_effect = {
 #Actual sell screen
 ep3_laamp_decision_event.1021 = {
 	type = character_event
-	window = visit_settlement_window
+	window = LR_town_visit_window # LR 2026-12-29: was visit_settlement_window
 	title = {
 		first_valid = {
 			#Haggle Success
@@ -4863,6 +4949,7 @@ ep3_laamp_decision_event.1021 = {
 		}	
 	}
 	theme = stewardship
+	override_background = { reference = LR_town_scene } # LR town screen 2026-12-29
 	override_background = { reference = ep2_village_festival }
 	left_portrait = {
 		trigger = { exists = scope:visiting_partner }
@@ -4950,11 +5037,14 @@ ep3_laamp_decision_event.1021 = {
 		position = lower_right_portrait
 	}
 	immediate = {
+		set_variable = { name = LR_town_region value = flag:market } # LR town screen 2026-12-29
+		set_variable = { name = LR_town_people value = flag:wares } # LR town screen 2026-12-29
 		#To prevent the character, for whatever reason, managing to not have the variable be removed when exiting VS
 		temporarily_lock_visit_settlement_effect = yes
 	}
 	#Sell artifact #1
 	option = {
+		add_internal_flag = LR_town_card_1 # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1021.a
 		#Sell the artifact, price depending on if you haggled or not etc
 		scope:1020_first_artifact_to_sell = { ep3_laamp_decision_1021_sell_artifact_effect = yes }
@@ -4963,6 +5053,7 @@ ep3_laamp_decision_event.1021 = {
 	}
 	#Sell artifact #2
 	option = {
+		add_internal_flag = LR_town_card_2 # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1021.b
 		trigger = { exists = scope:1020_second_artifact_to_sell }
 		#Sell the artifact, price depending on if you haggled or not etc
@@ -4972,6 +5063,7 @@ ep3_laamp_decision_event.1021 = {
 	}
 	#Sell artifact #3
 	option = {
+		add_internal_flag = LR_town_card_3 # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1021.c
 		trigger = { exists = scope:1020_third_artifact_to_sell }
 		#Sell the artifact, price depending on if you haggled or not etc
@@ -6839,7 +6931,7 @@ scripted_trigger 1025_no_contracts_trigger = {
 ep3_laamp_decision_event.1025 = {
 	type = character_event
 	title = ep3_laamp_decision_event.1025.t
-	window = visit_settlement_window
+	window = LR_town_visit_window # LR 2026-12-29: was visit_settlement_window
 	desc = {
 		#What're they doing?
 		first_valid = {
@@ -7117,6 +7209,7 @@ ep3_laamp_decision_event.1025 = {
 		}
 	}
 	theme = landless_adventurer
+	override_background = { reference = LR_town_scene } # LR town screen 2026-12-29
 	override_sound = { reference = "event:/SFX/Events/Themes/sfx_event_theme_type_activity" }
 	override_background = {
 		trigger = { 1000_is_a_nomadic_holding_trigger = yes }
@@ -7145,6 +7238,8 @@ ep3_laamp_decision_event.1025 = {
 		animation = debating
 	}
 	immediate = {
+		set_variable = { name = LR_town_region value = flag:market } # LR town screen 2026-12-29
+		set_variable = { name = LR_town_people value = flag:none } # LR town screen 2026-12-29
 		#To prevent the character, for whatever reason, managing to not have the variable be removed when exiting VS
 		temporarily_lock_visit_settlement_effect = yes
 		#Can we _not_ repeat the loc?
@@ -7518,7 +7613,7 @@ scripted_trigger 1030_not_already_used_character_trigger = {
 ep3_laamp_decision_event.1030 = {
 	type = character_event
 	title = ep3_laamp_decision_event.1030.t
-	window = visit_settlement_window
+	window = LR_town_visit_window # LR 2026-12-29: was visit_settlement_window
 	desc = {
 		#Intro
 		first_valid = {
@@ -7844,6 +7939,7 @@ ep3_laamp_decision_event.1030 = {
 		}
 	}
 	theme = landless_adventurer
+	override_background = { reference = LR_town_scene } # LR town screen 2026-12-29
 	override_sound = { reference = "event:/SFX/Events/Themes/sfx_event_theme_type_social" }
 	override_icon = { reference = "gfx/interface/icons/event_types/type_travel_stewardship.dds" }
 	override_background = {
@@ -8100,6 +8196,9 @@ ep3_laamp_decision_event.1030 = {
 		character = scope:1030_fifth_character
 	}
 	immediate = {
+		set_variable = { name = LR_town_region value = flag:old } # LR town screen 2026-12-29
+		LR_town_whisper_roll_effect = yes # LR town screen 2026-12-29
+		set_variable = { name = LR_town_people value = flag:none } # LR town screen 2026-12-29
 		#To prevent the character, for whatever reason, managing to not have the variable be removed when exiting VS
 		temporarily_lock_visit_settlement_effect = yes
 		#Set up the ancillary portraits to remind the player of the characters
@@ -8808,6 +8907,8 @@ ep3_laamp_decision_event.1030 = {
 		}
 		show_as_unavailable = { always = yes }
 		reason = storyteller
+		add_internal_flag = LR_town_place # LR town screen 2026-12-29
+		add_internal_flag = LR_town_storyteller # LR town screen 2026-12-29
 		custom_tooltip = ep3_laamp_decision_event.1030.a.tt
 		#*Withered* - This needs to be done manually because the scope isn't saved before the next event is triggered if it's run in After = { ... }
 		1030_save_hub_scope_effect = { HUB = tavern }
@@ -8838,6 +8939,8 @@ ep3_laamp_decision_event.1030 = {
 		}
 		show_as_unavailable = { always = yes }
 		reason = recruitment
+		add_internal_flag = LR_town_place # LR town screen 2026-12-29
+		add_internal_flag = LR_town_recruits # LR town screen 2026-12-29
 		custom_tooltip = ep3_laamp_decision_event.1030.b.tt
 		#*Withered* - This needs to be done manually because the scope isn't saved before the next event is triggered if it's run in After = { ... }
 		1030_save_hub_scope_effect = { HUB = tavern }
@@ -8895,6 +8998,8 @@ ep3_laamp_decision_event.1030 = {
 			trigger_else = { always = no }
 		}
 		reason = potential_spouse
+		add_internal_flag = LR_town_place # LR town screen 2026-12-29
+		add_internal_flag = LR_town_stranger # LR town screen 2026-12-29
 		highlight_portrait = scope:laamp_spouse_material
 		#Been there once already
 		if = {
@@ -8944,6 +9049,8 @@ ep3_laamp_decision_event.1030 = {
 			is_ai = no
 		}
 		reason = hooded_character
+		add_internal_flag = LR_town_place # LR town screen 2026-12-29
+		add_internal_flag = LR_town_hooded # LR town screen 2026-12-29
 		#Been there once already
 		if = {
 			limit = { exists = scope:been_to_hood }
@@ -8957,6 +9064,38 @@ ep3_laamp_decision_event.1030 = {
 		#Go to the hooded figure screen
 		trigger_event = ep3_laamp_decision_event.1037
 	}
+	# LR town screen 2026-12-29 BEGIN
+	option = {
+		name = LR_town.whisper
+		add_internal_flag = LR_town_place
+		add_internal_flag = LR_town_whisper
+		trigger = { exists = scope:LR_whisper_god }
+		custom_tooltip = LR_town.whisper.tt
+		trigger_event = LR_town.0010
+		ai_chance = { base = 0 }
+	}
+	option = {
+		name = LR_town.whisper_m
+		add_internal_flag = LR_town_place
+		add_internal_flag = LR_town_whisper
+		trigger = {
+			exists = scope:LR_whisper_mystery
+			NOT = { exists = scope:LR_whisper_god }
+		}
+		custom_tooltip = LR_town.whisper_m.tt
+		trigger_event = LR_mystery_doors.0001
+		ai_chance = { base = 0 }
+	}
+	option = {
+		name = LR_tabula.table
+		add_internal_flag = LR_town_place
+		add_internal_flag = LR_town_table
+		trigger = { LR_tab_table_trigger = yes }
+		custom_tooltip = LR_tabula.table.tt
+		trigger_event = LR_tabula.0001
+		ai_chance = { base = 0 }
+	}
+	# LR town screen 2026-12-29 END
 	#I want to do something else
 	option = {
 		name = {
@@ -9270,7 +9409,7 @@ scripted_trigger 1031_is_max_witty_trigger = {
 ep3_laamp_decision_event.1031 = {
 	type = character_event
 	title = ep3_laamp_decision_event.1031.t
-	window = visit_settlement_window
+	window = LR_town_visit_window # LR 2026-12-29: was visit_settlement_window
 	desc = {
 		#Stay a while, and listen!
 		random_valid = {
@@ -9449,6 +9588,7 @@ ep3_laamp_decision_event.1031 = {
 		desc = ep3_laamp_decision_event.1031.desc_outro
 	}
 	theme = landless_adventurer
+	override_background = { reference = LR_town_scene } # LR town screen 2026-12-29
 	override_sound = { reference = "event:/SFX/Events/Themes/sfx_event_theme_type_learning" }
 	override_icon = { reference = "gfx/interface/icons/event_types/type_learning.dds" }
 	override_background = {
@@ -9491,6 +9631,8 @@ ep3_laamp_decision_event.1031 = {
 		animation = storyteller
 	}
 	immediate = {
+		set_variable = { name = LR_town_region value = flag:old } # LR town screen 2026-12-29
+		set_variable = { name = LR_town_people value = flag:r } # LR town screen 2026-12-29
 		#To prevent the character, for whatever reason, managing to not have the variable be removed when exiting VS
 		temporarily_lock_visit_settlement_effect = yes
 		#Can we _not_ repeat the loc?
@@ -9700,6 +9842,7 @@ ep3_laamp_decision_event.1031 = {
 	}
 	#Contemplate the story
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = {
 			text = {
 				first_valid = {
@@ -9752,6 +9895,7 @@ ep3_laamp_decision_event.1031 = {
 	}
 	#Strong-arm the skill gain - the reward is guaranteed, so it gets its own option instead of hiding inside a conditional
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1031.b_reveler
 		trigger = {
 			1031_is_max_witty_trigger = yes
@@ -9805,6 +9949,7 @@ ep3_laamp_decision_event.1031 = {
 	}
 	#Learn revelry
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1031.b
 		trigger = {
 			1031_is_max_witty_trigger = no
@@ -9863,6 +10008,7 @@ ep3_laamp_decision_event.1031 = {
 	}
 	#Stress relief
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = {
 			text = {
 				first_valid = {
@@ -9975,7 +10121,7 @@ scripted_effect 1033_generate_character_effect = {
 		#Martial
 		10 = {
 			modifier = {
-				scope:visiting_location = { has_holding_type = castle_holding }
+				scope:visiting_location = { OR = { has_holding_type = castle_holding has_holding_type = great_city_holding } }
 				factor = 2
 			}
 			create_character = {
@@ -10234,7 +10380,7 @@ scripted_trigger 1033_has_interesting_skillset_trigger = {
 ep3_laamp_decision_event.1033 = {
 	type = character_event
 	title = ep3_laamp_decision_event.1033.t
-	window = visit_settlement_window
+	window = LR_town_visit_window # LR 2026-12-29: was visit_settlement_window
 	desc = {
 		#What's going down in the recruitment corner
 		first_valid = {
@@ -10325,6 +10471,7 @@ ep3_laamp_decision_event.1033 = {
 		}
 	}
 	theme = landless_adventurer
+	override_background = { reference = LR_town_scene } # LR town screen 2026-12-29
 	override_icon = { reference = "gfx/interface/icons/event_types/type_duty.dds" }
 	override_background = { reference = feast }
 	#Our recruits
@@ -10474,6 +10621,8 @@ ep3_laamp_decision_event.1033 = {
 		animation = scheme
 	}
 	immediate = {
+		set_variable = { name = LR_town_region value = flag:old } # LR town screen 2026-12-29
+		set_variable = { name = LR_town_people value = flag:lcr } # LR town screen 2026-12-29
 		#To prevent the character, for whatever reason, managing to not have the variable be removed when exiting VS
 		temporarily_lock_visit_settlement_effect = yes
 		#For the background
@@ -10697,6 +10846,7 @@ ep3_laamp_decision_event.1033 = {
 	}
 	#Recruit character A
 	option = {
+		add_internal_flag = LR_town_card_l # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1033.a
 		#Pay gold
 		pay_short_term_gold = {
@@ -10730,6 +10880,7 @@ ep3_laamp_decision_event.1033 = {
 	}
 	#Recruit character B
 	option = {
+		add_internal_flag = LR_town_card_c # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1033.b
 		#Pay gold
 		pay_short_term_gold = {
@@ -10762,6 +10913,7 @@ ep3_laamp_decision_event.1033 = {
 	}
 	#Recruit character C
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1033.c
 		trigger = {
 			NOT = { exists = scope:laamp_generic_jane }
@@ -10797,6 +10949,7 @@ ep3_laamp_decision_event.1033 = {
 	}
 	#Generic Jane keeps waving their hand
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1033.d
 		trigger = { 
 			custom_tooltip = {
@@ -10878,7 +11031,7 @@ scripted_effect 1035_spoused_effect = {
 ep3_laamp_decision_event.1035 = {
 	type = character_event
 	title = ep3_laamp_decision_event.1035.t
-	window = visit_settlement_window
+	window = LR_town_visit_window # LR 2026-12-29: was visit_settlement_window
 	desc = {
 		#Well, hello there
 		first_valid = {
@@ -10915,6 +11068,7 @@ ep3_laamp_decision_event.1035 = {
 		}
 	}
 	theme = seduction
+	override_background = { reference = LR_town_scene } # LR town screen 2026-12-29
 	override_sound = { reference = "event:/SFX/Events/Themes/sfx_event_theme_type_seduction" }
 	override_background = {
 		trigger = { 1000_is_a_nomadic_holding_trigger = yes }
@@ -10954,6 +11108,8 @@ ep3_laamp_decision_event.1035 = {
 		animation = personality_cynical
 	}
 	immediate = {
+		set_variable = { name = LR_town_region value = flag:old } # LR town screen 2026-12-29
+		set_variable = { name = LR_town_people value = flag:r } # LR town screen 2026-12-29
 		#To prevent the character, for whatever reason, managing to not have the variable be removed when exiting VS
 		temporarily_lock_visit_settlement_effect = yes
 		#Run this once: Re-save the portrait so the Spouse is not the 1030_second_character / 1030_third_character
@@ -11040,6 +11196,7 @@ ep3_laamp_decision_event.1035 = {
 	}
 	#Buy 'em a drink
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1035.a
 		#Pay gold
 		remove_short_term_gold = scope:spouse_drink_cost
@@ -11058,6 +11215,7 @@ ep3_laamp_decision_event.1035 = {
 	}
 	#Intrigue Duel
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = {
 			text = {
 				first_valid = {
@@ -11149,6 +11307,7 @@ ep3_laamp_decision_event.1035 = {
 	}
 	#Triggered Option: Seducer
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1035.c
 		trigger = { 
 			has_trait = seducer
@@ -11658,7 +11817,7 @@ scripted_effect 1037_duel_effect = {
 #The hooded figure
 ep3_laamp_decision_event.1037 = {
 	type = character_event
-	window = visit_settlement_window
+	window = LR_town_visit_window # LR 2026-12-29: was visit_settlement_window
 	title = {
 		first_valid = {
 			#Noble
@@ -11791,6 +11950,7 @@ ep3_laamp_decision_event.1037 = {
 		}
 	}
 	theme = landless_adventurer
+	override_background = { reference = LR_town_scene } # LR town screen 2026-12-29
 	override_sound = {
 		trigger = { exists = scope:laamp_disguised_noble }
 		reference = "event:/SFX/Events/Themes/sfx_event_theme_type_dynasty" 
@@ -11905,6 +12065,8 @@ ep3_laamp_decision_event.1037 = {
 		animation = chess_cocky
 	}
 	immediate = {
+		set_variable = { name = LR_town_region value = flag:old } # LR town screen 2026-12-29
+		set_variable = { name = LR_town_people value = flag:r } # LR town screen 2026-12-29
 		#To prevent the character, for whatever reason, managing to not have the variable be removed when exiting VS
 		temporarily_lock_visit_settlement_effect = yes
 		#Run this once: Re-save the portrait so the Hood is not the 1030_third_character
@@ -12009,9 +12171,14 @@ ep3_laamp_decision_event.1037 = {
 				}
 			}
 		}
+		if = { # LR town screen 2026-12-29
+			limit = { exists = scope:laamp_disguised_noble } # LR town screen 2026-12-29
+			set_variable = { name = LR_town_people value = flag:cr } # LR town screen 2026-12-29
+		} # LR town screen 2026-12-29
 	}
 	#Noble: Pay their tab
 	option = {
+		add_internal_flag = LR_town_card_c # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1037.a
 		trigger = { exists = scope:laamp_disguised_noble }
 		flavor = ep3_laamp_decision_event.1037.a.flavor
@@ -12026,6 +12193,7 @@ ep3_laamp_decision_event.1037 = {
 	}
 	#Noble: Duel the villain
 	option = {
+		add_internal_flag = LR_town_card_c # LR town screen 2026-12-29
 		name = {
 			text = {
 				first_valid = {
@@ -12064,6 +12232,7 @@ ep3_laamp_decision_event.1037 = {
 	}
 	#Noble Triggered Option: We're pretty bad, bro
 	option = {
+		add_internal_flag = LR_town_card_c # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1037.c
 		trigger = { 
 			exists = scope:laamp_disguised_noble
@@ -12129,6 +12298,7 @@ ep3_laamp_decision_event.1037 = {
 	}
 	#Thief: Recruit them (expensive)
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = {
 			text = {
 				first_valid = {
@@ -12175,6 +12345,7 @@ ep3_laamp_decision_event.1037 = {
 	}
 	#Thief: Intrigue Duel
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1037.e
 		#Replace it with the strongarm option if we have aced a Gallowsbait track
 		trigger = {
@@ -12241,6 +12412,7 @@ ep3_laamp_decision_event.1037 = {
 	}
 	#Thief: Teach me about Gallowsbait...
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1037.f
 		trigger = {
 			#Unless you are full in whatever the hooded figure offers
@@ -12365,6 +12537,7 @@ ep3_laamp_decision_event.1037 = {
 	}
 	#Thief Triggered Option: You have aced Gallowsbait in a track
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1037.g
 		trigger = {
 			has_trait = gallowsbait
@@ -12449,7 +12622,7 @@ scripted_trigger 1040_sickly_minor_trigger = {
 ep3_laamp_decision_event.1040 = {
 	type = character_event
 	title = ep3_laamp_decision_event.1040.t
-	window = visit_settlement_window
+	window = LR_town_visit_window # LR 2026-12-29: was visit_settlement_window
 	desc = {
 		#Intro
 		first_valid = {
@@ -12625,6 +12798,7 @@ ep3_laamp_decision_event.1040 = {
 		}
 	}
 	theme = faith
+	override_background = { reference = LR_town_scene } # LR town screen 2026-12-29
 	#Get outta here already
 	override_effect_2d = {
 		trigger = { 
@@ -12776,6 +12950,8 @@ ep3_laamp_decision_event.1040 = {
 		character = scope:1040_fifth_character
 	}	
 	immediate = {
+		set_variable = { name = LR_town_region value = flag:seat } # LR town screen 2026-12-29
+		set_variable = { name = LR_town_people value = flag:none } # LR town screen 2026-12-29
 		#To prevent the character, for whatever reason, managing to not have the variable be removed when exiting VS
 		temporarily_lock_visit_settlement_effect = yes
 		#Set up the ancillary portraits to remind the player of the characters
@@ -12997,6 +13173,8 @@ ep3_laamp_decision_event.1040 = {
 		}
 		show_as_unavailable = { always = yes }
 		reason = visit_healer
+		add_internal_flag = LR_town_place # LR town screen 2026-12-29
+		add_internal_flag = LR_town_healer # LR town screen 2026-12-29
 		custom_tooltip = ep3_laamp_decision_event.1040.a.tt
 		#*Withered* - This needs to be done manually because the scope isn't saved before the next event is triggered if it's run in After = { ... }
 		1030_save_hub_scope_effect = { HUB = church_grounds }
@@ -13037,6 +13215,8 @@ ep3_laamp_decision_event.1040 = {
 		}
 		show_as_unavailable = { always = yes }
 		reason = visit_church
+		add_internal_flag = LR_town_place # LR town screen 2026-12-29
+		add_internal_flag = LR_town_hall # LR town screen 2026-12-29
 		custom_tooltip = ep3_laamp_decision_event.1040.b.tt
 		#*Withered* - This needs to be done manually because the scope isn't saved before the next event is triggered if it's run in After = { ... }
 		1030_save_hub_scope_effect = { HUB = church_grounds }
@@ -13077,6 +13257,8 @@ ep3_laamp_decision_event.1040 = {
 		}
 		show_as_unavailable = { always = yes }
 		reason = visit_garden
+		add_internal_flag = LR_town_place # LR town screen 2026-12-29
+		add_internal_flag = LR_town_garden # LR town screen 2026-12-29
 		custom_tooltip = ep3_laamp_decision_event.1040.c.tt
 		#*Withered* - This needs to be done manually because the scope isn't saved before the next event is triggered if it's run in After = { ... }
 		1030_save_hub_scope_effect = { HUB = church_grounds }
@@ -13110,6 +13292,8 @@ ep3_laamp_decision_event.1040 = {
 			NOT = { exists = scope:laamp_decision_recruited_physician }
 		}
 		reason = recruit_physician
+		add_internal_flag = LR_town_place # LR town screen 2026-12-29
+		add_internal_flag = LR_town_physician # LR town screen 2026-12-29
 		custom_tooltip = ep3_laamp_decision_event.1040.d.tt
 		#*Withered* - This needs to be done manually because the scope isn't saved before the next event is triggered if it's run in After = { ... }
 		1030_save_hub_scope_effect = { HUB = church_grounds }
@@ -13522,7 +13706,7 @@ scripted_trigger 1041_physician_partner_trigger = {
 ep3_laamp_decision_event.1041 = {
 	type = character_event
 	title = ep3_laamp_decision_event.1041.t
-	window = visit_settlement_window
+	window = LR_town_visit_window # LR 2026-12-29: was visit_settlement_window
 	desc = {
 		#What are they up to?
 		first_valid = {
@@ -13636,6 +13820,7 @@ ep3_laamp_decision_event.1041 = {
 		}
 	}
 	theme = medicine
+	override_background = { reference = LR_town_scene } # LR town screen 2026-12-29
 	#Someone close to you is sick
 	override_sound = { 
 		trigger = { 
@@ -13699,6 +13884,8 @@ ep3_laamp_decision_event.1041 = {
 		position = lower_right_portrait
 	}
 	immediate = {
+		set_variable = { name = LR_town_region value = flag:seat } # LR town screen 2026-12-29
+		set_variable = { name = LR_town_people value = flag:r } # LR town screen 2026-12-29
 		#To prevent the character, for whatever reason, managing to not have the variable be removed when exiting VS
 		temporarily_lock_visit_settlement_effect = yes
 		#Can we _not_ repeat the loc?
@@ -13850,6 +14037,7 @@ ep3_laamp_decision_event.1041 = {
 	}
 	#Attempt to improve your health // OR // Attempt to cure (curable) illness
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = {
 			text = {
 				first_valid = {
@@ -13901,6 +14089,7 @@ ep3_laamp_decision_event.1041 = {
 	}
 	#Buy the health artifact
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1041.b
 		scope:1041_health_artifact = {
 			root = {
@@ -13984,6 +14173,7 @@ ep3_laamp_decision_event.1041 = {
 	}
 	#Triggered Option: Your partner or sickly minor is ill
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = {
 			text = ep3_laamp_decision_event.1041.d
 			trigger = { exists = scope:1040_sickly_minor }
@@ -14064,7 +14254,7 @@ scripted_trigger 1043_is_unzealous_trigger = {
 ep3_laamp_decision_event.1043 = {
 	type = character_event
 	title = ep3_laamp_decision_event.1043.t
-	window = visit_settlement_window
+	window = LR_town_visit_window # LR 2026-12-29: was visit_settlement_window
 	desc = {
 		#What are they up to?
 		first_valid = {
@@ -14132,6 +14322,7 @@ ep3_laamp_decision_event.1043 = {
 		}
 	}
 	theme = faith
+	override_background = { reference = LR_town_scene } # LR town screen 2026-12-29
 	override_sound = { reference = "event:/MUSIC/Cues/Events/Sacral Happening/mx_cue_epic_sacral_moment" }
 	override_background = { reference = temple }
 	left_portrait = {
@@ -14204,6 +14395,8 @@ ep3_laamp_decision_event.1043 = {
 		animation = personality_forgiving
 	}
 	immediate = {
+		set_variable = { name = LR_town_region value = flag:seat } # LR town screen 2026-12-29
+		set_variable = { name = LR_town_people value = flag:r } # LR town screen 2026-12-29
 		#To prevent the character, for whatever reason, managing to not have the variable be removed when exiting VS
 		temporarily_lock_visit_settlement_effect = yes
 		#For the background
@@ -14382,6 +14575,7 @@ ep3_laamp_decision_event.1043 = {
 	}
 	#Donate some gold for piety
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1043.a
 		flavor = {
 			first_valid = {
@@ -14470,6 +14664,7 @@ ep3_laamp_decision_event.1043 = {
 	}
 	#Ask for blessing
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1043.b
 		trigger = {
 			NOR = { 
@@ -14736,7 +14931,7 @@ ep3_laamp_decision_event.1043 = {
 ep3_laamp_decision_event.1044 = {
 	type = character_event
 	title = ep3_laamp_decision_event.1043.t
-	window = visit_settlement_window
+	window = LR_town_visit_window # LR 2026-12-29: was visit_settlement_window
 	desc = {
 		first_valid = {
 			#Strange person thinks you're a reincarnation or something? Why not.
@@ -14750,6 +14945,7 @@ ep3_laamp_decision_event.1044 = {
 		}
 	}
 	theme = faith
+	override_background = { reference = LR_town_scene } # LR town screen 2026-12-29
 	override_sound = {
 		trigger = {
 			scope:laamp_clergy_character = { has_variable = 1043_is_epiphanous }
@@ -14792,6 +14988,8 @@ ep3_laamp_decision_event.1044 = {
 		character = scope:visiting_partner
 	}
 	immediate = {
+		set_variable = { name = LR_town_region value = flag:seat } # LR town screen 2026-12-29
+		set_variable = { name = LR_town_people value = flag:r } # LR town screen 2026-12-29
 		#To prevent the character, for whatever reason, managing to not have the variable be removed when exiting VS
 		temporarily_lock_visit_settlement_effect = yes
 		hidden_effect = {
@@ -14806,6 +15004,7 @@ ep3_laamp_decision_event.1044 = {
 	}
 	#Ask for blessing
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = {
 			text = {
 				first_valid = {
@@ -14846,6 +15045,7 @@ ep3_laamp_decision_event.1044 = {
 	}
 	#Triggered Option: Clergy Person wants to join your camp
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1044.b
 		trigger = {
 			scope:laamp_clergy_character = { has_variable = 1043_is_epiphanous }
@@ -14932,7 +15132,7 @@ scripted_trigger 1045_could_unwind_in_garden_trigger = {
 ep3_laamp_decision_event.1045 = {
 	type = character_event
 	title = ep3_laamp_decision_event.1045.t
-	window = visit_settlement_window
+	window = LR_town_visit_window # LR 2026-12-29: was visit_settlement_window
 	desc = {
 		#What's going down in the garden
 		first_valid = {
@@ -14996,6 +15196,7 @@ ep3_laamp_decision_event.1045 = {
 		}
 	}
 	theme = faith
+	override_background = { reference = LR_town_scene } # LR town screen 2026-12-29
 	override_sound = { reference = "event:/SFX/Events/Themes/sfx_event_theme_type_health_good" }
 	override_background = { reference = garden }
 	left_portrait = {
@@ -15030,6 +15231,8 @@ ep3_laamp_decision_event.1045 = {
 		animation = thinking
 	}
 	immediate = {
+		set_variable = { name = LR_town_region value = flag:seat } # LR town screen 2026-12-29
+		set_variable = { name = LR_town_people value = flag:none } # LR town screen 2026-12-29
 		#To prevent the character, for whatever reason, managing to not have the variable be removed when exiting VS
 		temporarily_lock_visit_settlement_effect = yes
 		#For the background
@@ -15331,7 +15534,7 @@ scripted_effect 1047_hire_physician_effect = {
 ep3_laamp_decision_event.1047 = {
 	type = character_event
 	title = ep3_laamp_decision_event.1047.t
-	window = visit_settlement_window
+	window = LR_town_visit_window # LR 2026-12-29: was visit_settlement_window
 	desc = {
 		#What're they doing?
 		first_valid = {
@@ -15372,6 +15575,7 @@ ep3_laamp_decision_event.1047 = {
 		}
 	}
 	theme = learning
+	override_background = { reference = LR_town_scene } # LR town screen 2026-12-29
 	override_sound = { reference = "event:/MUSIC/Cues/Events/Positive/mx_cue_postive_effect" }
 	override_background = { reference = location_study }
 	left_portrait = {
@@ -15393,6 +15597,8 @@ ep3_laamp_decision_event.1047 = {
 		animation = reading
 	}
 	immediate = {
+		set_variable = { name = LR_town_region value = flag:seat } # LR town screen 2026-12-29
+		set_variable = { name = LR_town_people value = flag:r } # LR town screen 2026-12-29
 		#To prevent the character, for whatever reason, managing to not have the variable be removed when exiting VS
 		temporarily_lock_visit_settlement_effect = yes
 		#Run this once: Re-save the portrait so the Physician is not the 1040_third_character (since they narratively moved to their study)
@@ -15408,6 +15614,7 @@ ep3_laamp_decision_event.1047 = {
 	}
 	#Pay gold
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1047.a
 		pay_short_term_gold = {
 			target = scope:laamp_physician_recruit
@@ -15426,6 +15633,7 @@ ep3_laamp_decision_event.1047 = {
 	}
 	#Have x piety
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1047.b
 		trigger = { piety >= 1000 }
 		show_as_unavailable = { always = yes }
@@ -15438,6 +15646,7 @@ ep3_laamp_decision_event.1047 = {
 	}
 	#Learning duel
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1047.c
 		duel = {
 			skill = learning
@@ -15557,6 +15766,7 @@ scripted_effect 1050_finished_castle_effect = {
 
 #Can reinforce MaA
 scripted_trigger 1050_has_maa_to_reinforce_trigger = {
+	LR_town_adventurer_trigger = yes # LR town screen 2026-12-29
 	any_maa_regiment ?= { maa_current_troops_count < maa_max_troops_count }
 }
 
@@ -15579,7 +15789,7 @@ scripted_trigger 1050_done_with_castle_trigger = {
 ep3_laamp_decision_event.1050 = {
 	type = character_event
 	title = ep3_laamp_decision_event.1050.t
-	window = visit_settlement_window
+	window = LR_town_visit_window # LR 2026-12-29: was visit_settlement_window
 	desc = {
 		#Intro
 		first_valid = {
@@ -15745,6 +15955,7 @@ ep3_laamp_decision_event.1050 = {
 		}
 	}
 	theme = martial
+	override_background = { reference = LR_town_scene } # LR town screen 2026-12-29
 	#Get outta here already
 	override_effect_2d = {
 		trigger = { 
@@ -15816,6 +16027,8 @@ ep3_laamp_decision_event.1050 = {
 		character = scope:1050_fourth_character
 	}
 	immediate = {
+		set_variable = { name = LR_town_region value = flag:seat } # LR town screen 2026-12-29
+		set_variable = { name = LR_town_people value = flag:none } # LR town screen 2026-12-29
 		#To prevent the character, for whatever reason, managing to not have the variable be removed when exiting VS
 		temporarily_lock_visit_settlement_effect = yes
 		#Set up the ancillary portraits to remind the player of the characters
@@ -15995,6 +16208,8 @@ ep3_laamp_decision_event.1050 = {
 		}
 		show_as_unavailable = { always = yes }
 		reason = visit_training_grounds
+		add_internal_flag = LR_town_place # LR town screen 2026-12-29
+		add_internal_flag = LR_town_training # LR town screen 2026-12-29
 		custom_tooltip = ep3_laamp_decision_event.1050.a.tt
 		#*Withered* - This needs to be done manually because the scope isn't saved before the next event is triggered if it's run in After = { ... }
 		1030_save_hub_scope_effect = { HUB = castle_grounds }
@@ -16025,6 +16240,8 @@ ep3_laamp_decision_event.1050 = {
 		}
 		show_as_unavailable = { always = yes }
 		reason = visit_garrison
+		add_internal_flag = LR_town_place # LR town screen 2026-12-29
+		add_internal_flag = LR_town_garrison # LR town screen 2026-12-29
 		custom_tooltip = ep3_laamp_decision_event.1050.b.tt
 		#*Withered* - This needs to be done manually because the scope isn't saved before the next event is triggered if it's run in After = { ... }
 		1030_save_hub_scope_effect = { HUB = castle_grounds }
@@ -16081,6 +16298,8 @@ ep3_laamp_decision_event.1050 = {
 			}
 		}
 		reason = reinforce_maa
+		add_internal_flag = LR_town_place # LR town screen 2026-12-29
+		add_internal_flag = LR_town_soldiers # LR town screen 2026-12-29
 		custom_tooltip = ep3_laamp_decision_event.1050.c.tt
 		#*Withered* - This needs to be done manually because the scope isn't saved before the next event is triggered if it's run in After = { ... }
 		1030_save_hub_scope_effect = { HUB = castle_grounds }
@@ -16108,6 +16327,8 @@ ep3_laamp_decision_event.1050 = {
 			NOT = { exists = scope:laamp_decision_recruited_bodyguard }
 		}
 		reason = recruit_bodyguard
+		add_internal_flag = LR_town_place # LR town screen 2026-12-29
+		add_internal_flag = LR_town_bodyguard # LR town screen 2026-12-29
 		#Been there once already
 		if = {
 			limit = { exists = scope:been_to_bodyguard }
@@ -16389,7 +16610,7 @@ scripted_trigger 1051_maxed_blademaster_trigger = {
 ep3_laamp_decision_event.1051 = { 
 	type = character_event
 	title = ep3_laamp_decision_event.1051.t
-	window = visit_settlement_window
+	window = LR_town_visit_window # LR 2026-12-29: was visit_settlement_window
 	desc = {
 		#What're they doing?
 		first_valid = {
@@ -16437,6 +16658,7 @@ ep3_laamp_decision_event.1051 = {
 		}
 	}
 	theme = martial
+	override_background = { reference = LR_town_scene } # LR town screen 2026-12-29
 	override_sound = { reference = "event:/SFX/Events/Themes/sfx_event_theme_type_activity" }
 	override_background = { reference = ep2_tournament }
 	left_portrait = {
@@ -16458,6 +16680,8 @@ ep3_laamp_decision_event.1051 = {
 		animation = disapproval
 	}
 	immediate = {
+		set_variable = { name = LR_town_region value = flag:seat } # LR town screen 2026-12-29
+		set_variable = { name = LR_town_people value = flag:r } # LR town screen 2026-12-29
 		#To prevent the character, for whatever reason, managing to not have the variable be removed when exiting VS
 		temporarily_lock_visit_settlement_effect = yes
 		#Can we _not_ repeat the loc?
@@ -16548,6 +16772,7 @@ ep3_laamp_decision_event.1051 = {
 	}
 	#RAAAH TRAINING
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1051.a
 		trigger = {
 			gold >= visit_settlement_paid_training_value
@@ -16591,6 +16816,7 @@ ep3_laamp_decision_event.1051 = {
 	}
 	#Hire the guy as Master of Arms?
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1051.b
 		trigger = {
 			custom_description = {
@@ -16771,7 +16997,7 @@ scripted_trigger 1053_worse_martial_character_trigger = {
 ep3_laamp_decision_event.1053 = {
 	type = character_event
 	title = ep3_laamp_decision_event.1053.t
-	window = visit_settlement_window
+	window = LR_town_visit_window # LR 2026-12-29: was visit_settlement_window
 	desc = {
 		#What're they doing?
 		first_valid = {
@@ -16800,6 +17026,7 @@ ep3_laamp_decision_event.1053 = {
 		}
 	}
 	theme = landless_adventurer
+	override_background = { reference = LR_town_scene } # LR town screen 2026-12-29
 	override_icon = { reference = "gfx/interface/icons/event_types/type_duty.dds" }
 	override_background = { reference = armory }
 	left_portrait = {
@@ -16856,6 +17083,8 @@ ep3_laamp_decision_event.1053 = {
 		animation = disapproval
 	}
 	immediate = {
+		set_variable = { name = LR_town_region value = flag:seat } # LR town screen 2026-12-29
+		set_variable = { name = LR_town_people value = flag:cr } # LR town screen 2026-12-29
 		#To prevent the character, for whatever reason, managing to not have the variable be removed when exiting VS
 		temporarily_lock_visit_settlement_effect = yes
 		#Can we _not_ repeat the loc?
@@ -16946,6 +17175,7 @@ ep3_laamp_decision_event.1053 = {
 	}
 	#Hey, FirstPerson, want to join us?
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1053.a
 		pay_short_term_gold = {
 			target = scope:laamp_plain_guard
@@ -16963,6 +17193,7 @@ ep3_laamp_decision_event.1053 = {
 	}
 	#How about you, more skilled SecondPerson?
 	option = {
+		add_internal_flag = LR_town_card_c # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1053.b
 		pay_short_term_gold = {
 			target = scope:laamp_talented_guard
@@ -17174,7 +17405,7 @@ scripted_trigger 1055_is_famous_trigger = {
 ep3_laamp_decision_event.1055 = {
 	type = character_event
 	title = ep3_laamp_decision_event.1055.t
-	window = visit_settlement_window
+	window = LR_town_visit_window # LR 2026-12-29: was visit_settlement_window
 	desc = {
 		#What're they doing?
 		first_valid = {
@@ -17216,6 +17447,7 @@ ep3_laamp_decision_event.1055 = {
 		}
 	}
 	theme = landless_adventurer
+	override_background = { reference = LR_town_scene } # LR town screen 2026-12-29
 	override_sound = { 
 		trigger = { 1055_is_famous_trigger = yes }
 		reference = "event:/DLC/FP4/MUSIC/Stingers/mx_stinger_legends_lvl_03"
@@ -17286,6 +17518,8 @@ ep3_laamp_decision_event.1055 = {
 		reference = legend_glow
 	}
 	immediate = {
+		set_variable = { name = LR_town_region value = flag:seat } # LR town screen 2026-12-29
+		set_variable = { name = LR_town_people value = flag:r } # LR town screen 2026-12-29
 		#To prevent the character, for whatever reason, managing to not have the variable be removed when exiting VS
 		temporarily_lock_visit_settlement_effect = yes
 		#Can we _not_ repeat the loc?
@@ -17354,6 +17588,7 @@ ep3_laamp_decision_event.1055 = {
 	}
 	#Based on Prestige level
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1055.a
 		trigger = { #This could be upgraded to diminishing returns
 			custom_tooltip = {
@@ -17379,6 +17614,7 @@ ep3_laamp_decision_event.1055 = {
 	}
 	#Based on Piety level
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1055.b
 		trigger = { 
 			piety_level >= low_piety_level
@@ -17407,6 +17643,7 @@ ep3_laamp_decision_event.1055 = {
 	}
 	#Scrounging for desperate soldiers with lower cost Provisions
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1055.c
 		trigger = {
 			domicile ?= { provisions >= scope:least_damaged_maa_missing_soldiers }
@@ -17439,6 +17676,7 @@ ep3_laamp_decision_event.1055 = {
 	}
 	#I am a Knight-Errant, you _fool_! Bask in my righteousness.
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1055.d
 		trigger = {
 			has_trait = knight_errant
@@ -17515,7 +17753,7 @@ scripted_effect 1057_hire_bodyguard_effect = {
 ep3_laamp_decision_event.1057 = {
 	type = character_event
 	title = ep3_laamp_decision_event.1057.t
-	window = visit_settlement_window
+	window = LR_town_visit_window # LR 2026-12-29: was visit_settlement_window
 	desc = {
 		#What're they doing?
 		first_valid = {
@@ -17556,6 +17794,7 @@ ep3_laamp_decision_event.1057 = {
 		}
 	}
 	theme = landless_adventurer
+	override_background = { reference = LR_town_scene } # LR town screen 2026-12-29
 	override_sound = { reference = "event:/MUSIC/Cues/Events/Positive/mx_cue_postive_effect" }
 	override_background = { reference = alley_day }
 	left_portrait = {
@@ -17615,6 +17854,8 @@ ep3_laamp_decision_event.1057 = {
 		animation = disappointed
 	}
 	immediate = {
+		set_variable = { name = LR_town_region value = flag:seat } # LR town screen 2026-12-29
+		set_variable = { name = LR_town_people value = flag:r } # LR town screen 2026-12-29
 		#To prevent the character, for whatever reason, managing to not have the variable be removed when exiting VS
 		temporarily_lock_visit_settlement_effect = yes
 		#Run this once: Re-save the portrait so the Bodyguard is not the 1050_third_character (since they narratively moved to the alley)
@@ -17630,6 +17871,7 @@ ep3_laamp_decision_event.1057 = {
 	}
 	#Pay gold
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1057.a
 		pay_short_term_gold = {
 			target = scope:laamp_bodyguard_recruit
@@ -17655,6 +17897,7 @@ ep3_laamp_decision_event.1057 = {
 	}
 	#Flex Prowess
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1057.b
 		trigger = { 
 			prowess > high_skill_rating
@@ -17668,6 +17911,7 @@ ep3_laamp_decision_event.1057 = {
 	}
 	#Diplomacy duel
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1057.c
 		duel = {
 			skill = diplomacy
@@ -17737,6 +17981,7 @@ ep3_laamp_decision_event.1057 = {
 	}
 	#Triggered Option: Gallant-flex them
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1057.d
 		trigger = { has_trait = gallant }
 		show_as_unavailable = { always = yes }
@@ -17841,7 +18086,7 @@ scripted_trigger 1060_is_quartermaster_available_trigger = {
 ep3_laamp_decision_event.1060 = {
 	type = character_event
 	title = ep3_laamp_decision_event.1060.t
-	window = visit_settlement_window
+	window = LR_town_visit_window # LR 2026-12-29: was visit_settlement_window
 	desc = {
 		#Intro
 		first_valid = {
@@ -17989,6 +18234,7 @@ ep3_laamp_decision_event.1060 = {
 		}
 	}
 	theme = stewardship
+	override_background = { reference = LR_town_scene } # LR town screen 2026-12-29
 	#Get outta here already
 	override_effect_2d = {
 		trigger = { 
@@ -18051,6 +18297,8 @@ ep3_laamp_decision_event.1060 = {
 		character = scope:1060_sixth_character
 	}
 	immediate = {
+		set_variable = { name = LR_town_region value = flag:seat } # LR town screen 2026-12-29
+		set_variable = { name = LR_town_people value = flag:none } # LR town screen 2026-12-29
 		#To prevent the character, for whatever reason, managing to not have the variable be removed when exiting VS
 		temporarily_lock_visit_settlement_effect = yes
 		#Can we _not_ repeat the loc?
@@ -18478,6 +18726,8 @@ ep3_laamp_decision_event.1060 = {
 		}
 		show_as_unavailable = { always = yes }
 		reason = visit_weaponsmith
+		add_internal_flag = LR_town_place # LR town screen 2026-12-29
+		add_internal_flag = LR_town_weaponsmith # LR town screen 2026-12-29
 		highlight_portrait = scope:laamp_weaponsmith_craftsman
 		custom_tooltip = ep3_laamp_decision_event.1060.a.tt
 		#*Withered* - This needs to be done manually because the scope isn't saved before the next event is triggered if it's run in After = { ... }
@@ -18522,6 +18772,8 @@ ep3_laamp_decision_event.1060 = {
 		}
 		show_as_unavailable = { always = yes }
 		reason = visit_armorsmith
+		add_internal_flag = LR_town_place # LR town screen 2026-12-29
+		add_internal_flag = LR_town_armourer # LR town screen 2026-12-29
 		highlight_portrait = scope:laamp_armorer_craftsman
 		custom_tooltip = ep3_laamp_decision_event.1060.b.tt
 		#*Withered* - This needs to be done manually because the scope isn't saved before the next event is triggered if it's run in After = { ... }
@@ -18553,6 +18805,8 @@ ep3_laamp_decision_event.1060 = {
 		}
 		show_as_unavailable = { always = yes }
 		reason = visit_jeweler
+		add_internal_flag = LR_town_place # LR town screen 2026-12-29
+		add_internal_flag = LR_town_jeweller # LR town screen 2026-12-29
 		highlight_portrait = scope:laamp_jeweler_craftsman
 		custom_tooltip = ep3_laamp_decision_event.1060.c.tt
 		#*Withered* - This needs to be done manually because the scope isn't saved before the next event is triggered if it's run in After = { ... }
@@ -18581,6 +18835,8 @@ ep3_laamp_decision_event.1060 = {
 			NOT = { exists = scope:laamp_decision_recruited_quartermaster }
 		}
 		reason = unlocked_quartermaster
+		add_internal_flag = LR_town_place # LR town screen 2026-12-29
+		add_internal_flag = LR_town_quartermaster # LR town screen 2026-12-29
 		highlight_portrait = scope:laamp_quartermaster_recruit
 		custom_tooltip = ep3_laamp_decision_event.1060.d.tt
 		#*Withered* - This needs to be done manually because the scope isn't saved before the next event is triggered if it's run in After = { ... }
@@ -18779,7 +19035,7 @@ scripted_effect 1061_buy_item_effect = {
 ep3_laamp_decision_event.1061 = {
 	type = character_event
 	title = ep3_laamp_decision_event.1061.t
-	window = visit_settlement_window
+	window = LR_town_visit_window # LR 2026-12-29: was visit_settlement_window
 	desc = {
 		first_valid = {
 			#We've returned to this scene, now what
@@ -18815,6 +19071,7 @@ ep3_laamp_decision_event.1061 = {
 		}
 	}
 	theme = stewardship
+	override_background = { reference = LR_town_scene } # LR town screen 2026-12-29
 	override_sound = { reference = "event:/SFX/Events/Themes/sfx_event_theme_type_martial" }
 	override_background = { reference = armory }
 	left_portrait = {
@@ -18844,6 +19101,8 @@ ep3_laamp_decision_event.1061 = {
 		position = lower_right_portrait
 	}
 	immediate = {
+		set_variable = { name = LR_town_region value = flag:seat } # LR town screen 2026-12-29
+		set_variable = { name = LR_town_people value = flag:wares } # LR town screen 2026-12-29
 		#To prevent the character, for whatever reason, managing to not have the variable be removed when exiting VS
 		temporarily_lock_visit_settlement_effect = yes
 		location.province_owner = { save_scope_as = bg_override_char }
@@ -18963,6 +19222,7 @@ ep3_laamp_decision_event.1061 = {
 	}
 	#Weapon #1
 	option = {
+		add_internal_flag = LR_town_card_1 # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1061.a
 		#Pay gold, transfer weapon
 		scope:1061_first_weapon = { 1061_buy_item_effect = yes }
@@ -18979,6 +19239,7 @@ ep3_laamp_decision_event.1061 = {
 	}
 	#Weapon #2
 	option = {
+		add_internal_flag = LR_town_card_2 # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1061.b
 		#Pay gold, transfer weapon
 		scope:1061_second_weapon = { 1061_buy_item_effect = yes }
@@ -18995,6 +19256,7 @@ ep3_laamp_decision_event.1061 = {
 	}
 	#Weapon #3
 	option = {
+		add_internal_flag = LR_town_card_3 # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1061.c
 		#Pay gold, transfer weapon
 		scope:1061_third_weapon = { 1061_buy_item_effect = yes }
@@ -19062,7 +19324,7 @@ scripted_effect 1063_bought_armor_effect = {
 ep3_laamp_decision_event.1063 = {
 	type = character_event
 	title = ep3_laamp_decision_event.1063.t
-	window = visit_settlement_window
+	window = LR_town_visit_window # LR 2026-12-29: was visit_settlement_window
 	desc = {
 		first_valid = {
 			#We've returned to this scene, now what
@@ -19098,6 +19360,7 @@ ep3_laamp_decision_event.1063 = {
 		}
 	}
 	theme = stewardship
+	override_background = { reference = LR_town_scene } # LR town screen 2026-12-29
 	override_sound = { reference = "event:/SFX/Events/Themes/sfx_event_theme_type_generic" }
 	override_background = { reference = armory }
 	left_portrait = {
@@ -19127,6 +19390,8 @@ ep3_laamp_decision_event.1063 = {
 		position = lower_right_portrait
 	}
 	immediate = {
+		set_variable = { name = LR_town_region value = flag:seat } # LR town screen 2026-12-29
+		set_variable = { name = LR_town_people value = flag:wares } # LR town screen 2026-12-29
 		#To prevent the character, for whatever reason, managing to not have the variable be removed when exiting VS
 		temporarily_lock_visit_settlement_effect = yes
 		location.province_owner = { save_scope_as = bg_override_char }
@@ -19246,6 +19511,7 @@ ep3_laamp_decision_event.1063 = {
 	}
 	#Armor #1
 	option = {
+		add_internal_flag = LR_town_card_1 # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1063.a
 		#Pay gold, transfer armor
 		scope:1063_first_armor = { 1061_buy_item_effect = yes }
@@ -19262,6 +19528,7 @@ ep3_laamp_decision_event.1063 = {
 	}
 	#Armor #2
 	option = {
+		add_internal_flag = LR_town_card_2 # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1063.b
 		#Pay gold, transfer armor
 		scope:1063_second_armor = { 1061_buy_item_effect = yes }
@@ -19278,6 +19545,7 @@ ep3_laamp_decision_event.1063 = {
 	}
 	#Armor #3
 	option = {
+		add_internal_flag = LR_town_card_3 # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1063.c
 		#Pay gold, transfer armor
 		scope:1063_third_armor = { 1061_buy_item_effect = yes }
@@ -19409,7 +19677,7 @@ scripted_effect 1065_bought_accessory_effect = {
 ep3_laamp_decision_event.1065 = {
 	type = character_event
 	title = ep3_laamp_decision_event.1065.t
-	window = visit_settlement_window
+	window = LR_town_visit_window # LR 2026-12-29: was visit_settlement_window
 	desc = {
 		first_valid = {
 			#We've returned to this scene, now what
@@ -19445,6 +19713,7 @@ ep3_laamp_decision_event.1065 = {
 		}
 	}
 	theme = stewardship
+	override_background = { reference = LR_town_scene } # LR town screen 2026-12-29
 	override_background = { reference = physicians_study }
 	left_portrait = {
 		trigger = { exists = scope:visiting_partner }
@@ -19501,6 +19770,8 @@ ep3_laamp_decision_event.1065 = {
 		position = lower_right_portrait
 	}
 	immediate = {
+		set_variable = { name = LR_town_region value = flag:seat } # LR town screen 2026-12-29
+		set_variable = { name = LR_town_people value = flag:wares } # LR town screen 2026-12-29
 		#To prevent the character, for whatever reason, managing to not have the variable be removed when exiting VS
 		temporarily_lock_visit_settlement_effect = yes
 		location.province_owner = { save_scope_as = bg_override_char }
@@ -19675,6 +19946,7 @@ ep3_laamp_decision_event.1065 = {
 	}
 	#Accessory #1
 	option = {
+		add_internal_flag = LR_town_card_1 # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1065.a
 		#Pay gold, transfer Accessory
 		scope:1065_first_accessory = { 1061_buy_item_effect = yes }
@@ -19691,6 +19963,7 @@ ep3_laamp_decision_event.1065 = {
 	}
 	#Accessory #2
 	option = {
+		add_internal_flag = LR_town_card_2 # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1065.b
 		#Pay gold, transfer Accessory
 		scope:1065_second_accessory = { 1061_buy_item_effect = yes }
@@ -19707,6 +19980,7 @@ ep3_laamp_decision_event.1065 = {
 	}
 	#Accessory #3
 	option = {
+		add_internal_flag = LR_town_card_3 # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1065.c
 		#Pay gold, transfer Accessory
 		scope:1065_third_accessory = { 1061_buy_item_effect = yes }
@@ -19773,7 +20047,7 @@ scripted_effect 1067_hire_quartermaster_effect = {
 ep3_laamp_decision_event.1067 = {
 	type = character_event
 	title = ep3_laamp_decision_event.1067.t
-	window = visit_settlement_window
+	window = LR_town_visit_window # LR 2026-12-29: was visit_settlement_window
 	desc = {
 		first_valid = {
 			#We've returned to this scene, now what
@@ -19813,6 +20087,7 @@ ep3_laamp_decision_event.1067 = {
 		}
 	}
 	theme = landless_adventurer
+	override_background = { reference = LR_town_scene } # LR town screen 2026-12-29
 	override_sound = { reference = "event:/MUSIC/Cues/Events/Positive/mx_cue_postive_effect" }
 	override_background = { reference = tavern }
 	left_portrait = {
@@ -19824,6 +20099,8 @@ ep3_laamp_decision_event.1067 = {
 		animation = drink_goblet
 	}
 	immediate = {
+		set_variable = { name = LR_town_region value = flag:seat } # LR town screen 2026-12-29
+		set_variable = { name = LR_town_people value = flag:r } # LR town screen 2026-12-29
 		#To prevent the character, for whatever reason, managing to not have the variable be removed when exiting VS
 		temporarily_lock_visit_settlement_effect = yes
 		#Run this once: Re-save the portrait so the Quartermaster is not the 1060_third_character (since they narratively moved to the tavern)
@@ -19839,6 +20116,7 @@ ep3_laamp_decision_event.1067 = {
 	}
 	#Pay up
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1067.a
 		pay_short_term_gold = {
 			target = scope:laamp_quartermaster_recruit
@@ -19856,6 +20134,7 @@ ep3_laamp_decision_event.1067 = {
 	}
 	#I have a sizeable camp for you to manage
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1067.b
 		trigger = {
 			custom_tooltip = {
@@ -19874,6 +20153,7 @@ ep3_laamp_decision_event.1067 = {
 	}
 	#Intrigue duel
 	option = {
+		add_internal_flag = LR_town_card_r # LR town screen 2026-12-29
 		name = ep3_laamp_decision_event.1067.c
 		duel = {
 			skill = intrigue

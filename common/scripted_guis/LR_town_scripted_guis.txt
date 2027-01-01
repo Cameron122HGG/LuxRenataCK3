@@ -1,0 +1,60 @@
+﻿# LR 2026-12-29: the button Go into Town (county panel, city screens) and those on the shrines page (tools/painted_scenes/build_towns.py, generated: do not edit by hand)
+LR_town_go = { # scope:town is the province
+	scope = character
+	saved_scopes = { town }
+	is_shown = {
+		LR_town_ruler_visitor_trigger = yes
+		scope:town = { has_holding = yes }
+	}
+	is_valid = { LR_town_may_go_trigger = yes }
+	effect = { LR_town_go_effect = yes }
+}
+
+LR_shrine_openly = { # the own faith allows this cult
+	scope = character
+	saved_scopes = { patron_god_name }
+	is_shown = { LR_cult_permitted_trigger = { GOD = scope:patron_god_name } }
+}
+
+LR_shrine_learn = { # hearing of a cult is not learning it. The gods of the own faith need not be learned
+	scope = character
+	saved_scopes = { patron_god_name }
+	is_shown = {
+		NOR = {
+			LR_cult_known_trigger = { GOD = scope:patron_god_name }
+			LR_patron_god_honoured_trigger = { GOD = scope:patron_god_name }
+		}
+	}
+	is_valid = { piety >= 50 }
+	effect = {
+		add_piety = -50
+		LR_cult_list_add_effect = { LIST = LR_known_cults GOD = scope:patron_god_name }
+		if = {
+			limit = { is_target_in_variable_list = { name = LR_heard_cults target = scope:patron_god_name } }
+			remove_list_variable = { name = LR_heard_cults target = scope:patron_god_name }
+		}
+	}
+}
+
+LR_shrine_in_secret = {
+	scope = character
+	saved_scopes = { patron_god_name }
+	is_valid = { LR_cult_may_keep_in_secret_trigger = { GOD = scope:patron_god_name } }
+	effect = {
+		if = {
+			limit = {
+				LR_cult_may_keep_in_secret_trigger = { GOD = scope:patron_god_name }
+				NOT = { var:patron_god ?= scope:patron_god_name }
+			}
+			LR_patron_god_switch_effect = { GOD = scope:patron_god_name EFFECT = LR_patron_god_set_effect }
+			if = {
+				limit = {
+					NOT = {
+						any_secret = { type = secret_lr_hidden_cult }
+					}
+				}
+				add_secret = { type = secret_lr_hidden_cult }
+			}
+		}
+	}
+}

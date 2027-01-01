@@ -18,7 +18,10 @@ LR_principate_adopt_successor_interaction = {
 		scope:recipient = {
 			custom_tooltip = { # LR 2026-11-19: the cursus honorum
 				text = LR_principate_adopt_rank_tt
-				merit_level >= 2
+				OR = {
+					merit_level >= 2
+					is_child_of = scope:actor # LR 2026-12-28: a strong Princeps can hand power to a child
+				}
 			}
 		}
 		scope:actor = {
@@ -30,7 +33,16 @@ LR_principate_adopt_successor_interaction = {
 	}
 
 	cost = { # LR 2026-11-19 (user): influence as auctoritas (trial)
-		influence = 100
+		influence = {
+			value = 100
+			if = { # LR 2026-12-28: a strong Princeps can hand power to a child
+				limit = {
+					exists = scope:recipient
+					scope:recipient = { is_child_of = scope:actor }
+				}
+				value = 0
+			}
+		}
 		prestige = 100
 	}
 
@@ -40,6 +52,7 @@ LR_principate_adopt_successor_interaction = {
 		scope:recipient = { save_scope_as = new_heir }
 		scope:actor = {
 			LR_principate_adopt_successor_effect = yes
+			LR_vote_again_effect = yes # LR 2026-12-28: the voters and the succession panel follow at once
 		}
 	}
 
@@ -68,7 +81,7 @@ LR_principate_adopt_successor_interaction = {
 			var:principate_adopted_heir ?= { is_alive = yes }
 		}
 		modifier = {
-			add = 20
+			add = 50 # LR 2026-12-28: a strong Princeps can hand power to a child
 			scope:recipient = { is_child_of = scope:actor }
 		}
 		modifier = {

@@ -602,7 +602,7 @@ tgp_japan_establish_soryo_administration_decision = {
 			has_realm_law = japanese_regency_succession_law
 		}
 		is_independent_ruler = yes
-		has_government = japan_ritsuryo_government
+		government_has_flag = government_is_japan_administrative # LR 2026-12-21: was has_government = japan_ritsuryo_government; LR's court regents are on Chotei
 		has_realm_law = japanese_bureaucracy_3
 		custom_tooltip = {
 			text = house_head_create_faction_cohesion_hard_tt
@@ -674,12 +674,16 @@ tgp_japan_become_shogun_decision = {
 			has_global_variable = shogunate_established
 			has_global_variable = tenno_restored
 		}
-		top_liege ?= { has_title = title:e_japan }
+		top_liege ?= { LR_holds_japanese_court_trigger = yes } # LR 2026-12-29: either court (was e_japan)
 		tgp_is_in_ceremonial_house_trigger = no
 		has_tgp_dlc_trigger = yes
 	}
 
 	is_valid = {
+		custom_tooltip = { # LR 2026-12-29: shown under either court; the work waits for one Japan
+			text = LR_japanese_courts_must_be_united_tt
+			exists = title:e_japan.holder
+		}
 		# Is Regent
 		custom_tooltip = {
 			text = tgp_japan_become_shogun_decision_top_liege_trigger
@@ -764,11 +768,15 @@ tgp_japan_emperor_restoration_decision = {
 			tgp_has_ceremonial_liege_title_trigger = yes
 		}
 		NOT = { has_global_variable = tenno_restored }
-		top_liege ?= { has_title = title:e_japan }
+		top_liege ?= { LR_holds_japanese_court_trigger = yes } # LR 2026-12-29: either court (was e_japan)
 		has_tgp_dlc_trigger = yes
 	}
 
 	is_valid = {
+		custom_tooltip = { # LR 2026-12-29: shown under either court; the work waits for one Japan
+			text = LR_japanese_courts_must_be_united_tt
+			exists = title:e_japan.holder
+		}
 		is_independent_ruler = yes
 		has_title = title:e_japan
 		tgp_has_ceremonial_liege_title_trigger = yes
@@ -788,7 +796,7 @@ tgp_japan_emperor_restoration_decision = {
 		custom_tooltip = {
 			text = tgp_japan_no_other_powerful_forces_trigger
 			NOT = {
-				title:e_japan.holder = {
+				title:e_japan.holder ?= { # LR 2026-12-29: was =; unheld while the courts are divided
 					any_vassal = {
 						NOR = {
 							this = root
@@ -864,7 +872,7 @@ tgp_japan_imperial_branch_decision = {
 		# Monks need not apply
 		NOT = { has_trait = devoted }
 		# Must be within Japan
-		top_liege ?= { has_title = title:e_japan }
+		top_liege ?= { LR_holds_japanese_court_trigger = yes } # LR 2026-12-29: either court (was e_japan)
 		has_tgp_dlc_trigger = yes
 		ceremonial_liege ?= { government_is_japanese_trigger = yes }
 	}
@@ -1430,6 +1438,7 @@ tgp_japan_restore_japanese_monarchy_decision = {
 	is_shown = {
 		LR_decision_date_reached_trigger = { DATE = 5476.1.1 } # LR age gate (tools/decision_age_gates): the Medieval age (after the fall of the West)
 		government_is_japanese_trigger = yes
+		LR_japanese_courts_divided_trigger = no # LR 2026-12-29: both thrones reign: nothing to restore
 		# Chrysanthemum no longer part of Japan or destroyed
 		trigger_if = {
 			limit = { exists = title:k_chrysanthemum_throne.holder }
@@ -1500,6 +1509,7 @@ tgp_japan_restore_japanese_government_decision = {
 		LR_decision_date_reached_trigger = { DATE = 5476.1.1 } # LR age gate (tools/decision_age_gates): the Medieval age (after the fall of the West)
 		government_is_japanese_trigger = yes
 		NOT = { government_has_flag = government_is_japan_administrative }
+		LR_japanese_courts_divided_trigger = no # LR 2026-12-29: both thrones reign: nothing to restore
 		# Japan not governed Japanesely or destroyed
 		trigger_if = {
 			limit = { exists = title:e_japan.holder }

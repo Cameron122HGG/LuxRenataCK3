@@ -231,7 +231,7 @@ dynastic_cycle_yearly_pulse = {
 							limit = {
 								OR = {
 									situation_current_phase = situation_dynastic_cycle_phase_instability_conquest
-									situation_current_phase = situation_dynastic_cycle_phase_instability
+									LR_dc_unsettled_phase_trigger = yes # LR 2026-12-28 rival
 								}
 							}
 							situation_top_sub_region = {
@@ -245,11 +245,26 @@ dynastic_cycle_yearly_pulse = {
 				}
 				trigger_situation_catalyst = catalyst_hegemon_above_legitimacy_yearly
 			}
+			# LR 2026-12-28 merit: Song starts 1066 with about a seventh of China, so this threw China into Division on 3 January and destroyed
+			# h_china, and with it the imperial examination. It counts only once the emperor has held enough of China (title variable).
+			if = {
+				limit = {
+					scope:hegemon_title = {
+						NOT = { has_variable = LR_held_enough_lands }
+						any_de_jure_county = {
+							percent >= catalyst_hegemony_far_too_few_lands_value
+							holder.top_liege = scope:hegemon
+						}
+					}
+				}
+				scope:hegemon_title = { set_variable = { name = LR_held_enough_lands value = yes } }
+			}
 			### Hegemon holds FAR too few de jure lands (similar to loss of mandate)
 			if = {
 				limit = {
 					situation_top_has_catalyst = catalyst_hegemony_far_too_few_lands
 					scope:hegemon_title = {
+						has_variable = LR_held_enough_lands # LR 2026-12-28 merit
 						any_de_jure_county = {
 							percent < catalyst_hegemony_far_too_few_lands_value
 							holder.top_liege = scope:hegemon
@@ -257,6 +272,7 @@ dynastic_cycle_yearly_pulse = {
 					}
 				}
 				trigger_situation_catalyst = catalyst_hegemony_far_too_few_lands
+				scope:hegemon_title = { remove_variable = LR_held_enough_lands } # LR 2026-12-28 merit: the next emperor starts afresh
 			}
 			### Hegemon holds too few de jure lands
 			if = {
@@ -325,5 +341,6 @@ dynastic_cycle_yearly_pulse = {
 				}
 		    }
 		}
+		LR_rival_thrones_yearly_effect = yes # LR 2026-12-28 rival
 	}
 }

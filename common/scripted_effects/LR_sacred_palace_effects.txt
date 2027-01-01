@@ -1,19 +1,16 @@
 ﻿# LR 2026-12-17 Struggle for the Sacred Palace (LR_sacred_palace_struggle.txt)
 
-# Global: start the struggle if it is not running and a Sekretocracy ruler leads the East. Not while the January 1066
-# collapse is still running (LR_byz_collapse.0003 starts it once the client kings are gone).
+# Global: start the struggle if it is not running and a Sekretocracy ruler leads the East.
 LR_sacred_palace_try_start_effect = {
 	if = {
 		limit = {
+			LR_sacred_palace_struggle_enabled_trigger = yes # LR 2026-12-23: game rule
 			NOT = { exists = struggle:LR_sacred_palace_struggle }
 			NOT = { exists = global_var:LR_sacred_palace_won } # LR 12-17 (audit): won, waiting for an ending
-			NOT = { exists = global_var:LR_byz_collapse_running }
 			LR_sacred_palace_ruler_exists_trigger = yes
 		}
-		# LR 12-17 (option D): in January, leaning on the themes and the client kings
-		# (LR_byz_collapse.0001) starts the struggle in the Anarchy of the Themes; else the Palace Ascendant
 		if = {
-			limit = { global_var:LR_byz_collapse_path ?= flag:themes }
+			limit = { current_date = 6020.1.1 } # LR 2026-12-28: the 1020 start opens in the Anarchy
 			start_struggle = {
 				struggle_type = LR_sacred_palace_struggle
 				start_phase = struggle_sacred_palace_phase_themes
@@ -25,22 +22,27 @@ LR_sacred_palace_try_start_effect = {
 				start_phase = struggle_sacred_palace_phase_palace
 			}
 		}
-		# each client king who broke away early (LR_byz_collapse.0002) pushes toward the Anarchy of the Themes
-		title:e_byzantium.holder ?= { save_temporary_scope_as = LR_byz_broke_emperor }
 		if = {
-			limit = {
-				exists = global_var:LR_byz_clients_broken
-				exists = scope:LR_byz_broke_emperor
-			}
-			while = {
-				limit = { global_var:LR_byz_clients_broken > 0 }
-				LR_sacred_palace_catalyst_effect = { CATALYST = catalyst_LR_byz_client_broke CHARACTER = LR_byz_broke_emperor }
-				change_global_variable = { name = LR_byz_clients_broken add = -1 }
-			}
-			remove_global_variable = LR_byz_clients_broken
+			limit = { NOT = { current_date = 6020.1.1 } } # LR 2026-12-28: a child of three; LR_1020.0009 brings it when he is sixteen
+			LR_sacred_palace_ruler_event_effect = { EVENT = LR_sacred_palace.0001 }
 		}
-		LR_sacred_palace_ruler_event_effect = { EVENT = LR_sacred_palace.0001 }
 	}
+}
+
+# Global, after the lobby. LR 2026-12-23: the rule can change in the lobby, after on_game_start has set the governments: fit Rome and
+# Constantinople, then their governors, to the setting that was chosen.
+LR_sacred_palace_rule_sync_effect = {
+	every_ruler = {
+		limit = { LR_decayed_roman_government_mismatch_trigger = yes }
+		LR_normalize_dynastic_government_effect = yes
+	}
+	every_ruler = {
+		limit = { LR_decayed_vassal_government_mismatch_trigger = yes }
+		LR_normalize_dynastic_government_effect = yes
+	}
+	# LR 2026-12-28: the weight of decay, once the governments are settled (LR_decayed_empire_effects.txt)
+	title:h_byzantium.holder ?= { LR_decayed_empire_refresh_effect = yes }
+	title:h_spqr.holder ?= { LR_decayed_empire_refresh_effect = yes }
 }
 
 # Global: end the struggle
@@ -239,6 +241,15 @@ LR_sacred_palace_usurper_ending_effect = {
 			}
 		}
 	}
+	if = { # LR 2026-12-29: the fallen realm
+		limit = { NOT = { exists = scope:LR_purple_deposed } }
+		title:e_rhomania.holder ?= {
+			if = {
+				limit = { NOT = { this = root } }
+				save_scope_as = LR_purple_deposed
+			}
+		}
+	}
 	if = {
 		limit = { LR_purple_restores_east_trigger = yes }
 		LR_purple_restore_east_effect = yes
@@ -265,6 +276,15 @@ LR_purple_take_titles_effect = {
 		}
 	}
 	title:e_byzantium = {
+		if = {
+			limit = {
+				exists = holder
+				NOT = { holder = root }
+			}
+			add_to_list = LR_purple_titles
+		}
+	}
+	title:e_rhomania = { # LR 2026-12-29: the fallen realm
 		if = {
 			limit = {
 				exists = holder
@@ -326,12 +346,22 @@ LR_purple_restore_east_effect = {
 			set_primary_title_to = title:h_byzantium
 		}
 		# Byzantium becomes the restored East: its history, capital, kingdoms and guards carry over, then crown and court go
-		LR_transfer_empire_title_effect = { OLD = e_byzantium NEW = e_eastern_roman_empire }
+		if = { # LR 2026-12-29
+			limit = { has_title = title:e_rhomania }
+			LR_transfer_empire_title_effect = { OLD = e_rhomania NEW = e_eastern_roman_empire }
+		}
+		else = {
+			LR_transfer_empire_title_effect = { OLD = e_byzantium NEW = e_eastern_roman_empire }
+		}
 		LR_found_roman_hegemony_with_shadow_effect = { HALF = eastern COUNT = ere }
 		LR_retire_decayed_roman_hegemonies_effect = yes
 		if = {
 			limit = { has_title = title:e_byzantium }
 			destroy_title = title:e_byzantium
+		}
+		if = {
+			limit = { has_title = title:e_rhomania }
+			destroy_title = title:e_rhomania
 		}
 		if = {
 			limit = { has_title = title:h_byzantium }
@@ -360,17 +390,34 @@ LR_purple_restore_east_effect = {
 }
 
 # Root: the usurper. The crown and court of Byzantium, on the Sekretocracy; the struggle goes on under him
+# (LR 2026-12-23: on Roman Imperial with LR_sacred_palace_struggle_rule off)
 LR_purple_take_palace_effect = {
-	custom_tooltip = LR_purple_take_palace_effect_tt
+	if = {
+		limit = { exists = title:e_rhomania.holder }
+		custom_tooltip = LR_purple_take_rhomania_effect_tt
+	}
+	else = {
+		custom_tooltip = LR_purple_take_palace_effect_tt
+	}
 	hidden_effect = {
 		LR_purple_take_titles_effect = yes
+		if = { # LR 2026-12-29
+			limit = { has_title = title:e_rhomania }
+			set_primary_title_to = title:e_rhomania
+		}
 		if = {
 			limit = { has_title = title:h_byzantium }
 			set_primary_title_to = title:h_byzantium
 		}
 		scope:LR_purple_deposed ?= {
-			add_pressed_claim = title:h_byzantium
-			add_pressed_claim = title:e_byzantium
+			if = { # LR 2026-12-29
+				limit = { exists = title:e_rhomania.holder }
+				add_pressed_claim = title:e_rhomania
+			}
+			else = {
+				add_pressed_claim = title:h_byzantium
+				add_pressed_claim = title:e_byzantium
+			}
 			add_opinion = { target = root modifier = LR_purple_usurped_opinion }
 		}
 		LR_normalize_dynastic_government_effect = yes

@@ -1,0 +1,1563 @@
+﻿# LR 2026-12-29: one window for everybody who goes into town: adventurers, rulers, merchants, pilgrims (tools/painted_scenes/build_towns.py and town_window.tpl, generated: do not edit by hand)
+# A town has fixed quarters on one picture. The player's variable LR_town_region says which quarter is seen closer.
+# The picture is the event's background. A choice that carries the mark LR_town_place stands at its own place; every other choice is in the list under the text.
+window = {
+	name = "LR_town_visit_window"
+	parentanchor = center
+	widgetanchor = center
+	allow_outside = yes
+	size = { 1500 850 }
+	layer = events
+
+	datacontext = "[EventWindow.AccessEventWindowData]"
+
+	using = Event_Window_Debug_EventTools
+	blockoverride "is_event_on_top" {
+		enabled = "[EventWindow.IsOnTop]"
+	}
+	blockoverride "is_event_on_top_close" {
+		trigger_when = "[Not(EventWindow.IsOnTop)]"
+	}
+
+	state = {
+		name = show
+		trigger_on_create = yes
+		using = Animation_FadeIn_Standard
+		duration = 0
+		on_start = "[GetVariableSystem.Clear( 'event_window_mouse_leave' )]"
+	}
+	state = {
+		name = panel_sound
+		trigger_on_create = yes
+		duration = 0.1
+		start_sound = {
+			soundeffect = "event:/SFX/Events/Panels/sfx_event_panel_large"
+			soundparam = {
+				name = StateChange
+				value = 1
+			}
+		}
+	}
+	state = {
+		name = _hide
+		using = Animation_FadeOut_Standard
+		duration = 0
+	}
+	state = {
+		name = _mouse_hierarchy_leave
+		on_start = "[GetVariableSystem.Set( 'event_window_mouse_leave', 'true' )]"
+	}
+
+	event_window_dimmer_widget = {}
+
+	widget = {
+		size = { 100% 100% }
+		using = Window_Background
+		using = Window_Decoration_Frontend_Flat
+	}
+
+	# the town: the whole of it, or one quarter seen closer
+	widget = {
+		position = { 20 40 }
+		size = { 1460 790 }
+		scissor = yes
+		alwaystransparent = yes
+		datacontext = "[EventWindowData.GetEventBackgroundData]"
+
+		icon = {
+			visible = "[Not( Or( EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_region' ).GetFlagKey, 'docks' ), Or( EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_region' ).GetFlagKey, 'guild' ), Or( EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_region' ).GetFlagKey, 'old' ), Or( EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_region' ).GetFlagKey, 'seat' ), Or( EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_region' ).GetFlagKey, 'market' ), Or( EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_region' ).GetFlagKey, 'shrines' ), Or( EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_region' ).GetFlagKey, 'sights' ), Or( EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_region' ).GetFlagKey, 'sacred' ), EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_region' ).GetFlagKey, 'night' ) ) ) ) ) ) ) ) ) )]"
+			position = { 0 0 }
+			size = { 1460 790 }
+			texture = "[EventWindowBackgroundData.GetTexture]"
+		}
+
+		icon = {
+			visible = "[EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_region' ).GetFlagKey, 'docks' )]"
+			position = { -561 -552 }
+			size = { 2482 1343 }
+			texture = "[EventWindowBackgroundData.GetTexture]"
+		}
+
+		icon = {
+			visible = "[EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_region' ).GetFlagKey, 'guild' )]"
+			position = { -510 -306 }
+			size = { 2482 1343 }
+			texture = "[EventWindowBackgroundData.GetTexture]"
+		}
+
+		icon = {
+			visible = "[EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_region' ).GetFlagKey, 'old' )]"
+			position = { 0 -17 }
+			size = { 2482 1343 }
+			texture = "[EventWindowBackgroundData.GetTexture]"
+		}
+
+		icon = {
+			visible = "[EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_region' ).GetFlagKey, 'seat' )]"
+			position = { -420 -162 }
+			size = { 2482 1343 }
+			texture = "[EventWindowBackgroundData.GetTexture]"
+		}
+
+		icon = {
+			visible = "[EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_region' ).GetFlagKey, 'market' )]"
+			position = { -1025 -552 }
+			size = { 2482 1343 }
+			texture = "[EventWindowBackgroundData.GetTexture]"
+		}
+
+		icon = {
+			visible = "[EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_region' ).GetFlagKey, 'shrines' )]"
+			position = { 0 0 }
+			size = { 2482 1343 }
+			texture = "[EventWindowBackgroundData.GetTexture]"
+			color = { 0.5 0.5 0.5 1 }
+		}
+
+		icon = {
+			visible = "[EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_region' ).GetFlagKey, 'sights' )]"
+			position = { -830 -94 }
+			size = { 2482 1343 }
+			texture = "[EventWindowBackgroundData.GetTexture]"
+			color = { 0.5 0.5 0.5 1 }
+		}
+
+		icon = {
+			visible = "[EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_region' ).GetFlagKey, 'sacred' )]"
+			position = { 0 0 }
+			size = { 2482 1343 }
+			texture = "[EventWindowBackgroundData.GetTexture]"
+		}
+
+		icon = {
+			visible = "[EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_region' ).GetFlagKey, 'night' )]"
+			position = { 0 0 }
+			size = { 2482 1343 }
+			texture = "[EventWindowBackgroundData.GetTexture]"
+			color = { 0.2 0.25 0.42 1 }
+		}
+	}
+
+	event_window_effect_2d_widget = {
+		margin = { 20 40 }
+	}
+
+	margin_widget = {
+		name = "foreground_shader_vfx_container"
+		size = { 100% 100% }
+		margin = { 20 40 }
+		alwaystransparent = yes
+	}
+
+	# title
+	widget = {
+		parentanchor = top|hcenter
+		position = { 0 12 }
+		size = { 620 60 }
+
+		icon = {
+			size = { 100% 100% }
+			texture = "gfx/interface/window_domiciles/domicile_header_background.dds"
+		}
+		text_single = {
+			parentanchor = center
+			position = { 0 -2 }
+			text = "[EventWindowData.GetTitle]"
+			align = center|nobaseline
+			autoresize = no
+			size = { 500 34 }
+			fontsize = 21
+			fontsize_min = 14
+			default_format = "#light_background"
+			using = Font_Type_Flavor
+		}
+	}
+
+	# who is here, the text, and the choices without a place
+	flowcontainer = {
+		parentanchor = bottom|left
+		position = { 32 -34 }
+		direction = vertical
+		ignoreinvisible = yes
+
+		background = {
+			using = Background_Area_ExtraDark
+			alpha = 0.95
+		}
+
+		widget = {
+			size = { 480 108 }
+
+			flowcontainer = {
+				position = { 14 12 }
+				spacing = 10
+				ignoreinvisible = yes
+
+				portrait_head_small = {
+					datacontext = "[EventWindowData.GetPortraitCharacter( 'center_portrait' )]"
+					visible = "[And( EventWindowData.HasPortraitCharacter( 'center_portrait' ), Not( Or( EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_people' ).GetFlagKey, 'c' ), Or( EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_people' ).GetFlagKey, 'cr' ), EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_people' ).GetFlagKey, 'lcr' ) ) ) ) )]"
+				}
+
+				portrait_head_small = {
+					datacontext = "[EventWindowData.GetPortraitCharacter( 'left_portrait' )]"
+					visible = "[And( EventWindowData.HasPortraitCharacter( 'left_portrait' ), Not( Or( EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_people' ).GetFlagKey, 'l' ), EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_people' ).GetFlagKey, 'lcr' ) ) ) )]"
+				}
+
+				portrait_head_small = {
+					datacontext = "[EventWindowData.GetPortraitCharacter( 'right_portrait' )]"
+					visible = "[And( EventWindowData.HasPortraitCharacter( 'right_portrait' ), Not( Or( EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_people' ).GetFlagKey, 'r' ), Or( EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_people' ).GetFlagKey, 'cr' ), EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_people' ).GetFlagKey, 'lcr' ) ) ) ) )]"
+				}
+			}
+		}
+
+		widget = {
+			visible = "[Or( EventWindowData.HasPortraitCharacter( 'lower_left_portrait' ), Or( EventWindowData.HasPortraitCharacter( 'lower_center_portrait' ), EventWindowData.HasPortraitCharacter( 'lower_right_portrait' ) ) )]"
+			size = { 480 108 }
+
+			flowcontainer = {
+				position = { 14 12 }
+				spacing = 10
+				ignoreinvisible = yes
+
+				portrait_head_small = {
+					datacontext = "[EventWindowData.GetPortraitCharacter( 'lower_left_portrait' )]"
+					visible = "[EventWindowData.HasPortraitCharacter( 'lower_left_portrait' )]"
+				}
+
+				portrait_head_small = {
+					datacontext = "[EventWindowData.GetPortraitCharacter( 'lower_center_portrait' )]"
+					visible = "[EventWindowData.HasPortraitCharacter( 'lower_center_portrait' )]"
+				}
+
+				portrait_head_small = {
+					datacontext = "[EventWindowData.GetPortraitCharacter( 'lower_right_portrait' )]"
+					visible = "[EventWindowData.HasPortraitCharacter( 'lower_right_portrait' )]"
+				}
+			}
+		}
+
+		flowcontainer = {
+			visible = "[And( Or( EventWindowData.HasArtifact( 'lower_left_portrait' ), Or( EventWindowData.HasArtifact( 'lower_center_portrait' ), EventWindowData.HasArtifact( 'lower_right_portrait' ) ) ), Not( EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_people' ).GetFlagKey, 'wares' ) ) )]"
+			margin = { 14 4 }
+			spacing = 10
+			ignoreinvisible = yes
+
+			flowcontainer = {
+				datacontext = "[EventWindowData.GetArtifact( 'lower_left_portrait' )]"
+				visible = "[EventWindowData.HasArtifact( 'lower_left_portrait' )]"
+				direction = vertical
+				spacing = -5
+				using = artifact_event_flowcontainer
+			}
+
+			flowcontainer = {
+				datacontext = "[EventWindowData.GetArtifact( 'lower_center_portrait' )]"
+				visible = "[EventWindowData.HasArtifact( 'lower_center_portrait' )]"
+				direction = vertical
+				spacing = -5
+				using = artifact_event_flowcontainer
+			}
+
+			flowcontainer = {
+				datacontext = "[EventWindowData.GetArtifact( 'lower_right_portrait' )]"
+				visible = "[EventWindowData.HasArtifact( 'lower_right_portrait' )]"
+				direction = vertical
+				spacing = -5
+				using = artifact_event_flowcontainer
+			}
+		}
+
+		text_multi = {
+			autoresize = yes
+			min_width = 480
+			max_width = 480
+			margin = { 15 10 }
+			text = "[EventWindowData.GetDescription]"
+			fontsize = 15
+		}
+
+		flowcontainer = {
+			direction = vertical
+			ignoreinvisible = yes
+			spacing = 4
+			margin_left = 14
+			margin_bottom = 14
+			datamodel = "[EventWindowData.GetOptions]"
+
+			item = {
+				widget = {
+					visible = "[Not( Or( EventOption.HasFlag( 'LR_town_place' ), Or( And( EventOption.HasFlag( 'LR_town_card_l' ), And( EventWindowData.HasPortraitCharacter( 'left_portrait' ), Or( EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_people' ).GetFlagKey, 'l' ), EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_people' ).GetFlagKey, 'lcr' ) ) ) ), Or( And( EventOption.HasFlag( 'LR_town_card_c' ), And( EventWindowData.HasPortraitCharacter( 'center_portrait' ), Or( EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_people' ).GetFlagKey, 'c' ), Or( EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_people' ).GetFlagKey, 'cr' ), EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_people' ).GetFlagKey, 'lcr' ) ) ) ) ), Or( And( EventOption.HasFlag( 'LR_town_card_r' ), And( EventWindowData.HasPortraitCharacter( 'right_portrait' ), Or( EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_people' ).GetFlagKey, 'r' ), Or( EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_people' ).GetFlagKey, 'cr' ), EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_people' ).GetFlagKey, 'lcr' ) ) ) ) ), Or( And( EventOption.HasFlag( 'LR_town_card_1' ), And( EventWindowData.HasArtifact( 'lower_left_portrait' ), EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_people' ).GetFlagKey, 'wares' ) ) ), Or( And( EventOption.HasFlag( 'LR_town_card_2' ), And( EventWindowData.HasArtifact( 'lower_center_portrait' ), EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_people' ).GetFlagKey, 'wares' ) ) ), And( EventOption.HasFlag( 'LR_town_card_3' ), And( EventWindowData.HasArtifact( 'lower_right_portrait' ), EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_people' ).GetFlagKey, 'wares' ) ) ) ) ) ) ) ) ) )]"
+					size = { 452 38 }
+
+					button_eventoption = {
+						parentanchor = center
+						blockoverride "button_size" {
+							size = { 450 36 }
+						}
+					}
+				}
+			}
+		}
+	}
+
+	# the people one can speak with, or the wares for sale, each with the choices that concern them
+	widget = {
+		position = { 530 86 }
+		size = { 944 738 }
+		allow_outside = yes
+
+		flowcontainer = {
+			parentanchor = top|hcenter
+			position = { 0 40 }
+			spacing = 14
+			ignoreinvisible = yes
+
+			LR_person_card = {
+				datacontext = "[EventWindowData.GetPortraitCharacter( 'left_portrait' )]"
+				visible = "[And( EventWindowData.HasPortraitCharacter( 'left_portrait' ), Or( EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_people' ).GetFlagKey, 'l' ), EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_people' ).GetFlagKey, 'lcr' ) ) )]"
+				blockoverride "LR_card_flag" {
+					visible = "[EventOption.HasFlag( 'LR_town_card_l' )]"
+				}
+			}
+
+			LR_person_card = {
+				datacontext = "[EventWindowData.GetPortraitCharacter( 'center_portrait' )]"
+				visible = "[And( EventWindowData.HasPortraitCharacter( 'center_portrait' ), Or( EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_people' ).GetFlagKey, 'c' ), Or( EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_people' ).GetFlagKey, 'cr' ), EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_people' ).GetFlagKey, 'lcr' ) ) ) )]"
+				blockoverride "LR_card_flag" {
+					visible = "[EventOption.HasFlag( 'LR_town_card_c' )]"
+				}
+			}
+
+			LR_person_card = {
+				datacontext = "[EventWindowData.GetPortraitCharacter( 'right_portrait' )]"
+				visible = "[And( EventWindowData.HasPortraitCharacter( 'right_portrait' ), Or( EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_people' ).GetFlagKey, 'r' ), Or( EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_people' ).GetFlagKey, 'cr' ), EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_people' ).GetFlagKey, 'lcr' ) ) ) )]"
+				blockoverride "LR_card_flag" {
+					visible = "[EventOption.HasFlag( 'LR_town_card_r' )]"
+				}
+			}
+
+			LR_ware_card = {
+				datacontext = "[EventWindowData.GetArtifact( 'lower_left_portrait' )]"
+				visible = "[And( EventWindowData.HasArtifact( 'lower_left_portrait' ), EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_people' ).GetFlagKey, 'wares' ) )]"
+				blockoverride "LR_card_flag" {
+					visible = "[EventOption.HasFlag( 'LR_town_card_1' )]"
+				}
+			}
+
+			LR_ware_card = {
+				datacontext = "[EventWindowData.GetArtifact( 'lower_center_portrait' )]"
+				visible = "[And( EventWindowData.HasArtifact( 'lower_center_portrait' ), EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_people' ).GetFlagKey, 'wares' ) )]"
+				blockoverride "LR_card_flag" {
+					visible = "[EventOption.HasFlag( 'LR_town_card_2' )]"
+				}
+			}
+
+			LR_ware_card = {
+				datacontext = "[EventWindowData.GetArtifact( 'lower_right_portrait' )]"
+				visible = "[And( EventWindowData.HasArtifact( 'lower_right_portrait' ), EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_people' ).GetFlagKey, 'wares' ) )]"
+				blockoverride "LR_card_flag" {
+					visible = "[EventOption.HasFlag( 'LR_town_card_3' )]"
+				}
+			}
+		}
+	}
+
+	LR_town_place = {
+		name = "LR_town_place_tavern"
+		position = { 305 346 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_tavern' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "[GetPlayer.Custom('LR_town_tavern')]"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_TAVERN_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_tavern.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_temple"
+		position = { 685 471 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_temple' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "[GetPlayer.Custom('LR_town_temple')]"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_TEMPLE_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_temple.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_castle"
+		position = { 685 471 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_castle' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_CASTLE"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_CASTLE_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_castle.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_craftsmen"
+		position = { 685 471 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_craftsmen' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_CRAFTSMEN"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_CRAFTSMEN_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_craftsmen.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_market"
+		position = { 1040 684 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_market' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_MARKET"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_MARKET_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_market.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_shrines"
+		position = { 95 232 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_shrines' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_SHRINES"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_SHRINES_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_shrines.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_sights"
+		position = { 960 392 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_sights' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_SIGHTS"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_SIGHTS_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_sights.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_mystery"
+		position = { 480 140 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_mystery' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "[GetPlayer.Custom('LR_mystery_door')]"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_MYSTERY_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_mystery.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_oracle"
+		position = { 480 140 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_oracle' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_ORACLE"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_ORACLE_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_oracle.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_guild"
+		position = { 640 576 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_guild' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_GUILD"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_GUILD_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_guild.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_patron"
+		position = { 685 471 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_patron' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_PATRON"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_PATRON_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_patron.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_chapel"
+		position = { 95 232 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_chapel' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "[GetPlayer.Custom('LR_town_temple')]"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_CHAPEL_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_chapel.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_docks"
+		position = { 700 720 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_docks' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_DOCKS"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_DOCKS_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_docks.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_curator"
+		position = { 545 120 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_curator' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_CURATOR"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_CURATOR_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_curator.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_smith"
+		position = { 1150 170 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_smith' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_SMITH"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_SMITH_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_smith.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_master"
+		position = { 1130 640 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_master' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_MASTER"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_MASTER_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_master.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_traders"
+		position = { 545 120 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_traders' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_TRADERS"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_TRADERS_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_traders.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_monk"
+		position = { 545 330 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_monk' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_MONK"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_MONK_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_monk.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_caravaneer"
+		position = { 1130 640 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_caravaneer' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_CARAVANEER"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_CARAVANEER_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_caravaneer.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_jester"
+		position = { 840 235 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_jester' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_JESTER"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_JESTER_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_jester.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_cook"
+		position = { 850 520 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_cook' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_COOK"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_COOK_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_cook.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_captain"
+		position = { 1130 640 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_captain' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_CAPTAIN"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_CAPTAIN_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_captain.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_supplies"
+		position = { 1130 640 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_supplies' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_SUPPLIES"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_SUPPLIES_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_supplies.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_dealer"
+		position = { 1150 170 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_dealer' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_DEALER"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_DEALER_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_dealer.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_crier"
+		position = { 545 120 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_crier' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_CRIER"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_CRIER_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_crier.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_storyteller"
+		position = { 545 120 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_storyteller' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_STORYTELLER"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_STORYTELLER_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_storyteller.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_recruits"
+		position = { 1150 170 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_recruits' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_RECRUITS"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_RECRUITS_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_recruits.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_stranger"
+		position = { 545 330 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_stranger' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_STRANGER"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_STRANGER_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_stranger.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_hooded"
+		position = { 1130 640 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_hooded' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_HOODED"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_HOODED_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_hooded.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_table"
+		position = { 840 235 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_table' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_TABLE"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_TABLE_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_table.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_whisper"
+		position = { 745 590 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_whisper' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_WHISPER"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_WHISPER_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_whisper.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_healer"
+		position = { 545 120 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_healer' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_HEALER"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_HEALER_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_healer.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_hall"
+		position = { 1150 170 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_hall' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_HALL"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_HALL_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_hall.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_garden"
+		position = { 545 330 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_garden' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_GARDEN"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_GARDEN_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_garden.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_physician"
+		position = { 1130 640 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_physician' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_PHYSICIAN"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_PHYSICIAN_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_physician.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_training"
+		position = { 545 120 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_training' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_TRAINING"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_TRAINING_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_training.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_garrison"
+		position = { 1150 170 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_garrison' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_GARRISON"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_GARRISON_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_garrison.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_soldiers"
+		position = { 545 330 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_soldiers' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_SOLDIERS"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_SOLDIERS_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_soldiers.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_bodyguard"
+		position = { 1130 640 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_bodyguard' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_BODYGUARD"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_BODYGUARD_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_bodyguard.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_weaponsmith"
+		position = { 545 120 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_weaponsmith' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_WEAPONSMITH"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_WEAPONSMITH_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_weaponsmith.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_armourer"
+		position = { 1150 170 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_armourer' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_ARMOURER"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_ARMOURER_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_armourer.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_jeweller"
+		position = { 545 330 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_jeweller' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_JEWELLER"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_JEWELLER_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_jeweller.dds"
+		}
+	}
+	LR_town_place = {
+		name = "LR_town_place_quartermaster"
+		position = { 1130 640 }
+		blockoverride "LR_place_flag" {
+			visible = "[EventOption.HasFlag( 'LR_town_quartermaster' )]"
+		}
+		blockoverride "LR_place_name" {
+			text = "LR_TOWN_QUARTERMASTER"
+		}
+		blockoverride "LR_place_text" {
+			text = "LR_TOWN_QUARTERMASTER_TEXT"
+		}
+		blockoverride "LR_place_icon" {
+			texture = "gfx/interface/illustrations/LR_towns/icon_quartermaster.dds"
+		}
+	}
+
+	# the page of the shrines: open, in hiding, closed, and what nobody told us
+	scrollbox = {
+		visible = "[EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_region' ).GetFlagKey, 'shrines' )]"
+		position = { 530 86 }
+		size = { 944 738 }
+
+		blockoverride "scrollbox_content" {
+			flowcontainer = {
+				direction = vertical
+				ignoreinvisible = yes
+
+				fixedgridbox = {
+					visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'LR_shrine_cults' ) ) )]"
+					addcolumn = 460
+					addrow = 170
+					datamodel_wrap = 2
+					flipdirection = yes
+					datamodel = "[GetPlayer.MakeScope.GetList( 'LR_shrine_cults' )]"
+
+					item = {
+						LR_shrine_card = {}
+					}
+				}
+
+				fixedgridbox = {
+					visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'LR_shrine_hidden' ) ) )]"
+					addcolumn = 460
+					addrow = 170
+					datamodel_wrap = 2
+					flipdirection = yes
+					datamodel = "[GetPlayer.MakeScope.GetList( 'LR_shrine_hidden' )]"
+
+					item = {
+						LR_shrine_hidden_card = {}
+					}
+				}
+
+				LR_shrine_unknown_card = {
+					visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'LR_shrine_unknown' ) ) )]"
+				}
+
+				fixedgridbox = {
+					visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'LR_shrine_closed' ) ) )]"
+					addcolumn = 460
+					addrow = 170
+					datamodel_wrap = 2
+					flipdirection = yes
+					datamodel = "[GetPlayer.MakeScope.GetList( 'LR_shrine_closed' )]"
+
+					item = {
+						LR_shrine_closed_card = {}
+					}
+				}
+			}
+		}
+	}
+
+	# the page of the sights
+	scrollbox = {
+		visible = "[EqualTo_string( GetPlayer.MakeScope.Var( 'LR_town_region' ).GetFlagKey, 'sights' )]"
+		position = { 530 86 }
+		size = { 944 738 }
+		datacontext = "[GetPlayer.MakeScope.Var( 'LR_town_district' ).District]"
+
+		blockoverride "scrollbox_content" {
+			fixedgridbox = {
+				addcolumn = 460
+				addrow = 170
+				datamodel_wrap = 2
+				flipdirection = yes
+				datamodel = "[District.GetBuildings]"
+
+				item = {
+					LR_sight_card = {}
+				}
+			}
+		}
+	}
+}
+
+types LR_town_visit_types {
+	# one of the people here: portrait, name, skills, and the choices that carry the card's mark
+	type LR_person_card = flowcontainer {
+		direction = vertical
+		ignoreinvisible = yes
+
+		background = {
+			using = Background_Area_ExtraDark
+			alpha = 0.95
+		}
+
+		widget = {
+			size = { 300 270 }
+
+			portrait_torso = {
+				parentanchor = top|hcenter
+				position = { 0 14 }
+			}
+			text_single = {
+				parentanchor = top|hcenter
+				position = { 0 218 }
+				size = { 280 24 }
+				autoresize = no
+				elide = right
+				text = "[Character.GetNameNoTooltip]"
+				align = center|nobaseline
+				fontsize = 18
+				fontsize_min = 13
+				default_format = "#high"
+				using = Font_Type_Flavor
+			}
+			text_single = {
+				parentanchor = top|hcenter
+				position = { 0 242 }
+				size = { 290 22 }
+				autoresize = no
+				text = "LR_TOWN_CARD_SKILLS"
+				align = center|nobaseline
+				fontsize = 13
+				fontsize_min = 11
+			}
+		}
+		LR_card_choices = {}
+	}
+
+	# a piece for sale, or one of one's own that a craftsman or dealer asks about
+	type LR_ware_card = flowcontainer {
+		direction = vertical
+		ignoreinvisible = yes
+
+		background = {
+			using = Background_Area_ExtraDark
+			alpha = 0.95
+		}
+
+		widget = {
+			size = { 300 190 }
+
+			icon_artifact = {
+				parentanchor = top|hcenter
+				position = { 0 24 }
+			}
+			text_multi = {
+				parentanchor = top|hcenter
+				position = { 0 126 }
+				size = { 276 54 }
+				autoresize = no
+				elide = right
+				text = "[Artifact.GetNameNoTooltip]"
+				align = center|nobaseline
+				fontsize = 16
+				fontsize_min = 12
+				default_format = "#high"
+				using = Font_Type_Flavor
+			}
+		}
+		LR_card_choices = {}
+	}
+
+	# of all the event's choices a card shows only those with its own mark
+	type LR_card_choices = flowcontainer {
+		direction = vertical
+		ignoreinvisible = yes
+		margin_bottom = 12
+		datamodel = "[EventWindowData.GetOptions]"
+
+		item = {
+			widget = {
+				block "LR_card_flag" {}
+				size = { 300 58 }
+
+				button = {
+					parentanchor = center
+					size = { 280 52 }
+					texture = "gfx/interface/buttons/button_event.dds"
+					gfxtype = framedbuttongfx
+					framesize = { 249 78 }
+					upframe = 1
+					overframe = 2
+					downframe = 3
+					disableframe = 7
+					spriteType = Corneredtiled
+					spriteborder = { 3 3 }
+					enabled = "[EventOption.IsValid]"
+					onclick = "[EventOption.Select]"
+					clicksound = "[EventOption.GetClickSound]"
+					onmousehierarchyenter = "[EventOption.OnEnter]"
+					onmousehierarchyleave = "[EventOption.OnLeave]"
+
+					button_event_shortcut = {}
+
+					tooltip = "LR_TOWN_PLACE_TT"
+					using = tooltip_ws
+
+					text_multi = {
+						parentanchor = center
+						size = { 262 44 }
+						autoresize = no
+						elide = right
+						text = "[EventOption.GetText]"
+						align = center|nobaseline
+						fontsize = 14
+						fontsize_min = 11
+						alpha = "[Select_float( EventOption.IsValid, '(float)1.0', '(float)0.5' )]"
+					}
+				}
+			}
+		}
+	}
+
+	# one place: of all the event's choices it shows only the one that carries its mark
+	type LR_town_place = flowcontainer {
+		ignoreinvisible = yes
+		allow_outside = yes
+		datamodel = "[EventWindowData.GetOptions]"
+
+		item = {
+			widget = {
+				block "LR_place_flag" {}
+				size = { 290 64 }
+				allow_outside = yes
+
+				button = {
+					position = { 26 6 }
+					size = { 262 54 }
+					texture = "gfx/interface/window_domiciles/domicile_banner.dds"
+					spriteType = Corneredstretched
+					spriteborder = { 20 20 }
+					texture_density = 2
+					enabled = "[EventOption.IsValid]"
+					alpha = "[Select_float( EventOption.IsValid, '(float)1.0', '(float)0.75' )]"
+					onclick = "[EventOption.Select]"
+					clicksound = "[EventOption.GetClickSound]"
+					onmousehierarchyenter = "[EventOption.OnEnter]"
+					onmousehierarchyleave = "[EventOption.OnLeave]"
+
+					button_event_shortcut = {}
+
+					state = {
+						name = _mouse_enter
+						using = Animation_Curve_Default
+						duration = 0.05
+						scale = 1.06
+					}
+					state = {
+						name = _mouse_leave
+						using = Animation_Curve_Default
+						duration = 0.05
+						scale = 1
+					}
+
+					tooltip = "LR_TOWN_PLACE_TT"
+					using = tooltip_ne
+
+					text_single = {
+						position = { 30 9 }
+						size = { 222 22 }
+						autoresize = no
+						block "LR_place_name" {}
+						align = left|nobaseline
+						fontsize = 17
+						fontsize_min = 12
+						default_format = "#light_background"
+						using = Font_Type_Flavor
+					}
+					text_single = {
+						position = { 30 28 }
+						size = { 222 16 }
+						autoresize = no
+						elide = right
+						block "LR_place_text" {
+							text = "[EventOption.GetText]"
+						}
+						align = left|nobaseline
+						fontsize = 12
+						fontsize_min = 11
+						default_format = "#light_background"
+						alpha = 0.8
+					}
+				}
+
+				icon = {
+					position = { 0 4 }
+					size = { 56 56 }
+					alwaystransparent = yes
+					texture = "gfx/interface/window_domiciles/domicile_icon_bg.dds"
+
+					icon = {
+						parentanchor = center
+						size = { 34 34 }
+						alwaystransparent = yes
+						block "LR_place_icon" {}
+					}
+				}
+			}
+		}
+	}
+	# a god of the shrines (LR_shrine_cults, a list of patron god flags)
+	type LR_shrine_card = widget {
+		size = { 452 162 }
+		datacontext = "[GetModifier( Concatenate( Scope.GetFlagKey, '_modifier' ) )]"
+		tooltip = "LR_SHRINE_CARD_TT"
+		using = tooltip_ws
+
+		background = {
+			using = Background_Area_Dark
+		}
+
+		icon = {
+			position = { 12 18 }
+			size = { 76 76 }
+			alwaystransparent = yes
+			texture = "[GetCultureInnovationType( Concatenate( Scope.GetFlagKey, '_icon' ) ).GetIcon]"
+			block "LR_card_icon" {}
+		}
+		text_single = {
+			position = { 100 10 }
+			size = { 340 26 }
+			autoresize = no
+			elide = right
+			text = "[Localize( Scope.GetFlagKey )]"
+			fontsize = 19
+			fontsize_min = 14
+			default_format = "#high"
+			using = Font_Type_Flavor
+		}
+		text_multi = {
+			position = { 100 36 }
+			size = { 340 34 }
+			autoresize = no
+			elide = right
+			text = "[Localize( Concatenate( Concatenate( Scope.GetFlagKey, '_at_' ), GetPlayer.MakeScope.Var( 'LR_shrine_place' ).Title.GetKey ) )]"
+			fontsize = 13
+			fontsize_min = 11
+			default_format = "#low"
+		}
+		text_multi = {
+			position = { 100 72 }
+			size = { 340 50 }
+			autoresize = no
+			elide = right
+			text = "[StaticModifier.GetDescWithEffects]"
+			fontsize = 13
+			fontsize_min = 11
+		}
+		text_single = {
+			position = { 100 132 }
+			size = { 190 22 }
+			autoresize = no
+			align = left|nobaseline
+			block "LR_card_state" {
+				text = "LR_SHRINE_OPEN"
+			}
+			fontsize = 14
+		}
+		block "LR_card_buttons" {
+			LR_shrine_buttons = {}
+		}
+	}
+
+	# keep the cult: in the open where one's own faith allows it, else in secret
+	type LR_shrine_buttons = widget {
+		position = { 310 126 }
+		size = { 130 30 }
+
+		text_single = {
+			visible = "[EqualTo_string( GetPlayer.MakeScope.Var( 'patron_god' ).GetFlagKey, Scope.GetFlagKey )]"
+			size = { 130 24 }
+			autoresize = no
+			align = right|nobaseline
+			text = "LR_PATRON_IS_CURRENT"
+			default_format = "#high"
+		}
+		button_standard = {
+			visible = "[And( Not( EqualTo_string( GetPlayer.MakeScope.Var( 'patron_god' ).GetFlagKey, Scope.GetFlagKey ) ), GetScriptedGui( 'LR_shrine_learn' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'patron_god_name', MakeScopeFlag( Scope.GetFlagKey ) ).End ) )]"
+			size = { 130 30 }
+			text = "LR_SHRINE_LEARN"
+			enabled = "[GetScriptedGui( 'LR_shrine_learn' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'patron_god_name', MakeScopeFlag( Scope.GetFlagKey ) ).End )]"
+			onclick = "[GetScriptedGui( 'LR_shrine_learn' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'patron_god_name', MakeScopeFlag( Scope.GetFlagKey ) ).End )]"
+			tooltip = "LR_SHRINE_LEARN_TT"
+			using = tooltip_ws
+		}
+		button_standard = {
+			visible = "[And( And( Not( EqualTo_string( GetPlayer.MakeScope.Var( 'patron_god' ).GetFlagKey, Scope.GetFlagKey ) ), Not( GetScriptedGui( 'LR_shrine_learn' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'patron_god_name', MakeScopeFlag( Scope.GetFlagKey ) ).End ) ) ), GetScriptedGui( 'LR_shrine_openly' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'patron_god_name', MakeScopeFlag( Scope.GetFlagKey ) ).End ) )]"
+			size = { 130 30 }
+			text = "LR_SHRINE_TAKE_UP"
+			enabled = "[GetScriptedGui( 'choose_patron_god_generic' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'patron_god_name', MakeScopeFlag( Scope.GetFlagKey ) ).End )]"
+			onclick = "[GetScriptedGui( 'choose_patron_god_generic' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'patron_god_name', MakeScopeFlag( Scope.GetFlagKey ) ).End )]"
+			tooltip = "LR_SHRINE_CARD_TT"
+			using = tooltip_ws
+		}
+		button_standard = {
+			visible = "[And( And( Not( EqualTo_string( GetPlayer.MakeScope.Var( 'patron_god' ).GetFlagKey, Scope.GetFlagKey ) ), Not( GetScriptedGui( 'LR_shrine_learn' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'patron_god_name', MakeScopeFlag( Scope.GetFlagKey ) ).End ) ) ), Not( GetScriptedGui( 'LR_shrine_openly' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'patron_god_name', MakeScopeFlag( Scope.GetFlagKey ) ).End ) ) )]"
+			size = { 130 30 }
+			text = "LR_SHRINE_IN_SECRET"
+			enabled = "[GetScriptedGui( 'LR_shrine_in_secret' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'patron_god_name', MakeScopeFlag( Scope.GetFlagKey ) ).End )]"
+			onclick = "[GetScriptedGui( 'LR_shrine_in_secret' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'patron_god_name', MakeScopeFlag( Scope.GetFlagKey ) ).End )]"
+			tooltip = "LR_SHRINE_IN_SECRET_TT"
+			using = tooltip_ws
+		}
+	}
+
+	# in hiding, and the visitor was told of it: knock first, which teaches the cult
+	type LR_shrine_hidden_card = LR_shrine_card {
+		blockoverride "LR_card_state" {
+			text = "LR_SHRINE_HIDDEN"
+		}
+		blockoverride "LR_card_buttons" {
+			LR_shrine_buttons = {
+				visible = "[Not( GetScriptedGui( 'LR_shrine_learn' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'patron_god_name', MakeScopeFlag( Scope.GetFlagKey ) ).End ) )]"
+			}
+			button_standard = {
+				visible = "[GetScriptedGui( 'LR_shrine_learn' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'patron_god_name', MakeScopeFlag( Scope.GetFlagKey ) ).End )]"
+				position = { 310 126 }
+				size = { 130 30 }
+				text = "LR_SHRINE_KNOCK"
+				enabled = "[GetScriptedGui( 'LR_shrine_learn' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'patron_god_name', MakeScopeFlag( Scope.GetFlagKey ) ).End )]"
+				onclick = "[GetScriptedGui( 'LR_shrine_learn' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'patron_god_name', MakeScopeFlag( Scope.GetFlagKey ) ).End )]"
+				tooltip = "LR_SHRINE_KNOCK_TT"
+				using = tooltip_ws
+			}
+		}
+	}
+
+	type LR_shrine_closed_card = LR_shrine_card {
+		alpha = 0.7
+		blockoverride "LR_card_icon" {
+			alpha = 0.4
+		}
+		blockoverride "LR_card_state" {
+			text = "LR_SHRINE_CLOSED"
+		}
+		blockoverride "LR_card_buttons" {}
+	}
+
+	# somebody here keeps a secret (one card, however many shrines are hidden)
+	type LR_shrine_unknown_card = widget {
+		size = { 452 162 }
+		tooltip = "LR_SHRINE_UNKNOWN_TT"
+		using = tooltip_ws
+
+		background = {
+			using = Background_Area_Dark
+		}
+
+		text_single = {
+			position = { 34 30 }
+			raw_text = "?"
+			fontsize = 48
+			default_format = "#low"
+			using = Font_Type_Flavor
+		}
+		text_single = {
+			position = { 100 10 }
+			size = { 340 26 }
+			autoresize = no
+			text = "LR_SHRINE_UNKNOWN"
+			fontsize = 19
+			default_format = "#low"
+			using = Font_Type_Flavor
+		}
+		text_multi = {
+			position = { 100 38 }
+			size = { 340 80 }
+			autoresize = no
+			text = "LR_SHRINE_UNKNOWN_TEXT"
+			fontsize = 13
+		}
+	}
+
+	# a great building of the place (the buildings of its special district)
+	type LR_sight_card = widget {
+		size = { 452 162 }
+		datacontext = "[Building.GetType]"
+		visible = "[Building.GetType.IsValid]"
+		tooltip = "LR_SIGHT_CARD_TT"
+		using = tooltip_ws
+
+		background = {
+			using = Background_Area_Dark
+		}
+
+		icon_building = {
+			position = { 12 18 }
+			size = { 76 76 }
+			alwaystransparent = yes
+			texture = "[Building.GetType.GetTypeIcon]"
+		}
+		text_single = {
+			position = { 100 10 }
+			size = { 340 26 }
+			autoresize = no
+			elide = right
+			text = "[Building.GetName]"
+			fontsize = 19
+			fontsize_min = 14
+			default_format = "#high"
+			using = Font_Type_Flavor
+		}
+		text_multi = {
+			position = { 100 38 }
+			size = { 340 114 }
+			autoresize = no
+			elide = right
+			text = "[BuildingType.GetDescription]"
+			fontsize = 13
+			fontsize_min = 11
+		}
+	}
+}

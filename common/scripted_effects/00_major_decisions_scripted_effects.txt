@@ -829,9 +829,9 @@ form_austria_scripted_effect = {
 	add_prestige = major_prestige_gain
 	if = {
 		limit = {
-			NOT = { has_realm_law = single_heir_succession_law }
+			NOT = { LR_has_one_heir_law_trigger = yes } # LR 2026-12-29: one heir, by whichever law
 		}
-		add_realm_law_skip_effects = single_heir_succession_law
+		LR_set_one_heir_law_effect = yes # LR 2026-12-29: one heir, by whichever law
 	}
 	#Check to see if we're using that strong hook!
 	if = {
@@ -983,9 +983,9 @@ form_carolingian_empire_scripted_effect = {
 	# Law
 	if = {
 		limit = {
-			NOT = { has_realm_law = single_heir_succession_law }
+			NOT = { LR_has_one_heir_law_trigger = yes } # LR 2026-12-29: one heir, by whichever law
 		}
-		add_realm_law_skip_effects = single_heir_succession_law
+		LR_set_one_heir_law_effect = yes # LR 2026-12-29: one heir, by whichever law
 	}
 	# HRE goes bye-bye
 	if = {
@@ -1001,7 +1001,7 @@ form_carolingian_empire_scripted_effect = {
 	}
 	# Innovations
 	every_culture_global = {
-		limit = { has_cultural_pillar = heritage_frankish }
+		limit = { LR_frankish_line_trigger = yes }
 		if = {
 			limit = {
 				NOT = { has_innovation = innovation_knighthood }
@@ -1226,8 +1226,8 @@ form_outremer_scripted_effect = {
 			if = {
 				limit = {
 					OR = {
-						has_cultural_pillar = heritage_frankish
-						any_parent_culture = { has_cultural_pillar = heritage_frankish }
+						LR_frankish_line_trigger = yes
+						any_parent_culture = { LR_frankish_line_trigger = yes }
 					}
 				}
 				set_name_list = name_list_outremer
@@ -2786,15 +2786,30 @@ found_kingdom_of_albania_decision_scripted_effect = {
 	}
 	resolve_title_and_vassal_change = scope:title_change
 
-	title:d_vanilla_dyrrachion = { set_de_jure_liege_title = title:k_albania }
+	if = { # LR 2026-12-23: the Vanilla World's duchies there, the Warlord ones in LR's world
+		limit = { LR_vanilla_world_trigger = yes }
+		title:d_vanilla_dyrrachion = { set_de_jure_liege_title = title:k_albania }
 
-	if = {
-		limit = { title:d_vanilla_duklja = { holder = root } }
-		title:d_vanilla_duklja = { set_de_jure_liege_title = title:k_albania }
+		if = {
+			limit = { title:d_vanilla_duklja = { holder = root } }
+			title:d_vanilla_duklja = { set_de_jure_liege_title = title:k_albania }
+		}
+		if = {
+			limit = { title:d_vanilla_cephalonia = { holder = root } }
+			title:d_vanilla_cephalonia = { set_de_jure_liege_title = title:k_albania }
+		}
 	}
-	if = {
-		limit = { title:d_vanilla_cephalonia = { holder = root } }
-		title:d_vanilla_cephalonia = { set_de_jure_liege_title = title:k_albania }
+	else = {
+		title:d_warlord_taulantia = { set_de_jure_liege_title = title:k_albania }
+
+		if = {
+			limit = { title:d_warlord_dioclea = { holder = root } }
+			title:d_warlord_dioclea = { set_de_jure_liege_title = title:k_albania }
+		}
+		if = {
+			limit = { title:d_warlord_cephalonia = { holder = root } }
+			title:d_warlord_cephalonia = { set_de_jure_liege_title = title:k_albania }
+		}
 	}
 
 	hidden_effect = { set_primary_title_to = title:k_albania }

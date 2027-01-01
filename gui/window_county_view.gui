@@ -9,7 +9,8 @@ window = {
 	allow_outside = yes
 	movable = no
 	layer = windows_layer
-	size = { 688 900 }
+# LR great city, was: 	size = { 688 900 }
+	size = { 100% 100% } # LR great city 2026-12-29
 	alwaystransparent = yes
 
 	state = {
@@ -24,6 +25,9 @@ window = {
 	state = {
 		name = _hide
 		on_start = "[GetVariableSystem.Clear( 'county_view_open' )]"
+		on_start = "[GetVariableSystem.Clear( 'LR_city_panel' )]" # LR great city 2026-12-29
+		on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]" # LR great city 2026-12-29
+		on_start = "[GetVariableSystem.Clear( 'LR_city_building' )]" # LR great city 2026-12-29
 		on_start = "[GetVariableSystem.Clear( 'hide_bottom_left_HUD' )]"
 		on_start = "[GetVariableSystem.Clear( 'selected_potential_district' )]"
 		on_start = "[GetVariableSystem.Clear( 'selected_potential_building' )]"
@@ -32,6 +36,11 @@ window = {
 		position_x = -60
 	}
 
+	widget = { # LR great city 2026-12-29
+		parentanchor = bottom|left # LR great city 2026-12-29
+		size = { 688 900 } # LR great city 2026-12-29
+		allow_outside = yes # LR great city 2026-12-29
+		alwaystransparent = yes # LR great city 2026-12-29
 	window_county_sub_window = {
 		widgetid = "district_view"
 		# reactive_advice_building_needs uses this
@@ -568,21 +577,11 @@ window = {
 									spacing = 0
 									using = tooltip_ne
 
-									icon = {
-										texture = "gfx/interface/icons/icon_culture.dds"
+									widget = { # LR 2026-12-29: the icon of the culture's heritage (was icon_culture.dds)
 										size = { 28 28 }
-
-										background = {
-											using = Background_Area_Dark
-											alpha = 0.3
-											margin_bottom = 2
-
-											modify_texture = {
-												texture = "gfx/interface/component_masks/mask_fade_circle_hard.dds"
-												blend_mode = alphamultiply
-												#mirror = vertical
-												alpha = 0.9
-											}
+										text_single = {
+											parentanchor = center
+											raw_text = "[Culture.Custom( 'LR_heritage_icon' )]"
 										}
 									}
 
@@ -1112,11 +1111,11 @@ window = {
 					}
 				}
 
-				# LR 2026-12-18: the county's cults as a cult centre (title list LR_county_cults, seeded by tools/patron_gods/build.py)
+				# LR 2026-12-18: the county's cults as a cult centre (tools/patron_gods/build.py). LR 2026-12-29: only the shrines that stand open (title list LR_cults_open)
 				hbox = {
 					name = "LR_county_cults"
 					datacontext = "[HoldingView.GetCountyTitle]"
-					visible = "[And( Not( IsDataModelEmpty( Title.MakeScope.GetList( 'LR_county_cults' ) ) ), GetScriptedGui( 'LR_cult_system_enabled' ).IsShown( GuiScope.End ) )]" # LR 2026-12-19: release switch (LR_cult_system_enabled_trigger)
+					visible = "[And( Not( IsDataModelEmpty( Title.MakeScope.GetList( 'LR_cults_open' ) ) ), GetScriptedGui( 'LR_cult_system_enabled' ).IsShown( GuiScope.End ) )]" # LR 2026-12-19: release switch (LR_cult_system_enabled_trigger)
 					layoutpolicy_horizontal = expanding
 					margin = { 10 4 }
 					spacing = 8
@@ -1129,7 +1128,7 @@ window = {
 						max_width = 120
 					}
 					hbox = {
-						datamodel = "[Title.MakeScope.GetList( 'LR_county_cults' )]"
+						datamodel = "[Title.MakeScope.GetList( 'LR_cults_open' )]"
 						spacing = 3
 						item = {
 							widget = {
@@ -1401,6 +1400,22 @@ window = {
 											tooltip = "CUSTOMIZE_TITLE"
 										}
 
+										button_round = { # LR great city 2026-12-29
+											name = "LR_town_go_button" # LR great city 2026-12-29
+											size = { 34 34 } # LR great city 2026-12-29
+											visible = "[GetScriptedGui( 'LR_town_go' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'town', HoldingView.GetProvince.MakeScope ).End )]" # LR great city 2026-12-29
+											enabled = "[GetScriptedGui( 'LR_town_go' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'town', HoldingView.GetProvince.MakeScope ).End )]" # LR great city 2026-12-29
+											tooltip = "[GetScriptedGui( 'LR_town_go' ).BuildTooltip( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'town', HoldingView.GetProvince.MakeScope ).End )]" # LR great city 2026-12-29
+											using = tooltip_se # LR great city 2026-12-29
+											onclick = "[GetScriptedGui( 'LR_town_go' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'town', HoldingView.GetProvince.MakeScope ).End )]" # LR great city 2026-12-29
+											onclick = "[HoldingView.Close]" # LR great city 2026-12-29
+											button_icon = { # LR great city 2026-12-29
+												parentanchor = center # LR great city 2026-12-29
+												size = { 26 26 } # LR great city 2026-12-29
+												texture = "gfx/interface/icons/travel/icon_visit_settlement.dds" # LR great city 2026-12-29
+												alwaystransparent = yes # LR great city 2026-12-29
+											} # LR great city 2026-12-29
+										} # LR great city 2026-12-29
 										province_pin_toggle = {  }
 										holy_site_indicator = {  }
 										set_capital_buttons = {  }
@@ -1802,6 +1817,7 @@ window = {
 
 									flowcontainer = {
 										name = "regular_districts_tutorial_uses_this"
+										visible = "[Not( HoldingView.GetHolding.GetType.HasParameter( 'great_city' ) )]" # LR great city 2026-12-29
 										layoutpolicy_horizontal = expanding
 										spacing = 2
 										wrap_count = 6
@@ -1826,6 +1842,29 @@ window = {
 			expand = {}
 		}
 	}
+	} # LR great city 2026-12-29
+	window_LR_great_city_rome = {} # LR great city 2026-12-29
+	window_LR_great_city_constantinople = {} # LR great city 2026-12-29
+	window_LR_great_city_alexandria = {} # LR great city 2026-12-29
+	window_LR_great_city_athens = {} # LR great city 2026-12-29
+	window_LR_great_city_thessalonica = {} # LR great city 2026-12-29
+	window_LR_great_city_ephesos = {} # LR great city 2026-12-29
+	window_LR_great_city_sardes = {} # LR great city 2026-12-29
+	window_LR_great_city_ankyra = {} # LR great city 2026-12-29
+	window_LR_great_city_pergamon = {} # LR great city 2026-12-29
+	window_LR_great_city_antioch = {} # LR great city 2026-12-29
+	window_LR_great_city_jerusalem = {} # LR great city 2026-12-29
+	window_LR_great_city_ravenna = {} # LR great city 2026-12-29
+	window_LR_great_city_cordoba = {} # LR great city 2026-12-29
+	window_LR_great_city_london = {} # LR great city 2026-12-29
+	window_LR_great_city_paris = {} # LR great city 2026-12-29
+	window_LR_great_city_baghdad = {} # LR great city 2026-12-29
+	window_LR_great_city_ctesiphon = {} # LR great city 2026-12-29
+	window_LR_great_city_changan = {} # LR great city 2026-12-29
+	window_LR_great_city_luoyang = {} # LR great city 2026-12-29
+	window_LR_great_city_kaifeng = {} # LR great city 2026-12-29
+	window_LR_great_city_kyoto = {} # LR great city 2026-12-29
+	window_LR_great_city_delphi = {} # LR great city 2026-12-29
 }
 ######################################################
 ########### CONSTRUCT NEW BUILDING WINDOW ############
@@ -8998,6 +9037,7 @@ types CountyViewTypes {
 		}
 
 		vbox = {
+			visible = "[Not( And( GetVariableSystem.Exists( 'LR_city_seen' ), And( Or( And( HoldingView.GetHolding.GetType.HasParameter( 'great_city' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'great_city_holding_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_rome_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_constantinople_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_alexandria_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_athens_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_thessalonica_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_ephesos_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_sardes_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_ankyra_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_pergamon_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_antioch_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_jerusalem_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_ravenna_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_cordoba_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_london_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_paris_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_baghdad_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_ctesiphon_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_changan_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_luoyang_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_kaifeng_district' ), EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_kyoto_district' ) ) ) ) ) ) ) ) ) ) ) ) ) ) ) ) ) ) ) ) ) ) ), EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_delphi_district' ) ), Not( GetVariableSystem.Exists( 'LR_city_plain' ) ) ) ) )]" # LR great city 2026-12-29
 			using = Window_Margins
 			layoutpolicy_horizontal = expanding
 			layoutpolicy_vertical = expanding
@@ -9107,6 +9147,13 @@ types CountyViewTypes {
 						shortcut = "close_window"
 					}
 				}
+
+				button_standard = { # LR great city 2026-12-29
+					visible = "[Or( And( HoldingView.GetHolding.GetType.HasParameter( 'great_city' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'great_city_holding_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_rome_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_constantinople_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_alexandria_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_athens_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_thessalonica_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_ephesos_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_sardes_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_ankyra_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_pergamon_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_antioch_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_jerusalem_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_ravenna_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_cordoba_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_london_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_paris_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_baghdad_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_ctesiphon_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_changan_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_luoyang_district' ), Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_kaifeng_district' ), EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_kyoto_district' ) ) ) ) ) ) ) ) ) ) ) ) ) ) ) ) ) ) ) ) ) ) ), EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_delphi_district' ) )]" # LR great city 2026-12-29
+					size = { 220 30 } # LR great city 2026-12-29
+					text = "LR_CITY_SCENE" # LR great city 2026-12-29
+					onclick = "[GetVariableSystem.Clear( 'LR_city_plain' )]" # LR great city 2026-12-29
+				} # LR great city 2026-12-29
 
 				# Building Grid
 				hbox = {

@@ -8,7 +8,7 @@ LR_seed_government_tradition_effect = {
 		if = {
 				limit = {
 					OR = {
-						has_cultural_pillar = heritage_latin
+						LR_latin_line_trigger = yes
 						has_cultural_pillar = heritage_byzantine
 						has_cultural_pillar = heritage_hellenistic
 						has_cultural_pillar = heritage_indo_hellenic
@@ -29,11 +29,11 @@ LR_seed_government_tradition_effect = {
 			else_if = {
 				limit = {
 					OR = {
-						has_cultural_pillar = heritage_frankish
+						LR_frankish_line_trigger = yes
 						has_cultural_pillar = heritage_central_germanic
 						has_cultural_pillar = heritage_north_germanic
 						has_cultural_pillar = heritage_west_germanic
-						has_cultural_pillar = heritage_iberian
+						LR_iberian_line_trigger = yes
 						has_cultural_pillar = heritage_south_slavic
 						has_cultural_pillar = heritage_east_slavic
 						has_cultural_pillar = heritage_illyrian
@@ -94,6 +94,10 @@ LR_seed_government_tradition_effect = {
 					}
 				}
 				add_culture_tradition = lux_tradition_gov_nilotic
+			}
+			else_if = { # LR 2026-12-28: the Dene
+				limit = { has_cultural_pillar = heritage_dene }
+				add_culture_tradition = lux_tradition_gov_denendeh
 			}
 			else_if = { # LR 2026-11-19: settled sub-Saharan Africa is Sudanic
 				limit = {
@@ -227,6 +231,13 @@ LR_keep_one_government_tradition_effect = {
 		}
 		else_if = {
 			limit = {
+				has_cultural_tradition = lux_tradition_gov_denendeh
+				scope:founder ?= { LR_in_iqta_group_trigger = yes }
+			}
+			set_variable = { name = LR_gov_tradition_keep value = flag:lux_tradition_gov_denendeh }
+		}
+		else_if = {
+			limit = {
 				has_cultural_tradition = lux_tradition_gov_sinic
 				scope:founder ?= {
 					LR_in_sinic_group_trigger = yes
@@ -285,6 +296,10 @@ LR_keep_one_government_tradition_effect = {
 		else_if = {
 			limit = { has_cultural_tradition = lux_tradition_gov_nilotic }
 			set_variable = { name = LR_gov_tradition_keep value = flag:lux_tradition_gov_nilotic }
+		}
+		else_if = {
+			limit = { has_cultural_tradition = lux_tradition_gov_denendeh }
+			set_variable = { name = LR_gov_tradition_keep value = flag:lux_tradition_gov_denendeh }
 		}
 		else_if = {
 			limit = { has_cultural_tradition = lux_tradition_gov_sinic }
@@ -366,6 +381,13 @@ LR_drop_other_government_traditions_effect = {
 		}
 		remove_culture_tradition = lux_tradition_gov_nilotic
 	}
+	else_if = {
+		limit = {
+			has_cultural_tradition = lux_tradition_gov_denendeh
+			NOT = { var:LR_gov_tradition_keep = flag:lux_tradition_gov_denendeh }
+		}
+		remove_culture_tradition = lux_tradition_gov_denendeh
+	}
 	if = {
 		limit = {
 			has_cultural_tradition = lux_tradition_gov_sinic
@@ -423,6 +445,10 @@ LR_replace_government_tradition_effect = {
 	else_if = {
 		limit = { scope:tradition = culture_tradition:lux_tradition_gov_nilotic }
 		set_variable = { name = LR_gov_tradition_keep value = flag:lux_tradition_gov_nilotic }
+	}
+	else_if = {
+		limit = { scope:tradition = culture_tradition:lux_tradition_gov_denendeh }
+		set_variable = { name = LR_gov_tradition_keep value = flag:lux_tradition_gov_denendeh }
 	}
 	else_if = {
 		limit = { scope:tradition = culture_tradition:lux_tradition_gov_sinic }
@@ -506,6 +532,10 @@ LR_apply_culture_government_group_effect = {
 				change_government = nilotic_administrative_government # LR 2026-11-19 (Muslims are moved on to Iqta by normalizing)
 			}
 			else_if = {
+				limit = { culture = { has_cultural_tradition = lux_tradition_gov_denendeh } }
+				change_government = denendeh_administrative_government # LR 2026-11-19 (Muslims are moved on to Iqta by normalizing)
+			}
+			else_if = {
 				limit = { culture = { has_cultural_tradition = lux_tradition_gov_sinic } }
 				change_government = sinic_administrative_government # LR 2026-11-25 Sinic twins: Junxian, normalized to the DLC tier
 			}
@@ -561,6 +591,10 @@ LR_apply_culture_government_group_effect = {
 			else_if = {
 				limit = { culture = { has_cultural_tradition = lux_tradition_gov_nilotic } }
 				change_government = nilotic_government # LR 2026-11-19 (Muslims are moved on to Iqta by normalizing)
+			}
+			else_if = {
+				limit = { culture = { has_cultural_tradition = lux_tradition_gov_denendeh } }
+				change_government = denendeh_government # LR 2026-11-19 (Muslims are moved on to Iqta by normalizing)
 			}
 			else_if = {
 				limit = { culture = { has_cultural_tradition = lux_tradition_gov_sinic } }
@@ -621,6 +655,10 @@ LR_adopt_government_tradition_of_model_effect = {
 		else_if = {
 			limit = { LR_in_nilotic_group_trigger = yes }
 			prev = { add_culture_tradition = lux_tradition_gov_nilotic }
+		}
+		else_if = {
+			limit = { LR_in_denendeh_group_trigger = yes }
+			prev = { add_culture_tradition = lux_tradition_gov_denendeh }
 		}
 		else_if = { # LR 2026-11-19: Iqta is faith-based, not a tradition: the culture takes the one its language or heritage points to
 			limit = { LR_in_iqta_group_trigger = yes }

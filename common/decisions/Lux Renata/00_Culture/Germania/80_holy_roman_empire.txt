@@ -37,7 +37,7 @@ reform_carolingian_empire_decision = {
 		top_liege ?= this
 		culture = {
 			OR = {
-				has_cultural_pillar = heritage_frankish
+				LR_frankish_line_trigger = yes
 				has_cultural_pillar = heritage_central_germanic
 			}
 		}
@@ -223,8 +223,8 @@ restore_holy_roman_empire_decision = {
 				religion_tag = christianity_religion
 			}
 			NAND = {	#No need for a competing empire if your faith controls the ERE.
-				exists = title:e_byzantium.holder
-				faith = title:e_byzantium.holder.faith
+				exists = global_var:LR_the_east.holder
+				faith = global_var:LR_the_east.holder.faith
 			}
 		}
 		OR = {	#Government conditions.
@@ -232,10 +232,7 @@ restore_holy_roman_empire_decision = {
 			government_has_flag = government_is_clan
 			government_has_mechanic = administrative
 		}
-		OR = { # LR 2026-12-19: a faith head, or the main rite's head
-			exists = faith.religious_head
-			exists = faith.main_rite.head_of_rite
-		}
+		# LR 2026-12-29: a faith without a head (the Francian one of the Karlings) may crown its own emperor: he is unblessed
 	}
 
 	is_valid = {
@@ -274,7 +271,8 @@ restore_holy_roman_empire_decision = {
 					root = { has_weak_hook = faith.religious_head }	#Or a regular hook, to be fair, provided you meet the other criteria.
 				}
 			}
-			trigger_else = {
+			trigger_else_if = {
+				limit = { exists = faith.main_rite.head_of_rite }
 				OR = {
 					faith.main_rite.head_of_rite ?= {
 						opinion = {
@@ -286,6 +284,7 @@ restore_holy_roman_empire_decision = {
 					root = { has_weak_hook = faith.main_rite.head_of_rite }
 				}
 			}
+			trigger_else = { always = yes }
 		}
 	}
 
@@ -297,10 +296,12 @@ restore_holy_roman_empire_decision = {
 			faith.religious_head = { is_available_adult = yes }
 			NOT = { is_at_war_with = faith.religious_head }
 		}
-		trigger_else = {
+		trigger_else_if = {
+			limit = { exists = faith.main_rite.head_of_rite }
 			faith.main_rite.head_of_rite ?= { is_available_adult = yes }
 			NOT = { is_at_war_with = faith.main_rite.head_of_rite }
 		}
+		trigger_else = { always = yes }
 	}
 
 	effect = {
@@ -609,7 +610,7 @@ establish_the_electorate_of_saxony_decision = {
 # Step 1: the Carolingian Empire becomes the Holy Roman Empire with the core alone (Aachen, Lotharingia, Germany).
 LR_proclaim_holy_roman_empire_decision = {
 	picture = {
-		reference = "gfx/interface/illustrations/decisions/decision_dynasty_house.dds"
+		reference = "gfx/interface/illustrations/decisions/LR_temp_carolingian.dds"
 	}
 	decision_group_type = major
 	ai_check_interval_by_tier = {
@@ -624,6 +625,7 @@ LR_proclaim_holy_roman_empire_decision = {
 	selection_tooltip = LR_proclaim_holy_roman_empire_decision_tooltip
 	cost = { prestige = 1000 } # LR 2026-12-16 standard pass
 	is_shown = {
+		NOT = { has_title = title:h_sacral_empire } # LR 2026-12-29: the Sacral Empire closes the other endings
 		LR_decision_date_reached_trigger = { DATE = 5476.1.1 } # LR age gate (tools/decision_age_gates): the Medieval age (after the fall of the West)
 		is_ruler = yes
 		is_playable_character = yes
@@ -659,7 +661,7 @@ LR_proclaim_holy_roman_empire_decision = {
 # blood, with no coronation by the head of faith (user 2026-11-06). The papal route is restore_holy_roman_empire_decision.
 LR_karling_restoration_decision = {
 	picture = {
-		reference = "gfx/interface/illustrations/decisions/decision_dynasty_house.dds"
+		reference = "gfx/interface/illustrations/decisions/LR_temp_carolingian.dds"
 	}
 	decision_group_type = major
 	ai_check_interval_by_tier = {
@@ -678,6 +680,7 @@ LR_karling_restoration_decision = {
 		prestige = 500
 	}
 	is_shown = {
+		NOT = { has_title = title:h_sacral_empire } # LR 2026-12-29: the Sacral Empire closes the other endings
 		LR_decision_date_reached_trigger = { DATE = 5476.1.1 } # LR age gate (tools/decision_age_gates): the Medieval age (after the fall of the West)
 		NOT = { LR_vanilla_world_trigger = yes } # LR 2026-12-19: LR's own history, not in the vanilla world
 		is_ruler = yes

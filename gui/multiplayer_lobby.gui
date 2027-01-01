@@ -529,24 +529,51 @@
 									expand = {}
 								}
 
-								hbox = {
+								vbox = { # LR 2026-12-29: third test, a row each with its icon
 									name = "faith_and_culture"
 									layoutpolicy_horizontal = expanding
-									layoutpolicy_vertical = expanding
 
-									button_rite_icon = {
-										alwaystransparent = yes
-										datacontext = "[Character.GetRite]"
-										size = { 45 45 }
-
-										tooltipwidget = {
-											rite_tooltip = {}
+									hbox = {
+										layoutpolicy_horizontal = expanding
+										spacing = 6
+									
+										text_single = {
+											raw_text = "[Character.Custom( 'LR_culture_icon' )]"
+											align = nobaseline
 										}
-
-										using = tooltip_ws
+									
+										text_single = {
+											datacontext = "[Character.GetCulture]"
+											layoutpolicy_horizontal = expanding
+											text = "CULTURE_LOBBY_WINDOW"
+											default_format = "#clickable;italic"
+											align = nobaseline
+											max_width = 220
+										
+											tooltipwidget = {
+												ruler_designer_culture_tooltip = {}
+											}
+										
+											using = tooltip_ws
+										}
 									}
 
-									vbox = {
+									hbox = {
+										layoutpolicy_horizontal = expanding
+										spacing = 6
+									
+										button_rite_icon = {
+											alwaystransparent = yes
+											datacontext = "[Character.GetRite]"
+											size = { 26 26 }
+										
+											tooltipwidget = {
+												rite_tooltip = {}
+											}
+										
+											using = tooltip_ws
+										}
+									
 										text_single = {
 											datacontext = "[Character.GetFaith]"
 											datacontext = "[Character.GetRite]"
@@ -555,31 +582,14 @@
 											default_format = "#clickable;italic"
 											align = nobaseline
 											max_width = 220
-
+										
 											tooltipwidget = {
 												rite_tooltip = {}
 											}
-
-											using = tooltip_ws
-										}
-
-										text_single = {
-											datacontext = "[Character.GetCulture]"
-											layoutpolicy_horizontal = expanding
-											text = "CULTURE_LOBBY_WINDOW"
-											default_format = "#clickable;italic"
-											align = nobaseline
-											max_width = 220
-
-											tooltipwidget = {
-												ruler_designer_culture_tooltip = {}
-											}
-
+										
 											using = tooltip_ws
 										}
 									}
-
-									expand = {}
 								}
 
 								expand = {}
@@ -671,9 +681,14 @@
 									alwaystransparent = no
 
 									icon = {
-										visible = "[GreaterThan_CFixedPoint( Character.MakeScope.ScriptValue( 'LR_bloodline_trait_count' ), '(CFixedPoint)0' )]"
+										visible = "[And( Not( Character.MakeScope.Var( 'LR_bloodline_focus' ).IsSet ), GreaterThan_CFixedPoint( Character.MakeScope.ScriptValue( 'LR_bloodline_trait_count' ), '(CFixedPoint)0' ) )]"
 										size = { 100% 100% }
 										texture = "gfx/interface/icons/traits/Lux_Bloodline.dds"
+									}
+									icon = { # the focused bloodline's own picture
+										visible = "[Character.MakeScope.Var( 'LR_bloodline_focus' ).IsSet]"
+										size = { 100% 100% }
+										texture = "[GetTrait( Character.MakeScope.Var( 'LR_bloodline_focus' ).GetFlagKey ).GetIcon( Character.Self )]"
 									}
 									icon = {
 										visible = "[Not( GreaterThan_CFixedPoint( Character.MakeScope.ScriptValue( 'LR_bloodline_trait_count' ), '(CFixedPoint)0' ) )]"
@@ -741,6 +756,17 @@
 
 
 
+					# LR 2026-12-29: government, group, form and rank, as in the character window (tools/gradus_window/build_gradus_plate.py)
+					hbox = {
+						layoutpolicy_horizontal = expanding
+						margin = { 8 4 }
+
+						LR_gradus_plate = {
+							blockoverride "plate_click" {}
+							blockoverride "plate_council" {}
+						}
+					}
+
 					### REALM ###
 					hbox = {
 						visible = "[Character.HasLandedTitles]"
@@ -759,46 +785,6 @@
 									blockoverride "OnClickDefault" {}
 								}
 							}
-
-							# LR 2026-12-21: GRADUS rank icon, as in the character window
-							widget = {
-								name = "LR_lobby_gradus_rank"
-								size = { 38 38 }
-								alwaystransparent = no
-								tooltip = "LR_GRADUS_RANK_ICON_TT"
-								using = tooltip_ws
-
-								icon = {
-									visible = "[LessThan_CFixedPoint( Character.MakeScope.ScriptValue( 'LR_gradus_rank_tier' ), '(CFixedPoint)1' )]"
-									size = { 100% 100% }
-									texture = "gfx/interface/icons/lr_gradus/rank_0.dds"
-								}
-								icon = {
-									visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue( 'LR_gradus_rank_tier' ), '(CFixedPoint)1' )]"
-									size = { 100% 100% }
-									texture = "gfx/interface/icons/lr_gradus/rank_1.dds"
-								}
-								icon = {
-									visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue( 'LR_gradus_rank_tier' ), '(CFixedPoint)2' )]"
-									size = { 100% 100% }
-									texture = "gfx/interface/icons/lr_gradus/rank_2.dds"
-								}
-								icon = {
-									visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue( 'LR_gradus_rank_tier' ), '(CFixedPoint)3' )]"
-									size = { 100% 100% }
-									texture = "gfx/interface/icons/lr_gradus/rank_3.dds"
-								}
-								icon = {
-									visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue( 'LR_gradus_rank_tier' ), '(CFixedPoint)4' )]"
-									size = { 100% 100% }
-									texture = "gfx/interface/icons/lr_gradus/rank_4.dds"
-								}
-								icon = {
-									visible = "[GreaterThan_CFixedPoint( Character.MakeScope.ScriptValue( 'LR_gradus_rank_tier' ), '(CFixedPoint)4' )]"
-									size = { 100% 100% }
-									texture = "gfx/interface/icons/lr_gradus/rank_5.dds"
-								}
-							}
 						}
 
 						vbox = {
@@ -807,6 +793,7 @@
 							text_multi = {
 								name = "character_title"
 								layoutpolicy_horizontal = expanding
+								visible = no # LR 2026-12-29: the name stands under the ruler's
 
 								align = left
 								autoresize = yes
@@ -821,7 +808,7 @@
 								layoutpolicy_horizontal = expanding
 								margin_left = -8
 
-								text = "[SelectLocalization( Character.GetGovernment.IsValid(), 'GOVERNMENT_ADJECTIVE_ICON', '' )]"
+								text = "[Character.Custom( 'LR_gradus_standing' )]" # LR 2026-12-29: the government is on the plate
 								default_format = "#low"
 								max_width = 300
 							}
@@ -1079,10 +1066,10 @@
 							hbox = { spacing = 3
 								button_standard_small = {
 									size = { 118 29 }
-									text = "LR_form_all"
-									tooltip = "LR_form_all_tt"
-									onclick = "[GetVariableSystem.Clear( 'lr_lobby_form' )]"
-									enabled = "[Not( Not( GetVariableSystem.Exists( 'lr_lobby_form' ) ) )]"
+									text = "LR_form_errant"
+									tooltip = "LR_form_errant_tt"
+									onclick = "[GetVariableSystem.Set( 'lr_lobby_form', 'errant' )]"
+									enabled = "[Not( Or( Not( GetVariableSystem.Exists( 'lr_lobby_form' ) ), GetVariableSystem.HasValue( 'lr_lobby_form', 'errant' ) ) )]"
 								}
 								button_standard_small = {
 									size = { 118 29 }
@@ -1137,13 +1124,6 @@
 									onclick = "[GetVariableSystem.Set( 'lr_lobby_form', 'interregnum' )]"
 									enabled = "[Not( GetVariableSystem.HasValue( 'lr_lobby_form', 'interregnum' ) )]"
 								}
-								button_standard_small = {
-									size = { 118 29 }
-									text = "LR_form_errant"
-									tooltip = "LR_form_errant_tt"
-									onclick = "[GetVariableSystem.Set( 'lr_lobby_form', 'errant' )]"
-									enabled = "[Not( GetVariableSystem.HasValue( 'lr_lobby_form', 'errant' ) )]"
-								}
 							}
 						}
 					}
@@ -1154,79 +1134,173 @@
 				}
 				hbox_lobby_government_filter = { }
 
-				vbox_character_list = {
-					name = "landless_rulers_list"
+				# LR 2026-12-29: three lists, drawn only when needed (tools/gradus_forms/lobby_fast_list.py)
+				vbox = {
+					ignoreinvisible = yes
 					layoutpolicy_horizontal = expanding
 					layoutpolicy_vertical = expanding
 
-					blockoverride "button_texture"
-					{
-						background = {
-							texture = "gfx/interface/buttons/button_entry_characterlist.dds"
-							spriteType = Corneredtiled
-							using = Color_Orange
-							alpha = 0
-							using = Mask_Rough_Edges
+					vbox_character_list = {
+						name = "landless_rulers_list"
+						visible = "[LobbyHelperWindow.GetSelectedLandlessGovernment.IsValid]"
+						layoutpolicy_horizontal = expanding
+						layoutpolicy_vertical = expanding
+	
+						blockoverride "button_texture"
+						{
+							background = {
+								texture = "gfx/interface/buttons/button_entry_characterlist.dds"
+								spriteType = Corneredtiled
+								using = Color_Orange
+								alpha = 0
+								using = Mask_Rough_Edges
+							}
 						}
-					}
-
-					blockoverride "container_implementation"
-					{
-						vbox = {
-							ignoreinvisible = yes
-							spacing = 6
-							name = "characters_grid"
-							datamodel = "[CharacterSelectionList.GetList]"
-							visible = "[Not(CharacterSelectionList.IsBuildingList)]"
-
-							item = {
-								button_landless_ruler_list_item = {
-									visible = "[And( CharacterListItem.GetCharacter.GetGovernment.HasGovernmentFlag( 'LR_form_visible' ), Or( Or( Or( Not( GetVariableSystem.Exists( 'lr_lobby_form' ) ), And( GetVariableSystem.HasValue( 'lr_lobby_form', 'monarchical' ), CharacterListItem.GetCharacter.GetGovernment.HasGovernmentFlag( 'LR_form_monarchical' ) ) ), Or( And( GetVariableSystem.HasValue( 'lr_lobby_form', 'republican' ), CharacterListItem.GetCharacter.GetGovernment.HasGovernmentFlag( 'LR_form_republican' ) ), And( GetVariableSystem.HasValue( 'lr_lobby_form', 'mercantile' ), CharacterListItem.GetCharacter.GetGovernment.HasGovernmentFlag( 'LR_form_mercantile' ) ) ) ), Or( Or( And( GetVariableSystem.HasValue( 'lr_lobby_form', 'theocratic' ), CharacterListItem.GetCharacter.GetGovernment.HasGovernmentFlag( 'LR_form_theocratic' ) ), And( GetVariableSystem.HasValue( 'lr_lobby_form', 'tribal' ), CharacterListItem.GetCharacter.GetGovernment.HasGovernmentFlag( 'LR_form_tribal' ) ) ), Or( And( GetVariableSystem.HasValue( 'lr_lobby_form', 'delegated' ), CharacterListItem.GetCharacter.GetGovernment.HasGovernmentFlag( 'LR_form_delegated' ) ), Or( And( GetVariableSystem.HasValue( 'lr_lobby_form', 'interregnum' ), CharacterListItem.GetCharacter.GetGovernment.HasGovernmentFlag( 'LR_form_interregnum' ) ), And( GetVariableSystem.HasValue( 'lr_lobby_form', 'errant' ), CharacterListItem.GetCharacter.GetGovernment.HasGovernmentFlag( 'LR_form_errant' ) ) ) ) ) ) )]"
-									size = { 370 110 }
-									margin = { 0 2 }
+	
+						blockoverride "container_implementation"
+						{
+							fixedgridbox = {
+								name = "characters_grid"
+								datamodel = "[CharacterSelectionList.GetList]"
+								visible = "[Not(CharacterSelectionList.IsBuildingList)]"
+								addcolumn = 370
+								addrow = 116
+								datamodel_reuse_widgets = yes
+	
+								item = {
+									button_landless_ruler_list_item = {
+										size = { 370 110 }
+										margin = { 0 2 }
+									}
+								}
+							}
+						}
+	
+						blockoverride "scrollbox_background" {}
+	
+						blockoverride "scrollbox_background_fade" {}
+	
+						blockoverride "sort_buttons" {}
+	
+						blockoverride "character_count"
+						{
+							hbox = {
+								layoutpolicy_horizontal = growing
+								margin = { 15 0 }
+								margin_top = 5
+								margin_bottom = 10
+								spacing = 5
+	
+								expand = {}
+	
+								widget = {
+									size = { 20 15 }
+	
+									warning_icon = {
+										size = { 25 25 }
+										visible = "[Not( CharacterSelectionList.IsAllDefault )]"
+										tooltip = "CHARACTER_FINDER_FILTER_SET"
+										position = { -3 -5 }
+									}
+								}
+	
+								text_single = {
+									name = "character_count"
+									datacontext = "[CharacterSelectionList]"
+									text = "CHARACTER_FINDER_COUNT"
+									align = center|nobaseline
+									default_format = "#low"
+									max_width = 300
 								}
 							}
 						}
 					}
 
-					blockoverride "scrollbox_background" {}
-
-					blockoverride "scrollbox_background_fade" {}
-
-					blockoverride "sort_buttons" {}
-
-					blockoverride "character_count"
-					{
-						hbox = {
-							layoutpolicy_horizontal = growing
-							margin = { 15 0 }
-							margin_top = 5
-							margin_bottom = 10
-							spacing = 5
-
-							expand = {}
-
-							widget = {
-								size = { 20 15 }
-
-								warning_icon = {
-									size = { 25 25 }
-									visible = "[Not( CharacterSelectionList.IsAllDefault )]"
-									tooltip = "CHARACTER_FINDER_FILTER_SET"
-									position = { -3 -5 }
-								}
-							}
-
-							text_single = {
-								name = "character_count"
-								visible = "[LobbyHelperWindow.GetSelectedLandlessGovernment.IsValid]"
-								datacontext = "[CharacterSelectionList]"
-								text = "CHARACTER_FINDER_COUNT"
-								align = center|nobaseline
-								default_format = "#low"
-								max_width = 300
+					vbox_character_list = {
+						name = "landless_rulers_form_list"
+						visible = "[And( Not( LobbyHelperWindow.GetSelectedLandlessGovernment.IsValid ), Not( GetVariableSystem.HasValue( 'lr_lobby_form', 'mercantile' ) ) )]"
+						layoutpolicy_horizontal = expanding
+						layoutpolicy_vertical = expanding
+	
+						blockoverride "button_texture"
+						{
+							background = {
+								texture = "gfx/interface/buttons/button_entry_characterlist.dds"
+								spriteType = Corneredtiled
+								using = Color_Orange
+								alpha = 0
+								using = Mask_Rough_Edges
 							}
 						}
+	
+						blockoverride "container_implementation"
+						{
+							vbox = {
+								ignoreinvisible = yes
+								spacing = 6
+								name = "characters_grid"
+								datamodel = "[CharacterSelectionList.GetList]"
+								visible = "[Not(CharacterSelectionList.IsBuildingList)]"
+	
+								item = {
+									button_landless_ruler_list_item = {
+										visible = "[And( CharacterListItem.GetCharacter.GetGovernment.HasGovernmentFlag( 'LR_form_visible' ), Or( Or( Or( And( Not( GetVariableSystem.Exists( 'lr_lobby_form' ) ), CharacterListItem.GetCharacter.GetGovernment.HasGovernmentFlag( 'LR_form_errant' ) ), And( GetVariableSystem.HasValue( 'lr_lobby_form', 'monarchical' ), CharacterListItem.GetCharacter.GetGovernment.HasGovernmentFlag( 'LR_form_monarchical' ) ) ), Or( And( GetVariableSystem.HasValue( 'lr_lobby_form', 'republican' ), CharacterListItem.GetCharacter.GetGovernment.HasGovernmentFlag( 'LR_form_republican' ) ), And( GetVariableSystem.HasValue( 'lr_lobby_form', 'mercantile' ), CharacterListItem.GetCharacter.GetGovernment.HasGovernmentFlag( 'LR_form_mercantile' ) ) ) ), Or( Or( And( GetVariableSystem.HasValue( 'lr_lobby_form', 'theocratic' ), CharacterListItem.GetCharacter.GetGovernment.HasGovernmentFlag( 'LR_form_theocratic' ) ), And( GetVariableSystem.HasValue( 'lr_lobby_form', 'tribal' ), CharacterListItem.GetCharacter.GetGovernment.HasGovernmentFlag( 'LR_form_tribal' ) ) ), Or( And( GetVariableSystem.HasValue( 'lr_lobby_form', 'delegated' ), CharacterListItem.GetCharacter.GetGovernment.HasGovernmentFlag( 'LR_form_delegated' ) ), Or( And( GetVariableSystem.HasValue( 'lr_lobby_form', 'interregnum' ), CharacterListItem.GetCharacter.GetGovernment.HasGovernmentFlag( 'LR_form_interregnum' ) ), And( GetVariableSystem.HasValue( 'lr_lobby_form', 'errant' ), CharacterListItem.GetCharacter.GetGovernment.HasGovernmentFlag( 'LR_form_errant' ) ) ) ) ) ) )]"
+										size = { 370 110 }
+										margin = { 0 2 }
+									}
+								}
+							}
+						}
+	
+						blockoverride "scrollbox_background" {}
+	
+						blockoverride "scrollbox_background_fade" {}
+	
+						blockoverride "sort_buttons" {}
+	
+						blockoverride "character_count" {}
+					}
+
+					vbox_character_list = {
+						name = "landless_rulers_company_list"
+						visible = "[And( Not( LobbyHelperWindow.GetSelectedLandlessGovernment.IsValid ), GetVariableSystem.HasValue( 'lr_lobby_form', 'mercantile' ) )]"
+						layoutpolicy_horizontal = expanding
+						layoutpolicy_vertical = expanding
+	
+						blockoverride "button_texture"
+						{
+							background = {
+								texture = "gfx/interface/buttons/button_entry_characterlist.dds"
+								spriteType = Corneredtiled
+								using = Color_Orange
+								alpha = 0
+								using = Mask_Rough_Edges
+							}
+						}
+	
+						blockoverride "container_implementation"
+						{
+							vbox = {
+								ignoreinvisible = yes
+								spacing = 3
+								datamodel = "[CharacterSelectionList.GetList]"
+								visible = "[Not(CharacterSelectionList.IsBuildingList)]"
+	
+								item = {
+									LR_landless_ruler_short_row = {
+										visible = "[And( CharacterListItem.GetCharacter.GetGovernment.HasGovernmentFlag( 'LR_form_visible' ), Or( Or( Or( And( Not( GetVariableSystem.Exists( 'lr_lobby_form' ) ), CharacterListItem.GetCharacter.GetGovernment.HasGovernmentFlag( 'LR_form_errant' ) ), And( GetVariableSystem.HasValue( 'lr_lobby_form', 'monarchical' ), CharacterListItem.GetCharacter.GetGovernment.HasGovernmentFlag( 'LR_form_monarchical' ) ) ), Or( And( GetVariableSystem.HasValue( 'lr_lobby_form', 'republican' ), CharacterListItem.GetCharacter.GetGovernment.HasGovernmentFlag( 'LR_form_republican' ) ), And( GetVariableSystem.HasValue( 'lr_lobby_form', 'mercantile' ), CharacterListItem.GetCharacter.GetGovernment.HasGovernmentFlag( 'LR_form_mercantile' ) ) ) ), Or( Or( And( GetVariableSystem.HasValue( 'lr_lobby_form', 'theocratic' ), CharacterListItem.GetCharacter.GetGovernment.HasGovernmentFlag( 'LR_form_theocratic' ) ), And( GetVariableSystem.HasValue( 'lr_lobby_form', 'tribal' ), CharacterListItem.GetCharacter.GetGovernment.HasGovernmentFlag( 'LR_form_tribal' ) ) ), Or( And( GetVariableSystem.HasValue( 'lr_lobby_form', 'delegated' ), CharacterListItem.GetCharacter.GetGovernment.HasGovernmentFlag( 'LR_form_delegated' ) ), Or( And( GetVariableSystem.HasValue( 'lr_lobby_form', 'interregnum' ), CharacterListItem.GetCharacter.GetGovernment.HasGovernmentFlag( 'LR_form_interregnum' ) ), And( GetVariableSystem.HasValue( 'lr_lobby_form', 'errant' ), CharacterListItem.GetCharacter.GetGovernment.HasGovernmentFlag( 'LR_form_errant' ) ) ) ) ) ) )]"
+									}
+								}
+							}
+						}
+	
+						blockoverride "scrollbox_background" {}
+	
+						blockoverride "scrollbox_background_fade" {}
+	
+						blockoverride "sort_buttons" {}
+	
+						blockoverride "character_count" {}
 					}
 				}
 			}
@@ -1581,6 +1655,37 @@ JominiMultiplayerOosMessage = {
 
 types LobbyWindowTypes {
 
+	# LR 2026-12-29: one head of a company, without a portrait
+	type LR_landless_ruler_short_row = button_standard {
+		size = { 370 56 }
+		datacontext = "[CharacterListItem.GetCharacter]"
+
+		onclick = "[CharacterListItem.OnClick('character')]"
+		enabled = "[CharacterListItem.IsSelectable]"
+		tooltip = "[CharacterListItem.GetUnselectableReason]"
+
+		vbox = {
+			margin = { 10 4 }
+
+			text_single = {
+				layoutpolicy_horizontal = expanding
+				max_width = 350
+				alwaystransparent = yes
+				text = lobby_landless_ruler_name
+				align = left|nobaseline
+				fontsize_min = 13
+			}
+			text_single = {
+				layoutpolicy_horizontal = expanding
+				max_width = 350
+				alwaystransparent = yes
+				text = lobby_landless_domicile_location
+				align = left|nobaseline
+				using = Font_Size_Small
+			}
+		}
+	}
+
 	type button_landless_ruler_list_item = button_standard {
 		datacontext = "[CharacterListItem.GetCharacter]"
 
@@ -1737,7 +1842,7 @@ types LobbyWindowTypes {
 		dropdown_menu_LR_forms = {
 			blockoverride "LR_row_visible"
 			{
-				visible = "[Or( Not( GovernmentType.IsValid ), And( GovernmentType.HasGovernmentFlag( 'LR_form_visible' ), Or( Or( Or( Not( GetVariableSystem.Exists( 'lr_lobby_form' ) ), And( GetVariableSystem.HasValue( 'lr_lobby_form', 'monarchical' ), GovernmentType.HasGovernmentFlag( 'LR_form_monarchical' ) ) ), Or( And( GetVariableSystem.HasValue( 'lr_lobby_form', 'republican' ), GovernmentType.HasGovernmentFlag( 'LR_form_republican' ) ), And( GetVariableSystem.HasValue( 'lr_lobby_form', 'mercantile' ), GovernmentType.HasGovernmentFlag( 'LR_form_mercantile' ) ) ) ), Or( Or( And( GetVariableSystem.HasValue( 'lr_lobby_form', 'theocratic' ), GovernmentType.HasGovernmentFlag( 'LR_form_theocratic' ) ), And( GetVariableSystem.HasValue( 'lr_lobby_form', 'tribal' ), GovernmentType.HasGovernmentFlag( 'LR_form_tribal' ) ) ), Or( And( GetVariableSystem.HasValue( 'lr_lobby_form', 'delegated' ), GovernmentType.HasGovernmentFlag( 'LR_form_delegated' ) ), Or( And( GetVariableSystem.HasValue( 'lr_lobby_form', 'interregnum' ), GovernmentType.HasGovernmentFlag( 'LR_form_interregnum' ) ), And( GetVariableSystem.HasValue( 'lr_lobby_form', 'errant' ), GovernmentType.HasGovernmentFlag( 'LR_form_errant' ) ) ) ) ) ) ) )]"
+				visible = "[Or( Not( GovernmentType.IsValid ), And( GovernmentType.HasGovernmentFlag( 'LR_form_visible' ), Or( Or( Or( And( Not( GetVariableSystem.Exists( 'lr_lobby_form' ) ), GovernmentType.HasGovernmentFlag( 'LR_form_errant' ) ), And( GetVariableSystem.HasValue( 'lr_lobby_form', 'monarchical' ), GovernmentType.HasGovernmentFlag( 'LR_form_monarchical' ) ) ), Or( And( GetVariableSystem.HasValue( 'lr_lobby_form', 'republican' ), GovernmentType.HasGovernmentFlag( 'LR_form_republican' ) ), And( GetVariableSystem.HasValue( 'lr_lobby_form', 'mercantile' ), GovernmentType.HasGovernmentFlag( 'LR_form_mercantile' ) ) ) ), Or( Or( And( GetVariableSystem.HasValue( 'lr_lobby_form', 'theocratic' ), GovernmentType.HasGovernmentFlag( 'LR_form_theocratic' ) ), And( GetVariableSystem.HasValue( 'lr_lobby_form', 'tribal' ), GovernmentType.HasGovernmentFlag( 'LR_form_tribal' ) ) ), Or( And( GetVariableSystem.HasValue( 'lr_lobby_form', 'delegated' ), GovernmentType.HasGovernmentFlag( 'LR_form_delegated' ) ), Or( And( GetVariableSystem.HasValue( 'lr_lobby_form', 'interregnum' ), GovernmentType.HasGovernmentFlag( 'LR_form_interregnum' ) ), And( GetVariableSystem.HasValue( 'lr_lobby_form', 'errant' ), GovernmentType.HasGovernmentFlag( 'LR_form_errant' ) ) ) ) ) ) ) )]"
 			}
 
 			blockoverride "dropdown_properties"
@@ -1769,12 +1874,21 @@ types LobbyWindowTypes {
 				}
 
 				text_single = {
-					visible = "[Not( GovernmentType.IsValid )]"
+					visible = "[And( Not( GovernmentType.IsValid ), Not( GetVariableSystem.Exists( 'lr_lobby_form' ) ) )]"
 					align = nobaseline|left
 					margin_left = 10
 					parentanchor = vcenter
 
-					text = "any_filter_option"
+					text = "LR_form_all_errant"
+				}
+
+				text_single = {
+					visible = "[And( Not( GovernmentType.IsValid ), GetVariableSystem.Exists( 'lr_lobby_form' ) )]"
+					align = nobaseline|left
+					margin_left = 10
+					parentanchor = vcenter
+
+					text = "[Localize( Concatenate( 'LR_form_all_', GetVariableSystem.Get( 'lr_lobby_form' ) ) )]"
 				}
 			}
 
@@ -1790,12 +1904,21 @@ types LobbyWindowTypes {
 				}
 
 				text_single = {
-					visible = "[Not( GovernmentType.IsValid )]"
+					visible = "[And( Not( GovernmentType.IsValid ), Not( GetVariableSystem.Exists( 'lr_lobby_form' ) ) )]"
 					align = nobaseline|left
 					margin_left = 5
 					parentanchor = vcenter
 
-					text = "any_filter_option"
+					text = "LR_form_all_errant"
+				}
+
+				text_single = {
+					visible = "[And( Not( GovernmentType.IsValid ), GetVariableSystem.Exists( 'lr_lobby_form' ) )]"
+					align = nobaseline|left
+					margin_left = 5
+					parentanchor = vcenter
+
+					text = "[Localize( Concatenate( 'LR_form_all_', GetVariableSystem.Get( 'lr_lobby_form' ) ) )]"
 				}
 			}
 

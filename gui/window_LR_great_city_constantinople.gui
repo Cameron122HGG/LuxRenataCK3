@@ -1,0 +1,1799 @@
+﻿# LR 2026-12-29: the large city screen (tools/painted_scenes/build_city_screen.py, generated: do not edit by hand)
+types window_LR_great_city_constantinople_types {
+	type window_LR_great_city_constantinople = widget {
+		size = { 100% 100% }
+		alwaystransparent = yes
+
+		# stands inside the holding window (window_county_view.gui): a window of its own (gui/scripted_widgets) cannot read HoldingView, and every condition on it then counts as true
+		widget = {
+			size = { 100% 100% }
+			visible = "[HoldingView.IsBuildingTracksViewShown]"
+			alwaystransparent = yes
+			datacontext = "[HoldingView.GetHolding]"
+			datacontext = "[HoldingView.GetProvince]"
+			datacontext = "[HoldingView.GetHolder]"
+			datacontext = "[Province.GetCounty]"
+			datacontext = "[HoldingView.GetDistrict]"
+
+			# a great city is open; which one it is may be asked only now
+			widget = {
+				size = { 100% 100% }
+				visible = "[Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_constantinople_district' ), EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'great_city_holding_district' ) )]"
+				alwaystransparent = yes
+
+				widget = {
+					size = { 100% 100% }
+					visible = "[And( And( HoldingView.GetHolding.GetType.HasParameter( 'great_city' ), EqualTo_string( HoldingView.GetGUISpecialDistrict.GetDistrict.GetType.GetKey, 'LR_constantinople_district' ) ), Not( GetVariableSystem.Exists( 'LR_city_plain' ) ) )]"
+
+					state = {
+						name = _show
+						using = Animation_FadeIn_Quick
+					}
+					state = {
+						name = _hide
+						using = Animation_FadeOut_Quick
+					}
+					# the map around the city, below the game's top bar: a click closes the screen
+					# the items of a list are made only once the list is filled: nothing below exists before a great city is open
+					flowcontainer = {
+						position = { 0 52 }
+						datamodel = "[HoldingView.GetCountyHoldings]"
+
+						item = {
+							button_normal = {
+								visible = "[EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)0' )]" # one is enough
+								size = { 12000 6000 }
+								onclick = "[GetVariableSystem.Clear( 'LR_city_panel' )]"
+								onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+								onclick = "[HoldingView.CloseTracksView]"
+
+								background = {
+									texture = "gfx/interface/colors/black.dds"
+									alpha = 0.72
+								}
+							}
+						}
+					}
+
+					# one design size, scaled as a whole
+					widget = {
+						parentanchor = center
+						size = { 1920 1080 }
+						scale = "[ScaleToFitElementInside( '(int32)1920', '(int32)1080' )]"
+						alwaystransparent = yes
+
+						flowcontainer = {
+							datamodel = "[HoldingView.GetCountyHoldings]"
+
+							item = {
+								widget = {
+									visible = "[EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)0' )]" # one is enough
+									size = { 1920 1080 }
+									alwaystransparent = yes
+									datacontext = "[HoldingView.GetHolding]"
+									datacontext = "[HoldingView.GetProvince]"
+									datacontext = "[HoldingView.GetHolder]"
+									datacontext = "[Province.GetCounty]"
+									datacontext = "[HoldingView.GetDistrict]"
+
+									# the plain window makes way only after this has run
+									state = {
+										name = "LR_city_seen"
+										trigger_when = "[Not( GetVariableSystem.Exists( 'LR_city_seen' ) )]"
+										on_start = "[GetVariableSystem.Set( 'LR_city_seen', 'yes' )]"
+									}
+
+									widget = {
+										position = { 34 56 }
+										size = { 1852 1010 }
+										using = Window_Background
+
+										header_pattern = {
+											position = { 6 4 }
+
+											blockoverride "size" {
+												size = { 1840 46 }
+											}
+											blockoverride "header_text" {
+												text = "[HoldingView.GetProvince.GetTitle.GetNameNoTierNoTooltip]"
+											}
+											blockoverride "button_close" {
+												onclick = "[GetVariableSystem.Clear( 'LR_city_panel' )]"
+												onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												onclick = "[HoldingView.CloseTracksView]"
+												shortcut = "close_window"
+											}
+
+											button_standard = {
+												parentanchor = left|vcenter
+												position = { 14 0 }
+												size = { 150 32 }
+												text = "LR_CITY_PLAIN"
+												tooltip = "LR_CITY_PLAIN_TT"
+												onclick = "[GetVariableSystem.Set( 'LR_city_plain', 'yes' )]"
+											}
+											button_standard = {
+												parentanchor = left|vcenter
+												position = { 174 0 }
+												size = { 170 32 }
+												text = "LR_CITY_SELF"
+												tooltip = "LR_CITY_SELF_TT"
+																	onclick = "[HoldingView.SetViewToHoldingDistrict]"
+							onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+							onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'main' )]"
+											}
+											button_standard = {
+												parentanchor = left|vcenter
+												position = { 354 0 }
+												size = { 150 32 }
+												visible = "[GetScriptedGui( 'LR_town_go' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'town', HoldingView.GetProvince.MakeScope ).End )]"
+												enabled = "[GetScriptedGui( 'LR_town_go' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'town', HoldingView.GetProvince.MakeScope ).End )]"
+												text = "LR_go_into_town_decision"
+												tooltip = "[GetScriptedGui( 'LR_town_go' ).BuildTooltip( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'town', HoldingView.GetProvince.MakeScope ).End )]"
+												onclick = "[GetScriptedGui( 'LR_town_go' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'town', HoldingView.GetProvince.MakeScope ).End )]"
+												onclick = "[HoldingView.Close]"
+											}
+										}
+
+										# the scene
+										widget = {
+											position = { 6 54 }
+											size = { 1840 950 }
+											scissor = yes
+
+																	icon = {
+								position = { 0 0 }
+								size = { 1840 950 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/constantinople_large.dds"
+							}
+							# what is not built, pale
+							icon = {
+								position = { 1498 38 }
+								size = { 234 134 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/constantinople_l_Horn_pale.dds"
+							}
+							icon = {
+								position = { 890 339 }
+								size = { 211 150 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/constantinople_l_Cisterns_pale.dds"
+							}
+							icon = {
+								position = { 499 326 }
+								size = { 269 170 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/constantinople_l_School_pale.dds"
+							}
+							icon = {
+								position = { 208 304 }
+								size = { 256 147 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/constantinople_l_Blachernai_pale.dds"
+							}
+							icon = {
+								position = { 1178 355 }
+								size = { 304 227 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/constantinople_l_Sophia_pale.dds"
+							}
+							icon = {
+								position = { 688 486 }
+								size = { 195 147 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/constantinople_l_Mese_pale.dds"
+							}
+							icon = {
+								position = { 899 464 }
+								size = { 230 163 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/constantinople_l_Baths_pale.dds"
+							}
+							icon = {
+								position = { 1331 547 }
+								size = { 320 170 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/constantinople_l_Palace_pale.dds"
+							}
+							icon = {
+								position = { 1008 566 }
+								size = { 365 179 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/constantinople_l_Hippodrome_pale.dds"
+							}
+							icon = {
+								position = { 787 602 }
+								size = { 275 186 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/constantinople_l_Eparch_pale.dds"
+							}
+							icon = {
+								position = { 355 634 }
+								size = { 250 173 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/constantinople_l_Silk_pale.dds"
+							}
+							icon = {
+								position = { 586 717 }
+								size = { 301 208 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/constantinople_l_Propontis_pale.dds"
+							}
+							# what stands: the monuments
+							flowcontainer = {
+								allow_outside = yes
+								ignoreinvisible = yes
+								datamodel = "[HoldingView.GetGUISpecialDistrict.GetDistrict.GetBuildings]"
+
+								item = {
+									widget = {
+										size = { 0 0 }
+										allow_outside = yes
+
+										icon = {
+											visible = "[EqualTo_string( Building.GetType.GetKey, 'LR_constantinople_golden_horn_01' )]"
+											position = { 1498 38 }
+											size = { 234 134 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/constantinople_l_Horn.dds"
+										}
+										icon = {
+											visible = "[EqualTo_string( Building.GetType.GetKey, 'LR_constantinople_cisterns_01' )]"
+											position = { 890 339 }
+											size = { 211 150 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/constantinople_l_Cisterns.dds"
+										}
+										icon = {
+											visible = "[EqualTo_string( Building.GetType.GetKey, 'LR_constantinople_pandidakterion_01' )]"
+											position = { 499 326 }
+											size = { 269 170 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/constantinople_l_School.dds"
+										}
+										icon = {
+											visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'hagia_sophia_01' ), Or( EqualTo_string( Building.GetType.GetKey, 'hagia_sophia_02' ), EqualTo_string( Building.GetType.GetKey, 'bgp_hagia_sophia_03' ) ) )]"
+											position = { 1178 355 }
+											size = { 304 227 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/constantinople_l_Sophia.dds"
+										}
+										icon = {
+											visible = "[EqualTo_string( Building.GetType.GetKey, 'LR_constantinople_mese_01' )]"
+											position = { 688 486 }
+											size = { 195 147 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/constantinople_l_Mese.dds"
+										}
+										icon = {
+											visible = "[EqualTo_string( Building.GetType.GetKey, 'LR_constantinople_palace_01' )]"
+											position = { 1331 547 }
+											size = { 320 170 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/constantinople_l_Palace.dds"
+										}
+										icon = {
+											visible = "[EqualTo_string( Building.GetType.GetKey, 'LR_constantinople_hippodrome_01' )]"
+											position = { 1008 566 }
+											size = { 365 179 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/constantinople_l_Hippodrome.dds"
+										}
+									}
+								}
+							}
+							# what is being built there
+							widget = {
+								visible = "[HoldingView.GetGUISpecialDistrict.IsConstructingBuilding]"
+								size = { 0 0 }
+								allow_outside = yes
+
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_constantinople_golden_horn_01' )]"
+									position = { 1498 38 }
+									size = { 234 134 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/constantinople_l_Horn.dds"
+									alpha = 0.7
+								}
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_constantinople_cisterns_01' )]"
+									position = { 890 339 }
+									size = { 211 150 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/constantinople_l_Cisterns.dds"
+									alpha = 0.7
+								}
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_constantinople_pandidakterion_01' )]"
+									position = { 499 326 }
+									size = { 269 170 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/constantinople_l_School.dds"
+									alpha = 0.7
+								}
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'hagia_sophia_01' )]"
+									position = { 1178 355 }
+									size = { 304 227 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/constantinople_l_Sophia.dds"
+									alpha = 0.7
+								}
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_constantinople_mese_01' )]"
+									position = { 688 486 }
+									size = { 195 147 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/constantinople_l_Mese.dds"
+									alpha = 0.7
+								}
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_constantinople_palace_01' )]"
+									position = { 1331 547 }
+									size = { 320 170 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/constantinople_l_Palace.dds"
+									alpha = 0.7
+								}
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_constantinople_hippodrome_01' )]"
+									position = { 1008 566 }
+									size = { 365 179 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/constantinople_l_Hippodrome.dds"
+									alpha = 0.7
+								}
+							}
+							# what stands: the quarters
+							flowcontainer = {
+								allow_outside = yes
+								ignoreinvisible = yes
+								datamodel = "[HoldingView.GetGUIHoldingDistrict.GetDistrict.GetBuildings]"
+
+								item = {
+									widget = {
+										size = { 0 0 }
+										allow_outside = yes
+
+										icon = {
+											visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_palace_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_palace_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_palace_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_palace_4' ) ) ) )]"
+											position = { 208 304 }
+											size = { 256 147 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/constantinople_l_Blachernai.dds"
+										}
+										icon = {
+											visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_pleasure_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_pleasure_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_pleasure_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_pleasure_4' ) ) ) )]"
+											position = { 899 464 }
+											size = { 230 163 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/constantinople_l_Baths.dds"
+										}
+										icon = {
+											visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_offices_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_offices_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_offices_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_offices_4' ) ) ) )]"
+											position = { 787 602 }
+											size = { 275 186 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/constantinople_l_Eparch.dds"
+										}
+										icon = {
+											visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_guilds_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_guilds_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_guilds_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_guilds_4' ) ) ) )]"
+											position = { 355 634 }
+											size = { 250 173 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/constantinople_l_Silk.dds"
+										}
+										icon = {
+											visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_harbour_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_harbour_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_harbour_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_harbour_4' ) ) ) )]"
+											position = { 586 717 }
+											size = { 301 208 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/constantinople_l_Propontis.dds"
+										}
+									}
+								}
+							}
+							# what is being built there
+							widget = {
+								visible = "[HoldingView.GetGUIHoldingDistrict.IsConstructingBuilding]"
+								size = { 0 0 }
+								allow_outside = yes
+
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_gc_constantinople_palace_1' )]"
+									position = { 208 304 }
+									size = { 256 147 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/constantinople_l_Blachernai.dds"
+									alpha = 0.7
+								}
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_gc_constantinople_pleasure_1' )]"
+									position = { 899 464 }
+									size = { 230 163 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/constantinople_l_Baths.dds"
+									alpha = 0.7
+								}
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_gc_constantinople_offices_1' )]"
+									position = { 787 602 }
+									size = { 275 186 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/constantinople_l_Eparch.dds"
+									alpha = 0.7
+								}
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_gc_constantinople_guilds_1' )]"
+									position = { 355 634 }
+									size = { 250 173 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/constantinople_l_Silk.dds"
+									alpha = 0.7
+								}
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_gc_constantinople_harbour_1' )]"
+									position = { 586 717 }
+									size = { 301 208 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/constantinople_l_Propontis.dds"
+									alpha = 0.7
+								}
+							}
+							# a click beside a building closes the panel
+							button_normal = {
+								size = { 100% 100% }
+								onclick = "[GetVariableSystem.Clear( 'LR_city_panel' )]"
+							}
+							# the monuments, while the other district is in view
+							widget = {
+								visible = "[Not( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_constantinople_district' ) )]"
+								size = { 0 0 }
+								allow_outside = yes
+
+								LR_city_plus = {
+									position = { 1590 168 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToSpecialDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_constantinople_golden_horn_01' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_constantinople_Horn"
+									}
+								}
+								LR_city_plus = {
+									position = { 985 412 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToSpecialDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_constantinople_cisterns_01' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_constantinople_Cisterns"
+									}
+								}
+								LR_city_plus = {
+									position = { 620 468 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToSpecialDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_constantinople_pandidakterion_01' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_constantinople_School"
+									}
+								}
+								LR_city_plus = {
+									position = { 1315 558 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToSpecialDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'hagia_sophia_01' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_constantinople_Sophia"
+									}
+								}
+								LR_city_plus = {
+									position = { 770 608 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToSpecialDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_constantinople_mese_01' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_constantinople_Mese"
+									}
+								}
+								LR_city_plus = {
+									position = { 1480 698 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToSpecialDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_constantinople_palace_01' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_constantinople_Palace"
+									}
+								}
+								LR_city_plus = {
+									position = { 1180 738 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToSpecialDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_constantinople_hippodrome_01' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_constantinople_Hippodrome"
+									}
+								}
+								flowcontainer = {
+									allow_outside = yes
+									ignoreinvisible = yes
+									datamodel = "[HoldingView.GetGUISpecialDistrict.GetDistrict.GetBuildings]"
+
+									item = {
+										widget = {
+											size = { 0 0 }
+											allow_outside = yes
+
+											LR_city_sign = {
+												visible = "[EqualTo_string( Building.GetType.GetKey, 'LR_constantinople_golden_horn_01' )]"
+												position = { 1590 168 }
+												size = { 314 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToSpecialDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_constantinople_golden_horn_01' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'Horn' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[EqualTo_string( Building.GetType.GetKey, 'LR_constantinople_cisterns_01' )]"
+												position = { 985 412 }
+												size = { 202 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToSpecialDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_constantinople_cisterns_01' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'Cisterns' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[EqualTo_string( Building.GetType.GetKey, 'LR_constantinople_pandidakterion_01' )]"
+												position = { 620 468 }
+												size = { 202 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToSpecialDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_constantinople_pandidakterion_01' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'School' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'hagia_sophia_01' ), Or( EqualTo_string( Building.GetType.GetKey, 'hagia_sophia_02' ), EqualTo_string( Building.GetType.GetKey, 'bgp_hagia_sophia_03' ) ) )]"
+												position = { 1315 558 }
+												size = { 185 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToSpecialDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'hagia_sophia_01' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'Sophia' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[EqualTo_string( Building.GetType.GetKey, 'LR_constantinople_mese_01' )]"
+												position = { 770 608 }
+												size = { 263 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToSpecialDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_constantinople_mese_01' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'Mese' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[EqualTo_string( Building.GetType.GetKey, 'LR_constantinople_palace_01' )]"
+												position = { 1480 698 }
+												size = { 185 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToSpecialDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_constantinople_palace_01' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'Palace' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[EqualTo_string( Building.GetType.GetKey, 'LR_constantinople_hippodrome_01' )]"
+												position = { 1180 738 }
+												size = { 168 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToSpecialDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_constantinople_hippodrome_01' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'Hippodrome' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+										}
+									}
+								}
+							}
+							# and in view: the game's own buttons
+							widget = {
+								visible = "[EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_constantinople_district' )]"
+								size = { 0 0 }
+								allow_outside = yes
+
+								flowcontainer = {
+									allow_outside = yes
+									ignoreinvisible = yes
+									datamodel = "[HoldingView.GetNonPrimaryBuildingItems]"
+
+									item = {
+										widget = {
+											size = { 0 0 }
+											allow_outside = yes
+
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 1590 168 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_constantinople_golden_horn_01' )]"
+													tooltip = "LR_CITY_TT_constantinople_Horn"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_constantinople_golden_horn_01' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 985 412 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_constantinople_cisterns_01' )]"
+													tooltip = "LR_CITY_TT_constantinople_Cisterns"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_constantinople_cisterns_01' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 620 468 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_constantinople_pandidakterion_01' )]"
+													tooltip = "LR_CITY_TT_constantinople_School"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_constantinople_pandidakterion_01' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 1315 558 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'hagia_sophia_01' )]"
+													tooltip = "LR_CITY_TT_constantinople_Sophia"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'hagia_sophia_01' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 770 608 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_constantinople_mese_01' )]"
+													tooltip = "LR_CITY_TT_constantinople_Mese"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_constantinople_mese_01' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 1480 698 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_constantinople_palace_01' )]"
+													tooltip = "LR_CITY_TT_constantinople_Palace"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_constantinople_palace_01' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 1180 738 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_constantinople_hippodrome_01' )]"
+													tooltip = "LR_CITY_TT_constantinople_Hippodrome"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_constantinople_hippodrome_01' ) )]"
+												}
+											}
+										}
+									}
+								}
+								flowcontainer = {
+									allow_outside = yes
+									ignoreinvisible = yes
+									datamodel = "[HoldingView.GetNonPrimaryBuildingItems]"
+
+									item = {
+										widget = {
+											size = { 0 0 }
+											allow_outside = yes
+
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_constantinople_golden_horn_01' ) )]"
+												position = { 1590 168 }
+												size = { 314 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_constantinople_golden_horn_01' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_constantinople_cisterns_01' ) )]"
+												position = { 985 412 }
+												size = { 202 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_constantinople_cisterns_01' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_constantinople_pandidakterion_01' ) )]"
+												position = { 620 468 }
+												size = { 202 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_constantinople_pandidakterion_01' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'hagia_sophia_01' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'hagia_sophia_02' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'bgp_hagia_sophia_03' ) ) ) )]"
+												position = { 1315 558 }
+												size = { 185 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'hagia_sophia_01' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_constantinople_mese_01' ) )]"
+												position = { 770 608 }
+												size = { 263 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_constantinople_mese_01' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_constantinople_palace_01' ) )]"
+												position = { 1480 698 }
+												size = { 185 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_constantinople_palace_01' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_constantinople_hippodrome_01' ) )]"
+												position = { 1180 738 }
+												size = { 168 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_constantinople_hippodrome_01' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+										}
+									}
+								}
+							}
+							# no room for these at the level of the city
+							widget = {
+								visible = "[And( Not( GreaterThan_int32( HoldingView.GetGUIHoldingDistrict.GetNumberOfFreeBuildingSlots, '(int32)0' ) ), Not( HoldingView.GetGUIHoldingDistrict.IsConstructingBuilding ) )]"
+								size = { 0 0 }
+								allow_outside = yes
+
+								LR_city_lock = {
+									position = { 965 300 }
+									blockoverride "LR_lock_tooltip" {
+										tooltip = "LR_CITY_LOCK_constantinople_Walls"
+									}
+								}
+								LR_city_lock = {
+									position = { 310 468 }
+									blockoverride "LR_lock_tooltip" {
+										tooltip = "LR_CITY_LOCK_constantinople_Blachernai"
+									}
+								}
+								LR_city_lock = {
+									position = { 990 618 }
+									blockoverride "LR_lock_tooltip" {
+										tooltip = "LR_CITY_LOCK_constantinople_Baths"
+									}
+								}
+								LR_city_lock = {
+									position = { 540 638 }
+									blockoverride "LR_lock_tooltip" {
+										tooltip = "LR_CITY_LOCK_constantinople_People"
+									}
+								}
+								LR_city_lock = {
+									position = { 910 768 }
+									blockoverride "LR_lock_tooltip" {
+										tooltip = "LR_CITY_LOCK_constantinople_Eparch"
+									}
+								}
+								LR_city_lock = {
+									position = { 460 798 }
+									blockoverride "LR_lock_tooltip" {
+										tooltip = "LR_CITY_LOCK_constantinople_Silk"
+									}
+								}
+								LR_city_lock = {
+									position = { 800 880 }
+									blockoverride "LR_lock_tooltip" {
+										tooltip = "LR_CITY_LOCK_constantinople_Propontis"
+									}
+								}
+							}
+							widget = {
+								visible = "[And( Not( GreaterThan_int32( HoldingView.GetGUIHoldingDistrict.GetNumberOfFreeBuildingSlots, '(int32)0' ) ), HoldingView.GetGUIHoldingDistrict.IsConstructingBuilding )]"
+								size = { 0 0 }
+								allow_outside = yes
+
+								LR_city_lock = {
+									visible = "[Not( EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_gc_constantinople_walls_1' ) )]"
+									position = { 965 300 }
+									blockoverride "LR_lock_tooltip" {
+										tooltip = "LR_CITY_LOCK_constantinople_Walls"
+									}
+								}
+								LR_city_lock = {
+									visible = "[Not( EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_gc_constantinople_palace_1' ) )]"
+									position = { 310 468 }
+									blockoverride "LR_lock_tooltip" {
+										tooltip = "LR_CITY_LOCK_constantinople_Blachernai"
+									}
+								}
+								LR_city_lock = {
+									visible = "[Not( EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_gc_constantinople_pleasure_1' ) )]"
+									position = { 990 618 }
+									blockoverride "LR_lock_tooltip" {
+										tooltip = "LR_CITY_LOCK_constantinople_Baths"
+									}
+								}
+								LR_city_lock = {
+									visible = "[Not( EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_gc_constantinople_people_1' ) )]"
+									position = { 540 638 }
+									blockoverride "LR_lock_tooltip" {
+										tooltip = "LR_CITY_LOCK_constantinople_People"
+									}
+								}
+								LR_city_lock = {
+									visible = "[Not( EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_gc_constantinople_offices_1' ) )]"
+									position = { 910 768 }
+									blockoverride "LR_lock_tooltip" {
+										tooltip = "LR_CITY_LOCK_constantinople_Eparch"
+									}
+								}
+								LR_city_lock = {
+									visible = "[Not( EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_gc_constantinople_guilds_1' ) )]"
+									position = { 460 798 }
+									blockoverride "LR_lock_tooltip" {
+										tooltip = "LR_CITY_LOCK_constantinople_Silk"
+									}
+								}
+								LR_city_lock = {
+									visible = "[Not( EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_gc_constantinople_harbour_1' ) )]"
+									position = { 800 880 }
+									blockoverride "LR_lock_tooltip" {
+										tooltip = "LR_CITY_LOCK_constantinople_Propontis"
+									}
+								}
+							}
+							# the quarters, while the other district is in view
+							widget = {
+								visible = "[Not( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'great_city_holding_district' ) )]"
+								size = { 0 0 }
+								allow_outside = yes
+
+								LR_city_plus = {
+									visible = "[GreaterThan_int32( HoldingView.GetGUIHoldingDistrict.GetNumberOfFreeBuildingSlots, '(int32)0' )]"
+									position = { 965 300 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToHoldingDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_constantinople_walls_1' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_constantinople_Walls"
+									}
+								}
+								LR_city_plus = {
+									visible = "[GreaterThan_int32( HoldingView.GetGUIHoldingDistrict.GetNumberOfFreeBuildingSlots, '(int32)0' )]"
+									position = { 310 468 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToHoldingDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_constantinople_palace_1' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_constantinople_Blachernai"
+									}
+								}
+								LR_city_plus = {
+									visible = "[GreaterThan_int32( HoldingView.GetGUIHoldingDistrict.GetNumberOfFreeBuildingSlots, '(int32)0' )]"
+									position = { 990 618 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToHoldingDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_constantinople_pleasure_1' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_constantinople_Baths"
+									}
+								}
+								LR_city_plus = {
+									visible = "[GreaterThan_int32( HoldingView.GetGUIHoldingDistrict.GetNumberOfFreeBuildingSlots, '(int32)0' )]"
+									position = { 540 638 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToHoldingDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_constantinople_people_1' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_constantinople_People"
+									}
+								}
+								LR_city_plus = {
+									visible = "[GreaterThan_int32( HoldingView.GetGUIHoldingDistrict.GetNumberOfFreeBuildingSlots, '(int32)0' )]"
+									position = { 910 768 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToHoldingDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_constantinople_offices_1' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_constantinople_Eparch"
+									}
+								}
+								LR_city_plus = {
+									visible = "[GreaterThan_int32( HoldingView.GetGUIHoldingDistrict.GetNumberOfFreeBuildingSlots, '(int32)0' )]"
+									position = { 460 798 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToHoldingDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_constantinople_guilds_1' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_constantinople_Silk"
+									}
+								}
+								LR_city_plus = {
+									visible = "[GreaterThan_int32( HoldingView.GetGUIHoldingDistrict.GetNumberOfFreeBuildingSlots, '(int32)0' )]"
+									position = { 800 880 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToHoldingDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_constantinople_harbour_1' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_constantinople_Propontis"
+									}
+								}
+								flowcontainer = {
+									allow_outside = yes
+									ignoreinvisible = yes
+									datamodel = "[HoldingView.GetGUIHoldingDistrict.GetDistrict.GetBuildings]"
+
+									item = {
+										widget = {
+											size = { 0 0 }
+											allow_outside = yes
+
+											LR_city_sign = {
+												visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_walls_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_walls_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_walls_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_walls_4' ) ) ) )]"
+												position = { 965 300 }
+												size = { 194 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToHoldingDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_constantinople_walls_1' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'Walls' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_palace_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_palace_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_palace_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_palace_4' ) ) ) )]"
+												position = { 310 468 }
+												size = { 288 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToHoldingDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_constantinople_palace_1' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'Blachernai' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_pleasure_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_pleasure_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_pleasure_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_pleasure_4' ) ) ) )]"
+												position = { 990 618 }
+												size = { 271 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToHoldingDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_constantinople_pleasure_1' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'Baths' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_people_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_people_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_people_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_people_4' ) ) ) )]"
+												position = { 540 638 }
+												size = { 288 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToHoldingDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_constantinople_people_1' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'People' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_offices_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_offices_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_offices_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_offices_4' ) ) ) )]"
+												position = { 910 768 }
+												size = { 323 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToHoldingDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_constantinople_offices_1' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'Eparch' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_guilds_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_guilds_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_guilds_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_guilds_4' ) ) ) )]"
+												position = { 460 798 }
+												size = { 314 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToHoldingDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_constantinople_guilds_1' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'Silk' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_harbour_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_harbour_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_harbour_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_constantinople_harbour_4' ) ) ) )]"
+												position = { 800 880 }
+												size = { 331 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToHoldingDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_constantinople_harbour_1' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'Propontis' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+										}
+									}
+								}
+							}
+							# and in view: the game's own buttons
+							widget = {
+								visible = "[EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'great_city_holding_district' )]"
+								size = { 0 0 }
+								allow_outside = yes
+
+								flowcontainer = {
+									allow_outside = yes
+									ignoreinvisible = yes
+									datamodel = "[HoldingView.GetNonPrimaryBuildingItems]"
+
+									item = {
+										widget = {
+											size = { 0 0 }
+											allow_outside = yes
+
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 965 300 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_constantinople_walls_1' )]"
+													tooltip = "LR_CITY_TT_constantinople_Walls"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_gc_constantinople_walls_1' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 310 468 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_constantinople_palace_1' )]"
+													tooltip = "LR_CITY_TT_constantinople_Blachernai"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_gc_constantinople_palace_1' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 990 618 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_constantinople_pleasure_1' )]"
+													tooltip = "LR_CITY_TT_constantinople_Baths"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_gc_constantinople_pleasure_1' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 540 638 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_constantinople_people_1' )]"
+													tooltip = "LR_CITY_TT_constantinople_People"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_gc_constantinople_people_1' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 910 768 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_constantinople_offices_1' )]"
+													tooltip = "LR_CITY_TT_constantinople_Eparch"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_gc_constantinople_offices_1' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 460 798 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_constantinople_guilds_1' )]"
+													tooltip = "LR_CITY_TT_constantinople_Silk"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_gc_constantinople_guilds_1' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 800 880 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_constantinople_harbour_1' )]"
+													tooltip = "LR_CITY_TT_constantinople_Propontis"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_gc_constantinople_harbour_1' ) )]"
+												}
+											}
+										}
+									}
+								}
+								flowcontainer = {
+									allow_outside = yes
+									ignoreinvisible = yes
+									datamodel = "[HoldingView.GetNonPrimaryBuildingItems]"
+
+									item = {
+										widget = {
+											size = { 0 0 }
+											allow_outside = yes
+
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_walls_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_walls_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_walls_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_walls_4' ) ) ) ) )]"
+												position = { 965 300 }
+												size = { 194 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_constantinople_walls_1' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_palace_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_palace_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_palace_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_palace_4' ) ) ) ) )]"
+												position = { 310 468 }
+												size = { 288 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_constantinople_palace_1' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_pleasure_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_pleasure_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_pleasure_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_pleasure_4' ) ) ) ) )]"
+												position = { 990 618 }
+												size = { 271 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_constantinople_pleasure_1' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_people_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_people_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_people_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_people_4' ) ) ) ) )]"
+												position = { 540 638 }
+												size = { 288 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_constantinople_people_1' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_offices_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_offices_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_offices_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_offices_4' ) ) ) ) )]"
+												position = { 910 768 }
+												size = { 323 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_constantinople_offices_1' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_guilds_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_guilds_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_guilds_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_guilds_4' ) ) ) ) )]"
+												position = { 460 798 }
+												size = { 314 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_constantinople_guilds_1' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_harbour_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_harbour_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_harbour_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_harbour_4' ) ) ) ) )]"
+												position = { 800 880 }
+												size = { 331 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_constantinople_harbour_1' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+										}
+									}
+								}
+							}
+							# the picker
+							widget = {
+								visible = "[And( GetVariableSystem.Exists( 'LR_city_pick' ), EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_constantinople_district' ) )]"
+								size = { 0 0 }
+								allow_outside = yes
+
+								flowcontainer = {
+									allow_outside = yes
+									ignoreinvisible = yes
+									datamodel = "[HoldingView.GetBuildingItems]"
+
+									item = {
+										widget = {
+											size = { 0 0 }
+											allow_outside = yes
+
+											state = {
+												name = "LR_pick_new"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'new' ), And( GUIBuildingItem.IsBuildingButtonEnabled, And( Not( GUIBuildingItem.IsPrimaryBuilding ), Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) ) ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_Sophia"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'Sophia' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'hagia_sophia_01' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'hagia_sophia_02' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'bgp_hagia_sophia_03' ) ) ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_Hippodrome"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'Hippodrome' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_constantinople_hippodrome_01' ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_Palace"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'Palace' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_constantinople_palace_01' ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_Horn"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'Horn' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_constantinople_golden_horn_01' ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_Mese"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'Mese' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_constantinople_mese_01' ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_Cisterns"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'Cisterns' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_constantinople_cisterns_01' ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_School"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'School' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_constantinople_pandidakterion_01' ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+										}
+									}
+								}
+							}
+							# the picker
+							widget = {
+								visible = "[And( GetVariableSystem.Exists( 'LR_city_pick' ), EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'great_city_holding_district' ) )]"
+								size = { 0 0 }
+								allow_outside = yes
+
+								flowcontainer = {
+									allow_outside = yes
+									ignoreinvisible = yes
+									datamodel = "[HoldingView.GetBuildingItems]"
+
+									item = {
+										widget = {
+											size = { 0 0 }
+											allow_outside = yes
+
+											state = {
+												name = "LR_pick_new"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'new' ), And( GUIBuildingItem.IsBuildingButtonEnabled, And( Not( GUIBuildingItem.IsPrimaryBuilding ), Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) ) ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_main"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'main' ), GUIBuildingItem.IsPrimaryBuilding )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_Walls"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'Walls' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_walls_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_walls_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_walls_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_walls_4' ) ) ) ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_People"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'People' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_people_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_people_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_people_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_people_4' ) ) ) ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_Blachernai"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'Blachernai' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_palace_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_palace_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_palace_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_palace_4' ) ) ) ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_Eparch"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'Eparch' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_offices_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_offices_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_offices_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_offices_4' ) ) ) ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_Baths"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'Baths' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_pleasure_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_pleasure_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_pleasure_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_pleasure_4' ) ) ) ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_Silk"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'Silk' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_guilds_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_guilds_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_guilds_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_guilds_4' ) ) ) ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_Propontis"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'Propontis' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_harbour_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_harbour_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_harbour_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_constantinople_harbour_4' ) ) ) ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+										}
+									}
+								}
+							}
+										}
+
+										# the panel lies over the scene while something is chosen
+										widget = {
+											visible = "[GetVariableSystem.Exists( 'LR_city_panel' )]"
+											position = { 1272 66 }
+											size = { 562 926 }
+
+											background = {
+												texture = "gfx/interface/colors/black.dds"
+												alpha = 0.9
+											}
+											background = {
+												using = Background_Area_Dark
+											}
+
+											# clicks on the panel stay on the panel
+											button_normal = {
+												size = { 100% 100% }
+											}
+
+											vbox = {
+												size = { 100% 100% }
+												ignoreinvisible = yes
+
+												hbox = {
+													layoutpolicy_horizontal = expanding
+													margin = { 10 4 }
+
+													expand = {}
+
+													button_close = {
+														size = { 30 30 }
+														tooltip = "LR_CITY_CLOSE_PANEL"
+														onclick = "[GetVariableSystem.Clear( 'LR_city_panel' )]"
+													}
+												}
+												vbox_LR_city_new_building = {
+													visible = "[Or( HoldingView.IsSelectingNewBuilding, HoldingView.IsReplacingBuilding )]"
+												}
+												vbox_LR_city_track = {}
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

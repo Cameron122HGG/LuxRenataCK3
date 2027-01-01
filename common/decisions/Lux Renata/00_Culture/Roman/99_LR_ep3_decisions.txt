@@ -20,15 +20,13 @@ hold_triumph_decision = {
 	decision_group_type = roman
 
 	is_shown = {
-		culture ?= { has_cultural_parameter = holds_triumphs }
-		is_roman_emperor_trigger = yes
+		LR_may_hold_triumph_trigger = yes # LR 2026-12-29: Hellenistic great kings and emperors too
 		LR_gradus_has_rtp_trigger = yes
 	}
 
 	is_valid = {
 		is_at_war = no
-		is_roman_emperor_trigger = yes
-		culture = { has_cultural_parameter = holds_triumphs }
+		LR_shown_triumph_trigger = yes # LR 2026-12-29: one line for the player, the condition as before
 	}
 
 	is_valid_showing_failures_only = {
@@ -1040,7 +1038,11 @@ recreate_byzantine_empire_decision = {
 	is_shown = {
 		LR_decision_date_reached_trigger = { DATE = 5476.1.1 } # LR age gate (tools/decision_age_gates): the Medieval age (after the fall of the West)
 		NOR = {
+			exists = title:e_rhomania.holder
+			exists = global_var:LR_pontus_is_the_east
 			exists = title:e_byzantium.holder
+			exists = title:h_byzantium.holder # LR 2026-12-29: the crown above it, and the Republic
+			exists = title:h_eastern_roman_republic.holder
 			title:e_eastern_roman_empire = { LR_court_held_trigger = yes }
 			exists = title:h_roman_empire.holder
 			exists = title:h_eastern_roman_empire.holder
@@ -1058,7 +1060,7 @@ recreate_byzantine_empire_decision = {
 					faith ?= faith:threskeia
 				}
 				primary_title ?= {
-					empire ?= title:e_byzantium
+					empire ?= { LR_is_the_east_title_trigger = yes }
 					tier <= tier_empire
 				}
 			}
@@ -1073,14 +1075,18 @@ recreate_byzantine_empire_decision = {
 				}
 			}
 		}
-		title:e_byzantium = { is_titular = no }
+		OR = {
+			title:e_byzantium = { is_titular = no }
+			title:e_rhomania = { is_titular = no }
+		}
 		LR_gradus_has_rtp_trigger = yes
 	}
 
 	is_valid = {
 		custom_tooltip = {
-			NOT = {
+			NOR = {
 				exists = title:e_byzantium.holder
+				exists = title:e_rhomania.holder
 			}
 			text = no_byz_emp_exists_tt
 		}
@@ -1121,7 +1127,7 @@ recreate_byzantine_empire_decision = {
 			tier <= tier_empire
 			OR = {
 				empire = title:e_latin_empire
-				empire = title:e_byzantium
+				empire ?= { LR_is_the_east_title_trigger = yes }
 			}
 		}
 		trigger_if = {
@@ -1230,12 +1236,15 @@ recreate_byzantine_empire_decision = {
 	}
 
 	ai_potential = {
-		NOT = { exists = title:e_byzantium.holder }
+		NOR = {
+			exists = title:e_byzantium.holder
+			exists = title:e_rhomania.holder
+		}
 		any_held_title = {
 			title_tier = kingdom
 			OR = {
 				empire = title:e_latin_empire
-				empire = title:e_byzantium
+				empire ?= { LR_is_the_east_title_trigger = yes }
 			}
 		}
 		OR = {
@@ -2167,6 +2176,7 @@ split_roman_empire_decision = {
 	decision_group_type = roman
 
 	is_shown = {
+		LR_court_regent_ruler_trigger = no # LR 2026-12-29: a regent holding the crown is not Augustus
 		LR_decision_date_reached_trigger = { DATE = 5286.1.1 } # LR age gate (tools/decision_age_gates): Late Antiquity (Diocletian and after)
 		primary_title ?= title:h_roman_empire
 		NOT = { exists = title:h_eastern_roman_empire.holder }
@@ -2639,7 +2649,7 @@ establish_silk_production_decision = {
 	is_valid = {
 		trigger_if = {
 			limit = { top_liege = this }
-			is_roman_emperor_trigger = yes
+			LR_shown_any_trigger = yes # LR 2026-12-29: one line for the player, the condition as before
 			OR = {
 				has_realm_law = imperial_bureaucracy_2
 				has_realm_law = imperial_bureaucracy_3

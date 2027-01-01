@@ -1,0 +1,239 @@
+﻿# GENERATED (tools/natives_cause/build.py). LR 2026-12-29: natives against foreign rule of their title set
+# Needs scope:LR_nc_leader, scope:LR_nc_lord, scope:LR_nc_k and, for the others, scope:faction.
+# The faction wins its war: its members leave the realm, the kingdom is its leader's, and members of lesser rank follow him.
+LR_nc_break_away_effect = {
+	LR_nc_list_members_effect = yes
+	create_title_and_vassal_change = {
+		type = independency
+		save_scope_as = LR_nc_change
+	}
+	every_in_list = {
+		list = LR_nc_members
+		change_liege_or_become_independent = {
+			CHANGE = scope:LR_nc_change
+			VASSAL = this
+		}
+	}
+	resolve_title_and_vassal_change = scope:LR_nc_change
+	LR_nc_title_to_leader_effect = { TYPE = conquest }
+	LR_nc_members_follow_effect = yes
+}
+
+# The lord gives in: his vassals stay in the realm, the leader as king of the land
+LR_nc_hand_over_effect = {
+	LR_nc_list_members_effect = yes
+	LR_nc_title_to_leader_effect = { TYPE = granted }
+	LR_nc_members_follow_effect = yes
+}
+
+# The War for the Old Order is won and the title has passed: the counties of the order's people, and no others.
+# A lord whose whole land moves keeps it under the new king; every other such county goes to the king himself.
+LR_nc_land_effect = {
+	scope:target = {
+		remove_variable = LR_nc_promise
+		every_de_jure_county = {
+			limit = {
+				LR_nc_moving_county_trigger = yes
+				LR_nc_held_under_trigger = { LORD = scope:defender }
+			}
+			add_to_temporary_list = LR_nc_counties
+		}
+	}
+	every_in_list = {
+		list = LR_nc_counties
+		limit = {
+			holder = { LR_nc_moves_whole_trigger = yes }
+		}
+		add_to_temporary_list = LR_nc_with_lord
+		holder = {
+			if = {
+				limit = {
+					liege = { LR_nc_moves_whole_trigger = no }
+					NOT = { is_in_list = LR_nc_lords }
+				}
+				add_to_temporary_list = LR_nc_lords
+			}
+		}
+	}
+	create_title_and_vassal_change = {
+		type = conquest
+		save_scope_as = LR_nc_change
+	}
+	every_in_list = {
+		list = LR_nc_lords
+		change_liege = {
+			liege = scope:attacker
+			change = scope:LR_nc_change
+		}
+	}
+	every_in_list = {
+		list = LR_nc_counties
+		limit = { NOT = { is_in_list = LR_nc_with_lord } }
+		change_title_holder = {
+			holder = scope:attacker
+			change = scope:LR_nc_change
+		}
+	}
+	resolve_title_and_vassal_change = scope:LR_nc_change
+}
+
+LR_nc_list_members_effect = {
+	scope:LR_nc_leader = { add_to_temporary_list = LR_nc_members }
+	if = {
+		limit = { exists = scope:faction }
+		scope:faction = {
+			every_faction_member = { add_to_temporary_list = LR_nc_members }
+		}
+	}
+}
+
+LR_nc_title_to_leader_effect = {
+	if = {
+		limit = {
+			exists = scope:LR_nc_k
+			scope:LR_nc_k.holder ?= scope:LR_nc_lord
+		}
+		create_title_and_vassal_change = {
+			type = $TYPE$
+			save_scope_as = LR_nc_change
+			add_claim_on_loss = no
+		}
+		scope:LR_nc_k = {
+			change_title_holder = {
+				holder = scope:LR_nc_leader
+				change = scope:LR_nc_change
+			}
+		}
+		resolve_title_and_vassal_change = scope:LR_nc_change
+	}
+}
+
+LR_nc_members_follow_effect = {
+	if = {
+		limit = { scope:LR_nc_leader = { highest_held_title_tier >= tier_kingdom } }
+		create_title_and_vassal_change = {
+			type = swear_fealty
+			save_scope_as = LR_nc_change
+		}
+		every_in_list = {
+			list = LR_nc_members
+			limit = {
+				this != scope:LR_nc_leader
+				highest_held_title_tier < tier_kingdom
+			}
+			change_liege = {
+				liege = scope:LR_nc_leader
+				change = scope:LR_nc_change
+			}
+		}
+		resolve_title_and_vassal_change = scope:LR_nc_change
+	}
+}
+
+# Root = the lord. The foreign order is abolished as by his own decision (tools/abolish_order), without its price.
+LR_nc_abolish_effect = {
+	if = {
+		limit = { scope:LR_nc_k = { LR_title_set_hellenistic_member_trigger = yes } }
+		LR_abolish_order_effect = { SET = hellenistic DUCHIES = hellenistic TITLE = scope:LR_nc_k }
+	}
+	else_if = {
+		limit = { scope:LR_nc_k = { LR_title_set_persian_member_trigger = yes } }
+		LR_abolish_order_effect = { SET = persian DUCHIES = persian TITLE = scope:LR_nc_k }
+	}
+	else_if = {
+		limit = { scope:LR_nc_k = { LR_title_set_hebrew_member_trigger = yes } }
+		LR_abolish_order_effect = { SET = hebrew DUCHIES = hebrew TITLE = scope:LR_nc_k }
+	}
+	else_if = {
+		limit = { scope:LR_nc_k = { LR_title_set_brythonic_member_trigger = yes } }
+		LR_abolish_order_effect = { SET = brythonic DUCHIES = brythonic TITLE = scope:LR_nc_k }
+	}
+	else_if = {
+		limit = { scope:LR_nc_k = { LR_title_set_galatian_member_trigger = yes } }
+		LR_abolish_order_effect = { SET = galatian DUCHIES = galatian TITLE = scope:LR_nc_k }
+	}
+	else_if = {
+		limit = { scope:LR_nc_k = { LR_title_set_kemet_member_trigger = yes } }
+		LR_abolish_order_effect = { SET = kemet DUCHIES = kemet TITLE = scope:LR_nc_k }
+	}
+	else_if = {
+		limit = { scope:LR_nc_k = { LR_title_set_gothic_member_trigger = yes } }
+		LR_abolish_order_effect = { SET = gothic DUCHIES = gothic TITLE = scope:LR_nc_k }
+	}
+	else_if = {
+		limit = { scope:LR_nc_k = { LR_title_set_slavic_member_trigger = yes } }
+		LR_abolish_order_effect = { SET = slavic DUCHIES = slavic TITLE = scope:LR_nc_k }
+	}
+	else_if = {
+		limit = { scope:LR_nc_k = { LR_title_set_rus_member_trigger = yes } }
+		LR_abolish_order_effect = { SET = rus DUCHIES = rus TITLE = scope:LR_nc_k }
+	}
+	else_if = {
+		limit = { scope:LR_nc_k = { LR_title_set_norse_member_trigger = yes } }
+		LR_abolish_order_effect = { SET = norse DUCHIES = norse TITLE = scope:LR_nc_k }
+	}
+	else_if = {
+		limit = { scope:LR_nc_k = { LR_title_set_mauryan_member_trigger = yes } }
+		LR_abolish_order_effect = { SET = mauryan DUCHIES = mauryan TITLE = scope:LR_nc_k }
+	}
+	else_if = {
+		limit = { scope:LR_nc_k = { LR_title_set_anglo_saxon_member_trigger = yes } }
+		LR_abolish_order_effect = { SET = anglo_saxon DUCHIES = anglo_saxon TITLE = scope:LR_nc_k }
+	}
+	else_if = {
+		limit = { scope:LR_nc_k = { LR_title_set_fengjian_member_trigger = yes } }
+		LR_abolish_order_effect = { SET = fengjian DUCHIES = fengjian TITLE = scope:LR_nc_k }
+	}
+	else_if = {
+		limit = { scope:LR_nc_k = { LR_title_set_junxian_member_trigger = yes } }
+		LR_abolish_order_effect = { SET = junxian DUCHIES = junxian TITLE = scope:LR_nc_k }
+	}
+	else_if = {
+		limit = { scope:LR_nc_k = { LR_title_set_balt_member_trigger = yes } }
+		LR_abolish_order_effect = { SET = balt DUCHIES = balt TITLE = scope:LR_nc_k }
+	}
+	else_if = {
+		limit = { scope:LR_nc_k = { LR_title_set_amazigh_member_trigger = yes } }
+		LR_abolish_order_effect = { SET = amazigh DUCHIES = amazigh TITLE = scope:LR_nc_k }
+	}
+	else_if = {
+		limit = { scope:LR_nc_k = { LR_title_set_dacia_member_trigger = yes } }
+		LR_abolish_order_effect = { SET = dacia DUCHIES = dacia TITLE = scope:LR_nc_k }
+	}
+	else_if = {
+		limit = { scope:LR_nc_k = { LR_title_set_illyria_member_trigger = yes } }
+		LR_abolish_order_effect = { SET = illyria DUCHIES = illyria TITLE = scope:LR_nc_k }
+	}
+	else_if = {
+		limit = { scope:LR_nc_k = { LR_title_set_wings_member_trigger = yes } }
+		LR_abolish_order_effect = { SET = wings DUCHIES = wings TITLE = scope:LR_nc_k }
+	}
+	else_if = {
+		limit = { scope:LR_nc_k = { LR_title_set_khazar_member_trigger = yes } }
+		LR_abolish_order_effect = { SET = khazar DUCHIES = khazar TITLE = scope:LR_nc_k }
+	}
+	else_if = {
+		limit = { scope:LR_nc_k = { LR_title_set_capitals_member_trigger = yes } }
+		LR_abolish_order_effect = { SET = capitals DUCHIES = capitals TITLE = scope:LR_nc_k }
+	}
+	else_if = {
+		limit = { scope:LR_nc_k = { LR_title_set_horns_member_trigger = yes } }
+		LR_abolish_order_effect = { SET = horns DUCHIES = horns TITLE = scope:LR_nc_k }
+	}
+	else_if = {
+		limit = { scope:LR_nc_k = { LR_title_set_finnic_member_trigger = yes } }
+		LR_abolish_order_effect = { SET = finnic DUCHIES = finnic TITLE = scope:LR_nc_k }
+	}
+	else_if = {
+		limit = { scope:LR_nc_k = { LR_title_set_samhan_member_trigger = yes } }
+		LR_abolish_order_effect = { SET = samhan DUCHIES = samhan TITLE = scope:LR_nc_k }
+	}
+	else_if = {
+		limit = { scope:LR_nc_k = { LR_title_set_ajnad_member_trigger = yes } }
+		LR_abolish_order_effect = { SET = ajnad DUCHIES = ajnad TITLE = scope:LR_nc_k }
+	}
+	else_if = {
+		limit = { scope:LR_nc_k = { LR_title_set_punic_member_trigger = yes } }
+		LR_abolish_order_effect = { SET = punic DUCHIES = punic TITLE = scope:LR_nc_k }
+	}
+}

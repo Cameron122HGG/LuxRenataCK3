@@ -459,7 +459,16 @@ LR_palace_displace_effect = {
 
 # Any scope. Closes the courts of crowns gone out of force, keeps each palace county in its City, and opens the
 # Primary Courts of every court in force (and not folded into united Rome's).
+# LR 2026-12-22: waits for LR_palaces_ready, set after the lobby. Trade markets are placed from the duchies at the start of
+# the game, so a palace county must not leave its duchy before that (it keeps its market afterwards, as with de jure drift).
 LR_palace_sync_effect = {
+	if = {
+		limit = { has_global_variable = LR_palaces_ready }
+		LR_palace_sync_body_effect = yes
+	}
+}
+
+LR_palace_sync_body_effect = {
 	clear_saved_scope = lr_palace_ruler
 	every_in_global_list = {
 		variable = LR_open_palaces
@@ -807,6 +816,7 @@ LR_palace_yearly_ruler_effect = {
 
 # Any scope, yearly: sync, then each ruler of a court in force
 LR_palace_yearly_effect = {
+	set_global_variable = LR_palaces_ready # LR 2026-12-22: for saves from before the variable
 	LR_palace_sync_effect = yes
 	if = {
 		limit = { title:e_roman_empire = { has_variable = LR_court_active NOT = { has_variable = LR_court_folded_into } } }

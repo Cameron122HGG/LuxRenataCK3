@@ -1,0 +1,265 @@
+﻿# LR civilisation screen roman (tools/civ_screens/build.py, 2026-12-17). GENERATED - edit the config.
+# Character scope: the ruler. Who sits where, and who could take the chosen seat
+LR_court_fill_effect = {
+	save_scope_as = LR_court_emperor
+	clear_variable_list = LR_court_spouse
+	if = { limit = { exists = primary_spouse } add_to_variable_list = { name = LR_court_spouse target = primary_spouse } }
+	clear_variable_list = LR_court_heir
+	if = { limit = { exists = primary_heir } add_to_variable_list = { name = LR_court_heir target = primary_heir } }
+	clear_variable_list = LR_court_l1
+	if = {
+		limit = { LR_court_has_seat_1_trigger = yes }
+		set_variable = { name = LR_court_s1 value = 2 } # 0 no such seat, 1 held, 2 vacant
+		if = {
+			limit = { exists = cp:LR_magister_officiorum }
+			add_to_variable_list = { name = LR_court_l1 target = cp:LR_magister_officiorum }
+			set_variable = { name = LR_court_s1 value = 1 }
+		}
+	}
+	else = { set_variable = { name = LR_court_s1 value = 0 } }
+	clear_variable_list = LR_court_l2
+	if = {
+		limit = { LR_court_has_seat_2_trigger = yes }
+		set_variable = { name = LR_court_s2 value = 2 } # 0 no such seat, 1 held, 2 vacant
+		if = {
+			limit = { exists = cp:councillor_chancellor }
+			add_to_variable_list = { name = LR_court_l2 target = cp:councillor_chancellor }
+			set_variable = { name = LR_court_s2 value = 1 }
+		}
+	}
+	else = { set_variable = { name = LR_court_s2 value = 0 } }
+	clear_variable_list = LR_court_l3
+	if = {
+		limit = { LR_court_has_seat_3_trigger = yes }
+		set_variable = { name = LR_court_s3 value = 2 } # 0 no such seat, 1 held, 2 vacant
+		if = {
+			limit = { exists = cp:LR_magister_memoriae }
+			add_to_variable_list = { name = LR_court_l3 target = cp:LR_magister_memoriae }
+			set_variable = { name = LR_court_s3 value = 1 }
+		}
+	}
+	else = { set_variable = { name = LR_court_s3 value = 0 } }
+	clear_variable_list = LR_court_l4
+	if = {
+		limit = { LR_court_has_seat_4_trigger = yes }
+		set_variable = { name = LR_court_s4 value = 2 } # 0 no such seat, 1 held, 2 vacant
+		if = {
+			limit = { exists = cp:LR_praefectus_urbi }
+			add_to_variable_list = { name = LR_court_l4 target = cp:LR_praefectus_urbi }
+			set_variable = { name = LR_court_s4 value = 1 }
+		}
+	}
+	else = { set_variable = { name = LR_court_s4 value = 0 } }
+	clear_variable_list = LR_court_l5
+	if = {
+		limit = { LR_court_has_seat_5_trigger = yes }
+		set_variable = { name = LR_court_s5 value = 2 } # 0 no such seat, 1 held, 2 vacant
+		if = {
+			limit = { exists = cp:LR_magister_militum }
+			add_to_variable_list = { name = LR_court_l5 target = cp:LR_magister_militum }
+			set_variable = { name = LR_court_s5 value = 1 }
+		}
+	}
+	else = { set_variable = { name = LR_court_s5 value = 0 } }
+	clear_variable_list = LR_court_l6
+	if = {
+		limit = { LR_court_has_seat_6_trigger = yes }
+		set_variable = { name = LR_court_s6 value = 2 } # 0 no such seat, 1 held, 2 vacant
+		if = {
+			limit = { exists = cp:councillor_spymaster }
+			add_to_variable_list = { name = LR_court_l6 target = cp:councillor_spymaster }
+			set_variable = { name = LR_court_s6 value = 1 }
+		}
+	}
+	else = { set_variable = { name = LR_court_s6 value = 0 } }
+	if = {
+		limit = { NOT = { has_variable = LR_court_sel } }
+		set_variable = { name = LR_court_sel value = 1 }
+	}
+	LR_court_candidates_effect = yes
+}
+
+# The ablest six for the chosen seat, among courtiers and direct vassals who sit in no other seat of the council
+LR_court_candidates_effect = {
+	save_scope_as = LR_court_emperor
+	clear_variable_list = LR_court_cand
+	if = {
+		limit = { var:LR_court_sel = 1 var:LR_court_s1 > 0 }
+		every_courtier = {
+			limit = {
+				NOT = { is_councillor_of = scope:LR_court_emperor }
+				LR_court_may_take_1_trigger = { EMPEROR = scope:LR_court_emperor }
+			}
+			add_to_temporary_list = LR_court_pool_1
+		}
+		every_vassal = {
+			limit = {
+				NOT = { is_councillor_of = scope:LR_court_emperor }
+				LR_court_may_take_1_trigger = { EMPEROR = scope:LR_court_emperor }
+			}
+			add_to_temporary_list = LR_court_pool_1
+		}
+		ordered_in_list = {
+			list = LR_court_pool_1
+			order_by = diplomacy
+			max = 6
+			check_range_bounds = no
+			save_temporary_scope_as = LR_court_one
+			scope:LR_court_emperor = { add_to_variable_list = { name = LR_court_cand target = scope:LR_court_one } }
+		}
+	}
+	if = {
+		limit = { var:LR_court_sel = 2 var:LR_court_s2 > 0 }
+		every_courtier = {
+			limit = {
+				NOT = { is_councillor_of = scope:LR_court_emperor }
+				LR_court_may_take_2_trigger = { EMPEROR = scope:LR_court_emperor }
+			}
+			add_to_temporary_list = LR_court_pool_2
+		}
+		every_vassal = {
+			limit = {
+				NOT = { is_councillor_of = scope:LR_court_emperor }
+				LR_court_may_take_2_trigger = { EMPEROR = scope:LR_court_emperor }
+			}
+			add_to_temporary_list = LR_court_pool_2
+		}
+		ordered_in_list = {
+			list = LR_court_pool_2
+			order_by = diplomacy
+			max = 6
+			check_range_bounds = no
+			save_temporary_scope_as = LR_court_one
+			scope:LR_court_emperor = { add_to_variable_list = { name = LR_court_cand target = scope:LR_court_one } }
+		}
+	}
+	if = {
+		limit = { var:LR_court_sel = 3 var:LR_court_s3 > 0 }
+		every_courtier = {
+			limit = {
+				NOT = { is_councillor_of = scope:LR_court_emperor }
+				LR_court_may_take_3_trigger = { EMPEROR = scope:LR_court_emperor }
+			}
+			add_to_temporary_list = LR_court_pool_3
+		}
+		every_vassal = {
+			limit = {
+				NOT = { is_councillor_of = scope:LR_court_emperor }
+				LR_court_may_take_3_trigger = { EMPEROR = scope:LR_court_emperor }
+			}
+			add_to_temporary_list = LR_court_pool_3
+		}
+		ordered_in_list = {
+			list = LR_court_pool_3
+			order_by = learning
+			max = 6
+			check_range_bounds = no
+			save_temporary_scope_as = LR_court_one
+			scope:LR_court_emperor = { add_to_variable_list = { name = LR_court_cand target = scope:LR_court_one } }
+		}
+	}
+	if = {
+		limit = { var:LR_court_sel = 4 var:LR_court_s4 > 0 }
+		every_courtier = {
+			limit = {
+				NOT = { is_councillor_of = scope:LR_court_emperor }
+				LR_court_may_take_4_trigger = { EMPEROR = scope:LR_court_emperor }
+			}
+			add_to_temporary_list = LR_court_pool_4
+		}
+		every_vassal = {
+			limit = {
+				NOT = { is_councillor_of = scope:LR_court_emperor }
+				LR_court_may_take_4_trigger = { EMPEROR = scope:LR_court_emperor }
+			}
+			add_to_temporary_list = LR_court_pool_4
+		}
+		ordered_in_list = {
+			list = LR_court_pool_4
+			order_by = stewardship
+			max = 6
+			check_range_bounds = no
+			save_temporary_scope_as = LR_court_one
+			scope:LR_court_emperor = { add_to_variable_list = { name = LR_court_cand target = scope:LR_court_one } }
+		}
+	}
+	if = {
+		limit = { var:LR_court_sel = 5 var:LR_court_s5 > 0 }
+		every_courtier = {
+			limit = {
+				NOT = { is_councillor_of = scope:LR_court_emperor }
+				LR_court_may_take_5_trigger = { EMPEROR = scope:LR_court_emperor }
+			}
+			add_to_temporary_list = LR_court_pool_5
+		}
+		every_vassal = {
+			limit = {
+				NOT = { is_councillor_of = scope:LR_court_emperor }
+				LR_court_may_take_5_trigger = { EMPEROR = scope:LR_court_emperor }
+			}
+			add_to_temporary_list = LR_court_pool_5
+		}
+		ordered_in_list = {
+			list = LR_court_pool_5
+			order_by = martial
+			max = 6
+			check_range_bounds = no
+			save_temporary_scope_as = LR_court_one
+			scope:LR_court_emperor = { add_to_variable_list = { name = LR_court_cand target = scope:LR_court_one } }
+		}
+	}
+	if = {
+		limit = { var:LR_court_sel = 6 var:LR_court_s6 > 0 }
+		every_courtier = {
+			limit = {
+				NOT = { is_councillor_of = scope:LR_court_emperor }
+				LR_court_may_take_6_trigger = { EMPEROR = scope:LR_court_emperor }
+			}
+			add_to_temporary_list = LR_court_pool_6
+		}
+		every_vassal = {
+			limit = {
+				NOT = { is_councillor_of = scope:LR_court_emperor }
+				LR_court_may_take_6_trigger = { EMPEROR = scope:LR_court_emperor }
+			}
+			add_to_temporary_list = LR_court_pool_6
+		}
+		ordered_in_list = {
+			list = LR_court_pool_6
+			order_by = intrigue
+			max = 6
+			check_range_bounds = no
+			save_temporary_scope_as = LR_court_one
+			scope:LR_court_emperor = { add_to_variable_list = { name = LR_court_cand target = scope:LR_court_one } }
+		}
+	}
+}
+
+# The chosen seat goes to scope:candidate, by the council's own effect (its costs, opinions and ministry titles follow)
+LR_court_appoint_effect = {
+	if = {
+		limit = { var:LR_court_sel = 1 }
+		assign_councillor_type = { type = LR_magister_officiorum remove_existing_councillor = yes target = scope:candidate }
+	}
+	else_if = {
+		limit = { var:LR_court_sel = 2 }
+		assign_councillor_type = { type = councillor_chancellor remove_existing_councillor = yes target = scope:candidate }
+	}
+	else_if = {
+		limit = { var:LR_court_sel = 3 }
+		assign_councillor_type = { type = LR_magister_memoriae remove_existing_councillor = yes target = scope:candidate }
+	}
+	else_if = {
+		limit = { var:LR_court_sel = 4 }
+		assign_councillor_type = { type = LR_praefectus_urbi remove_existing_councillor = yes target = scope:candidate }
+	}
+	else_if = {
+		limit = { var:LR_court_sel = 5 }
+		assign_councillor_type = { type = LR_magister_militum remove_existing_councillor = yes target = scope:candidate }
+	}
+	else_if = {
+		limit = { var:LR_court_sel = 6 }
+		assign_councillor_type = { type = councillor_spymaster remove_existing_councillor = yes target = scope:candidate }
+	}
+	hidden_effect = { LR_court_fill_effect = yes }
+}

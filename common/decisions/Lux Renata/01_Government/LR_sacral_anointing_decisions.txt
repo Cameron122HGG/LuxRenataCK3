@@ -1,0 +1,219 @@
+﻿# LR 2026-12-30: the anointing of the Sacral King, by the Mayor of the Palace or at the king's own wish (tools/sacral_gaul/anointing_1230.py).
+# LR_receive_the_anointing_decision stays for Sacral rulers who have no king beside them. Costs are for testing.
+
+LR_anoint_the_sacral_king_decision = {
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/LR_temp_carolingian.dds"
+	}
+	desc = LR_anoint_the_sacral_king_decision_desc
+	selection_tooltip = LR_anoint_the_sacral_king_decision_tooltip
+	confirm_text = LR_anoint_the_sacral_king_decision_confirm
+	decision_group_type = realm
+	sort_order = 42
+
+	ai_check_interval_by_tier = {
+		barony = 0
+		county = 0
+		duchy = 0
+		kingdom = 0
+		empire = 60
+		hegemony = 60
+	}
+
+	is_shown = {
+		LR_gradus_has_auh_trigger = yes
+		has_government = sacral_administrative_government
+		LR_rules_for_the_sacral_king_trigger = yes
+	}
+
+	is_valid = {
+		LR_li_has_imperial_administration_trigger = yes
+		highest_held_title_tier >= tier_empire
+		trigger_if = { # LR gradus pace
+			limit = { has_game_rule = lr_gradus_pace_eased }
+			prestige_level >= 2
+		}
+		trigger_else = {
+			prestige_level >= 3
+		}
+		realm_size >= small_empire_size_value
+		custom_tooltip = {
+			text = LR_anointing_king_consents_tt
+			OR = {
+				title:k_sacral_king_gaul_throne.holder ?= { opinion = { target = root value >= 25 } }
+				has_usable_hook = title:k_sacral_king_gaul_throne.holder
+			}
+		}
+		LR_sainte_ampoule_at_hand_trigger = yes
+	}
+
+	is_valid_showing_failures_only = {
+		is_capable_adult = yes
+		is_imprisoned = no
+		is_at_war = no
+		title:k_sacral_king_gaul_throne.holder ?= { is_imprisoned = no }
+	}
+
+	cost = {
+		prestige = { value = 1000 multiply = LR_gradus_pace_cost_factor }
+		piety = { value = 250 multiply = LR_gradus_pace_cost_factor }
+	}
+
+	effect = {
+		save_scope_as = lr_anoint_mayor
+		title:k_sacral_king_gaul_throne.holder = { save_scope_as = lr_anoint_king }
+		if = {
+			limit = {
+				scope:lr_anoint_king = { opinion = { target = root value < 25 } }
+				has_usable_hook = scope:lr_anoint_king
+			}
+			use_hook = scope:lr_anoint_king
+		}
+		LR_anoint_the_sacral_king_effect = yes
+		scope:lr_anoint_king = { trigger_event = LR_anointing.0002 }
+	}
+
+	ai_potential = {
+		has_title = title:e_sacral_kingdom_gaul
+	}
+
+	ai_will_do = {
+		base = 25
+		modifier = {
+			add = 25
+			OR = {
+				has_trait = zealous
+				has_trait = ambitious
+			}
+		}
+		modifier = { # LR gradus pace: AI Climbs GRADUS
+			has_game_rule = lr_gradus_ai_climbing_rarely
+			factor = 0.25
+		}
+		modifier = {
+			has_game_rule = lr_gradus_ai_climbing_never
+			factor = 0
+		}
+	}
+}
+
+LR_ask_for_the_anointing_decision = {
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/LR_temp_carolingian.dds"
+	}
+	desc = LR_ask_for_the_anointing_decision_desc
+	selection_tooltip = LR_ask_for_the_anointing_decision_tooltip
+	confirm_text = LR_ask_for_the_anointing_decision_confirm
+	decision_group_type = realm
+	sort_order = 42
+	cooldown = { years = 5 }
+
+	ai_check_interval_by_tier = {
+		barony = 0
+		county = 0
+		duchy = 0
+		kingdom = 60
+		empire = 60
+		hegemony = 60
+	}
+
+	is_shown = {
+		LR_gradus_has_auh_trigger = yes
+		has_title = title:k_sacral_king_gaul_throne
+		is_independent_ruler = no
+		top_liege = {
+			has_government = sacral_administrative_government
+			LR_rules_for_the_sacral_king_trigger = yes
+		}
+	}
+
+	is_valid = {
+		trigger_if = { # LR gradus pace
+			limit = { has_game_rule = lr_gradus_pace_eased }
+			piety_level >= 2
+		}
+		trigger_else = {
+			piety_level >= 3
+		}
+		top_liege = {
+			LR_li_has_imperial_administration_trigger = yes
+			highest_held_title_tier >= tier_empire
+			realm_size >= small_empire_size_value
+			LR_sainte_ampoule_at_hand_trigger = yes
+		}
+		custom_tooltip = {
+			text = LR_anointing_mayor_consents_tt
+			OR = {
+				top_liege = { is_ai = no } # a player answers for himself
+				top_liege = { opinion = { target = root value >= 25 } }
+				has_usable_hook = top_liege
+			}
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		is_capable_adult = yes
+		is_imprisoned = no
+		top_liege = {
+			is_at_war = no
+			is_imprisoned = no
+		}
+	}
+
+	cost = {
+		prestige = { value = 250 multiply = LR_gradus_pace_cost_factor }
+		piety = { value = 1000 multiply = LR_gradus_pace_cost_factor }
+	}
+
+	effect = {
+		save_scope_as = lr_anoint_king
+		top_liege = { save_scope_as = lr_anoint_mayor }
+		if = { # a Mayor who is played by a person decides, unless the king has a hook to use
+			limit = {
+				scope:lr_anoint_mayor = { is_ai = no }
+				NOT = { has_usable_hook = scope:lr_anoint_mayor }
+			}
+			custom_tooltip = LR_ask_for_the_anointing_player_tt
+			scope:lr_anoint_mayor = { trigger_event = LR_anointing.0001 }
+		}
+		else = {
+			if = {
+				limit = {
+					OR = {
+						scope:lr_anoint_mayor = { is_ai = no }
+						scope:lr_anoint_mayor = { opinion = { target = root value < 25 } }
+					}
+					has_usable_hook = scope:lr_anoint_mayor
+				}
+				use_hook = scope:lr_anoint_mayor
+			}
+			scope:lr_anoint_mayor = {
+				LR_anoint_the_sacral_king_effect = yes
+				trigger_event = LR_anointing.0002
+			}
+		}
+	}
+
+	ai_potential = {
+		has_title = title:k_sacral_king_gaul_throne
+	}
+
+	ai_will_do = {
+		base = 25
+		modifier = {
+			add = 25
+			OR = {
+				has_trait = zealous
+				has_trait = ambitious
+			}
+		}
+		modifier = { # LR gradus pace: AI Climbs GRADUS
+			has_game_rule = lr_gradus_ai_climbing_rarely
+			factor = 0.25
+		}
+		modifier = {
+			has_game_rule = lr_gradus_ai_climbing_never
+			factor = 0
+		}
+	}
+}

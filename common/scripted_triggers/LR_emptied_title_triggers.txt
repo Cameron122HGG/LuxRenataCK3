@@ -1,0 +1,57 @@
+﻿# LR 2026-12-23: what happens to a kingdom left without land by a title set layout. Title scope.
+# The Warlord crowns of six old royal lines, kept when they have no land.
+LR_old_royal_line_title_trigger = {
+	OR = {
+		this = title:k_warlord_pontus
+		this = title:k_warlord_sparta
+		this = title:k_warlord_galatia
+		this = title:k_warlord_garberia
+		this = title:k_warlord_cyprus
+		this = title:k_warlord_armenia
+	}
+}
+
+# LR 2026-12-28: crowns a decision, an interaction or a court name still asks for by name, kept when they have no land.
+LR_needed_crown_title_trigger = {
+	OR = {
+		this = title:k_warlord_bulgaria # Tervel's Caesarship
+		this = title:k_warlord_trebizond # the purple of the Constantinians
+		this = title:k_warlord_nineveh # Beth Nahrain
+		this = title:k_warlord_moravia # Great Moravia
+		this = title:k_warlord_urbs_romae # the Western Empire
+		this = title:k_warlord_kyrene # a territorial crown
+		this = title:e_warlord_pontus # the Hypsistarian faith, the merger with the East
+		this = title:e_warlord_serican_league # leads the League
+	}
+}
+
+# Every crown that stays without land. Each title set clean-up and the Roman dioceses read this one.
+LR_kept_crown_title_trigger = {
+	OR = {
+		LR_old_royal_line_title_trigger = yes
+		LR_needed_crown_title_trigger = yes
+		AND = { # the Mentor speaks to the holder of Dumnonia until the Dumnonian Empire is founded
+			this = title:k_warlord_dumnonia
+			holder ?= {
+				is_ai = no
+				LR_mentor_dumnonia_trigger = yes
+				LR_mentor_holds_crown_trigger = no
+			}
+		}
+	}
+}
+
+# Goes, unless it is his primary title (LR_warlord_destroy_emptied_duchies_effect gives him another primary title first).
+LR_emptied_kingdom_goes_trigger = {
+	NOT = { this = $RULER$.primary_title }
+	LR_emptied_crown_may_go_trigger = { RULER = $RULER$ }
+}
+
+# May go: held by RULER, without land, not an old royal line, a client king's, one still needed or without land from the start.
+LR_emptied_crown_may_go_trigger = {
+	holder ?= $RULER$
+	NOT = { any_de_jure_county = { always = yes } }
+	NOT = { has_variable = LR_old_crown }
+	LR_kept_crown_title_trigger = no
+	LR_roman_client_live_trigger = no
+}

@@ -1,0 +1,121 @@
+﻿# LR 2026-12-29: going into town (tools/painted_scenes/build_towns.py, generated: do not edit by hand)
+# character scope
+LR_town_adventurer_trigger = { government_has_flag = government_is_landless_adventurer }
+
+# The market has something for the visitor: supplies and contracts are for adventurers, the dealer for whoever has an artifact to sell
+LR_town_market_open_trigger = {
+	OR = {
+		LR_town_adventurer_trigger = yes
+		is_target_in_variable_list = {
+			name = list_of_options
+			target = flag:has_artifact_option
+		}
+	}
+}
+
+LR_cult_confidant_trigger = {
+	is_available_adult = yes
+	OR = {
+		LR_patron_god_honoured_trigger = { GOD = scope:LR_whisper_god }
+		LR_cult_known_trigger = { GOD = scope:LR_whisper_god }
+	}
+}
+
+# Character: a cult that has been learned and that the own faith does not allow
+LR_cult_may_keep_in_secret_trigger = {
+	LR_cult_known_trigger = { GOD = $GOD$ }
+	NOT = { LR_cult_permitted_trigger = { GOD = $GOD$ } }
+	NOT = { has_variable = recent_patron_god_selected }
+	trigger_if = {
+		limit = { has_variable = patron_god }
+		piety >= LR_cult_foreign_change_cost
+	}
+	trigger_else = { piety >= LR_cult_foreign_first_cost }
+}
+
+LR_town_has_shrines_trigger = {
+	LR_cult_system_enabled_trigger = yes
+	location.county ?= { has_variable_list = LR_county_cults }
+}
+
+# A special district with a building that stands
+LR_town_has_sights_trigger = {
+	location ?= {
+		has_special_district = yes
+		special_district ?= {
+			any_district_building = { count >= 1 }
+		}
+	}
+}
+
+# Character: a ruler with a seat, played by a person. Adventurers and merchants have visits of their own
+LR_town_ruler_visitor_trigger = {
+	is_ai = no
+	is_ruler = yes
+	LR_town_adventurer_trigger = no # they have visit_local_settlement_decision
+	NOT = { government_has_flag = government_is_merchant } # they have gdp_visit_holding_decision
+}
+
+# Root: may go into the town of scope:town now, or set out for it
+LR_town_may_go_trigger = {
+	is_adult = yes
+	is_incapable = no
+	custom_tooltip = {
+		text = LR_go_into_town_decision_seated
+		is_imprisoned = no
+		is_commanding_army = no
+		trigger_if = {
+			limit = { exists = involved_activity }
+			is_travelling_not_at_activity = yes
+		}
+	}
+	custom_tooltip = {
+		text = LR_town_not_quiet_tt
+		scope:town = {
+			is_occupied = no
+			is_raided = no
+			NOT = {
+				any_army_in_location = { is_army_in_siege = yes }
+			}
+		}
+	}
+	custom_description = {
+		text = "decision_already_visiting_local_settlement"
+		subject = root
+		NOT = { has_variable = ep3_laamp_decision_1000_is_visiting }
+	}
+	custom_tooltip = {
+		text = LR_town_visited_tt
+		NOT = {
+			is_target_in_variable_list = {
+				name = LR_town_visited
+				target = scope:town
+			}
+		}
+	}
+	trigger_if = {
+		limit = {
+			NOT = { location ?= scope:town }
+		}
+		custom_tooltip = {
+			text = LR_town_not_free_tt
+			is_available = yes
+			is_travelling = no
+		}
+		trigger_if = {
+			limit = {
+				scope:town.county.holder ?= { NOT = { this = root } }
+			}
+			custom_tooltip = {
+				text = LR_town_enemy_tt
+				scope:town.county.holder = {
+					NOR = {
+						is_at_war_with = root
+						top_liege = { is_at_war_with = root }
+					}
+				}
+			}
+			in_diplomatic_range = scope:town.county.holder
+		}
+	}
+}

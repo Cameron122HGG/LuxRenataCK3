@@ -1,0 +1,1820 @@
+﻿# LR 2026-12-29: the large city screen (tools/painted_scenes/build_city_screen.py, generated: do not edit by hand)
+types window_LR_great_city_paris_types {
+	type window_LR_great_city_paris = widget {
+		size = { 100% 100% }
+		alwaystransparent = yes
+
+		# stands inside the holding window (window_county_view.gui): a window of its own (gui/scripted_widgets) cannot read HoldingView, and every condition on it then counts as true
+		widget = {
+			size = { 100% 100% }
+			visible = "[HoldingView.IsBuildingTracksViewShown]"
+			alwaystransparent = yes
+			datacontext = "[HoldingView.GetHolding]"
+			datacontext = "[HoldingView.GetProvince]"
+			datacontext = "[HoldingView.GetHolder]"
+			datacontext = "[Province.GetCounty]"
+			datacontext = "[HoldingView.GetDistrict]"
+
+			# a great city is open; which one it is may be asked only now
+			widget = {
+				size = { 100% 100% }
+				visible = "[Or( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_paris_district' ), EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'great_city_holding_district' ) )]"
+				alwaystransparent = yes
+
+				widget = {
+					size = { 100% 100% }
+					visible = "[And( And( HoldingView.GetHolding.GetType.HasParameter( 'great_city' ), EqualTo_string( HoldingView.GetGUISpecialDistrict.GetDistrict.GetType.GetKey, 'LR_paris_district' ) ), Not( GetVariableSystem.Exists( 'LR_city_plain' ) ) )]"
+
+					state = {
+						name = _show
+						using = Animation_FadeIn_Quick
+					}
+					state = {
+						name = _hide
+						using = Animation_FadeOut_Quick
+					}
+					# the map around the city, below the game's top bar: a click closes the screen
+					# the items of a list are made only once the list is filled: nothing below exists before a great city is open
+					flowcontainer = {
+						position = { 0 52 }
+						datamodel = "[HoldingView.GetCountyHoldings]"
+
+						item = {
+							button_normal = {
+								visible = "[EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)0' )]" # one is enough
+								size = { 12000 6000 }
+								onclick = "[GetVariableSystem.Clear( 'LR_city_panel' )]"
+								onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+								onclick = "[HoldingView.CloseTracksView]"
+
+								background = {
+									texture = "gfx/interface/colors/black.dds"
+									alpha = 0.72
+								}
+							}
+						}
+					}
+
+					# one design size, scaled as a whole
+					widget = {
+						parentanchor = center
+						size = { 1920 1080 }
+						scale = "[ScaleToFitElementInside( '(int32)1920', '(int32)1080' )]"
+						alwaystransparent = yes
+
+						flowcontainer = {
+							datamodel = "[HoldingView.GetCountyHoldings]"
+
+							item = {
+								widget = {
+									visible = "[EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)0' )]" # one is enough
+									size = { 1920 1080 }
+									alwaystransparent = yes
+									datacontext = "[HoldingView.GetHolding]"
+									datacontext = "[HoldingView.GetProvince]"
+									datacontext = "[HoldingView.GetHolder]"
+									datacontext = "[Province.GetCounty]"
+									datacontext = "[HoldingView.GetDistrict]"
+
+									# the plain window makes way only after this has run
+									state = {
+										name = "LR_city_seen"
+										trigger_when = "[Not( GetVariableSystem.Exists( 'LR_city_seen' ) )]"
+										on_start = "[GetVariableSystem.Set( 'LR_city_seen', 'yes' )]"
+									}
+
+									widget = {
+										position = { 34 56 }
+										size = { 1852 1010 }
+										using = Window_Background
+
+										header_pattern = {
+											position = { 6 4 }
+
+											blockoverride "size" {
+												size = { 1840 46 }
+											}
+											blockoverride "header_text" {
+												text = "[HoldingView.GetProvince.GetTitle.GetNameNoTierNoTooltip]"
+											}
+											blockoverride "button_close" {
+												onclick = "[GetVariableSystem.Clear( 'LR_city_panel' )]"
+												onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												onclick = "[HoldingView.CloseTracksView]"
+												shortcut = "close_window"
+											}
+
+											button_standard = {
+												parentanchor = left|vcenter
+												position = { 14 0 }
+												size = { 150 32 }
+												text = "LR_CITY_PLAIN"
+												tooltip = "LR_CITY_PLAIN_TT"
+												onclick = "[GetVariableSystem.Set( 'LR_city_plain', 'yes' )]"
+											}
+											button_standard = {
+												parentanchor = left|vcenter
+												position = { 174 0 }
+												size = { 170 32 }
+												text = "LR_CITY_SELF"
+												tooltip = "LR_CITY_SELF_TT"
+																	onclick = "[HoldingView.SetViewToHoldingDistrict]"
+							onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+							onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'main' )]"
+											}
+											button_standard = {
+												parentanchor = left|vcenter
+												position = { 354 0 }
+												size = { 150 32 }
+												visible = "[GetScriptedGui( 'LR_town_go' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'town', HoldingView.GetProvince.MakeScope ).End )]"
+												enabled = "[GetScriptedGui( 'LR_town_go' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'town', HoldingView.GetProvince.MakeScope ).End )]"
+												text = "LR_go_into_town_decision"
+												tooltip = "[GetScriptedGui( 'LR_town_go' ).BuildTooltip( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'town', HoldingView.GetProvince.MakeScope ).End )]"
+												onclick = "[GetScriptedGui( 'LR_town_go' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'town', HoldingView.GetProvince.MakeScope ).End )]"
+												onclick = "[HoldingView.Close]"
+											}
+										}
+
+										# the scene
+										widget = {
+											position = { 6 54 }
+											size = { 1840 950 }
+											scissor = yes
+
+																	icon = {
+								position = { 0 0 }
+								size = { 1840 950 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/paris_large.dds"
+							}
+							# what is not built, pale
+							icon = {
+								position = { 1306 102 }
+								size = { 285 221 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/paris_l_m_tombs_pale.dds"
+							}
+							icon = {
+								position = { 902 173 }
+								size = { 186 141 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/paris_l_markets_pale.dds"
+							}
+							icon = {
+								position = { 64 173 }
+								size = { 195 128 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/paris_l_guilds_pale.dds"
+							}
+							icon = {
+								position = { 262 176 }
+								size = { 301 195 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/paris_l_m_chatelet_pale.dds"
+							}
+							icon = {
+								position = { 915 358 }
+								size = { 173 134 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/paris_l_walls_pale.dds"
+							}
+							icon = {
+								position = { 1536 358 }
+								size = { 282 195 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/paris_l_harbour_pale.dds"
+							}
+							icon = {
+								position = { 1059 381 }
+								size = { 285 202 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/paris_l_m_notre_dame_pale.dds"
+							}
+							icon = {
+								position = { 608 358 }
+								size = { 266 211 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/paris_l_m_cite_pale.dds"
+							}
+							icon = {
+								position = { 848 448 }
+								size = { 211 128 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/paris_l_palace_pale.dds"
+							}
+							icon = {
+								position = { 525 630 }
+								size = { 221 157 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/paris_l_m_baths_pale.dds"
+							}
+							icon = {
+								position = { 1107 605 }
+								size = { 275 192 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/paris_l_temples_pale.dds"
+							}
+							icon = {
+								position = { 1325 627 }
+								size = { 355 218 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/paris_l_m_arena_pale.dds"
+							}
+							icon = {
+								position = { 842 714 }
+								size = { 246 154 }
+								alwaystransparent = yes
+								texture = "gfx/interface/illustrations/LR_cities/paris_l_m_schools_pale.dds"
+							}
+							# what stands: the monuments
+							flowcontainer = {
+								allow_outside = yes
+								ignoreinvisible = yes
+								datamodel = "[HoldingView.GetGUISpecialDistrict.GetDistrict.GetBuildings]"
+
+								item = {
+									widget = {
+										size = { 0 0 }
+										allow_outside = yes
+
+										icon = {
+											visible = "[EqualTo_string( Building.GetType.GetKey, 'LR_paris_tombs_01' )]"
+											position = { 1306 102 }
+											size = { 285 221 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/paris_l_m_tombs.dds"
+										}
+										icon = {
+											visible = "[EqualTo_string( Building.GetType.GetKey, 'LR_paris_chatelet_01' )]"
+											position = { 262 176 }
+											size = { 301 195 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/paris_l_m_chatelet.dds"
+										}
+										icon = {
+											visible = "[EqualTo_string( Building.GetType.GetKey, 'notre_dame_01' )]"
+											position = { 1059 381 }
+											size = { 285 202 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/paris_l_m_notre_dame.dds"
+										}
+										icon = {
+											visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'MA_ile_de_la_cite1' ), EqualTo_string( Building.GetType.GetKey, 'MA_ile_de_la_cite2' ) )]"
+											position = { 608 358 }
+											size = { 266 211 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/paris_l_m_cite.dds"
+										}
+										icon = {
+											visible = "[EqualTo_string( Building.GetType.GetKey, 'LR_paris_baths_01' )]"
+											position = { 525 630 }
+											size = { 221 157 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/paris_l_m_baths.dds"
+										}
+										icon = {
+											visible = "[EqualTo_string( Building.GetType.GetKey, 'LR_paris_arena_01' )]"
+											position = { 1325 627 }
+											size = { 355 218 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/paris_l_m_arena.dds"
+										}
+										icon = {
+											visible = "[EqualTo_string( Building.GetType.GetKey, 'LR_paris_schools_01' )]"
+											position = { 842 714 }
+											size = { 246 154 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/paris_l_m_schools.dds"
+										}
+									}
+								}
+							}
+							# what is being built there
+							widget = {
+								visible = "[HoldingView.GetGUISpecialDistrict.IsConstructingBuilding]"
+								size = { 0 0 }
+								allow_outside = yes
+
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_paris_tombs_01' )]"
+									position = { 1306 102 }
+									size = { 285 221 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/paris_l_m_tombs.dds"
+									alpha = 0.7
+								}
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_paris_chatelet_01' )]"
+									position = { 262 176 }
+									size = { 301 195 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/paris_l_m_chatelet.dds"
+									alpha = 0.7
+								}
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'notre_dame_01' )]"
+									position = { 1059 381 }
+									size = { 285 202 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/paris_l_m_notre_dame.dds"
+									alpha = 0.7
+								}
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'MA_ile_de_la_cite1' )]"
+									position = { 608 358 }
+									size = { 266 211 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/paris_l_m_cite.dds"
+									alpha = 0.7
+								}
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_paris_baths_01' )]"
+									position = { 525 630 }
+									size = { 221 157 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/paris_l_m_baths.dds"
+									alpha = 0.7
+								}
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_paris_arena_01' )]"
+									position = { 1325 627 }
+									size = { 355 218 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/paris_l_m_arena.dds"
+									alpha = 0.7
+								}
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_paris_schools_01' )]"
+									position = { 842 714 }
+									size = { 246 154 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/paris_l_m_schools.dds"
+									alpha = 0.7
+								}
+							}
+							# what stands: the quarters
+							flowcontainer = {
+								allow_outside = yes
+								ignoreinvisible = yes
+								datamodel = "[HoldingView.GetGUIHoldingDistrict.GetDistrict.GetBuildings]"
+
+								item = {
+									widget = {
+										size = { 0 0 }
+										allow_outside = yes
+
+										icon = {
+											visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_markets_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_markets_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_markets_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_markets_4' ) ) ) )]"
+											position = { 902 173 }
+											size = { 186 141 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/paris_l_markets.dds"
+										}
+										icon = {
+											visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_guilds_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_guilds_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_guilds_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_guilds_4' ) ) ) )]"
+											position = { 64 173 }
+											size = { 195 128 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/paris_l_guilds.dds"
+										}
+										icon = {
+											visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_walls_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_walls_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_walls_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_walls_4' ) ) ) )]"
+											position = { 915 358 }
+											size = { 173 134 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/paris_l_walls.dds"
+										}
+										icon = {
+											visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_harbour_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_harbour_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_harbour_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_harbour_4' ) ) ) )]"
+											position = { 1536 358 }
+											size = { 282 195 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/paris_l_harbour.dds"
+										}
+										icon = {
+											visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_palace_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_palace_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_palace_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_palace_4' ) ) ) )]"
+											position = { 848 448 }
+											size = { 211 128 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/paris_l_palace.dds"
+										}
+										icon = {
+											visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_temples_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_temples_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_temples_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_temples_4' ) ) ) )]"
+											position = { 1107 605 }
+											size = { 275 192 }
+											alwaystransparent = yes
+											texture = "gfx/interface/illustrations/LR_cities/paris_l_temples.dds"
+										}
+									}
+								}
+							}
+							# what is being built there
+							widget = {
+								visible = "[HoldingView.GetGUIHoldingDistrict.IsConstructingBuilding]"
+								size = { 0 0 }
+								allow_outside = yes
+
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_gc_paris_markets_1' )]"
+									position = { 902 173 }
+									size = { 186 141 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/paris_l_markets.dds"
+									alpha = 0.7
+								}
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_gc_paris_guilds_1' )]"
+									position = { 64 173 }
+									size = { 195 128 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/paris_l_guilds.dds"
+									alpha = 0.7
+								}
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_gc_paris_walls_1' )]"
+									position = { 915 358 }
+									size = { 173 134 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/paris_l_walls.dds"
+									alpha = 0.7
+								}
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_gc_paris_harbour_1' )]"
+									position = { 1536 358 }
+									size = { 282 195 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/paris_l_harbour.dds"
+									alpha = 0.7
+								}
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_gc_paris_palace_1' )]"
+									position = { 848 448 }
+									size = { 211 128 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/paris_l_palace.dds"
+									alpha = 0.7
+								}
+								icon = {
+									visible = "[EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_gc_paris_temples_1' )]"
+									position = { 1107 605 }
+									size = { 275 192 }
+									alwaystransparent = yes
+									texture = "gfx/interface/illustrations/LR_cities/paris_l_temples.dds"
+									alpha = 0.7
+								}
+							}
+							# a click beside a building closes the panel
+							button_normal = {
+								size = { 100% 100% }
+								onclick = "[GetVariableSystem.Clear( 'LR_city_panel' )]"
+							}
+							# the monuments, while the other district is in view
+							widget = {
+								visible = "[Not( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_paris_district' ) )]"
+								size = { 0 0 }
+								allow_outside = yes
+
+								LR_city_plus = {
+									position = { 1430 288 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToSpecialDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_paris_tombs_01' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_paris_m_tombs"
+									}
+								}
+								LR_city_plus = {
+									position = { 400 328 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToSpecialDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_paris_chatelet_01' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_paris_m_chatelet"
+									}
+								}
+								LR_city_plus = {
+									position = { 1180 543 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToSpecialDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'notre_dame_01' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_paris_m_notre_dame"
+									}
+								}
+								LR_city_plus = {
+									position = { 720 543 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToSpecialDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'MA_ile_de_la_cite1' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_paris_m_cite"
+									}
+								}
+								LR_city_plus = {
+									position = { 620 768 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToSpecialDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_paris_baths_01' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_paris_m_baths"
+									}
+								}
+								LR_city_plus = {
+									position = { 1480 798 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToSpecialDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_paris_arena_01' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_paris_m_arena"
+									}
+								}
+								LR_city_plus = {
+									position = { 940 848 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToSpecialDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_paris_schools_01' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_paris_m_schools"
+									}
+								}
+								flowcontainer = {
+									allow_outside = yes
+									ignoreinvisible = yes
+									datamodel = "[HoldingView.GetGUISpecialDistrict.GetDistrict.GetBuildings]"
+
+									item = {
+										widget = {
+											size = { 0 0 }
+											allow_outside = yes
+
+											LR_city_sign = {
+												visible = "[EqualTo_string( Building.GetType.GetKey, 'LR_paris_tombs_01' )]"
+												position = { 1430 288 }
+												size = { 297 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToSpecialDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_paris_tombs_01' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'm_tombs' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[EqualTo_string( Building.GetType.GetKey, 'LR_paris_chatelet_01' )]"
+												position = { 400 328 }
+												size = { 194 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToSpecialDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_paris_chatelet_01' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'm_chatelet' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[EqualTo_string( Building.GetType.GetKey, 'notre_dame_01' )]"
+												position = { 1180 543 }
+												size = { 168 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToSpecialDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'notre_dame_01' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'm_notre_dame' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'MA_ile_de_la_cite1' ), EqualTo_string( Building.GetType.GetKey, 'MA_ile_de_la_cite2' ) )]"
+												position = { 720 543 }
+												size = { 202 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToSpecialDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'MA_ile_de_la_cite1' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'm_cite' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[EqualTo_string( Building.GetType.GetKey, 'LR_paris_baths_01' )]"
+												position = { 620 768 }
+												size = { 220 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToSpecialDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_paris_baths_01' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'm_baths' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[EqualTo_string( Building.GetType.GetKey, 'LR_paris_arena_01' )]"
+												position = { 1480 798 }
+												size = { 220 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToSpecialDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_paris_arena_01' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'm_arena' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[EqualTo_string( Building.GetType.GetKey, 'LR_paris_schools_01' )]"
+												position = { 940 848 }
+												size = { 288 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToSpecialDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_paris_schools_01' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'm_schools' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+										}
+									}
+								}
+							}
+							# and in view: the game's own buttons
+							widget = {
+								visible = "[EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_paris_district' )]"
+								size = { 0 0 }
+								allow_outside = yes
+
+								flowcontainer = {
+									allow_outside = yes
+									ignoreinvisible = yes
+									datamodel = "[HoldingView.GetNonPrimaryBuildingItems]"
+
+									item = {
+										widget = {
+											size = { 0 0 }
+											allow_outside = yes
+
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 1430 288 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_paris_tombs_01' )]"
+													tooltip = "LR_CITY_TT_paris_m_tombs"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_paris_tombs_01' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 400 328 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_paris_chatelet_01' )]"
+													tooltip = "LR_CITY_TT_paris_m_chatelet"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_paris_chatelet_01' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 1180 543 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'notre_dame_01' )]"
+													tooltip = "LR_CITY_TT_paris_m_notre_dame"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'notre_dame_01' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 720 543 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'MA_ile_de_la_cite1' )]"
+													tooltip = "LR_CITY_TT_paris_m_cite"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'MA_ile_de_la_cite1' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 620 768 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_paris_baths_01' )]"
+													tooltip = "LR_CITY_TT_paris_m_baths"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_paris_baths_01' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 1480 798 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_paris_arena_01' )]"
+													tooltip = "LR_CITY_TT_paris_m_arena"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_paris_arena_01' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 940 848 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_paris_schools_01' )]"
+													tooltip = "LR_CITY_TT_paris_m_schools"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_paris_schools_01' ) )]"
+												}
+											}
+										}
+									}
+								}
+								flowcontainer = {
+									allow_outside = yes
+									ignoreinvisible = yes
+									datamodel = "[HoldingView.GetNonPrimaryBuildingItems]"
+
+									item = {
+										widget = {
+											size = { 0 0 }
+											allow_outside = yes
+
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_paris_tombs_01' ) )]"
+												position = { 1430 288 }
+												size = { 297 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_paris_tombs_01' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_paris_chatelet_01' ) )]"
+												position = { 400 328 }
+												size = { 194 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_paris_chatelet_01' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'notre_dame_01' ) )]"
+												position = { 1180 543 }
+												size = { 168 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'notre_dame_01' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'MA_ile_de_la_cite1' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'MA_ile_de_la_cite2' ) ) )]"
+												position = { 720 543 }
+												size = { 202 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'MA_ile_de_la_cite1' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_paris_baths_01' ) )]"
+												position = { 620 768 }
+												size = { 220 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_paris_baths_01' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_paris_arena_01' ) )]"
+												position = { 1480 798 }
+												size = { 220 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_paris_arena_01' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_paris_schools_01' ) )]"
+												position = { 940 848 }
+												size = { 288 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_paris_schools_01' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+										}
+									}
+								}
+							}
+							# no room for these at the level of the city
+							widget = {
+								visible = "[And( Not( GreaterThan_int32( HoldingView.GetGUIHoldingDistrict.GetNumberOfFreeBuildingSlots, '(int32)0' ) ), Not( HoldingView.GetGUIHoldingDistrict.IsConstructingBuilding ) )]"
+								size = { 0 0 }
+								allow_outside = yes
+
+								LR_city_lock = {
+									position = { 740 268 }
+									blockoverride "LR_lock_tooltip" {
+										tooltip = "LR_CITY_LOCK_paris_people"
+									}
+								}
+								LR_city_lock = {
+									position = { 1000 298 }
+									blockoverride "LR_lock_tooltip" {
+										tooltip = "LR_CITY_LOCK_paris_markets"
+									}
+								}
+								LR_city_lock = {
+									position = { 140 298 }
+									blockoverride "LR_lock_tooltip" {
+										tooltip = "LR_CITY_LOCK_paris_guilds"
+									}
+								}
+								LR_city_lock = {
+									position = { 990 440 }
+									blockoverride "LR_lock_tooltip" {
+										tooltip = "LR_CITY_LOCK_paris_walls"
+									}
+								}
+								LR_city_lock = {
+									position = { 1680 538 }
+									blockoverride "LR_lock_tooltip" {
+										tooltip = "LR_CITY_LOCK_paris_harbour"
+									}
+								}
+								LR_city_lock = {
+									position = { 940 570 }
+									blockoverride "LR_lock_tooltip" {
+										tooltip = "LR_CITY_LOCK_paris_palace"
+									}
+								}
+								LR_city_lock = {
+									position = { 1240 778 }
+									blockoverride "LR_lock_tooltip" {
+										tooltip = "LR_CITY_LOCK_paris_temples"
+									}
+								}
+							}
+							widget = {
+								visible = "[And( Not( GreaterThan_int32( HoldingView.GetGUIHoldingDistrict.GetNumberOfFreeBuildingSlots, '(int32)0' ) ), HoldingView.GetGUIHoldingDistrict.IsConstructingBuilding )]"
+								size = { 0 0 }
+								allow_outside = yes
+
+								LR_city_lock = {
+									visible = "[Not( EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_gc_paris_people_1' ) )]"
+									position = { 740 268 }
+									blockoverride "LR_lock_tooltip" {
+										tooltip = "LR_CITY_LOCK_paris_people"
+									}
+								}
+								LR_city_lock = {
+									visible = "[Not( EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_gc_paris_markets_1' ) )]"
+									position = { 1000 298 }
+									blockoverride "LR_lock_tooltip" {
+										tooltip = "LR_CITY_LOCK_paris_markets"
+									}
+								}
+								LR_city_lock = {
+									visible = "[Not( EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_gc_paris_guilds_1' ) )]"
+									position = { 140 298 }
+									blockoverride "LR_lock_tooltip" {
+										tooltip = "LR_CITY_LOCK_paris_guilds"
+									}
+								}
+								LR_city_lock = {
+									visible = "[Not( EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_gc_paris_walls_1' ) )]"
+									position = { 990 440 }
+									blockoverride "LR_lock_tooltip" {
+										tooltip = "LR_CITY_LOCK_paris_walls"
+									}
+								}
+								LR_city_lock = {
+									visible = "[Not( EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_gc_paris_harbour_1' ) )]"
+									position = { 1680 538 }
+									blockoverride "LR_lock_tooltip" {
+										tooltip = "LR_CITY_LOCK_paris_harbour"
+									}
+								}
+								LR_city_lock = {
+									visible = "[Not( EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_gc_paris_palace_1' ) )]"
+									position = { 940 570 }
+									blockoverride "LR_lock_tooltip" {
+										tooltip = "LR_CITY_LOCK_paris_palace"
+									}
+								}
+								LR_city_lock = {
+									visible = "[Not( EqualTo_string( Holding.GetConstructionBuilding.GetKey, 'LR_gc_paris_temples_1' ) )]"
+									position = { 1240 778 }
+									blockoverride "LR_lock_tooltip" {
+										tooltip = "LR_CITY_LOCK_paris_temples"
+									}
+								}
+							}
+							# the quarters, while the other district is in view
+							widget = {
+								visible = "[Not( EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'great_city_holding_district' ) )]"
+								size = { 0 0 }
+								allow_outside = yes
+
+								LR_city_plus = {
+									visible = "[GreaterThan_int32( HoldingView.GetGUIHoldingDistrict.GetNumberOfFreeBuildingSlots, '(int32)0' )]"
+									position = { 740 268 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToHoldingDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_paris_people_1' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_paris_people"
+									}
+								}
+								LR_city_plus = {
+									visible = "[GreaterThan_int32( HoldingView.GetGUIHoldingDistrict.GetNumberOfFreeBuildingSlots, '(int32)0' )]"
+									position = { 1000 298 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToHoldingDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_paris_markets_1' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_paris_markets"
+									}
+								}
+								LR_city_plus = {
+									visible = "[GreaterThan_int32( HoldingView.GetGUIHoldingDistrict.GetNumberOfFreeBuildingSlots, '(int32)0' )]"
+									position = { 140 298 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToHoldingDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_paris_guilds_1' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_paris_guilds"
+									}
+								}
+								LR_city_plus = {
+									visible = "[GreaterThan_int32( HoldingView.GetGUIHoldingDistrict.GetNumberOfFreeBuildingSlots, '(int32)0' )]"
+									position = { 990 440 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToHoldingDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_paris_walls_1' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_paris_walls"
+									}
+								}
+								LR_city_plus = {
+									visible = "[GreaterThan_int32( HoldingView.GetGUIHoldingDistrict.GetNumberOfFreeBuildingSlots, '(int32)0' )]"
+									position = { 1680 538 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToHoldingDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_paris_harbour_1' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_paris_harbour"
+									}
+								}
+								LR_city_plus = {
+									visible = "[GreaterThan_int32( HoldingView.GetGUIHoldingDistrict.GetNumberOfFreeBuildingSlots, '(int32)0' )]"
+									position = { 940 570 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToHoldingDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_paris_palace_1' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_paris_palace"
+									}
+								}
+								LR_city_plus = {
+									visible = "[GreaterThan_int32( HoldingView.GetGUIHoldingDistrict.GetNumberOfFreeBuildingSlots, '(int32)0' )]"
+									position = { 1240 778 }
+									blockoverride "LR_sign_button" {
+										onclick = "[HoldingView.SetViewToHoldingDistrict]"
+										onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_paris_temples_1' )]"
+										onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'new' )]"
+										tooltip = "LR_CITY_TT_paris_temples"
+									}
+								}
+								flowcontainer = {
+									allow_outside = yes
+									ignoreinvisible = yes
+									datamodel = "[HoldingView.GetGUIHoldingDistrict.GetDistrict.GetBuildings]"
+
+									item = {
+										widget = {
+											size = { 0 0 }
+											allow_outside = yes
+
+											LR_city_sign = {
+												visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_people_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_people_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_people_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_people_4' ) ) ) )]"
+												position = { 740 268 }
+												size = { 323 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToHoldingDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_paris_people_1' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'people' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_markets_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_markets_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_markets_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_markets_4' ) ) ) )]"
+												position = { 1000 298 }
+												size = { 288 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToHoldingDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_paris_markets_1' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'markets' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_guilds_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_guilds_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_guilds_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_guilds_4' ) ) ) )]"
+												position = { 140 298 }
+												size = { 288 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToHoldingDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_paris_guilds_1' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'guilds' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_walls_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_walls_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_walls_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_walls_4' ) ) ) )]"
+												position = { 990 440 }
+												size = { 280 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToHoldingDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_paris_walls_1' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'walls' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_harbour_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_harbour_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_harbour_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_harbour_4' ) ) ) )]"
+												position = { 1680 538 }
+												size = { 306 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToHoldingDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_paris_harbour_1' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'harbour' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_palace_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_palace_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_palace_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_palace_4' ) ) ) )]"
+												position = { 940 570 }
+												size = { 237 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToHoldingDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_paris_palace_1' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'palace' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_temples_1' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_temples_2' ), Or( EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_temples_3' ), EqualTo_string( Building.GetType.GetKey, 'LR_gc_paris_temples_4' ) ) ) )]"
+												position = { 1240 778 }
+												size = { 314 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[HoldingView.SetViewToHoldingDistrict]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_paris_temples_1' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_pick', 'temples' )]"
+													tooltip = "[Building.GetType.GetName]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[Building.GetType.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[Building.GetType.GetTypeIcon]"
+												}
+											}
+										}
+									}
+								}
+							}
+							# and in view: the game's own buttons
+							widget = {
+								visible = "[EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'great_city_holding_district' )]"
+								size = { 0 0 }
+								allow_outside = yes
+
+								flowcontainer = {
+									allow_outside = yes
+									ignoreinvisible = yes
+									datamodel = "[HoldingView.GetNonPrimaryBuildingItems]"
+
+									item = {
+										widget = {
+											size = { 0 0 }
+											allow_outside = yes
+
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 740 268 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_paris_people_1' )]"
+													tooltip = "LR_CITY_TT_paris_people"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_gc_paris_people_1' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 1000 298 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_paris_markets_1' )]"
+													tooltip = "LR_CITY_TT_paris_markets"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_gc_paris_markets_1' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 140 298 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_paris_guilds_1' )]"
+													tooltip = "LR_CITY_TT_paris_guilds"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_gc_paris_guilds_1' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 990 440 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_paris_walls_1' )]"
+													tooltip = "LR_CITY_TT_paris_walls"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_gc_paris_walls_1' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 1680 538 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_paris_harbour_1' )]"
+													tooltip = "LR_CITY_TT_paris_harbour"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_gc_paris_harbour_1' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 940 570 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_paris_palace_1' )]"
+													tooltip = "LR_CITY_TT_paris_palace"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_gc_paris_palace_1' ) )]"
+												}
+											}
+											LR_city_plus = {
+												visible = "[Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) )]"
+												position = { 1240 778 }
+												blockoverride "LR_sign_button" {
+													enabled = "[GUIBuildingItem.IsBuildingButtonEnabled]"
+													onclick = "[GUIBuildingItem.OnClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_paris_temples_1' )]"
+													tooltip = "LR_CITY_TT_paris_temples"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[And( HoldingView.IsSelectingNewBuilding, GetVariableSystem.HasValue( 'LR_city_building', 'LR_gc_paris_temples_1' ) )]"
+												}
+											}
+										}
+									}
+								}
+								flowcontainer = {
+									allow_outside = yes
+									ignoreinvisible = yes
+									datamodel = "[HoldingView.GetNonPrimaryBuildingItems]"
+
+									item = {
+										widget = {
+											size = { 0 0 }
+											allow_outside = yes
+
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_people_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_people_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_people_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_people_4' ) ) ) ) )]"
+												position = { 740 268 }
+												size = { 323 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_paris_people_1' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_markets_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_markets_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_markets_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_markets_4' ) ) ) ) )]"
+												position = { 1000 298 }
+												size = { 288 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_paris_markets_1' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_guilds_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_guilds_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_guilds_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_guilds_4' ) ) ) ) )]"
+												position = { 140 298 }
+												size = { 288 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_paris_guilds_1' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_walls_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_walls_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_walls_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_walls_4' ) ) ) ) )]"
+												position = { 990 440 }
+												size = { 280 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_paris_walls_1' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_harbour_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_harbour_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_harbour_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_harbour_4' ) ) ) ) )]"
+												position = { 1680 538 }
+												size = { 306 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_paris_harbour_1' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_palace_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_palace_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_palace_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_palace_4' ) ) ) ) )]"
+												position = { 940 570 }
+												size = { 237 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_paris_palace_1' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+											LR_city_sign = {
+												visible = "[And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_temples_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_temples_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_temples_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_temples_4' ) ) ) ) )]"
+												position = { 1240 778 }
+												size = { 314 40 }
+												blockoverride "LR_sign_button" {
+													onclick = "[GUIBuildingItem.OnClick]"
+													onrightclick = "[GUIBuildingItem.OnRightClick]"
+													onclick = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_panel', 'yes' )]"
+													onclick = "[GetVariableSystem.Set( 'LR_city_building', 'LR_gc_paris_temples_1' )]"
+													tooltip = "[GUIBuildingItem.GetTooltip]"
+												}
+												blockoverride "LR_sign_name" {
+													text = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetNameNoTooltip]"
+												}
+												blockoverride "LR_sign_icon" {
+													texture = "[GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetTypeIcon]"
+												}
+												blockoverride "LR_sign_glow" {
+													visible = "[GUIBuildingItem.IsHighlighted]"
+												}
+											}
+										}
+									}
+								}
+							}
+							# the picker
+							widget = {
+								visible = "[And( GetVariableSystem.Exists( 'LR_city_pick' ), EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'LR_paris_district' ) )]"
+								size = { 0 0 }
+								allow_outside = yes
+
+								flowcontainer = {
+									allow_outside = yes
+									ignoreinvisible = yes
+									datamodel = "[HoldingView.GetBuildingItems]"
+
+									item = {
+										widget = {
+											size = { 0 0 }
+											allow_outside = yes
+
+											state = {
+												name = "LR_pick_new"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'new' ), And( GUIBuildingItem.IsBuildingButtonEnabled, And( Not( GUIBuildingItem.IsPrimaryBuilding ), Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) ) ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_m_notre_dame"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'm_notre_dame' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'notre_dame_01' ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_m_cite"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'm_cite' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'MA_ile_de_la_cite1' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'MA_ile_de_la_cite2' ) ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_m_tombs"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'm_tombs' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_paris_tombs_01' ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_m_baths"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'm_baths' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_paris_baths_01' ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_m_arena"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'm_arena' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_paris_arena_01' ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_m_chatelet"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'm_chatelet' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_paris_chatelet_01' ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_m_schools"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'm_schools' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_paris_schools_01' ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+										}
+									}
+								}
+							}
+							# the picker
+							widget = {
+								visible = "[And( GetVariableSystem.Exists( 'LR_city_pick' ), EqualTo_string( HoldingView.GetViewedDistrictType.GetKey, 'great_city_holding_district' ) )]"
+								size = { 0 0 }
+								allow_outside = yes
+
+								flowcontainer = {
+									allow_outside = yes
+									ignoreinvisible = yes
+									datamodel = "[HoldingView.GetBuildingItems]"
+
+									item = {
+										widget = {
+											size = { 0 0 }
+											allow_outside = yes
+
+											state = {
+												name = "LR_pick_new"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'new' ), And( GUIBuildingItem.IsBuildingButtonEnabled, And( Not( GUIBuildingItem.IsPrimaryBuilding ), Not( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ) ) ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_main"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'main' ), GUIBuildingItem.IsPrimaryBuilding )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_walls"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'walls' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_walls_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_walls_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_walls_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_walls_4' ) ) ) ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_people"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'people' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_people_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_people_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_people_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_people_4' ) ) ) ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_palace"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'palace' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_palace_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_palace_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_palace_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_palace_4' ) ) ) ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_temples"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'temples' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_temples_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_temples_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_temples_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_temples_4' ) ) ) ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_markets"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'markets' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_markets_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_markets_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_markets_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_markets_4' ) ) ) ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_guilds"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'guilds' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_guilds_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_guilds_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_guilds_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_guilds_4' ) ) ) ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+											state = {
+												name = "LR_pick_harbour"
+												trigger_when = "[And( GetVariableSystem.HasValue( 'LR_city_pick', 'harbour' ), And( Or3( GUIBuildingItem.HasBuilding, GUIBuildingItem.IsConstructing, GUIBuildingItem.IsInQueue ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_harbour_1' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_harbour_2' ), Or( EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_harbour_3' ), EqualTo_string( GUIBuildingItem.GetCurrentOrConstrucingBuilding.GetKey, 'LR_gc_paris_harbour_4' ) ) ) ) ) )]"
+												on_start = "[GetVariableSystem.Clear( 'LR_city_pick' )]"
+												on_start = "[GUIBuildingItem.OnClick]"
+											}
+										}
+									}
+								}
+							}
+										}
+
+										# the panel lies over the scene while something is chosen
+										widget = {
+											visible = "[GetVariableSystem.Exists( 'LR_city_panel' )]"
+											position = { 1272 66 }
+											size = { 562 926 }
+
+											background = {
+												texture = "gfx/interface/colors/black.dds"
+												alpha = 0.9
+											}
+											background = {
+												using = Background_Area_Dark
+											}
+
+											# clicks on the panel stay on the panel
+											button_normal = {
+												size = { 100% 100% }
+											}
+
+											vbox = {
+												size = { 100% 100% }
+												ignoreinvisible = yes
+
+												hbox = {
+													layoutpolicy_horizontal = expanding
+													margin = { 10 4 }
+
+													expand = {}
+
+													button_close = {
+														size = { 30 30 }
+														tooltip = "LR_CITY_CLOSE_PANEL"
+														onclick = "[GetVariableSystem.Clear( 'LR_city_panel' )]"
+													}
+												}
+												vbox_LR_city_new_building = {
+													visible = "[Or( HoldingView.IsSelectingNewBuilding, HoldingView.IsReplacingBuilding )]"
+												}
+												vbox_LR_city_track = {}
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

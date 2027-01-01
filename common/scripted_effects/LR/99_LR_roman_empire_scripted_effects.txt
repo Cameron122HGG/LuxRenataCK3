@@ -1,78 +1,92 @@
 ﻿restore_western_rome_scripted_effect = {
-	add_trait = augustus
-	if = {
-		limit = { has_dlc_feature = legends }
-		create_legend_seed = {
-			type = legitimizing
-			quality = illustrious
-			chronicle = new_title
-			properties = {
-				title = title:e_warlord_roma
-				founder = root
+	if = { # LR 2026-12-29: the land is the fallen realm's now, so it is founded anew as a great kingdom
+		limit = { title:e_roma = { is_titular = no } }
+		LR_refound_fallen_realm_effect = { TITLE = e_roma }
+	}
+	else = {
+		add_trait = augustus
+		if = {
+			limit = { has_dlc_feature = legends }
+			create_legend_seed = {
+				type = legitimizing
+				quality = illustrious
+				chronicle = new_title
+				properties = {
+					title = title:e_warlord_roma
+					founder = root
+				}
 			}
 		}
-	}
 
-	hidden_effect = {
-		#Shift all Kingdoms.
-		title:k_warlord_magna_graecia = { 
-			set_de_jure_liege_title = title:e_warlord_roma
+		hidden_effect = {
+			#Shift all Kingdoms.
+			title:k_warlord_magna_graecia = { 
+				set_de_jure_liege_title = title:e_warlord_roma
+			}
+			title:k_warlord_lombardia = {
+				set_de_jure_liege_title = title:e_warlord_roma
+			}
+			title:k_warlord_venetia = {
+				set_de_jure_liege_title = title:e_warlord_roma
+			}
+			title:k_warlord_urbs_romae = {
+				set_de_jure_liege_title = title:e_warlord_roma
+			}
+			title:k_warlord_sardinia = {
+				set_de_jure_liege_title = title:e_warlord_roma
+			}
+			title:k_warlord_syracuse = {
+				set_de_jure_liege_title = title:e_warlord_roma
+			}
+			
+			if = {
+				limit = {
+					exists = title:k_mediterranean_sea.holder
+				}
+				title:k_mediterranean_sea = { set_de_jure_liege_title = title:e_warlord_roma }
+			}
 		}
-		title:k_warlord_lombardia = {
-			set_de_jure_liege_title = title:e_warlord_roma
-		}
-		title:k_warlord_venetia = {
-			set_de_jure_liege_title = title:e_warlord_roma
-		}
-		title:k_warlord_urbs_romae = {
-			set_de_jure_liege_title = title:e_warlord_roma
-		}
-		title:k_warlord_sardinia = {
-			set_de_jure_liege_title = title:e_warlord_roma
-		}
-		title:k_warlord_syracuse = {
-			set_de_jure_liege_title = title:e_warlord_roma
+
+		#Part 2: Re-establish the Empire
+		create_title_and_vassal_change = {
+			type = created
+			save_scope_as = change
+			add_claim_on_loss = no
 		}
 		
-		if = {
-			limit = {
-				exists = title:k_mediterranean_sea.holder
+		title:h_spqr = { # LR 2026-12-29: the crown comes with its court
+			change_title_holder = {
+				holder = root
+				change = scope:change
 			}
-			title:k_mediterranean_sea = { set_de_jure_liege_title = title:e_warlord_roma }
 		}
-	}
+		title:e_warlord_roma = {
+			change_title_holder = {
+				holder = root
+				change = scope:change
+			}
+		}
+		
+		resolve_title_and_vassal_change = scope:change
+		title:e_warlord_roma = { set_de_jure_liege_title = title:h_spqr }
+		set_primary_title_to = title:h_spqr
+		
+		every_held_title = { #Should destroy all kingdoms owned at the time.
+			limit = {
+				tier = tier_kingdom
+				NOT = { LR_roman_line_title_trigger = yes } # LR 2026-12-09 (Roman audit D16)
+			}
+			root = { destroy_title = prev }
+		}
 
-	#Part 2: Re-establish the Empire
-	create_title_and_vassal_change = {
-		type = created
-		save_scope_as = change
-		add_claim_on_loss = no
-	}
-	
-	title:e_warlord_roma = {
-		change_title_holder = {
-			holder = root
-			change = scope:change
+		every_held_title = { #Should destroy all other Empires owned at the time.
+			limit = {
+				tier = tier_empire
+				NOT = { LR_roman_line_title_trigger = yes } # LR 2026-12-09 (Roman audit D16)
+				NOT = { this = title:e_warlord_roma }
+			}
+			root = { destroy_title = prev }
 		}
-	}
-	
-	resolve_title_and_vassal_change = scope:change
-	
-	every_held_title = { #Should destroy all kingdoms owned at the time.
-		limit = {
-			tier = tier_kingdom
-			NOT = { LR_roman_line_title_trigger = yes } # LR 2026-12-09 (Roman audit D16)
-		}
-		root = { destroy_title = prev }
-	}
-
-	every_held_title = { #Should destroy all other Empires owned at the time.
-		limit = {
-			tier = tier_empire
-			NOT = { LR_roman_line_title_trigger = yes } # LR 2026-12-09 (Roman audit D16)
-			NOT = { this = title:e_warlord_roma }
-		}
-		root = { destroy_title = prev }
 	}
 }
 
@@ -665,7 +679,10 @@ merge_pontus_effect = {
 			custom_tooltip = merge_pontus_decision_tooltip_2_$TEXT$
 		}
 	}
-	destroy_title = title:$SECONDARY$
+	if = { # LR 2026-12-29: it may have had no holder
+		limit = { has_title = title:$SECONDARY$ }
+		destroy_title = title:$SECONDARY$
+	}
 }
 
 restore_gallic_empire_provinces_viennensis_decision_effect = {

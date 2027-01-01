@@ -10,20 +10,12 @@ yearly_playable_pulse = {
 # January 1066 only (September is the old setup): the Italian foederati become tributaries of the Western Princeps.
 LR_foedus_1066_start = {
 	trigger = {
-		current_date < 6066.9.26
-		OR = {
-			exists = title:h_spqr.holder
-			exists = title:e_warlord_roma.holder
-		}
+		# LR 2026-12-29: the January start only (was current_date < 6066.9.26, which let in earlier starts)
+		game_start_date = 6066.1.1
+		exists = title:e_roma.holder # LR 2026-12-29: was h_spqr or e_warlord_roma
 	}
 	effect = {
-		if = {
-			limit = { exists = title:h_spqr.holder }
-			title:h_spqr.holder = { save_scope_as = LR_foedus_suzerain }
-		}
-		else = {
-			title:e_warlord_roma.holder = { save_scope_as = LR_foedus_suzerain }
-		}
+		title:e_roma.holder = { save_scope_as = LR_foedus_suzerain }
 		title:k_warlord_lombardia.holder ?= { add_to_list = LR_foederati }
 		title:k_warlord_pisa.holder ?= { add_to_list = LR_foederati }
 		title:d_warlord_samnium.holder ?= { add_to_list = LR_foederati }
@@ -41,6 +33,15 @@ LR_foedus_1066_start = {
 				contract_group = LR_foedus
 				suzerain = scope:LR_foedus_suzerain
 			}
+			# LR 2026-12-29: a treaty, not a conquest: the lower tribute (25%, was 50%), and Rome is bound to defend them
+			tributary_contract_set_obligation_level = {
+				type = default_tributary_taxes
+				level = tributary_tax_low
+			}
+			tributary_contract_set_obligation_level = {
+				type = suzerain_war_participation_guarantee
+				level = suzerain_war_participation_guarantee_available
+			}
 		}
 	}
 }
@@ -55,18 +56,18 @@ LR_foedus_acculturation_pulse = {
 				has_government = roman_principate_government
 			}
 		}
-		culture = { NOT = { has_cultural_pillar = heritage_latin } }
+		culture = { NOT = { LR_latin_line_trigger = yes } }
 	}
 	effect = {
 		every_courtier = {
-			limit = { culture = { has_cultural_pillar = heritage_latin } }
+			limit = { culture = { LR_latin_line_trigger = yes } }
 			random = {
 				chance = 10
 				set_culture = root.culture
 			}
 		}
 		every_vassal = {
-			limit = { culture = { has_cultural_pillar = heritage_latin } }
+			limit = { culture = { LR_latin_line_trigger = yes } }
 			random = {
 				chance = 5
 				set_culture = root.culture

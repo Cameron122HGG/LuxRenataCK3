@@ -43,7 +43,12 @@ LR_persian_court_take_crown_effect = {
 # Usage: LR_persian_kust_set_crown_effect = { KUST = e_kust_nemroz }
 LR_persian_kust_set_crown_effect = {
 	if = {
-		limit = { has_title = title:h_eranshahr }
+		limit = {
+			OR = { # LR 2026-12-29: also while nobody holds the crown, else every restored shahr takes land away from it until it cannot be created
+				has_title = title:h_eranshahr
+				NOT = { exists = title:h_eranshahr.holder }
+			}
+		}
 		title:$KUST$ = { set_de_jure_liege_title = title:h_eranshahr }
 	}
 }
@@ -87,6 +92,7 @@ LR_persian_shahr_after_relay_effect = {
 			holder ?= root
 			NOT = { any_de_jure_county = { always = yes } }
 			NOT = { this = root.primary_title }
+			LR_kept_crown_title_trigger = no # LR 2026-12-28: old royal lines and crowns still needed stay (LR_emptied_title_triggers.txt)
 			NOT = { LR_title_set_persian_member_trigger = yes }
 		}
 		root = { destroy_title = prev }

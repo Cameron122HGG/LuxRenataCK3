@@ -1,0 +1,168 @@
+﻿# LR 2026-12-23: duchies of the Warlord layout left without land by a title set decision are destroyed, for the ruler who took it and
+# everyone below. Run by LR_title_set_reorganise_realm_effect and LR_hellenistic_satrapy_after_relay_effect. Character scope.
+# A duke whose primary title is such a duchy takes another duchy with land as primary first; one with no other duchy keeps the old
+# one, so nobody loses a rank. The ruler's own emptied Warlord kingdoms go too, except the six old royal lines and
+# crowns that were already without land when the game began (LR_old_crown). LR 2026-12-28: his emptied Warlord great kingdoms too.
+# If his primary title is one of them, another title of the same rank with land becomes primary first; without one he keeps it.
+LR_warlord_destroy_emptied_duchies_effect = {
+	hidden_effect = {
+		LR_fading_titles_check_effect = yes # LR 2026-12-29: a fading title with land again stays
+		save_scope_as = LR_wd_ruler
+		LR_warlord_list_emptied_duchies_effect = yes
+		every_vassal_or_below = {
+			limit = { highest_held_title_tier >= tier_duchy }
+			LR_warlord_list_emptied_duchies_effect = yes
+		}
+		every_in_list = {
+			list = LR_wd_emptied
+			limit = { exists = holder }
+			save_scope_as = LR_wd_old
+			holder = {
+				if = {
+					limit = {
+						primary_title = scope:LR_wd_old
+						any_held_title = {
+							tier = tier_duchy
+							any_de_jure_county = { always = yes }
+						}
+					}
+					random_held_title = {
+						limit = {
+							tier = tier_duchy
+							any_de_jure_county = { always = yes }
+						}
+						save_scope_as = LR_wd_new
+					}
+					set_primary_title_to = scope:LR_wd_new
+				}
+				if = {
+					limit = { NOT = { primary_title = scope:LR_wd_old } }
+					destroy_title = scope:LR_wd_old
+				}
+				else = { # LR 2026-12-29: his only duchy stays until his death or his next duchy (tools/abolish_order)
+					scope:LR_wd_old = { LR_fade_title_effect = yes }
+				}
+			}
+		}
+		if = {
+			limit = { has_global_variable = LR_old_crowns_marked }
+			if = { # LR 2026-12-28: his primary title too, once another of the same rank with land can take its place
+				limit = {
+					has_global_variable = LR_old_crowns_marked
+					primary_title = {
+						tier = tier_kingdom
+						LR_is_warlord_title_trigger = yes
+						LR_emptied_crown_may_go_trigger = { RULER = scope:LR_wd_ruler }
+					}
+				}
+				LR_swap_emptied_primary_title_effect = { TIER = tier_kingdom }
+			}
+			if = { # LR 2026-12-28: his primary title too, once another of the same rank with land can take its place
+				limit = {
+					has_global_variable = LR_old_great_kingdoms_marked
+					primary_title = {
+						tier = tier_empire
+						LR_is_warlord_title_trigger = yes
+						LR_emptied_crown_may_go_trigger = { RULER = scope:LR_wd_ruler }
+					}
+				}
+				LR_swap_emptied_primary_title_effect = { TIER = tier_empire }
+			}
+			every_held_title = {
+				limit = {
+					tier = tier_kingdom
+					LR_is_warlord_title_trigger = yes
+					LR_emptied_kingdom_goes_trigger = { RULER = scope:LR_wd_ruler }
+				}
+				add_to_temporary_list = LR_wk_emptied
+			}
+			if = { # LR 2026-12-28: great kingdoms; an older save marks them on its next yearly check
+				limit = { has_global_variable = LR_old_great_kingdoms_marked }
+				every_held_title = {
+					limit = {
+						tier = tier_empire
+						LR_is_warlord_title_trigger = yes
+						LR_emptied_kingdom_goes_trigger = { RULER = scope:LR_wd_ruler }
+					}
+					add_to_temporary_list = LR_wk_emptied
+				}
+			}
+			every_in_list = {
+				list = LR_wk_emptied
+				save_scope_as = LR_wd_old
+				holder ?= { destroy_title = scope:LR_wd_old }
+			}
+		}
+		clear_saved_scope = LR_wd_old
+		clear_saved_scope = LR_wd_new
+		clear_saved_scope = LR_wd_ruler
+	}
+}
+
+# LR 2026-12-28: the ruler's primary title has no land left. Another title he holds of rank TIER with land becomes primary, the one over his
+# capital if he holds it, else the one with the most counties. An elective law goes with it.
+LR_swap_emptied_primary_title_effect = {
+	primary_title = { save_scope_as = LR_wp_old }
+	ordered_held_title = {
+		limit = {
+			tier = $TIER$
+			any_de_jure_county = { always = yes }
+		}
+		order_by = LR_emptied_title_replacement_value
+		save_scope_as = LR_wp_new
+	}
+	if = {
+		limit = { exists = scope:LR_wp_new }
+		LR_carry_title_law_effect = { LAW = feudal_elective_succession_law }
+		LR_carry_title_law_effect = { LAW = princely_elective_succession_law }
+		LR_carry_title_law_effect = { LAW = saxon_elective_succession_law }
+		LR_carry_title_law_effect = { LAW = scandinavian_elective_succession_law }
+		LR_carry_title_law_effect = { LAW = gaelic_elective_succession_law }
+		LR_carry_title_law_effect = { LAW = tribal_elective_succession_law }
+		set_primary_title_to = scope:LR_wp_new
+	}
+	clear_saved_scope = LR_wp_old
+	clear_saved_scope = LR_wp_new
+}
+
+LR_carry_title_law_effect = {
+	if = {
+		limit = {
+			scope:LR_wp_old = { has_title_law = $LAW$ }
+			scope:LR_wp_new = { NOT = { has_title_law_flag = elective_succession_law } }
+		}
+		scope:LR_wp_new = { add_title_law = $LAW$ }
+	}
+}
+
+LR_warlord_list_emptied_duchies_effect = {
+	every_held_title = {
+		limit = {
+			tier = tier_duchy
+			LR_is_warlord_title_trigger = yes
+			LR_roman_client_live_trigger = no
+			NOT = { any_de_jure_county = { always = yes } }
+			NOT = { is_in_list = LR_wd_emptied }
+		}
+		add_to_temporary_list = LR_wd_emptied
+	}
+}
+
+# LR 2026-12-23: crowns without land when the game begins (old royal lines under other realms) are marked, so no layout ever takes them.
+LR_old_crowns_mark_effect = {
+	every_ruler = {
+		limit = { highest_held_title_tier >= tier_kingdom }
+		every_held_title = {
+			limit = {
+				OR = {
+					tier = tier_kingdom
+					tier = tier_empire
+				}
+				NOT = { any_de_jure_county = { always = yes } }
+			}
+			set_variable = LR_old_crown
+		}
+	}
+	set_global_variable = LR_old_crowns_marked
+	set_global_variable = LR_old_great_kingdoms_marked
+}
