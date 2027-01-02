@@ -4,6 +4,7 @@
 #   0110 to 0112 one of the claimant's allies wavers
 #   0120 and 0121 the walls of the City, and a gate that may be bought
 #   0130 and 0131 the night before the end, in both camps
+#   0140 to 0142 after the victory: an ally names his reward, the victor answers, the ally hears
 # The course of the war is set by LR_byz_war_course_effect. scope:lr_byz_lord holds Constantinople, scope:lr_byz_claimant leads the attack.
 namespace = LR_byz_war
 
@@ -582,5 +583,238 @@ LR_byz_war.0131 = {
 			scope:lr_byz_war = { end_war = attacker }
 		}
 		ai_chance = { base = 0 }
+	}
+}
+
+# root = one who fought beside the victor to the end
+LR_byz_war.0140 = {
+	type = character_event
+	title = LR_byz_war.0140.t
+	desc = LR_byz_war.0140.desc
+	theme = diplomacy
+	override_background = { reference = ep3_byzantium_throneroom }
+	left_portrait = {
+		character = root
+		animation = personality_rational
+	}
+	right_portrait = {
+		character = scope:lr_byz_victor
+		animation = war_over_win
+	}
+
+	trigger = {
+		is_available_adult = yes
+		is_independent_ruler = yes
+		scope:lr_byz_victor = {
+			is_alive = yes
+			is_landed = yes
+			NOT = { is_at_war_with = root }
+		}
+	}
+	immediate = {
+		save_scope_as = lr_byz_ally
+		LR_byz_war_find_rewards_effect = yes
+	}
+
+	option = {
+		name = LR_byz_war.0140.a
+		trigger = {
+			scope:lr_byz_victor = { short_term_gold >= medium_gold_value }
+		}
+		custom_tooltip = LR_byz_war.0140.a.tt
+		hidden_effect = {
+			save_scope_value_as = {
+				name = lr_byz_asks
+				value = flag:gold
+			}
+			scope:lr_byz_victor = { trigger_event = { id = LR_byz_war.0141 days = 3 } }
+		}
+		ai_chance = { base = 40 }
+	}
+	option = {
+		name = LR_byz_war.0140.b
+		trigger = {
+			exists = scope:lr_byz_county
+		}
+		custom_tooltip = LR_byz_war.0140.b.tt
+		hidden_effect = {
+			save_scope_value_as = {
+				name = lr_byz_asks
+				value = flag:land
+			}
+			scope:lr_byz_victor = { trigger_event = { id = LR_byz_war.0141 days = 3 } }
+		}
+		ai_chance = { base = 40 }
+	}
+	option = {
+		name = LR_byz_war.0140.c
+		trigger = {
+			exists = scope:lr_byz_wed_ally
+		}
+		custom_tooltip = LR_byz_war.0140.c.tt
+		hidden_effect = {
+			save_scope_value_as = {
+				name = lr_byz_asks
+				value = flag:marriage
+			}
+			scope:lr_byz_victor = { trigger_event = { id = LR_byz_war.0141 days = 3 } }
+		}
+		ai_chance = { base = 40 }
+	}
+	option = { # nothing
+		name = LR_byz_war.0140.d
+		add_prestige = medium_prestige_gain
+		scope:lr_byz_victor = {
+			add_opinion = {
+				target = root
+				modifier = respect_opinion
+				opinion = 30
+			}
+		}
+		ai_chance = { base = 5 }
+	}
+}
+
+# root = the victor. scope:lr_byz_ally has named his reward (scope:lr_byz_asks)
+LR_byz_war.0141 = {
+	type = character_event
+	title = LR_byz_war.0140.t
+	desc = {
+		desc = LR_byz_war.0141.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:lr_byz_asks = flag:gold }
+				desc = LR_byz_war.0141.desc_gold
+			}
+			triggered_desc = {
+				trigger = { scope:lr_byz_asks = flag:land }
+				desc = LR_byz_war.0141.desc_land
+			}
+			desc = LR_byz_war.0141.desc_marriage
+		}
+	}
+	theme = diplomacy
+	override_background = { reference = ep3_byzantium_throneroom }
+	left_portrait = {
+		character = root
+		animation = thinking
+	}
+	right_portrait = {
+		character = scope:lr_byz_ally
+		animation = personality_rational
+	}
+
+	trigger = {
+		is_ruler = yes
+		scope:lr_byz_ally = {
+			is_alive = yes
+			is_ruler = yes
+		}
+	}
+
+	option = {
+		name = LR_byz_war.0141.a
+		trigger = {
+			scope:lr_byz_asks = flag:gold
+			short_term_gold >= medium_gold_value
+		}
+		pay_short_term_gold = {
+			target = scope:lr_byz_ally
+			gold = medium_gold_value
+		}
+		LR_byz_war_reward_given_effect = yes
+		ai_chance = {
+			base = 80
+			modifier = { add = -40 has_trait = greedy }
+		}
+	}
+	option = {
+		name = LR_byz_war.0141.b
+		trigger = {
+			scope:lr_byz_asks = flag:land
+			scope:lr_byz_county.holder = root
+		}
+		create_title_and_vassal_change = {
+			type = granted
+			save_scope_as = lr_byz_change
+			add_claim_on_loss = no
+		}
+		scope:lr_byz_county = {
+			change_title_holder = {
+				holder = scope:lr_byz_ally
+				change = scope:lr_byz_change
+			}
+		}
+		resolve_title_and_vassal_change = scope:lr_byz_change
+		LR_byz_war_reward_given_effect = yes
+		ai_chance = {
+			base = 50
+			modifier = { add = -20 has_trait = ambitious }
+			modifier = { add = 30 has_trait = generous }
+		}
+	}
+	option = {
+		name = LR_byz_war.0141.c
+		trigger = {
+			scope:lr_byz_asks = flag:marriage
+			scope:lr_byz_wed_ally = {
+				is_alive = yes
+				can_marry_character_trigger = { CHARACTER = scope:lr_byz_wed_victor }
+			}
+		}
+		scope:lr_byz_wed_victor = { marry = scope:lr_byz_wed_ally }
+		LR_byz_war_reward_given_effect = yes
+		ai_chance = { base = 90 }
+	}
+	option = {
+		name = LR_byz_war.0141.d
+		add_prestige = minor_prestige_loss
+		scope:lr_byz_ally = {
+			add_opinion = {
+				target = root
+				modifier = LR_byz_war_refused_opinion
+			}
+			if = {
+				limit = { can_set_relation_potential_rival_trigger = { CHARACTER = root } }
+				set_relation_potential_rival = root
+			}
+		}
+		hidden_effect = { LR_byz_war_reward_answer_effect = yes }
+		ai_chance = { base = 20 }
+	}
+}
+
+# root = the ally, a player: the answer
+LR_byz_war.0142 = {
+	type = character_event
+	title = LR_byz_war.0140.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:lr_byz_granted }
+				desc = LR_byz_war.0142.desc_granted
+			}
+			desc = LR_byz_war.0142.desc_refused
+		}
+	}
+	theme = diplomacy
+	left_portrait = {
+		character = root
+		animation = thinking
+	}
+	right_portrait = {
+		character = scope:lr_byz_victor
+		animation = personality_rational
+	}
+
+	trigger = { scope:lr_byz_victor = { is_alive = yes } }
+
+	option = {
+		name = LR_byz_war.0142.a
+		trigger = { exists = scope:lr_byz_granted }
+	}
+	option = {
+		name = LR_byz_war.0142.b
+		trigger = { NOT = { exists = scope:lr_byz_granted } }
 	}
 }

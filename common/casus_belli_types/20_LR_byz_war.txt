@@ -366,6 +366,20 @@
 				destroy_title = title:k_julio_argedai_byz
 			}
 		}
+		# LR 2027-01-02: those who fought beside the victor to the end ask for their reward in the months after (LR_byz_war.0140)
+		custom_tooltip = LR_byz_war_allies_ask_tt
+		hidden_effect = {
+			scope:attacker = { save_scope_as = lr_byz_victor }
+			scope:war = {
+				every_war_attacker = {
+					limit = { LR_byz_war_free_ally_trigger = yes }
+					trigger_event = {
+						id = LR_byz_war.0140
+						days = { 10 90 }
+					}
+				}
+			}
+		}
 		# LR 12-17 (option C): the Struggle for the Sacred Palace tips toward the
 		# Anarchy of the Themes, and the victor may Seize the Purple without waiting for that phase
 		scope:claimant ?= {
@@ -574,7 +588,35 @@
 		mandala_war_defeat_effects = yes
 
 		###LR effects
-		# LR 2027-01-02: the leader alone is taken. His allies are kings of their own and go home.
+		# LR 2027-01-02: the leader's allies keep their crowns, but they pay for the war and owe the victor a favour
+		scope:war = {
+			every_war_attacker = {
+				limit = { LR_byz_war_free_ally_trigger = yes }
+				pay_short_term_gold = {
+					target = scope:defender
+					gold = medium_gold_value
+				}
+				if = {
+					limit = {
+						save_temporary_scope_as = lr_byz_debtor
+						scope:defender = {
+							can_add_hook = {
+								target = scope:lr_byz_debtor
+								type = favor_hook
+							}
+						}
+					}
+					save_temporary_scope_as = lr_byz_debtor
+					scope:defender = {
+						add_hook = {
+							target = scope:lr_byz_debtor
+							type = favor_hook
+						}
+					}
+				}
+			}
+		}
+		# The leader alone is taken
 		scope:attacker = {
 			hidden_effect = {
 				hard_imprison_character_effect = {
@@ -622,5 +664,3 @@
 	
 	max_ai_diplo_distance_to_title = 1000
 }
-
-

@@ -263,3 +263,89 @@ LR_byz_war_ally_news_effect = {
 		}
 	}
 }
+
+# scope:lr_byz_ally, scope:lr_byz_victor: what there is to ask for. Saves a border county and a couple, if there are any
+LR_byz_war_find_rewards_effect = {
+	scope:lr_byz_victor = {
+		random_held_title = {
+			limit = { LR_byz_war_border_county_trigger = yes }
+			save_scope_as = lr_byz_county
+		}
+		if = {
+			limit = { LR_byz_war_may_be_wed_trigger = yes }
+			add_to_list = lr_byz_house_victor
+		}
+		every_close_family_member = {
+			limit = {
+				is_ruler = no
+				LR_byz_war_may_be_wed_trigger = yes
+			}
+			add_to_list = lr_byz_house_victor
+		}
+	}
+	scope:lr_byz_ally = {
+		if = {
+			limit = { LR_byz_war_may_be_wed_trigger = yes }
+			add_to_list = lr_byz_house_ally
+		}
+		every_close_family_member = {
+			limit = {
+				is_ruler = no
+				LR_byz_war_may_be_wed_trigger = yes
+			}
+			add_to_list = lr_byz_house_ally
+		}
+	}
+	random_in_list = {
+		list = lr_byz_house_victor
+		limit = {
+			save_temporary_scope_as = lr_byz_suitor
+			any_in_list = {
+				list = lr_byz_house_ally
+				can_marry_character_trigger = { CHARACTER = scope:lr_byz_suitor }
+			}
+		}
+		save_scope_as = lr_byz_wed_victor
+	}
+	if = {
+		limit = { exists = scope:lr_byz_wed_victor }
+		random_in_list = {
+			list = lr_byz_house_ally
+			limit = { can_marry_character_trigger = { CHARACTER = scope:lr_byz_wed_victor } }
+			save_scope_as = lr_byz_wed_ally
+		}
+	}
+}
+
+# scope:lr_byz_ally has what he asked for, and is bound to scope:lr_byz_victor
+LR_byz_war_reward_given_effect = {
+	scope:lr_byz_ally = {
+		add_opinion = {
+			target = scope:lr_byz_victor
+			modifier = LR_byz_war_rewarded_opinion
+		}
+		if = {
+			limit = { NOT = { is_allied_to = scope:lr_byz_victor } }
+			create_alliance = {
+				target = scope:lr_byz_victor
+				allied_through_owner = scope:lr_byz_ally
+				allied_through_target = scope:lr_byz_victor
+			}
+		}
+	}
+	hidden_effect = {
+		save_scope_value_as = {
+			name = lr_byz_granted
+			value = yes
+		}
+		LR_byz_war_reward_answer_effect = yes
+	}
+}
+LR_byz_war_reward_answer_effect = {
+	scope:lr_byz_ally = {
+		if = {
+			limit = { is_ai = no }
+			trigger_event = { id = LR_byz_war.0142 days = 5 }
+		}
+	}
+}
