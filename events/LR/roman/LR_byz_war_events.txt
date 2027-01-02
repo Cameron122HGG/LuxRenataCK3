@@ -1,0 +1,105 @@
+﻿# LR 2027-01-02: the War for Byzantium (war_for_byzantium_cb)
+#   0001 the victor decides what becomes of the ruler who lost Constantinople
+#   0002 that ruler, if a player, learns it
+namespace = LR_byz_war
+
+# root = the victor, scope:lr_byz_fallen = the fallen ruler
+LR_byz_war.0001 = {
+	type = character_event
+	title = LR_byz_war.0001.t
+	desc = LR_byz_war.0001.desc
+	theme = realm
+	override_background = { reference = ep3_byzantium_throneroom }
+	left_portrait = {
+		character = root
+		animation = war_over_win
+	}
+	right_portrait = {
+		character = scope:lr_byz_fallen
+		animation = fear
+	}
+
+	trigger = {
+		has_title = title:e_rhomania
+		scope:lr_byz_fallen = { is_alive = yes }
+	}
+	immediate = {
+		save_scope_as = lr_byz_victor
+	}
+
+	option = { # the eyes and the monastery, as the start of 1076 has it
+		name = LR_byz_war.0001.a
+		trigger = {
+			scope:lr_byz_fallen = {
+				is_ai = yes # a player would have nothing left to play
+				is_adult = yes
+				NOT = { has_trait = blind }
+			}
+		}
+		custom_tooltip = LR_byz_war.0001.a.tt
+		hidden_effect = { LR_byz_war_blind_effect = yes }
+		add_tyranny = major_tyranny_gain
+		ai_chance = { base = 100 }
+	}
+	option = { # exile
+		name = LR_byz_war.0001.b
+		trigger = {
+			scope:lr_byz_fallen = { LR_byz_war_can_be_exiled_trigger = yes }
+		}
+		custom_tooltip = LR_byz_war.0001.b.tt
+		hidden_effect = { LR_byz_war_exile_effect = yes }
+		add_tyranny = minor_tyranny_gain
+		ai_chance = { base = 10 }
+	}
+	option = { # mercy
+		name = LR_byz_war.0001.c
+		custom_tooltip = LR_byz_war.0001.c.tt
+		scope:lr_byz_fallen = {
+			add_opinion = {
+				target = root
+				modifier = LR_byz_war_spared_opinion
+			}
+		}
+		hidden_effect = {
+			scope:lr_byz_fallen = {
+				save_scope_value_as = {
+					name = lr_byz_spared
+					value = yes
+				}
+				if = {
+					limit = { is_ai = no }
+					trigger_event = LR_byz_war.0002
+				}
+			}
+		}
+		ai_chance = { base = 3 }
+	}
+}
+
+# root = the fallen ruler, a player
+LR_byz_war.0002 = {
+	type = character_event
+	title = LR_byz_war.0002.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:lr_byz_spared }
+				desc = LR_byz_war.0002.desc_spared
+			}
+			desc = LR_byz_war.0002.desc_exile
+		}
+	}
+	theme = realm
+	left_portrait = {
+		character = root
+		animation = sadness
+	}
+	right_portrait = {
+		character = scope:lr_byz_victor
+		animation = war_over_win
+	}
+
+	option = {
+		name = LR_byz_war.0002.a
+	}
+}

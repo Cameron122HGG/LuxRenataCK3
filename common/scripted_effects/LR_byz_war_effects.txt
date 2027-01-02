@@ -1,0 +1,127 @@
+﻿# LR 2027-01-02: the War for Byzantium (events LR_byz_war.0001 and 0002)
+# scope:lr_byz_victor the victor, scope:lr_byz_fallen the ruler who lost Constantinople
+
+# Every land the fallen ruler still holds goes to the victor, with its vassals
+LR_byz_war_take_lands_effect = {
+	scope:lr_byz_fallen = {
+		every_held_title = {
+			limit = {
+				tier >= tier_county
+				is_landless_type_title = no
+				is_noble_family_title = no
+				is_head_of_faith = no
+			}
+			add_to_list = lr_byz_lands
+		}
+	}
+	if = {
+		limit = { list_size:lr_byz_lands >= 1 }
+		create_title_and_vassal_change = {
+			type = conquest_claim
+			save_scope_as = lr_byz_lands_change
+			add_claim_on_loss = no
+		}
+		every_in_list = {
+			list = lr_byz_lands
+			change_title_holder_include_vassals = {
+				holder = scope:lr_byz_victor
+				change = scope:lr_byz_lands_change
+			}
+		}
+		resolve_title_and_vassal_change = scope:lr_byz_lands_change
+	}
+}
+
+# Blinded, and sent to a monastery in Constantinople. The family title passes to the heir, and the claim to the eldest son
+LR_byz_war_blind_effect = {
+	scope:lr_byz_fallen = {
+		ordered_child = {
+			order_by = age
+			limit = {
+				is_alive = yes
+				is_male = yes
+				dynasty ?= scope:lr_byz_fallen.dynasty
+				NOR = {
+					this = scope:lr_byz_victor
+					has_trait = devoted
+				}
+			}
+			save_scope_as = lr_byz_heir
+		}
+	}
+	LR_byz_war_take_lands_effect = yes
+	scope:lr_byz_fallen = {
+		if = {
+			limit = { is_imprisoned = yes }
+			release_from_prison = yes
+		}
+		save_scope_as = recipient # the base game's blinding effects read scope:recipient and scope:puppet_or_actor
+		scope:lr_byz_victor = { save_scope_as = puppet_or_actor }
+		blind_castrate_and_disfigure_effect = yes
+		torture_blind_castrate_disfigure_opinion_effect = { VERB = blinded }
+		every_close_family_member = {
+			limit = { NOT = { this = scope:lr_byz_victor } }
+			add_opinion = {
+				target = scope:lr_byz_victor
+				modifier = LR_court_blinded_kin_opinion
+			}
+		}
+		add_trait = blind
+		simplified_clergy_effect = { RECIPIENT = scope:lr_byz_fallen } # devoted, deposed, divorced
+		if = {
+			limit = { has_claim_on = title:e_rhomania }
+			remove_claim = title:e_rhomania
+		}
+		if = {
+			limit = { has_claim_on = title:c_byzantion }
+			remove_claim = title:c_byzantion
+		}
+	}
+	scope:lr_byz_victor = {
+		if = {
+			limit = { scope:lr_byz_fallen = { is_ruler = no } }
+			add_courtier = scope:lr_byz_fallen
+		}
+		if = {
+			limit = { exists = scope:lr_byz_heir }
+			set_variable = { # read by LR_sacred_palace_usurper_ending_effect
+				name = LR_purple_overthrown_heir
+				value = scope:lr_byz_heir
+			}
+		}
+	}
+	scope:lr_byz_heir ?= { add_pressed_claim = title:e_rhomania }
+}
+
+# Driven out with a few companions, and the claim
+LR_byz_war_exile_effect = {
+	scope:lr_byz_fallen = {
+		if = {
+			limit = { is_imprisoned = yes }
+			release_from_prison = yes
+		}
+		# The family title goes first: a landless administrative ruler who still holds one is sent back to a liege (title_on_actions.txt)
+		every_held_title = {
+			limit = { is_noble_family_title = yes }
+			save_temporary_scope_as = lr_byz_family_title
+			prev = { destroy_title = scope:lr_byz_family_title }
+		}
+	}
+	LR_byz_war_take_lands_effect = yes
+	scope:lr_byz_fallen = {
+		if = { limit = { exists = scope:host exists = scope:attacker } } # does nothing; tells tiger the scopes may be set (strict-scopes)
+		create_landless_adventurer_title_effect = {
+			REASON = flag:deposition
+			FLAVOR_CHAR = scope:lr_byz_victor
+		}
+		add_pressed_claim = title:e_rhomania
+		add_opinion = {
+			target = scope:lr_byz_victor
+			modifier = LR_purple_usurped_opinion
+		}
+		if = {
+			limit = { is_ai = no }
+			trigger_event = LR_byz_war.0002
+		}
+	}
+}
