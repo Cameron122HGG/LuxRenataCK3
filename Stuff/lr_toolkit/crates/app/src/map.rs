@@ -498,7 +498,7 @@ impl MapView {
         let d = s.d.clone();
         let w = &d.w;
         let key = |t: u32| w.titles[t as usize].key.as_str();
-        ui.label(RichText::new(w.name(key(c))).size(18.).color(GOLD));
+        ui.label(crate::theme::title(w.name(key(c)), 18.));
         ui.horizontal(|ui| {
             ui.label(RichText::new(key(c)).weak());
             if ui.small_button("Copy").clicked() {

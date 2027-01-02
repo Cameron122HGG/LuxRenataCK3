@@ -435,7 +435,7 @@ impl Wizard {
             let n = st.counties(&self.d.kingdoms[i]).len();
             let k = &mut self.d.kingdoms[i];
             let on = self.sel == i;
-            egui::Frame::group(ui.style()).fill(if on { Color32::from_rgb(52, 46, 32) } else { Color32::TRANSPARENT }).show(ui, |ui| {
+            egui::Frame::group(ui.style()).fill(if on { Color32::from_rgb(58, 32, 54) } else { Color32::TRANSPARENT }).show(ui, |ui| {
                 ui.set_width(ui.available_width());
                 ui.horizontal(|ui| {
                     if ui.radio(on, "").clicked() {

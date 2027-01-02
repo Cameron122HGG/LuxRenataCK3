@@ -177,3 +177,9 @@ window opens off every monitor; `--at -2400,0` puts it where it can be watched. 
 the mod: `LR_TEST_MOD=<copy> cargo test --release --test live -- --ignored`. The test of the title set wizard
 (`title_set_and_back`, about four minutes) wants a copy of the workspace in `LR_TEST_WORKSPACE` too; `provinces_and_back` wants
 map_data and gfx/map/map_object_data in the copy.
+
+## How it looks
+
+`crates/app/src/theme.rs` holds colours, fonts and ornament; its pictures are in `crates/app/assets`, cut from the mod's own art (the Twin Suns menu, the marble of the start screen).
+Headings: IM Fell English SC (SIL Open Font License, text beside it in `crates/core/assets`). Text: Gitan, read from the installed game and never copied here, since it is not ours to give on; without the game Segoe UI takes its place.
+Use `theme::title("...", size)` for a heading.

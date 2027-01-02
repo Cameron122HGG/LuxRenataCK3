@@ -299,7 +299,7 @@ impl Marks {
         let l = &w.project().bookmark_maps;
         let is_draft = self.ready.as_ref().is_some_and(|r| !r.list.iter().any(|c| c.key == self.sel));
         ui.horizontal_wrapped(|ui| {
-            ui.label(RichText::new(cards::title_of(w, &self.sel)).size(17.).color(GOLD));
+            ui.label(crate::theme::title(cards::title_of(w, &self.sel), 17.));
             let by_hand = self.hands.contains_key(&self.sel);
             let ok = self.shown.is_some() && self.write_job.is_none() && self.draw_job.is_none() && self.due.is_none();
             if is_draft {
@@ -456,7 +456,7 @@ impl Marks {
         let r = self.ready.as_ref().unwrap();
         let live = || r.rows.iter().filter(|r| !r.off);
         let n = |f: &dyn Fn(&Row) -> bool| live().filter(|r| f(r)).count();
-        ui.label(RichText::new("Portraits").size(16.).color(GOLD));
+        ui.label(crate::theme::title("Portraits", 16.));
         ui.label(format!("{} rulers on live cards: {} with their own picture, {} stand-ins, {} without a fitting one.", live().count(), n(&|r| r.picture == Picture::Own), n(&|r| r.picture == Picture::StandIn), n(&|r| r.picture < Picture::StandIn)));
         ui.label(RichText::new("Only the game can draw a face. In its console: dump_bookmark_portraits, with the start open whose rulers you want. Then read the mod again (F5) and take them in here.").weak());
         let (waiting, faceless) = (r.rows.iter().filter(|r| r.waiting).count(), r.rows.iter().filter(|r| r.picture == Picture::Own && r.face == Face::Random).count());

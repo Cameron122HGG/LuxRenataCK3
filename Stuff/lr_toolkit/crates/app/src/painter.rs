@@ -339,7 +339,7 @@ impl Painter {
         ui.horizontal(|ui| {
             let (r, _) = ui.allocate_exact_size(vec2(16., 16.), Sense::hover());
             ui.painter().rect_filled(r, 3., Color32::from_rgb(p.color[0], p.color[1], p.color[2]));
-            ui.label(RichText::new(l.name(w, i)).size(17.).color(GOLD));
+            ui.label(crate::theme::title(l.name(w, i), 17.));
         });
         let c = l.county(w, i).map_or(String::new(), |c| format!(" in {}", w.name(&w.titles[c as usize].key)));
         let b = p.barony.map_or(l.made.get(&i).map_or(String::new(), |m| m.key.clone()), |b| w.titles[b as usize].key.clone());

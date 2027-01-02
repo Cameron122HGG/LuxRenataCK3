@@ -8,10 +8,11 @@ mod painter;
 mod pages;
 mod tabs;
 mod textbook;
+mod theme;
 mod wizard;
 
 use eframe::{egui, egui_wgpu};
-use egui::{Color32, RichText};
+pub use theme::{GOLD, GREEN, RED};
 use lrt_core::{drafts, errors, history::{Shift, State}, *};
 use std::{path::PathBuf, sync::{Arc, mpsc}, time::Instant};
 
@@ -184,6 +185,7 @@ struct App {
     s: Option<Shared>,
     page: Page,
     map: map::MapView,
+    art: theme::Art,
     p: pages::Pages,
     shots: Option<Shots>,
     acts: Option<Acts>,
@@ -318,28 +320,36 @@ impl eframe::App for App {
         if !busy && ctx.input(|i| i.key_pressed(egui::Key::F5)) {
             self.start(&ctx);
         }
-        egui::Panel::left("nav").exact_size(176.).resizable(false).show(ui, |ui| {
-            ui.add_space(10.);
-            ui.label(RichText::new("Lux Renata").size(20.).color(GOLD));
-            ui.label(RichText::new("Toolkit").weak());
-            ui.add_space(10.);
+        egui::Panel::left("nav").exact_size(206.).resizable(false).show_separator_line(false).frame(egui::Frame::NONE).show(ui, |ui| {
+            self.art.wall(ui, ui.max_rect());
+            self.art.masthead(ui);
+            ui.spacing_mut().item_spacing.y = 1.;
+            // a low window gets a tighter list
+            let row = ((ui.available_height() - 48.) / PAGES.len() as f32 - 1.).clamp(19., 25.);
+            let pad = std::mem::replace(&mut ui.spacing_mut().button_padding.y, 0.);
             for (p, n) in PAGES {
                 let n = match (p, &self.s) {
                     (Checks, Some(s)) => format!("{n}  ({})", s.d.issues.iter().filter(|i| i.level == "error").count()),
                     (Changes, Some(s)) if !s.list.is_empty() => format!("{n}  ({})", s.list.len()),
                     _ => n.to_string(),
                 };
-                if ui.add_sized([ui.available_width(), 26.], egui::Button::selectable(self.page == *p, n).right_text("")).clicked() {
+                let n = egui::RichText::new(&n).font(theme::font(&n, 14f32.min(row * 0.58))).color(if self.page == *p { egui::Color32::from_rgb(255, 230, 170) } else { egui::Color32::from_rgb(214, 196, 160) });
+                if ui.add_sized([ui.available_width(), row], egui::Button::selectable(self.page == *p, n).right_text("")).clicked() {
                     self.page = *p;
                 }
             }
+            ui.spacing_mut().button_padding.y = pad;
             ui.with_layout(egui::Layout::bottom_up(egui::Align::Min), |ui| {
-                ui.add_space(8.);
-                if ui.add_enabled(!busy, egui::Button::new("Read the mod again (F5)")).clicked() {
-                    self.start(&ctx);
-                }
+                ui.add_space(10.);
+                ui.horizontal(|ui| {
+                    ui.add_space(10.);
+                    if ui.add_enabled(!busy, egui::Button::new("Read the mod again (F5)")).clicked() {
+                        self.start(&ctx);
+                    }
+                });
                 if busy {
                     ui.horizontal(|ui| {
+                        ui.add_space(10.);
                         ui.spinner();
                         ui.label("Reading the mod");
                     });
@@ -415,47 +425,22 @@ fn save_png(f: &std::path::Path, im: &egui::ColorImage) -> Option<()> {
     e.write_header().ok()?.write_image_data(im.as_raw()).ok()
 }
 
-pub const GOLD: Color32 = Color32::from_rgb(214, 178, 94);
-pub const RED: Color32 = Color32::from_rgb(232, 112, 96);
-pub const GREEN: Color32 = Color32::from_rgb(126, 190, 120);
-
-fn look(ctx: &egui::Context) {
-    // the system's own font knows the Greek, Arabic and Chinese transcriptions in title names
-    let mut f = egui::FontDefinitions::default();
-    for (n, p) in [("segoe", "C:/Windows/Fonts/segoeui.ttf"), ("yahei", "C:/Windows/Fonts/msyh.ttc")] {
-        if let Ok(b) = std::fs::read(p) {
-            f.font_data.insert(n.into(), Arc::new(egui::FontData::from_owned(b)));
-            let v = f.families.entry(egui::FontFamily::Proportional).or_default();
-            if n == "segoe" { v.insert(0, n.into()) } else { v.push(n.into()) }
-        }
-    }
-    ctx.set_fonts(f);
-    ctx.set_theme(egui::Theme::Dark);
-    ctx.all_styles_mut(|s| {
-        s.spacing.item_spacing = egui::vec2(8., 5.);
-        s.spacing.button_padding = egui::vec2(8., 3.);
-        let v = &mut s.visuals;
-        v.panel_fill = Color32::from_rgb(27, 29, 33);
-        v.window_fill = Color32::from_rgb(32, 34, 39);
-        v.extreme_bg_color = Color32::from_rgb(19, 20, 23);
-        v.faint_bg_color = Color32::from_rgb(33, 35, 40);
-        v.selection.bg_fill = Color32::from_rgb(92, 74, 34);
-        v.selection.stroke.color = Color32::from_rgb(250, 236, 204);
-        v.hyperlink_color = GOLD;
-        v.override_text_color = Some(Color32::from_rgb(222, 220, 212));
-    });
-}
-
 fn main() -> eframe::Result {
     let a: Vec<String> = std::env::args().collect();
     let opt = |n: &str| a.iter().position(|x| x == n).and_then(|i| a.get(i + 1).cloned());
     let shots = opt("--shots").map(|d| Shots { dir: d.into(), at: 0, wait: 0 });
     let mut o = eframe::NativeOptions { viewport: egui::ViewportBuilder::default().with_inner_size([1600., 950.]).with_min_inner_size([1000., 640.]), ..Default::default() };
+    o.viewport.icon = theme::icon().map(Arc::new);
     // a test must not get in the way of whoever works at the PC: its window opens beyond every monitor, takes no focus and
     // shows nothing in the taskbar. --at x,y puts it somewhere it can be watched.
     if shots.is_some() || a.iter().any(|x| x == "--act") {
         let at: Vec<f32> = opt("--at").iter().flat_map(|s| s.split(',')).filter_map(|x| x.trim().parse().ok()).collect();
         let at = if let [x, y] = at[..] { [x, y] } else { [-20000., -20000.] };
+        // --size w,h: how it looks in a small window
+        let size: Vec<f32> = opt("--size").iter().flat_map(|s| s.split(',')).filter_map(|x| x.trim().parse().ok()).collect();
+        if let [w, h] = size[..] {
+            o.viewport = o.viewport.with_inner_size([w, h]);
+        }
         o.viewport = o.viewport.with_position(at).with_active(false).with_taskbar(false);
     }
     if let egui_wgpu::WgpuSetup::CreateNew(c) = &mut o.wgpu_options.wgpu_setup {
@@ -474,8 +459,8 @@ fn main() -> eframe::Result {
         "Lux Renata Toolkit",
         o,
         Box::new(move |cc| {
-            look(&cc.egui_ctx);
-            let mut app = App { project, rx: None, fail: None, s: None, page: if shots.is_some() { Next } else { Map }, map: Default::default(), p: Default::default(), shots, acts, keep: None };
+            theme::look(&cc.egui_ctx, Project::open(project.as_deref()).ok().map(|p| p.game_path).as_deref());
+            let mut app = App { project, rx: None, fail: None, s: None, page: if shots.is_some() { Next } else { Map }, map: Default::default(), art: theme::Art::load(&cc.egui_ctx), p: Default::default(), shots, acts, keep: None };
             app.start(&cc.egui_ctx);
             Ok(Box::new(app))
         }),

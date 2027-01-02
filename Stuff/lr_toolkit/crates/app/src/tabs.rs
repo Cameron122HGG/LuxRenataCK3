@@ -341,7 +341,7 @@ impl Tabs {
         let size = self.canvas.as_ref().filter(|c| self.recipes.get(&self.sel).is_some_and(|r| r.painting == c.path)).map(|c| [c.g.w, c.g.h]);
         let mut save = false;
         ui.horizontal_wrapped(|ui| {
-            ui.label(RichText::new(cards::title_of(&d.w, &self.sel)).size(17.).color(GOLD));
+            ui.label(crate::theme::title(cards::title_of(&d.w, &self.sel), 17.));
             if ui.add_enabled(has && size.is_some() && self.write_job.is_none(), egui::Button::new("Write both pictures")).clicked() {
                 self.ask = Some(Ask::One(self.sel.clone()));
             }
@@ -533,7 +533,7 @@ impl Tabs {
 
     fn library(&mut self, ui: &mut Ui, s: &mut Shared) {
         ui.horizontal(|ui| {
-            ui.label(RichText::new("Paintings").size(16.).color(GOLD));
+            ui.label(crate::theme::title("Paintings", 16.));
             if ui.button("Add one").on_hover_text("A picture file from this computer. You can also drop it on the window").clicked() {
                 self.add = if self.add.is_some() { None } else { Some(New::default()) };
             }

@@ -78,9 +78,10 @@ pub struct Pages {
 }
 
 pub fn head(ui: &mut Ui, t: &str, about: &str) {
-    ui.label(RichText::new(t).size(22.).color(GOLD));
+    ui.label(crate::theme::title(t, 22.));
     ui.label(RichText::new(about).weak());
-    ui.add_space(6.);
+    crate::theme::rule(ui);
+    ui.add_space(4.);
 }
 
 /// Shows a place in the mod: a click opens it in VS Code.
@@ -303,7 +304,7 @@ impl Pages {
         let w = &d.w;
         head(ui, "Bookmarks", "Left: a draft. Add rulers by title here or from the map. Right: dates the lore and the history would carry.");
         egui::Panel::right("ideas").default_size(520.).show(ui, |ui| {
-            ui.label(RichText::new("Dates that would make a start").size(16.).color(GOLD));
+            ui.label(crate::theme::title("Dates that would make a start", 16.));
             egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
                 for i in &d.ideas {
                     let made = i.made_up * 100 / i.held.max(1);
@@ -365,7 +366,7 @@ impl Pages {
             for (i, r) in self.mark.rulers.iter_mut().enumerate() {
                 ui.group(|ui| {
                     ui.horizontal(|ui| {
-                        ui.label(RichText::new(w.person_name(&r.person)).size(16.).color(GOLD));
+                        ui.label(crate::theme::title(w.person_name(&r.person), 16.));
                         ui.label(format!("{} ({})", w.name(&r.title), r.title));
                         if ui.small_button("Remove").clicked() {
                             gone = Some(i);
@@ -588,7 +589,7 @@ impl Pages {
             };
             ui.add_space(4.);
             ui.horizontal(|ui| {
-                ui.label(RichText::new(r.sets.iter().find(|x| x.key == k).map_or(&k, |x| &x.name)).size(17.).color(GOLD));
+                ui.label(crate::theme::title(r.sets.iter().find(|x| x.key == k).map_or(&k, |x| &x.name), 17.));
                 ui.checkbox(&mut self.set_near, "Also nine tenths alike");
             });
             let cl: Vec<&sets::Clone_> = r.clones.iter().filter(|c| c.set == k && (self.set_near || c.overlap > 0.9999)).collect();
@@ -807,12 +808,12 @@ impl Pages {
         let v = &d.vanilla;
         head(ui, "Still base game", "History taken over from the base game: same name and same birth, once the calendar is added. On the map, choose 'Base game, own or made-up'.");
         egui::Panel::right("cent").default_size(470.).show(ui, |ui| {
-            ui.label(RichText::new("The starts").size(16.).color(GOLD));
+            ui.label(crate::theme::title("The starts", 16.));
             for (n, all, b, m, none) in &v.starts {
                 ui.label(format!("{n}: {}% base game, {}% made-up lords, {}% our own{}", b * 100 / all, m * 100 / all, (all - b - m - none) * 100 / all, if *none > 0 { format!(", {none} empty") } else { String::new() }));
             }
             ui.add_space(8.);
-            ui.label(RichText::new("Every century: who holds the counties").size(16.).color(GOLD));
+            ui.label(crate::theme::title("Every century: who holds the counties", 16.));
             ui.horizontal(|ui| {
                 for (c, n) in [(egui::Color32::from_rgb(196, 160, 82), "our own"), (egui::Color32::from_rgb(120, 112, 100), "made-up"), (egui::Color32::from_rgb(78, 118, 168), "base game")] {
                     ui.colored_label(c, "■");
@@ -827,7 +828,7 @@ impl Pages {
                             s.goto = Some(Page::Map);
                         }
                         let (r, resp) = ui.allocate_exact_size(vec2(340., 14.), egui::Sense::hover());
-                        ui.painter().rect_filled(r, 2., egui::Color32::from_rgb(40, 42, 47));
+                        ui.painter().rect_filled(r, 2., egui::Color32::from_rgb(44, 35, 32));
                         let mut x = r.left();
                         for (n, c) in [(held - made - base, egui::Color32::from_rgb(196, 160, 82)), (*made, egui::Color32::from_rgb(120, 112, 100)), (*base, egui::Color32::from_rgb(78, 118, 168))] {
                             let w = r.width() * n as f32 / d.sets.land.max(1) as f32;
@@ -890,7 +891,7 @@ impl Pages {
             }
         }
         ui.separator();
-        ui.label(RichText::new("Port a mod").size(16.).color(GOLD));
+        ui.label(crate::theme::title("Port a mod", 16.));
         ui.horizontal(|ui| {
             edit(ui, "Folder of the mod", &mut self.port_src, 560.).on_hover_text("Workshop mods lie in steamapps/workshop/content/1158310/<number>");
         });
@@ -963,7 +964,7 @@ impl Pages {
                 egui::Grid::new("cal").show(ui, |ui| {
                     for (a, b) in c.all(x.0) {
                         ui.label(a);
-                        ui.label(RichText::new(b).size(16.).color(GOLD));
+                        ui.label(crate::theme::title(b, 16.));
                         ui.end_row();
                     }
                 });
@@ -975,7 +976,7 @@ impl Pages {
             None => drop(ui.colored_label(RED, "Not a date. Write 6066.1.1, 1066 AD or 44 BC.")),
         }
         ui.separator();
-        ui.label(RichText::new("Move the dates of a script file").size(16.).color(GOLD));
+        ui.label(crate::theme::title("Move the dates of a script file", 16.));
         ui.label(RichText::new("Comments and quoted text stay. Dates that are moved already are left alone, so a second run does no harm.").weak());
         egui::Grid::new("shift").num_columns(2).show(ui, |ui| {
             edit(ui, "File", &mut self.cal_in, 620.);
@@ -1130,7 +1131,7 @@ impl Pages {
     fn notes(&mut self, ui: &mut Ui, s: &mut Shared) {
         let d = s.d.clone();
         let home = &d.w.project().home;
-        head(ui, "Notes", "One small file each in lr_toolkit/notes, so they travel with the workspace repository. Link a note to titles, characters or dates.");
+        head(ui, "Notes", "One small file each in lr_toolkit/notes, so they travel with the mod's repository, which everyone can read. Link a note to titles, characters or dates.");
         egui::Panel::left("note_list").default_size(330.).show(ui, |ui| {
             ui.horizontal(|ui| {
                 if ui.button("New note").clicked() {
@@ -1194,7 +1195,7 @@ impl Pages {
         ui.horizontal(|ui| {
             ui.add(egui::TextEdit::singleline(&mut self.title_find).hint_text("Find a title").desired_width(300.));
             if let Some(t) = w.title(&self.title) {
-                ui.label(RichText::new(w.name(&t.key)).size(18.).color(GOLD));
+                ui.label(crate::theme::title(w.name(&t.key), 18.));
                 ui.label(RichText::new(&t.key).weak());
                 if ui.button("On the map").clicked() {
                     s.open_title(&t.key);
@@ -1390,7 +1391,7 @@ impl Pages {
             self.plan = r.ok();
         }
         egui::Panel::right("writes").default_size(330.).show(ui, |ui| {
-            ui.label(RichText::new("Written so far").size(16.).color(GOLD));
+            ui.label(crate::theme::title("Written so far", 16.));
             if self.records.is_empty() {
                 ui.label(RichText::new("Nothing yet").weak());
             }

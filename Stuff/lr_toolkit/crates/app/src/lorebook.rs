@@ -258,7 +258,7 @@ impl Lore {
         };
         let game = cal.to_game(f.year);
         ui.horizontal_wrapped(|ui| {
-            ui.label(RichText::new(if f.title.is_empty() { "(no title yet)" } else { &f.title }).size(18.).color(GOLD));
+            ui.label(crate::theme::title(if f.title.is_empty() { "(no title yet)" } else { &f.title }, 18.));
         });
         ui.label(format!("{}, year {game} in the mod   ({id})", cal.label(game)));
         let mut next = None;

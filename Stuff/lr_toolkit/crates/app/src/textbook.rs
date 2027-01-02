@@ -212,7 +212,7 @@ impl Book {
             return;
         };
         let k = &t.kinds[kind];
-        ui.label(RichText::new(t.subject(&s.d.w, key)).size(18.).color(GOLD));
+        ui.label(crate::theme::title(t.subject(&s.d.w, key), 18.));
         ui.label(&k.name);
         ui.label(RichText::new(&k.seen).weak());
         ui.horizontal_wrapped(|ui| {
