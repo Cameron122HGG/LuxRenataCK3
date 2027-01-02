@@ -6,3 +6,391 @@ LR_titular_king.0001 = { # some days after a crown or a seat changed hands
 	type = character_event
 	immediate = { LR_titular_crowns_check_effect = yes }
 }
+
+LR_titular_king.0100 = {
+	hidden = yes
+	type = character_event
+	immediate = {
+		save_scope_as = lr_tk_lord
+		if = {
+			limit = {
+				LR_tk_lord_trigger = yes
+				scope:lr_tk_crown = { holder ?= root NOT = { has_variable = LR_titular_crown } }
+				scope:lr_tk_king = {
+					is_alive = yes
+					is_landed = no
+					NOT = { is_imprisoned_by = root }
+					trigger_if = {
+						limit = { is_ruler = yes }
+						has_government = landless_adventurer_government
+					}
+					LR_tk_old_house_trigger = { CROWN = scope:lr_tk_crown }
+				}
+			}
+			trigger_event = LR_titular_king.0101
+		}
+	}
+}
+
+LR_titular_king.0101 = {
+	type = character_event
+	title = LR_titular_king.0101.t
+	desc = LR_titular_king.0101.desc
+	theme = realm
+	left_portrait = {
+		character = scope:lr_tk_king
+		animation = personality_honorable
+	}
+	trigger = { scope:lr_tk_king = { is_alive = yes } }
+	option = {
+		name = LR_titular_king.0101.a
+		custom_tooltip = LR_tk_leave_crown_tt
+		hidden_effect = { trigger_event = LR_titular_king.0102 }
+		ai_chance = { base = 50 ai_value_modifier = { ai_compassion = 0.5 ai_honor = 0.5 } }
+	}
+	option = {
+		name = LR_titular_king.0101.b
+		scope:lr_tk_king = { add_opinion = { target = root modifier = LR_tk_crown_taken_opinion } }
+		add_prestige = 200
+		ai_chance = { base = 50 ai_value_modifier = { ai_greed = 0.5 ai_vengefulness = 0.5 } }
+	}
+}
+
+LR_titular_king.0102 = {
+	hidden = yes
+	type = character_event
+	immediate = {
+		scope:lr_tk_king = { add_opinion = { target = root modifier = LR_tk_crown_kept_opinion } }
+		LR_tk_leave_crown_effect = yes
+	}
+}
+
+LR_titular_king.0103 = {
+	hidden = yes
+	type = character_event
+	immediate = {
+		save_scope_as = lr_tk_king
+		top_liege = { save_scope_as = lr_tk_lord }
+		primary_title = { save_scope_as = lr_tk_crown }
+		if = {
+			limit = { scope:lr_tk_crown = { has_variable = LR_titular_crown } }
+			scope:lr_tk_crown.var:LR_titular_crown.holder = { save_scope_as = lr_tk_governor }
+			scope:lr_tk_crown = { LR_titular_crown_restore_effect = yes }
+			add_opinion = { target = scope:lr_tk_lord modifier = LR_tk_kingdom_returned_opinion }
+			if = {
+				limit = { scope:lr_tk_governor != scope:lr_tk_lord }
+				scope:lr_tk_governor = { add_opinion = { target = scope:lr_tk_lord modifier = LR_tk_province_taken_opinion } }
+			}
+			trigger_event = LR_titular_king.0003
+		}
+	}
+}
+
+LR_titular_king.0104 = {
+	hidden = yes
+	type = character_event
+	immediate = {
+		if = {
+			limit = { LR_is_titular_king_trigger = yes primary_title = { has_variable = LR_titular_crown } }
+			LR_tk_rise_effect = yes
+		}
+	}
+}
+
+LR_titular_king.0110 = {
+	hidden = yes
+	type = character_event
+	trigger = { LR_tk_lord_trigger = yes }
+	immediate = {
+		save_scope_as = lr_tk_lord
+		random_vassal = {
+			limit = {
+				is_at_war = no
+				highest_held_title_tier = tier_kingdom
+				LR_tk_client_king_trigger = yes
+				LR_tk_land_gone_trigger = yes
+			}
+			save_scope_as = lr_tk_king
+			primary_title = { save_scope_as = lr_tk_crown }
+		}
+		if = {
+			limit = { exists = scope:lr_tk_king }
+			trigger_event = LR_titular_king.0112
+		}
+	}
+}
+
+LR_titular_king.0111 = {
+	hidden = yes
+	type = character_event
+	immediate = {
+		save_scope_as = lr_tk_lord
+		if = {
+			limit = { scope:lr_tk_king = { top_liege = root LR_can_become_titular_king_trigger = yes } }
+			scope:lr_tk_king = { LR_tk_annex_effect = yes }
+		}
+	}
+}
+
+LR_titular_king.0112 = {
+	type = character_event
+	title = LR_titular_king.0112.t
+	desc = LR_titular_king.0112.desc
+	theme = realm
+	left_portrait = {
+		character = scope:lr_tk_king
+		animation = personality_honorable
+	}
+	trigger = { scope:lr_tk_king = { is_alive = yes top_liege = root } }
+	option = {
+		name = LR_titular_king.0112.a
+		custom_tooltip = LR_tk_annex_effect_tt
+		scope:lr_tk_king = { add_opinion = { target = root modifier = LR_tk_lost_kingdom_opinion } }
+		hidden_effect = { trigger_event = LR_titular_king.0111 }
+		ai_chance = { base = 40 }
+	}
+	option = {
+		name = LR_titular_king.0112.b
+		custom_tooltip = LR_tk_keep_land_tt
+		scope:lr_tk_king = { add_opinion = { target = root modifier = LR_tk_crown_kept_opinion } }
+		ai_chance = { base = 60 }
+	}
+}
+
+LR_titular_king.0002 = {
+	type = character_event
+	title = LR_titular_king.0002.t
+	desc = LR_titular_king.0002.desc
+	theme = realm
+	left_portrait = {
+		character = scope:lr_tk_king
+		animation = personality_honorable
+	}
+	trigger = { exists = scope:lr_tk_crown scope:lr_tk_crown = { has_variable = LR_style_state } }
+	option = {
+		name = LR_titular_king.0002.a
+		custom_tooltip = LR_tk_step_accord_tt
+		hidden_effect = { scope:lr_tk_crown = { LR_style_step_effect = { KIND = king STEP = 1 } } }
+		ai_chance = { base = 50 ai_value_modifier = { ai_sociability = 0.5 } }
+	}
+	option = {
+		name = LR_titular_king.0002.b
+		add_prestige = 150
+		custom_tooltip = LR_tk_step_feud_tt
+		hidden_effect = { scope:lr_tk_crown = { LR_style_step_effect = { KIND = king STEP = -1 } } }
+		ai_chance = { base = 30 ai_value_modifier = { ai_vengefulness = 0.5 } }
+	}
+}
+
+LR_titular_king.0003 = {
+	type = character_event
+	title = LR_titular_king.0003.t
+	desc = LR_titular_king.0003.desc
+	theme = realm
+	left_portrait = {
+		character = scope:lr_tk_king
+		animation = personality_honorable
+	}
+	right_portrait = {
+		character = scope:lr_tk_lord
+		animation = personality_honorable
+	}
+	trigger = { exists = scope:lr_tk_crown }
+	option = {
+		name = LR_titular_king.0003.a
+		add_prestige = 300
+		ai_chance = { base = 100 }
+	}
+}
+
+LR_titular_king.0010 = {
+	type = character_event
+	title = LR_titular_king.0010.t
+	desc = LR_titular_king.0010.desc
+	theme = realm
+	left_portrait = {
+		character = scope:lr_tk_king
+		animation = personality_honorable
+	}
+	right_portrait = {
+		character = scope:lr_tk_governor
+		animation = personality_rational
+	}
+	trigger = { scope:lr_tk_crown = { has_variable = LR_titular_crown holder ?= scope:lr_tk_king } scope:lr_tk_governor = { is_alive = yes } }
+	option = {
+		name = LR_titular_king.0010.a
+		custom_tooltip = LR_tk_step_accord_tt
+		hidden_effect = { scope:lr_tk_crown = { LR_style_step_effect = { KIND = king STEP = 1 } } }
+		ai_chance = { base = 50 }
+	}
+	option = {
+		name = LR_titular_king.0010.b
+		add_prestige = 150
+		custom_tooltip = LR_tk_step_feud_tt
+		hidden_effect = { scope:lr_tk_crown = { LR_style_step_effect = { KIND = king STEP = -1 } } }
+		ai_chance = { base = 30 ai_value_modifier = { ai_honor = 0.3 } }
+	}
+}
+
+LR_titular_king.0011 = {
+	type = character_event
+	title = LR_titular_king.0011.t
+	desc = LR_titular_king.0011.desc
+	theme = realm
+	left_portrait = {
+		character = scope:lr_tk_king
+		animation = personality_honorable
+	}
+	right_portrait = {
+		character = scope:lr_tk_governor
+		animation = personality_rational
+	}
+	trigger = { scope:lr_tk_crown = { has_variable = LR_titular_crown holder ?= scope:lr_tk_king } scope:lr_tk_governor = { is_alive = yes } }
+	option = {
+		name = LR_titular_king.0011.a
+		add_prestige = -50
+		custom_tooltip = LR_tk_step_accord_tt
+		hidden_effect = { scope:lr_tk_crown = { LR_style_step_effect = { KIND = king STEP = 1 } } }
+		ai_chance = { base = 50 }
+	}
+	option = {
+		name = LR_titular_king.0011.b
+		change_influence = 25
+		ai_chance = { base = 30 }
+	}
+	option = {
+		name = LR_titular_king.0011.c
+		add_prestige = 100
+		custom_tooltip = LR_tk_step_feud_tt
+		hidden_effect = { scope:lr_tk_crown = { LR_style_step_effect = { KIND = king STEP = -1 } } }
+		ai_chance = { base = 20 }
+	}
+}
+
+LR_titular_king.0012 = {
+	type = character_event
+	title = LR_titular_king.0012.t
+	desc = LR_titular_king.0012.desc
+	theme = realm
+	left_portrait = {
+		character = scope:lr_tk_king
+		animation = personality_honorable
+	}
+	right_portrait = {
+		character = scope:lr_tk_governor
+		animation = personality_rational
+	}
+	trigger = { scope:lr_tk_crown = { has_variable = LR_titular_crown holder ?= scope:lr_tk_king } scope:lr_tk_governor = { is_alive = yes } }
+	option = {
+		name = LR_titular_king.0012.a
+		add_gold = medium_gold_value
+		add_prestige = -100
+		custom_tooltip = LR_tk_step_accord_tt
+		hidden_effect = { scope:lr_tk_crown = { LR_style_step_effect = { KIND = king STEP = 1 } } }
+		ai_chance = { base = 50 ai_value_modifier = { ai_greed = 0.5 } }
+	}
+	option = {
+		name = LR_titular_king.0012.b
+		add_prestige = 200
+		custom_tooltip = LR_tk_step_feud_tt
+		hidden_effect = { scope:lr_tk_crown = { LR_style_step_effect = { KIND = king STEP = -1 } } }
+		ai_chance = { base = 30 ai_value_modifier = { ai_honor = 0.3 } }
+	}
+}
+
+LR_titular_king.0020 = {
+	type = character_event
+	title = LR_titular_king.0020.t
+	desc = LR_titular_king.0020.desc
+	theme = realm
+	left_portrait = {
+		character = scope:lr_tk_king
+		animation = personality_honorable
+	}
+	right_portrait = {
+		character = scope:lr_tk_governor
+		animation = personality_rational
+	}
+	trigger = { scope:lr_tk_crown = { has_variable = LR_titular_crown holder ?= scope:lr_tk_king } scope:lr_tk_governor = { is_alive = yes } }
+	option = {
+		name = LR_titular_king.0020.a
+		add_prestige = -50
+		custom_tooltip = LR_tk_step_accord_tt
+		hidden_effect = { scope:lr_tk_crown = { LR_style_step_effect = { KIND = king STEP = 1 } } }
+		ai_chance = { base = 50 }
+	}
+	option = {
+		name = LR_titular_king.0020.b
+		add_prestige = 100
+		custom_tooltip = LR_tk_step_feud_tt
+		hidden_effect = { scope:lr_tk_crown = { LR_style_step_effect = { KIND = king STEP = -1 } } }
+		ai_chance = { base = 30 }
+	}
+}
+
+LR_titular_king.0021 = {
+	type = character_event
+	title = LR_titular_king.0021.t
+	desc = LR_titular_king.0021.desc
+	theme = realm
+	left_portrait = {
+		character = scope:lr_tk_king
+		animation = personality_honorable
+	}
+	right_portrait = {
+		character = scope:lr_tk_governor
+		animation = personality_rational
+	}
+	trigger = { scope:lr_tk_crown = { has_variable = LR_titular_crown holder ?= scope:lr_tk_king } scope:lr_tk_governor = { is_alive = yes } }
+	option = {
+		name = LR_titular_king.0021.a
+		custom_tooltip = LR_tk_step_accord_tt
+		hidden_effect = { scope:lr_tk_crown = { LR_style_step_effect = { KIND = king STEP = 1 } } }
+		ai_chance = { base = 50 }
+	}
+	option = {
+		name = LR_titular_king.0021.b
+		change_influence = 25
+		custom_tooltip = LR_tk_step_feud_tt
+		hidden_effect = { scope:lr_tk_crown = { LR_style_step_effect = { KIND = king STEP = -1 } } }
+		ai_chance = { base = 30 }
+	}
+}
+
+LR_titular_king.0030 = {
+	type = character_event
+	title = LR_titular_king.0030.t
+	desc = LR_titular_king.0030.desc
+	theme = realm
+	left_portrait = {
+		character = scope:lr_tk_king
+		animation = personality_honorable
+	}
+	right_portrait = {
+		character = scope:lr_tk_governor
+		animation = personality_rational
+	}
+	trigger = { scope:lr_tk_crown = { has_variable = LR_titular_crown holder ?= scope:lr_tk_king } scope:lr_tk_governor = { is_alive = yes } }
+	option = {
+		name = LR_titular_king.0030.a
+		scope:lr_tk_king = { add_opinion = { target = root modifier = LR_tk_judged_for_opinion } }
+		scope:lr_tk_governor = { add_opinion = { target = root modifier = LR_tk_judged_against_opinion } }
+		custom_tooltip = LR_tk_step_accord_tt
+		hidden_effect = { scope:lr_tk_crown = { LR_style_step_effect = { KIND = king STEP = 1 } } }
+		ai_chance = { base = 30 }
+	}
+	option = {
+		name = LR_titular_king.0030.b
+		scope:lr_tk_governor = { add_opinion = { target = root modifier = LR_tk_judged_for_opinion } }
+		scope:lr_tk_king = { add_opinion = { target = root modifier = LR_tk_judged_against_opinion } }
+		custom_tooltip = LR_tk_step_feud_tt
+		hidden_effect = { scope:lr_tk_crown = { LR_style_step_effect = { KIND = king STEP = -1 } } }
+		ai_chance = { base = 30 }
+	}
+	option = {
+		name = LR_titular_king.0030.c
+		add_prestige = 50
+		ai_chance = { base = 40 }
+	}
+}
+

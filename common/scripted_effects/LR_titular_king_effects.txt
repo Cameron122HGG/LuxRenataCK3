@@ -26,6 +26,7 @@ LR_make_titular_king_effect = {
 	primary_title = { save_scope_as = lr_tk_crown }
 	capital_county = { save_scope_as = lr_tk_seat }
 	add_character_flag = { flag = LR_titular_king_change days = 1 }
+	LR_tk_store_realm_effect = yes
 	scope:lr_tk_crown = {
 		set_variable = { name = LR_titular_crown value = scope:lr_tk_seat }
 		LR_begin_provincial_dynast_effect = yes
@@ -73,9 +74,29 @@ LR_titular_crown_check_effect = {
 			limit = { scope:lr_tk_king = { any_held_title = { tier = tier_county is_noble_family_title = no is_landless_type_title = no OR = { this = scope:lr_tk_crown.var:LR_titular_crown kingdom ?= scope:lr_tk_crown } } } }
 			LR_titular_crown_end_effect = yes # he holds land of his kingdom again
 		}
+		else_if = { # his emperor is gone, or is no emperor of governors any more
+			limit = {
+				scope:lr_tk_king = {
+					is_landed = no
+					LR_titular_king_capable_trigger = no
+				}
+			}
+			if = {
+				limit = { var:LR_titular_crown.holder.top_liege ?= { LR_tk_lord_trigger = yes } }
+				var:LR_titular_crown.holder.top_liege = { save_scope_as = lr_tk_lord }
+				create_title_and_vassal_change = { type = swear_fealty save_scope_as = lr_tk_change add_claim_on_loss = no }
+				scope:lr_tk_king = { change_liege = { liege = scope:lr_tk_lord change = scope:lr_tk_change } }
+				resolve_title_and_vassal_change = scope:lr_tk_change
+				scope:lr_tk_king = { LR_titular_king_government_effect = yes }
+			}
+			else = { # nobody left to answer to: a claim is what remains
+				scope:lr_tk_king = { add_pressed_claim = scope:lr_tk_crown }
+				LR_tk_lose_crown_effect = yes
+			}
+		}
 		else_if = {
 			limit = {
-				var:LR_titular_crown.holder = {
+				var:LR_titular_crown.holder ?= {
 					this != scope:lr_tk_king
 					top_liege = scope:lr_tk_king.top_liege
 				}
@@ -99,19 +120,212 @@ LR_titular_crown_end_effect = { # title scope: an ordinary crown again
 	holder ?= { LR_titular_king_government_effect = yes }
 }
 
-# Title scope: the king gets his old seat back
+# Title scope: the king gets his kingdom back from his emperor
 LR_titular_crown_restore_effect = {
 	save_scope_as = lr_tk_crown
-	holder = { save_scope_as = lr_tk_king }
+	holder = {
+		save_scope_as = lr_tk_king
+		top_liege = { save_scope_as = lr_tk_lord }
+	}
 	create_title_and_vassal_change = { type = granted save_scope_as = lr_tk_change add_claim_on_loss = no }
 	var:LR_titular_crown = { change_title_holder = { holder = scope:lr_tk_king change = scope:lr_tk_change } }
+	LR_tk_return_land_effect = yes
 	resolve_title_and_vassal_change = scope:lr_tk_change
-	scope:lr_tk_crown = { LR_titular_crown_end_effect = yes }
+	scope:lr_tk_crown = {
+		LR_titular_crown_end_effect = yes
+		LR_tk_mend_dejure_effect = yes
+	}
 }
 
 LR_titular_crowns_check_effect = {
 	every_in_global_list = {
 		variable = LR_titular_crowns
 		LR_titular_crown_check_effect = yes
+	}
+}
+
+# King in scope, scope:lr_tk_crown: what his kingdom is, so that he can have it back
+LR_tk_store_realm_effect = {
+	scope:lr_tk_crown = {
+		clear_variable_list = LR_titular_realm
+		clear_variable_list = LR_titular_dejure
+		every_in_de_jure_hierarchy = {
+			limit = { tier = tier_duchy }
+			save_temporary_scope_as = lr_tk_land
+			scope:lr_tk_crown = { add_to_variable_list = { name = LR_titular_dejure target = scope:lr_tk_land } }
+		}
+	}
+	every_sub_realm_county = {
+		save_temporary_scope_as = lr_tk_land
+		scope:lr_tk_crown = { add_to_variable_list = { name = LR_titular_realm target = scope:lr_tk_land } }
+	}
+}
+
+# King in scope, scope:lr_tk_lord. The governor is whoever holds the province or satrapy round his seat, else the emperor himself, who can then appoint one
+LR_tk_annex_effect = {
+	save_scope_as = lr_tk_target
+	capital_county.kingdom.holder ?= { save_scope_as = lr_tk_new_governor }
+	if = {
+		limit = {
+			OR = {
+				NOT = { exists = scope:lr_tk_new_governor }
+				scope:lr_tk_new_governor ?= scope:lr_tk_target
+				NOT = { scope:lr_tk_new_governor ?= { top_liege = scope:lr_tk_lord } }
+			}
+		}
+		scope:lr_tk_lord = { save_scope_as = lr_tk_new_governor }
+	}
+	LR_make_titular_king_effect = { LORD = scope:lr_tk_lord GOVERNOR = scope:lr_tk_new_governor }
+}
+
+# After a conquest: scope:lr_tk_king, who has nothing left, gets the crown scope:lr_tk_crown back from scope:lr_tk_lord, and no land
+LR_tk_leave_crown_effect = {
+	scope:lr_tk_crown = {
+		clear_variable_list = LR_titular_realm
+		clear_variable_list = LR_titular_dejure
+		every_in_de_jure_hierarchy = {
+			limit = { OR = { tier = tier_duchy tier = tier_county } }
+			save_temporary_scope_as = lr_tk_land
+			if = {
+				limit = { tier = tier_duchy }
+				scope:lr_tk_crown = { add_to_variable_list = { name = LR_titular_dejure target = scope:lr_tk_land } }
+			}
+			else = { scope:lr_tk_crown = { add_to_variable_list = { name = LR_titular_realm target = scope:lr_tk_land } } }
+		}
+		title_capital_county = { save_scope_as = lr_tk_seat }
+		set_variable = { name = LR_titular_crown value = scope:lr_tk_seat }
+		LR_begin_provincial_dynast_effect = yes
+		add_title_law = LR_titular_crown_succession_law
+	}
+	add_to_global_variable_list = { name = LR_titular_crowns target = scope:lr_tk_crown }
+	scope:lr_tk_king = { add_character_flag = { flag = LR_titular_king_change days = 1 } }
+	create_title_and_vassal_change = { type = granted save_scope_as = lr_tk_change add_claim_on_loss = no }
+	scope:lr_tk_crown = { change_title_holder = { holder = scope:lr_tk_king change = scope:lr_tk_change } }
+	scope:lr_tk_king = { change_liege = { liege = scope:lr_tk_lord change = scope:lr_tk_change } }
+	resolve_title_and_vassal_change = scope:lr_tk_change
+	scope:lr_tk_king = {
+		set_primary_title_to = scope:lr_tk_crown
+		if = {
+			limit = { has_government = landless_adventurer_government }
+			destroy_laamp_effect = { ADVENTURER = scope:lr_tk_king }
+		}
+		if = {
+			limit = { NOT = { has_government = titular_king_government } }
+			change_government = titular_king_government
+		}
+		give_new_noble_family_title_effect = yes
+		set_primary_title_to = scope:lr_tk_crown
+		trigger_event = { id = LR_titular_king.0001 days = 1 }
+	}
+}
+
+# Title scope (the crown); scope:lr_tk_king, scope:lr_tk_lord, scope:lr_tk_change. What the emperor or the governor hold of the kingdom goes back, and its small lords with it
+LR_tk_return_land_effect = {
+	save_scope_as = lr_tk_crown
+	var:LR_style_governor ?= { save_scope_as = lr_tk_governor }
+	every_in_list = {
+		variable = LR_titular_realm
+		limit = {
+			exists = holder
+			holder != scope:lr_tk_king
+			holder.top_liege = scope:lr_tk_lord
+		}
+		save_temporary_scope_as = lr_tk_land
+		if = {
+			limit = {
+				OR = {
+					holder = scope:lr_tk_lord
+					holder ?= scope:lr_tk_governor
+				}
+			}
+			change_title_holder = { holder = scope:lr_tk_king change = scope:lr_tk_change }
+		}
+		else_if = {
+			limit = {
+				holder = {
+					liege = scope:lr_tk_lord
+					highest_held_title_tier <= tier_duchy
+					capital_county ?= scope:lr_tk_land
+				}
+			}
+			holder = { change_liege = { liege = scope:lr_tk_king change = scope:lr_tk_change } }
+		}
+	}
+}
+
+LR_tk_mend_dejure_effect = { # title scope: duchies that were left without a kingdom
+	save_scope_as = lr_tk_crown
+	every_in_list = {
+		variable = LR_titular_dejure
+		limit = { NOT = { exists = de_jure_liege } }
+		set_de_jure_liege_title = scope:lr_tk_crown
+	}
+}
+
+# King in scope: he takes his old seat and rises against the emperor
+LR_tk_rise_effect = {
+	save_scope_as = lr_tk_king
+	top_liege = { save_scope_as = lr_tk_lord }
+	primary_title = { save_scope_as = lr_tk_crown }
+	scope:lr_tk_crown.var:LR_titular_crown = { save_scope_as = lr_tk_seat }
+	scope:lr_tk_seat.holder = { save_scope_as = lr_tk_governor }
+	scope:lr_tk_crown = { set_variable = { name = LR_titular_seized value = scope:lr_tk_governor } }
+	add_character_flag = LR_tk_rising
+	create_title_and_vassal_change = { type = appointment save_scope_as = lr_tk_change add_claim_on_loss = no }
+	scope:lr_tk_seat = { change_title_holder = { holder = scope:lr_tk_king change = scope:lr_tk_change } }
+	resolve_title_and_vassal_change = scope:lr_tk_change
+	start_war = { casus_belli = LR_tk_rising_cb target = scope:lr_tk_lord }
+	spawn_army = {
+		levies = LR_tk_rising_levies_value
+		men_at_arms = { type = armored_footmen men = LR_tk_rising_soldiers_value }
+		location = scope:lr_tk_seat.title_province
+		inheritable = yes
+		name = LR_tk_rising_army
+	}
+}
+
+# The crown after a lost war
+LR_tk_lose_crown_effect = {
+	save_scope_as = lr_tk_crown
+	LR_style_end_effect = { KIND = king }
+	LR_end_provincial_dynast_effect = yes
+	remove_variable = LR_titular_crown
+	remove_list_global_variable = { name = LR_titular_crowns target = this }
+	holder ?= { destroy_title = scope:lr_tk_crown }
+}
+
+# No scope: once a year, for each crown with a governor, perhaps one matter between the two
+LR_titular_crowns_year_effect = {
+	every_in_global_list = {
+		variable = LR_titular_crowns
+		limit = {
+			exists = holder
+			exists = var:LR_style_governor
+			NOT = { has_variable = LR_tk_quiet }
+			holder = { is_available_adult = yes }
+			var:LR_style_governor = { is_alive = yes }
+		}
+		random = {
+			chance = 30
+			set_variable = { name = LR_tk_quiet years = 2 }
+			save_scope_as = lr_tk_crown
+			var:LR_titular_crown = { save_scope_as = lr_tk_seat }
+			holder = {
+				save_scope_as = lr_tk_king
+				top_liege = { save_scope_as = lr_tk_lord }
+			}
+			var:LR_style_governor = { save_scope_as = lr_tk_governor }
+			random_list = {
+				10 = { scope:lr_tk_king = { trigger_event = LR_titular_king.0010 } }
+				10 = { scope:lr_tk_king = { trigger_event = LR_titular_king.0011 } }
+				10 = { scope:lr_tk_king = { trigger_event = LR_titular_king.0012 } }
+				10 = { scope:lr_tk_governor = { trigger_event = LR_titular_king.0020 } }
+				10 = { scope:lr_tk_governor = { trigger_event = LR_titular_king.0021 } }
+				10 = {
+					trigger = { scope:lr_tk_governor != scope:lr_tk_lord }
+					scope:lr_tk_lord = { trigger_event = LR_titular_king.0030 }
+				}
+			}
+		}
 	}
 }

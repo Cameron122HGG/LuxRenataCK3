@@ -19,3 +19,56 @@ LR_can_become_titular_king_trigger = {
 	is_landed = yes
 	LR_has_dynastic_governments_dlc_trigger = yes
 }
+
+# Character: an emperor who may keep kings without kingdoms in his realm
+LR_tk_lord_trigger = {
+	top_liege = this
+	highest_held_title_tier >= tier_empire
+	government_has_mechanic = administrative
+	LR_has_dynastic_governments_dlc_trigger = yes
+}
+
+# Character: his dynasty has worn CROWN for 20 reigns or more
+LR_tk_old_house_trigger = {
+	save_temporary_scope_as = lr_tk_old
+	custom_tooltip = {
+		text = LR_tk_old_house_tt
+		exists = dynasty
+		$CROWN$ = {
+			any_past_holder = {
+				count >= 20
+				dynasty ?= scope:lr_tk_old.dynasty
+			}
+		}
+	}
+}
+
+# Character: a king of an old house on his own Warlord crown, not one whose kingdom a treaty protects
+LR_tk_client_king_trigger = {
+	LR_can_become_titular_king_trigger = yes
+	top_liege != this
+	primary_title = {
+		LR_is_warlord_title_trigger = yes
+		LR_roman_client_live_trigger = no
+	}
+	LR_tk_old_house_trigger = { CROWN = primary_title }
+}
+
+# Character: a client king whose seat lies in a province or satrapy of another crown by now
+LR_tk_land_gone_trigger = {
+	primary_title = { save_temporary_scope_as = lr_tk_own }
+	capital_county = { NOT = { kingdom ?= scope:lr_tk_own } }
+}
+
+# Character: the emperor is weak enough for an old king to rise
+LR_tk_weak_lord_trigger = {
+	OR = {
+		is_at_war = yes
+		prestige_level <= 1
+		is_adult = no
+		AND = {
+			government_has_flag = government_uses_legitimacy
+			legitimacy_level <= 1
+		}
+	}
+}

@@ -86,3 +86,201 @@ LR_tk_close_court_interaction = {
 	ai_frequency = 36
 	ai_will_do = { base = 0 }
 }
+
+# The emperor asks a client king for his land and leaves him the crown
+LR_tk_annex_interaction = {
+	category = interaction_category_vassal
+	desc = LR_tk_annex_interaction_desc
+	icon = alliance
+	is_shown = {
+		scope:actor = { LR_tk_lord_trigger = yes }
+		scope:recipient = {
+			liege = scope:actor
+			primary_title = {
+				tier = tier_kingdom
+				LR_is_warlord_title_trigger = yes
+				NOT = { has_variable = LR_titular_crown }
+			}
+		}
+	}
+	is_valid_showing_failures_only = {
+		scope:actor = { is_imprisoned = no }
+		scope:recipient = {
+			is_at_war = no
+			custom_tooltip = {
+				text = LR_tk_client_treaty_tt
+				primary_title = { LR_roman_client_live_trigger = no }
+			}
+			LR_tk_old_house_trigger = { CROWN = scope:recipient.primary_title }
+			LR_tk_client_king_trigger = yes
+		}
+	}
+	cost = { influence = 200 } # TEMP
+	cooldown_against_recipient = { years = 5 }
+	send_option = {
+		is_valid = { scope:actor = { has_usable_hook = scope:recipient } }
+		flag = hook
+		localization = SCHEME_HOOK
+	}
+	should_use_extra_icon = { scope:actor = { has_usable_hook = scope:recipient } }
+	extra_icon = "gfx/interface/icons/character_interactions/hook_icon.dds"
+	ai_accept = {
+		base = -60
+		opinion_modifier = {
+			who = scope:recipient
+			opinion_target = scope:actor
+			multiplier = 0.5
+			desc = AI_OPINION_REASON
+		}
+		modifier = {
+			add = 100
+			scope:hook = yes
+			desc = SCHEME_HOOK
+		}
+		modifier = {
+			add = 40
+			desc = LR_tk_accept_land_gone
+			scope:recipient = { LR_tk_land_gone_trigger = yes }
+		}
+		modifier = {
+			add = 20
+			desc = LR_tk_accept_craven
+			scope:recipient = { has_trait = craven }
+		}
+		modifier = {
+			add = 20
+			desc = LR_tk_accept_content
+			scope:recipient = { has_trait = content }
+		}
+		modifier = {
+			add = -30
+			desc = LR_tk_accept_ambitious
+			scope:recipient = { has_trait = ambitious }
+		}
+		modifier = {
+			add = 15
+			desc = LR_tk_accept_fame
+			scope:actor = { prestige_level >= 4 }
+		}
+	}
+	on_accept = {
+		custom_tooltip = LR_tk_annex_effect_tt
+		if = {
+			limit = { scope:hook = yes }
+			scope:actor = { use_hook = scope:recipient }
+		}
+		hidden_effect = {
+			scope:actor = { save_scope_as = lr_tk_lord }
+			scope:recipient = {
+				save_scope_as = lr_tk_king
+				add_opinion = { target = scope:actor modifier = LR_tk_crown_kept_opinion }
+			}
+			scope:actor = { trigger_event = LR_titular_king.0111 }
+		}
+	}
+	on_decline = { scope:recipient = { add_opinion = { target = scope:actor modifier = LR_tk_judged_against_opinion } } }
+	ai_targets = { ai_recipients = vassals }
+	ai_frequency = 60
+	ai_will_do = {
+		base = 0
+		modifier = {
+			add = 40
+			scope:recipient = { LR_tk_land_gone_trigger = yes }
+		}
+	}
+}
+
+# The king asks the emperor for his kingdom
+LR_tk_petition_interaction = {
+	category = interaction_category_diplomacy
+	desc = LR_tk_petition_interaction_desc
+	icon = alliance
+	is_shown = {
+		scope:actor = {
+			LR_is_titular_king_trigger = yes
+			liege = scope:recipient
+		}
+	}
+	is_valid_showing_failures_only = {
+		scope:actor = {
+			is_imprisoned = no
+			is_available_adult = yes
+			custom_tooltip = {
+				text = LR_tk_seat_in_realm_tt
+				primary_title = {
+					has_variable = LR_titular_crown
+					var:LR_titular_crown.holder.top_liege ?= scope:recipient
+				}
+			}
+		}
+	}
+	cost = { influence = 300 } # TEMP
+	cooldown = { years = 10 }
+	send_option = {
+		is_valid = { scope:actor = { has_usable_hook = scope:recipient } }
+		flag = hook
+		localization = SCHEME_HOOK
+	}
+	should_use_extra_icon = { scope:actor = { has_usable_hook = scope:recipient } }
+	extra_icon = "gfx/interface/icons/character_interactions/hook_icon.dds"
+	ai_accept = {
+		base = -70
+		opinion_modifier = {
+			who = scope:recipient
+			opinion_target = scope:actor
+			multiplier = 0.5
+			desc = AI_OPINION_REASON
+		}
+		modifier = {
+			add = 100
+			scope:hook = yes
+			desc = SCHEME_HOOK
+		}
+		modifier = {
+			add = 40
+			desc = LR_tk_accept_accord
+			scope:actor.primary_title = { var:LR_style_state ?= 3 }
+		}
+		modifier = {
+			add = -30
+			desc = LR_tk_accept_feud
+			scope:actor.primary_title = { var:LR_style_state ?= 1 }
+		}
+		modifier = {
+			add = -25
+			desc = LR_tk_accept_own_land
+			scope:actor.primary_title = { var:LR_titular_crown.holder ?= scope:recipient }
+		}
+		modifier = {
+			add = 20
+			desc = LR_tk_accept_war
+			scope:recipient = { is_at_war = yes }
+		}
+		modifier = {
+			add = 15
+			desc = LR_tk_accept_fame
+			scope:actor = { prestige_level >= 3 }
+		}
+		modifier = {
+			add = 20
+			desc = LR_tk_accept_just
+			scope:recipient = { has_trait = just }
+		}
+		modifier = {
+			add = 20
+			desc = LR_tk_accept_generous
+			scope:recipient = { has_trait = generous }
+		}
+	}
+	on_accept = {
+		custom_tooltip = LR_tk_petition_effect_tt
+		if = {
+			limit = { scope:hook = yes }
+			scope:actor = { use_hook = scope:recipient }
+		}
+		hidden_effect = { scope:actor = { trigger_event = LR_titular_king.0103 } }
+	}
+	ai_targets = { ai_recipients = liege }
+	ai_frequency = 60
+	ai_will_do = { base = 50 }
+}
