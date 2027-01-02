@@ -191,6 +191,8 @@ struct App {
     acts: Option<Acts>,
     /// What a write or an undo said, kept over the reading that follows it.
     keep: Option<String>,
+    /// --steady: draws every frame although another window is in front, to measure what that costs.
+    steady: bool,
 }
 
 /// --act "click 500 400; right 500 400; type Gaul; key Enter; shot a.png": real input events, to test what clicking does.
@@ -316,6 +318,11 @@ impl eframe::App for App {
                 Err(e) => self.fail = Some(e),
             }
         }
+        // drawing only when something changes lets G-Sync swing the refresh rate, and an OLED screen then flickers in
+        // brightness: in front of the user the window draws every frame, behind other windows it rests
+        if self.steady || ctx.input(|i| i.viewport().focused == Some(true) && i.viewport().minimized != Some(true)) {
+            ctx.request_repaint();
+        }
         let busy = self.rx.is_some();
         if !busy && ctx.input(|i| i.key_pressed(egui::Key::F5)) {
             self.start(&ctx);
@@ -433,7 +440,7 @@ fn main() -> eframe::Result {
     o.viewport.icon = theme::icon().map(Arc::new);
     // a test must not get in the way of whoever works at the PC: its window opens beyond every monitor, takes no focus and
     // shows nothing in the taskbar. --at x,y puts it somewhere it can be watched.
-    if shots.is_some() || a.iter().any(|x| x == "--act") {
+    if shots.is_some() || a.iter().any(|x| x == "--act" || x == "--steady") {
         let at: Vec<f32> = opt("--at").iter().flat_map(|s| s.split(',')).filter_map(|x| x.trim().parse().ok()).collect();
         let at = if let [x, y] = at[..] { [x, y] } else { [-20000., -20000.] };
         // --size w,h: how it looks in a small window
@@ -460,7 +467,7 @@ fn main() -> eframe::Result {
         o,
         Box::new(move |cc| {
             theme::look(&cc.egui_ctx, Project::open(project.as_deref()).ok().map(|p| p.game_path).as_deref());
-            let mut app = App { project, rx: None, fail: None, s: None, page: if shots.is_some() { Next } else { Map }, map: Default::default(), art: theme::Art::load(&cc.egui_ctx), p: Default::default(), shots, acts, keep: None };
+            let mut app = App { project, rx: None, fail: None, s: None, page: if shots.is_some() { Next } else { Map }, map: Default::default(), art: theme::Art::load(&cc.egui_ctx), p: Default::default(), shots, acts, keep: None, steady: a.iter().any(|x| x == "--steady") };
             app.start(&cc.egui_ctx);
             Ok(Box::new(app))
         }),

@@ -18,6 +18,14 @@ LR_seats_yearly_effect = {
 		}
 		if = {
 			limit = {
+				var:LR_order_set = flag:provincia
+				has_variable = LR_order_seat
+			}
+			save_scope_as = lr_seat_kingdom
+			var:LR_order_seat.title_province = { LR_seat_move_in_provincia_effect = yes }
+		}
+		if = {
+			limit = {
 				var:LR_order_set = flag:hellenistic
 				has_variable = LR_order_seat
 			}
@@ -40,12 +48,24 @@ LR_seat_move_in_roman_effect = {
 		limit = {
 			LR_seat_roman_works_trigger = yes
 			NOT = { has_building_or_higher = LR_seat_roman_1 }
-			has_building_or_higher = LR_seat_hellenistic_1
+			OR = { has_building_or_higher = LR_seat_provincia_1 has_building_or_higher = LR_seat_hellenistic_1 }
 			exists = county.holder
 			county.holder = { LR_title_set_roman_native_trigger = yes }
 		}
 		holding_district ?= {
 			if = {
+				limit = { has_building = LR_seat_provincia_3 }
+				remove_building = LR_seat_provincia_3
+			}
+			else_if = {
+				limit = { has_building = LR_seat_provincia_2 }
+				remove_building = LR_seat_provincia_2
+			}
+			else_if = {
+				limit = { has_building = LR_seat_provincia_1 }
+				remove_building = LR_seat_provincia_1
+			}
+			else_if = {
 				limit = { has_building = LR_seat_hellenistic_3 }
 				remove_building = LR_seat_hellenistic_3
 			}
@@ -75,12 +95,64 @@ LR_seat_move_in_roman_effect = {
 	}
 }
 # Province: the seat. The first level stands at once where another set's building does
+LR_seat_move_in_provincia_effect = {
+	if = {
+		limit = {
+			LR_seat_provincia_works_trigger = yes
+			NOT = { has_building_or_higher = LR_seat_provincia_1 }
+			OR = { has_building_or_higher = LR_seat_roman_1 has_building_or_higher = LR_seat_hellenistic_1 }
+			exists = county.holder
+			county.holder = { LR_title_set_provincia_native_trigger = yes }
+		}
+		holding_district ?= {
+			if = {
+				limit = { has_building = LR_seat_roman_3 }
+				remove_building = LR_seat_roman_3
+			}
+			else_if = {
+				limit = { has_building = LR_seat_roman_2 }
+				remove_building = LR_seat_roman_2
+			}
+			else_if = {
+				limit = { has_building = LR_seat_roman_1 }
+				remove_building = LR_seat_roman_1
+			}
+			else_if = {
+				limit = { has_building = LR_seat_hellenistic_3 }
+				remove_building = LR_seat_hellenistic_3
+			}
+			else_if = {
+				limit = { has_building = LR_seat_hellenistic_2 }
+				remove_building = LR_seat_hellenistic_2
+			}
+			else_if = {
+				limit = { has_building = LR_seat_hellenistic_1 }
+				remove_building = LR_seat_hellenistic_1
+			}
+			add_building = LR_seat_provincia_1
+		}
+		county = { save_scope_as = lr_seat_county }
+		county.holder = {
+			if = {
+				limit = { is_ai = no }
+				send_interface_message = {
+					type = event_generic_neutral
+					title = LR_seat_move_in_t
+					desc = LR_seat_move_in_provincia_desc
+					left_icon = this
+					right_icon = scope:lr_seat_kingdom
+				}
+			}
+		}
+	}
+}
+# Province: the seat. The first level stands at once where another set's building does
 LR_seat_move_in_hellenistic_effect = {
 	if = {
 		limit = {
 			LR_seat_hellenistic_works_trigger = yes
 			NOT = { has_building_or_higher = LR_seat_hellenistic_1 }
-			has_building_or_higher = LR_seat_roman_1
+			OR = { has_building_or_higher = LR_seat_roman_1 has_building_or_higher = LR_seat_provincia_1 }
 			exists = county.holder
 			county.holder = { LR_title_set_hellenistic_native_trigger = yes }
 		}
@@ -96,6 +168,18 @@ LR_seat_move_in_hellenistic_effect = {
 			else_if = {
 				limit = { has_building = LR_seat_roman_1 }
 				remove_building = LR_seat_roman_1
+			}
+			else_if = {
+				limit = { has_building = LR_seat_provincia_3 }
+				remove_building = LR_seat_provincia_3
+			}
+			else_if = {
+				limit = { has_building = LR_seat_provincia_2 }
+				remove_building = LR_seat_provincia_2
+			}
+			else_if = {
+				limit = { has_building = LR_seat_provincia_1 }
+				remove_building = LR_seat_provincia_1
 			}
 			add_building = LR_seat_hellenistic_1
 		}
