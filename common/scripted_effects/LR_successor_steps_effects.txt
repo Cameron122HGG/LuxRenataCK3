@@ -5041,3 +5041,87 @@ LR_ss_terms_effect = {
 	}
 	else = { set_variable = { name = LR_ss_t3 value = 1 } }
 }
+# Root = the player, scope:title = a kingdom of a set that is not in force: the terms beside its land. Called by LR_tw_count_effect.
+# LR_st_state: 1 can be restored, 2 a term is missing, 3 land or seat is missing, 4 the decision asks for more
+LR_st_count_effect = {
+	LR_orders_ensure_effect = yes
+	if = {
+		limit = {
+			scope:title = { has_variable = LR_order_set }
+			LR_may_use_title_set_trigger = { TITLE = scope:title }
+		}
+		if = {
+			limit = { scope:title = { has_variable = LR_order_rank } }
+			set_variable = { name = LR_st_rankn value = scope:title.var:LR_order_rank }
+		}
+		if = {
+			limit = { scope:title = { has_variable = LR_order_free } }
+			set_variable = { name = LR_st_freen value = scope:title.var:LR_order_free }
+		}
+		if = {
+			limit = { scope:title = { has_variable = LR_order_fame } }
+			set_variable = { name = LR_st_famen value = scope:title.var:LR_order_fame }
+		}
+		if = {
+			limit = { scope:title = { has_variable = LR_order_rank } }
+			set_variable = { name = LR_st_rank value = 2 }
+			if = {
+				limit = { LR_st_lacks_rank_trigger = { TITLE = scope:title } }
+				set_variable = { name = LR_st_rank value = 1 }
+			}
+		}
+		if = {
+			limit = { scope:title = { has_variable = LR_order_free } }
+			set_variable = { name = LR_st_free value = 2 }
+			if = {
+				limit = { LR_st_lacks_freedom_trigger = { TITLE = scope:title } }
+				set_variable = { name = LR_st_free value = 1 }
+			}
+		}
+		if = {
+			limit = { scope:title = { var:LR_order_peace ?= 1 } }
+			set_variable = { name = LR_st_peace value = 2 }
+			if = {
+				limit = { LR_st_lacks_peace_trigger = { TITLE = scope:title } }
+				set_variable = { name = LR_st_peace value = 1 }
+			}
+		}
+		if = {
+			limit = { scope:title = { has_variable = LR_order_fame } }
+			set_variable = { name = LR_st_fame value = 2 }
+			if = {
+				limit = { LR_st_lacks_fame_trigger = { TITLE = scope:title } }
+				set_variable = { name = LR_st_fame value = 1 }
+			}
+		}
+		if = {
+			limit = {
+				OR = {
+					var:LR_tw_have < scope:title.var:LR_order_need
+					AND = {
+						scope:title = { has_variable = LR_order_seat }
+						NOT = { scope:title.var:LR_order_seat = { LR_goal_mine_trigger = { RULER = root } } }
+					}
+				}
+			}
+			set_variable = { name = LR_st_state value = 3 }
+		}
+		else_if = {
+			limit = {
+				OR = {
+					LR_ss_blocked_trigger = { TITLE = scope:title }
+					var:LR_st_rank = 1
+					var:LR_st_free = 1
+					var:LR_st_peace = 1
+					var:LR_st_fame = 1
+				}
+			}
+			set_variable = { name = LR_st_state value = 2 }
+		}
+		else_if = {
+			limit = { LR_st_decision_open_trigger = { TITLE = scope:title } }
+			set_variable = { name = LR_st_state value = 1 }
+		}
+		else = { set_variable = { name = LR_st_state value = 4 } }
+	}
+}
