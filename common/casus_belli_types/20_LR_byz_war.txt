@@ -47,30 +47,8 @@
 		}
 	}
 	
-	on_invalidated = { 
-		scope:defender = {
-			every_tributary = {
-				end_tributary = yes
-			}
-			scope:defender = {
-				every_tributary = {
-					end_tributary = yes
-				}
-				#create_title_and_vassal_change = {
-				#	type = created
-				#	save_scope_as = change
-				#	add_claim_on_loss = no
-				#}
-				#title:k_warlord_rhomaia = {
-				#	change_title_holder = {
-				#		holder = scope:defender
-				#		change = scope:change
-				#	}
-				#}
-				#resolve_title_and_vassal_change = scope:change
-				#destroy_title = title:e_byzantium
-			}			
-		}
+	on_invalidated = {
+		# LR 2027-01-02: nothing. It released the emperor's tributaries, from the time when the client kings were his
 	}
 	on_invalidated_desc = msg_claim_war_invalidated_message
 
@@ -89,6 +67,11 @@
 	}
 	
 	on_victory = {
+		# LR 2027-01-02: if the claimant has died, his heir leads the war and wins or loses in his place
+		if = {
+			limit = { scope:claimant = { is_alive = no } }
+			scope:attacker = { save_scope_as = claimant }
+		}
 		#Grab the higher title tier
 		ordered_in_list = {
 			list = target_titles
@@ -331,21 +314,52 @@
 		mandala_war_victory_effects = yes
 		
 		##LR effects
-		scope:attacker = {
+		# LR 2027-01-02: with the City goes Rhomania itself, with its vassals. The victor used to get only the kingdom of Rhomaia, and the
+		# loser kept Rhomania beside him. The loser keeps his other lands and a claim.
+		if = {
+			limit = {
+				title:e_rhomania.holder ?= scope:defender
+			}
+			create_title_and_vassal_change = {
+				type = conquest_claim
+				save_scope_as = LR_byz_war_change
+				add_claim_on_loss = yes
+			}
+			title:e_rhomania = {
+				change_title_holder_include_vassals = {
+					holder = scope:attacker
+					change = scope:LR_byz_war_change
+				}
+			}
+			resolve_title_and_vassal_change = scope:LR_byz_war_change
+			scope:attacker = {
+				set_primary_title_to = title:e_rhomania
+				set_variable = { # read by LR_sacred_palace_usurper_ending_effect: who was overthrown
+					name = LR_purple_overthrown
+					value = scope:defender
+				}
+				hidden_effect = { LR_normalize_dynastic_government_effect = yes }
+			}
+		}
+		else = { # a save from before Rhomania, or Rhomania in other hands
 			create_title_and_vassal_change = {
 				type = created
-				save_scope_as = change
+				save_scope_as = LR_byz_war_change
 				add_claim_on_loss = no
 			}
 			title:k_warlord_rhomaia = {
 				change_title_holder = {
 					holder = scope:attacker
-					change = scope:change
+					change = scope:LR_byz_war_change
 				}
 			}
-			resolve_title_and_vassal_change = scope:change
-			destroy_title = title:k_julio_argedai_byz
-			#destroy_title = title:e_byzantium
+			resolve_title_and_vassal_change = scope:LR_byz_war_change
+		}
+		scope:attacker = {
+			if = {
+				limit = { has_title = title:k_julio_argedai_byz }
+				destroy_title = title:k_julio_argedai_byz
+			}
 		}
 		# LR 12-17 (option C): the Struggle for the Sacred Palace tips toward the
 		# Anarchy of the Themes, and the victor may Seize the Purple without waiting for that phase
@@ -371,13 +385,12 @@
 	}
 	
 	on_white_peace = {
-		scope:attacker = { show_pow_release_message_effect = yes }
-		
-		scope:defender = {
-			every_tributary = {
-				end_tributary = yes
-			}
+		# LR 2027-01-02: if the claimant has died, his heir leads the war and wins or loses in his place
+		if = {
+			limit = { scope:claimant = { is_alive = no } }
+			scope:attacker = { save_scope_as = claimant }
 		}
+		scope:attacker = { show_pow_release_message_effect = yes }
 		
 		#EP2 accolade glory gain for doing ok against higher ranked enemy
 		scope:defender = { accolade_defender_war_end_glory_gain_med_effect = yes }
@@ -470,6 +483,11 @@
 	}
 	
 	on_defeat = {
+		# LR 2027-01-02: if the claimant has died, his heir leads the war and wins or loses in his place
+		if = {
+			limit = { scope:claimant = { is_alive = no } }
+			scope:attacker = { save_scope_as = claimant }
+		}
 		scope:attacker = { show_pow_release_message_effect = yes }
 		# LR 12-17 (option C): the emperor's victory pushes the Anarchy of the Themes toward the Palace Mastered
 		scope:defender = {
@@ -551,41 +569,29 @@
 		mandala_war_defeat_effects = yes
 
 		###LR effects
-		scope:defender = { # Imprison any war participant that isn't already in the faction.
-			every_character_war = {
-				every_war_attacker = {
-					limit = {
-						#is_imprisoned = no
-						OR = {
-							is_tributary_of = scope:defender
-							this = scope:attacker
-						}
-					}
-					hidden_effect = {
-						hard_imprison_character_effect = {
-							TARGET = this
-							IMPRISONER = scope:defender
-						}
-					}
-					create_title_and_vassal_change = {
-						type = conquest
-						save_scope_as = change
-						add_claim_on_loss = yes
-					}
-					change_liege = {
-						liege = scope:defender
-						change = scope:change
-					}
-					resolve_title_and_vassal_change = scope:change					
+		# LR 2027-01-02: the leader alone is taken. His allies are kings of their own and go home.
+		scope:attacker = {
+			hidden_effect = {
+				hard_imprison_character_effect = {
+					TARGET = scope:attacker
+					IMPRISONER = scope:defender
 				}
 			}
-			destroy_title = title:k_julio_argedai_byz
-		}
-		scope:defender = {
-			every_tributary = {
-				end_tributary = yes
+			create_title_and_vassal_change = {
+				type = conquest
+				save_scope_as = change
+				add_claim_on_loss = yes
 			}
-		}		
+			change_liege = {
+				liege = scope:defender
+				change = scope:change
+			}
+			resolve_title_and_vassal_change = scope:change
+			if = {
+				limit = { has_title = title:k_julio_argedai_byz }
+				destroy_title = title:k_julio_argedai_byz
+			}
+		}
 	}
 	
 	on_primary_attacker_death = inherit
