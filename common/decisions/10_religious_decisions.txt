@@ -1421,12 +1421,14 @@ return_rome_decision = {
 
 	is_shown = {
 		top_liege ?= this
-		exists = faith.religious_head
-		faith ?= faith:catholic
+		# LR 2027-01-02: the Pope heads the Roman rite, not the faith, so the decision never showed; it asks for the holder of k_papal_state now
+		LR_pope_may_hold_vatican_trigger = yes
+		faith ?= title:k_papal_state.holder.faith
+		title:c_roma.holder != title:k_papal_state.holder
 		any_sub_realm_county = {
 			this = title:c_roma
 		}
-		root != root.faith.religious_head
+		root != title:k_papal_state.holder
 		NAND = {
 			is_ai = no
 			NOT = {
@@ -1437,7 +1439,7 @@ return_rome_decision = {
 				}
 			}
 		}
-		faith.religious_head ?= {
+		title:k_papal_state.holder ?= {
 			OR = {
 				NOT = {
 					any_liege_or_above = {
@@ -1457,7 +1459,7 @@ return_rome_decision = {
 		}
 		title:c_roma = {
 			change_title_holder = {
-				holder = root.faith.religious_head
+				holder = title:k_papal_state.holder
 				change = scope:change
 			}
 		}
@@ -1466,11 +1468,11 @@ return_rome_decision = {
 		add_piety = major_piety_value
 		if = {
 			limit = {
-				faith.religious_head ?= {
+				title:k_papal_state.holder ?= {
 					this != root
 				}
 			}
-			faith.religious_head = {
+			title:k_papal_state.holder = {
 				add_opinion = {
 					target = root
 					modifier = grateful_opinion
@@ -1496,7 +1498,7 @@ return_rome_decision = {
 
 	ai_potential = {
 		top_liege = this
-		faith = faith:catholic
+		faith ?= title:k_papal_state.holder.faith
 		title:c_roma = {
 			holder = {
 				is_ai = yes
@@ -1509,9 +1511,14 @@ return_rome_decision = {
 
 	ai_will_do = {
 		base = 100
+		modifier = { # LR 2027-01-02: for a Roman emperor it is his palace; only a zealous one gives it up
+			factor = 0
+			is_roman_emperor_trigger = yes
+			ai_zeal < high_positive_ai_value
+		}
 		modifier = { # If you fought the pope to get rome, don't immediately hand it back
 			factor = 0
-			faith.religious_head = {
+			title:k_papal_state.holder = {
 				has_opinion_modifier = {
 					target = root
 					modifier = declared_war

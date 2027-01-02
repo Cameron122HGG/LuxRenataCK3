@@ -1,0 +1,45 @@
+﻿# LR 2027-01-02: the two parts of Rome (tools/rome_two_parts/step1.py)
+# c_roma is the Vatican, and Palatium in the emperor's hands. The variable says which name stands, so nothing is set twice
+LR_vatican_name_refresh_effect = {
+	LR_vatican_name_title_effect = { TITLE = c_roma }
+	LR_vatican_name_title_effect = { TITLE = b_vaticano }
+}
+
+LR_vatican_name_title_effect = {
+	title:$TITLE$ = {
+		if = {
+			limit = { LR_vatican_is_palatium_trigger = yes }
+			if = {
+				limit = { NOT = { has_variable = LR_palatium } }
+				set_title_name = LR_palatium
+				set_variable = LR_palatium
+			}
+		}
+		else_if = {
+			limit = { has_variable = LR_palatium }
+			reset_title_name = yes
+			remove_variable = LR_palatium
+		}
+	}
+}
+
+# debug: the lord of the city takes the counties of the Pope, who keeps his title
+LR_debug_pope_without_land_effect = {
+	title:k_papal_state.holder = { save_scope_as = LR_debug_pope }
+	title:c_roma_urbs.holder = { save_scope_as = LR_debug_lord }
+	create_title_and_vassal_change = {
+		type = usurped
+		save_scope_as = change
+		add_claim_on_loss = yes
+	}
+	scope:LR_debug_pope = {
+		every_held_title = {
+			limit = { tier = tier_county }
+			change_title_holder = {
+				holder = scope:LR_debug_lord
+				change = scope:change
+			}
+		}
+	}
+	resolve_title_and_vassal_change = scope:change
+}
