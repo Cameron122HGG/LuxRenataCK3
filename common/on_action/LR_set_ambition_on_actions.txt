@@ -4,14 +4,18 @@ yearly_global_pulse = { on_actions = { LR_orders_begin LR_orders_yearly } }
 LR_orders_begin = {
 	trigger = {
 		LR_vanilla_world_trigger = no
-		NOT = { global_var:LR_orders_version ?= 20 }
+		NOT = { global_var:LR_orders_version ?= 21 }
 	}
 	effect = { LR_orders_mark_effect = yes }
 }
 LR_orders_yearly = {
-	trigger = { global_var:LR_orders_version ?= 20 }
+	trigger = { global_var:LR_orders_version ?= 21 }
 	effect = {
 		LR_orders_fray_effect = yes
+		if = {
+			limit = { NOT = { global_var:LR_ambitions_rule ?= 2 } }
+			LR_ambitions_anew_effect = yes
+		}
 		if = {
 			limit = { NOT = { has_global_variable = LR_ambitions_done } }
 			set_global_variable = { name = LR_ambitions_done value = yes years = 3 }
@@ -67,7 +71,30 @@ LR_goal_title_gain = {
 	}
 }
 # a player's goal goes to his heir
-on_death = { on_actions = { LR_goal_death } }
+on_death = { on_actions = { LR_goal_death LR_goal_death_ai } }
+# an AI ruler's goal too, if the heir has a right to it and rules
+LR_goal_death_ai = {
+	trigger = {
+		is_ai = yes
+		has_variable = LR_goal
+		primary_heir ?= {
+			is_ai = yes
+			NOT = { has_variable = LR_goal }
+		}
+	}
+	effect = {
+		primary_heir = {
+			set_variable = { name = LR_goal_left value = root.var:LR_goal days = 30 }
+			if = {
+				limit = {
+					root = { has_variable = LR_goal_fund }
+				}
+				set_variable = { name = LR_goal_fund value = root.var:LR_goal_fund }
+			}
+			trigger_event = { id = LR_order.0006 days = 2 }
+		}
+	}
+}
 LR_goal_death = {
 	trigger = {
 		is_ai = no

@@ -93,6 +93,11 @@ LR_goal_drop_effect = {
 	if = { limit = { has_variable = LR_goal_rival_n } remove_variable = LR_goal_rival_n }
 	if = { limit = { has_variable = LR_goal_next } remove_variable = LR_goal_next }
 	if = { limit = { has_variable = LR_goal_bar } remove_variable = LR_goal_bar }
+	if = { # what he had put aside is his again
+		limit = { has_variable = LR_goal_fund }
+		add_treasury_or_gold = var:LR_goal_fund
+		remove_variable = LR_goal_fund
+	}
 	if = {
 		limit = { has_character_modifier = LR_set_ambition_modifier }
 		remove_character_modifier = LR_set_ambition_modifier
@@ -105,8 +110,9 @@ LR_goal_claim_effect = {
 	set_variable = { name = LR_goal_claimed value = yes years = 5 }
 	remove_variable = LR_goal_next
 }
-# --- The AI. No scope, every third year: whoever holds the seat of a fallen kingdom, or most of its land, may set his mind on it ---
+# --- The AI. No scope, every third year: each sovereign with a right to them weighs the fallen kingdoms whose seat or a third of whose need he holds, and takes the best
 LR_ambitions_assign_effect = {
+	clear_global_variable_list = LR_amb_rulers
 	every_in_global_list = {
 		variable = LR_orders
 		limit = {
@@ -115,45 +121,90 @@ LR_ambitions_assign_effect = {
 			NOT = { var:LR_goal_ai ?= { is_alive = yes var:LR_goal ?= prev } }
 		}
 		save_scope_as = LR_amb
-		if = {
-			limit = {
-				has_variable = LR_order_seat
-				var:LR_order_seat.holder.top_liege ?= { LR_ambition_ready_trigger = yes }
-			}
-			var:LR_order_seat.holder.top_liege = { LR_ambition_take_effect = yes }
-		}
-		else = {
-			every_in_list = {
-				variable = LR_order_land
-				limit = { holder.top_liege ?= { LR_ambition_ready_trigger = yes } }
-				holder.top_liege = {
-					if = {
-						limit = { is_in_list = LR_amb_some }
-						change_variable = { name = LR_goal_n add = 1 }
+		clear_global_variable_list = LR_amb_some
+		every_in_list = {
+			variable = LR_order_land
+			limit = { holder.top_liege ?= { is_ai = yes } }
+			holder.top_liege = {
+				if = {
+					limit = {
+						is_target_in_global_variable_list = { name = LR_amb_some target = this }
 					}
-					else = {
-						set_variable = { name = LR_goal_n value = 1 }
-						add_to_list = LR_amb_some
-					}
+					change_variable = { name = LR_goal_n add = 1 }
+				}
+				else = {
+					set_variable = { name = LR_goal_n value = 1 }
+					add_to_global_variable_list = { name = LR_amb_some target = this }
 				}
 			}
-			ordered_in_list = {
-				list = LR_amb_some
-				order_by = var:LR_goal_n
-				limit = { var:LR_goal_n >= { value = scope:LR_amb.var:LR_order_need multiply = 0.3 } }
-				LR_ambition_take_effect = yes
+		}
+		every_in_global_list = {
+			variable = LR_amb_some
+			if = {
+				limit = {
+					OR = {
+						var:LR_goal_n >= { value = scope:LR_amb.var:LR_order_need multiply = 0.3 }
+						scope:LR_amb.var:LR_order_seat ?= {
+							holder.top_liege ?= prev
+						}
+					}
+					LR_ambition_ready_trigger = yes
+				}
+				set_variable = { name = LR_amb_new value = LR_ambition_score_value }
+				if = {
+					limit = {
+						OR = {
+							NOT = { has_variable = LR_amb_score }
+							var:LR_amb_new > var:LR_amb_score
+						}
+					}
+					if = {
+						limit = { NOT = { has_variable = LR_amb_score } }
+						add_to_global_variable_list = { name = LR_amb_rulers target = this }
+					}
+					set_variable = { name = LR_amb_score value = var:LR_amb_new }
+					set_variable = { name = LR_amb_best value = scope:LR_amb }
+				}
+				remove_variable = LR_amb_new
 			}
-			every_in_list = {
-				list = LR_amb_some
-				remove_variable = LR_goal_n
-				add_to_list = LR_amb_done
-			}
-			every_in_list = {
-				list = LR_amb_done
-				remove_from_list = LR_amb_some
-			}
+			remove_variable = LR_goal_n
 		}
 	}
+	clear_global_variable_list = LR_amb_some
+	# the strongest suit first; whoever comes too late looks again in three years
+	ordered_in_global_list = {
+		variable = LR_amb_rulers
+		order_by = var:LR_amb_score
+		max = 1000
+		check_range_bounds = no
+		var:LR_amb_best = { save_scope_as = LR_amb }
+		remove_variable = LR_amb_score
+		remove_variable = LR_amb_best
+		if = {
+			limit = {
+				scope:LR_amb = {
+					NOT = { var:LR_goal_ai ?= { is_alive = yes var:LR_goal ?= prev } }
+				}
+			}
+			LR_ambition_take_effect = yes
+		}
+	}
+	clear_global_variable_list = LR_amb_rulers
+}
+# Once in a save from before this rule: every AI ruler chooses anew
+LR_ambitions_anew_effect = {
+	every_in_global_list = {
+		variable = LR_orders
+		limit = {
+			var:LR_goal_ai ?= { is_alive = yes is_ai = yes var:LR_goal ?= prev }
+		}
+		var:LR_goal_ai = { LR_goal_drop_effect = yes }
+	}
+	if = {
+		limit = { has_global_variable = LR_ambitions_done }
+		remove_global_variable = LR_ambitions_done
+	}
+	set_global_variable = { name = LR_ambitions_rule value = 2 }
 }
 LR_ambition_take_effect = {
 	save_scope_as = lr_amb_ruler
@@ -184,6 +235,60 @@ LR_ambition_take_effect = {
 		}
 	}
 }
+# Scope: an AI ruler whose goal lacks nothing but its price. Left to itself the AI spends all it has, so he puts gold aside every year, and takes the decision (at its full price) when he can. TEMP
+LR_ambition_save_effect = {
+	var:LR_goal = { save_scope_as = LR_amb }
+	if = {
+		limit = {
+			NOT = { LR_st_lacks_rank_trigger = { TITLE = scope:LR_amb } }
+			NOT = { LR_ss_blocked_trigger = { TITLE = scope:LR_amb } } # first a Successor's crown, which his gold is for
+		}
+		if = {
+			limit = {
+				gold >= 30
+				OR = {
+					NOT = { has_variable = LR_goal_fund }
+					var:LR_goal_fund < 600
+				}
+			}
+			save_scope_value_as = {
+				name = LR_amb_gold
+				value = {
+					value = gold
+					multiply = 0.4
+					max = 100
+					round = yes
+				}
+			}
+			if = {
+				limit = { NOT = { has_variable = LR_goal_fund } }
+				set_variable = { name = LR_goal_fund value = 0 }
+			}
+			remove_short_term_gold = scope:LR_amb_gold
+			change_variable = { name = LR_goal_fund add = scope:LR_amb_gold }
+		}
+		if = {
+			limit = {
+				has_variable = LR_goal_fund
+				var:LR_goal_fund >= 200
+				prestige >= 300
+				is_at_war = no
+			}
+			# the money lies ready; if the decision is not open after all, it goes back into the chest
+			save_scope_value_as = { name = LR_amb_fund value = var:LR_goal_fund }
+			add_treasury_or_gold = scope:LR_amb_fund
+			LR_ambition_restore_effect = yes
+			if = {
+				limit = {
+					scope:LR_amb = { LR_order_stands_trigger = yes }
+				}
+				remove_variable = LR_goal_fund
+				LR_goal_drop_effect = yes
+			}
+			else = { remove_treasury_or_gold = scope:LR_amb_fund }
+		}
+	}
+}
 # Scope: an AI ruler with a goal, once a year
 LR_ambition_yearly_effect = {
 	if = {
@@ -192,18 +297,43 @@ LR_ambition_yearly_effect = {
 		}
 		LR_goal_drop_effect = yes
 	}
-	else_if = {
-		limit = {
-			is_at_war = no
-			prestige >= 150
-			NOT = { has_variable = LR_goal_claimed }
-		}
-		random = {
-			chance = 35
-			LR_goal_count_effect = yes
+	else = {
+		LR_goal_count_effect = yes
+		# the land is his: no more wars and claims for it, he saves for the day he raises it
+		if = {
+			limit = {
+				var:LR_goal_have >= var:LR_goal_need
+				has_variable = LR_goal_seat
+			}
 			if = {
-				limit = { has_variable = LR_goal_next }
-				LR_goal_claim_effect = yes
+				limit = { has_character_modifier = LR_set_ambition_modifier }
+				remove_character_modifier = LR_set_ambition_modifier
+			}
+			LR_ambition_save_effect = yes
+		}
+		else = {
+			if = {
+				limit = { NOT = { has_character_modifier = LR_set_ambition_modifier } }
+				add_character_modifier = { modifier = LR_set_ambition_modifier years = 30 }
+			}
+			if = {
+				limit = {
+					is_at_war = no
+					has_variable = LR_goal_next
+					NOT = { has_variable = LR_goal_claimed }
+					# near the end he keeps what the decision will cost
+					OR = {
+						prestige >= 450
+						AND = {
+							prestige >= 150
+							var:LR_goal_have < { value = var:LR_goal_need multiply = 0.75 }
+						}
+					}
+				}
+				random = {
+					chance = 35
+					LR_goal_claim_effect = yes
+				}
 			}
 		}
 	}

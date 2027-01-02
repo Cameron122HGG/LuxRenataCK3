@@ -37,6 +37,7 @@ The Omega Testers: ice_butter, Deo, nipurheim, Soban, gopnik, Hany Istók, 6Ted9
 
 - **Renovatio** (Steam Workshop 3798537678): Roman portrait assets, clothes and togas, used with the author's permission with my purchases of the original model authors work from CGtrader
 - **Hanlein**: nine character faces (Steam guide 2816734143), used with permission (LR_CREDITS_faces.txt)
+- **Lux Ultima** (Crusader Kings II) by 0ffLin3, built on **Umbra Spherae** by JFDCamara (Workshop 1283686020): rulers of Tibet and, for now, of much of the East in 1066 (full list in LR_CREDITS_lux_ultima.txt)
 - **Patrum Scuta**: heraldry and coat of arms emblems; high-tier empire arms by Cèsar de Quart
 - **Medieval Arts** by PiGu (Workshop 2452585382): the models, art and first designs of the monuments
 - **Eastern Roman Great Projects** by Srecko (Workshop 3655093103): the Roman great projects, adapted to LR's history

@@ -218,12 +218,33 @@ LR_goal_claimable_trigger = {
 }
 # An AI sovereign who may take the kingdom scope:LR_amb as his goal
 LR_ambition_ready_trigger = {
+	is_adult = yes
+	LR_ambition_fit_trigger = yes
+}
+# The same without his age: an heir, even a child, keeps his father's goal
+LR_ambition_fit_trigger = {
 	is_ai = yes
 	is_landed = yes
-	is_adult = yes
+	top_liege = this
 	highest_held_title_tier >= tier_duchy
 	NOT = { has_variable = LR_goal }
 	LR_order_right_trigger = { TITLE = scope:LR_amb }
 	NOT = { LR_ss_far_blocked_trigger = { TITLE = scope:LR_amb } } # beyond Alexander's empire only who may restore it
 	NOT = { LR_st_lacks_gov_trigger = { TITLE = scope:LR_amb } } # LR 2027-01-02: no goal his form of government forbids
+	# not what stands in another order he has a right to (as the decisions' own rule)
+	save_temporary_scope_as = LR_fit_ruler
+	scope:LR_amb = {
+		NOT = {
+			any_in_list = {
+				variable = LR_order_land
+				kingdom ?= {
+					NOT = { this = scope:LR_amb }
+					has_variable = LR_order_set
+					LR_order_stands_trigger = yes
+					save_temporary_scope_as = LR_kept_order
+					scope:LR_fit_ruler = { LR_order_right_trigger = { TITLE = scope:LR_kept_order } }
+				}
+			}
+		}
+	}
 }
