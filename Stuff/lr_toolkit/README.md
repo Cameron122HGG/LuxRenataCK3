@@ -11,6 +11,10 @@ under **Changes to write**. `F5` reads the mod again.
 | `drafts/` | Bookmarks, characters, moved borders and lists you wrote |
 | `crates/` | The program: `core` (reading and rules), `cli` (`lrt`), `app` (the window) |
 
+The toolkit stands in the Dev mod under `Stuff`. Paintings, lore tables, builders and backups stay in the workspace; its folder is
+`workspace` in `projects/lux_renata.json`. Programs, cache and drafts are not in Git: on another computer set the folders there
+and build the programs first.
+
 ## Changing the mod
 1. Put changes on the list, from any of these: **To the changes** on the map, **Title history** (click an entry, change it,
    Put on the list), **edit** in History faults, **Change** beside a character, and the character and bookmark drafts.
@@ -165,6 +169,8 @@ Mods that keep the base game's map and titles are not supported: the toolkit rea
     cargo build --release
     copy target\release\lr-toolkit.exe "LR Toolkit.exe"
     copy target\release\lrt.exe lrt.exe
+On Cameron's computer `.cargo/config.toml` sends the build files to `E:\Lux Renata Backup\lr_toolkit_build`, so that they do not
+fill the mod folder: copy the two programs from `release` there.
 Tests: `cargo test --release`. `lr-toolkit.exe --shots <folder>` takes a picture of every page; `--act "click 70 245;
 shot a.png"` sends real clicks (window points, default size). Their
 window opens off every monitor; `--at -2400,0` puts it where it can be watched. The hard test for writing wants a copy of
