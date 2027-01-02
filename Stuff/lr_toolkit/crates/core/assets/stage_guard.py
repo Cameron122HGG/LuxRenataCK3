@@ -20,3 +20,10 @@ def _hook(e,a):
     elif e in('os.rename','os.link','os.symlink'): _check(a[0]); _check(a[1])
     elif e in('shutil.copyfile','shutil.move'): _check(a[1])
 sys.addaudithook(_hook)
+# shutil.copy2 and copytree hand the copying to Windows without a word to the hook above
+try:
+    import _winapi
+    _copy=_winapi.CopyFile2
+    def _copyfile2(a,b,*x,**k): _from(a); _check(b); return _copy(a,b,*x,**k)
+    _winapi.CopyFile2=_copyfile2
+except (ImportError,AttributeError): pass
