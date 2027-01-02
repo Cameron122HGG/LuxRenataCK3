@@ -239,8 +239,9 @@ pub fn raw_people(nodes: &[Node]) -> Vec<Person> {
                         let Some(d) = Date::key(fk) else { continue };
                         for x in b {
                             match x.key {
-                                Some("birth") => p.birth = x.str().and_then(Date::key).or(Some(d)),
-                                Some("death") => p.death = x.str().and_then(Date::key).or(Some(d)),
+                                // the game takes the date of the block and ignores the value inside (read from a save, 2 January 2027: 127 of 127)
+                                Some("birth") => p.birth = Some(d),
+                                Some("death") => p.death = Some(d),
                                 _ => {}
                             }
                         }
