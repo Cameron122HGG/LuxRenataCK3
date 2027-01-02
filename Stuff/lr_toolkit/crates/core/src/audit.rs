@@ -229,10 +229,10 @@ fn early(s: &Stuff) -> Vec<Issue> {
                 let (n, _) = parse(&f.text);
                 let mut o = Map::<String, u32>::default();
                 walk(&n, &mut |x| {
-                    if let Some(k) = x.key.filter(|k| names.contains(*k)) {
-                        if x.block().is_some() || matches!(x.str(), Some("yes" | "no")) {
-                            o.entry(k.to_string()).or_insert(x.line);
-                        }
+                    if let Some(k) = x.key.filter(|k| names.contains(*k))
+                        && (x.block().is_some() || matches!(x.str(), Some("yes" | "no")))
+                    {
+                        o.entry(k.to_string()).or_insert(x.line);
                     }
                 });
                 let d = folder(f);
@@ -358,10 +358,10 @@ fn roads(s: &Stuff) -> Result<Vec<Issue>, String> {
     for f in of(&s.common, "common/landed_titles") {
         let (n, _) = parse(&f.text);
         walk(&n, &mut |x| {
-            if let (Some(k), Some(b)) = (x.key, x.block()) {
-                if let Some(m) = is_title(k).then(|| get(b, "market_capital")).flatten() {
-                    town.insert(k.into(), m.into());
-                }
+            if let (Some(k), Some(b)) = (x.key, x.block())
+                && let Some(m) = is_title(k).then(|| get(b, "market_capital")).flatten()
+            {
+                town.insert(k.into(), m.into());
             }
         });
     }
@@ -643,7 +643,10 @@ fn sealed(s: &Stuff) -> Result<Vec<Issue>, String> {
     let all = |v: &[String], level, kind, text: &str| -> Vec<Issue> { v.iter().map(|f| issue(level, kind, f, text, f.clone())).collect() };
     let mut out = all(&st.new, "warning", "game_new", "new in the game, not decided on");
     out.extend(all(&st.changed, "warning", "game_changed", "the game has changed it since our copy was made"));
-    out.extend(all(&st.missing, "error", "copy_missing", "the list says we have a copy, but there is none"));
+    // windows and texts are not sealed: without our copy the game's own loads
+    let (open, shut): (Vec<String>, Vec<String>) = st.missing.iter().cloned().partition(|f| f.starts_with("gui/") || f.starts_with("localization/"));
+    out.extend(all(&shut, "error", "copy_missing", "the list says we have a copy, but there is none"));
+    out.extend(all(&open, "info", "copy_missing", "no copy of ours, so the game's own loads"));
     out.extend(all(&st.gone, "info", "game_gone", "no longer in the game"));
     Ok(out)
 }
