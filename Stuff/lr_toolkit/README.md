@@ -28,6 +28,18 @@ Only the words that change are touched. A changed line gets a comment with the d
 taken out stays as a comment. It writes holder, liege, de jure liege and government of titles; name, dates, parents,
 dynasty, culture and rite of characters; new characters and new bookmarks. Committing in Git stays with you.
 
+## Every standing check at once
+`lrt audit` runs them all in about a second: history, sets, bookmarks, regions, map, roads, arms, districts, text files and the rules
+behind faults that reached the game once (`lrt audit --json` or the list in `crates/core/src/audit.rs` names them). Run it after every
+change of the mod, before ck3-tiger. It changes nothing in the mod.
+
+- It shows what is **new**. What stood there before is on `projects/lux_renata_audit_known.json`: known does not mean right.
+  `--all` shows those too, `lrt audit roads arms` runs only some, `--accept` makes what stands now the known list.
+- Accept only what you have looked at. A fault that is mended leaves the list with the next `--accept`.
+- `lrt audit --mod <folder>` looks at a copy of the mod, such as the Steam Beta, against the same list.
+- It ends with an error code if there is a new error, so a script can stop on it.
+- It does not take the place of ck3-tiger, nor of a start of the game.
+
 ## Moving borders for a mock-up
 1. **Map and borders**, set the date. Right-click the map and choose the duchy, kingdom or empire that takes land.
 2. Click the land. A duchy takes counties, a kingdom takes duchies, an empire takes kingdoms.
