@@ -1,6 +1,10 @@
 ﻿# LR 2027-01-02: the War for Byzantium (war_for_byzantium_cb)
 #   0001 the victor decides what becomes of the ruler who lost Constantinople
 #   0002 that ruler, if a player, learns it
+#   0110 to 0112 one of the claimant's allies wavers
+#   0120 and 0121 the walls of the City, and a gate that may be bought
+#   0130 and 0131 the night before the end, in both camps
+# The course of the war is set by LR_byz_war_course_effect. scope:lr_byz_lord holds Constantinople, scope:lr_byz_claimant leads the attack.
 namespace = LR_byz_war
 
 # root = the victor, scope:lr_byz_fallen = the fallen ruler
@@ -72,7 +76,13 @@ LR_byz_war.0001 = {
 				}
 			}
 		}
-		ai_chance = { base = 3 }
+		ai_chance = {
+			base = 3
+			modifier = { # he opened the gates himself (0131)
+				add = 300
+				scope:lr_byz_fallen = { has_character_flag = LR_byz_war_surrendered }
+			}
+		}
 	}
 }
 
@@ -101,5 +111,476 @@ LR_byz_war.0002 = {
 
 	option = {
 		name = LR_byz_war.0002.a
+	}
+}
+
+# root = the lord of Constantinople. Word comes that one of the claimant's allies, scope:lr_byz_ally, can be won away
+LR_byz_war.0110 = {
+	type = character_event
+	title = LR_byz_war.0110.t
+	desc = LR_byz_war.0110.desc
+	theme = diplomacy
+	override_background = { reference = ep3_byzantium_throneroom }
+	left_portrait = {
+		character = root
+		animation = thinking
+	}
+	right_portrait = {
+		character = scope:lr_byz_ally
+		animation = scheme
+	}
+
+	trigger = {
+		exists = scope:lr_byz_war
+		is_available = yes
+		any_character_war = { this = scope:lr_byz_war }
+		scope:lr_byz_ally = { is_alive = yes }
+	}
+
+	option = { # gold
+		name = LR_byz_war.0110.a
+		trigger = { short_term_gold >= medium_gold_value }
+		remove_short_term_gold = medium_gold_value
+		custom_tooltip = LR_byz_war.0110.a.tt
+		hidden_effect = {
+			save_scope_value_as = {
+				name = lr_byz_gold
+				value = yes
+			}
+			scope:lr_byz_claimant = { trigger_event = { id = LR_byz_war.0111 days = 15 } }
+		}
+		ai_chance = {
+			base = 60
+			modifier = { add = -30 has_trait = greedy }
+		}
+	}
+	option = { # letters alone
+		name = LR_byz_war.0110.b
+		custom_tooltip = LR_byz_war.0110.b.tt
+		hidden_effect = {
+			scope:lr_byz_claimant = { trigger_event = { id = LR_byz_war.0111 days = 15 } }
+		}
+		ai_chance = { base = 40 }
+	}
+	option = { # not by bribes
+		name = LR_byz_war.0110.c
+		add_prestige = medium_prestige_gain
+		ai_chance = {
+			base = 10
+			modifier = { add = 40 has_trait = honest }
+			modifier = { add = 40 has_trait = just }
+		}
+	}
+}
+
+# root = the claimant. The ally has been written to
+LR_byz_war.0111 = {
+	type = character_event
+	title = LR_byz_war.0111.t
+	desc = {
+		desc = LR_byz_war.0111.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:lr_byz_gold }
+				desc = LR_byz_war.0111.desc_gold
+			}
+			desc = LR_byz_war.0111.desc_letters
+		}
+	}
+	theme = war
+	override_background = { reference = army_camp }
+	left_portrait = {
+		character = root
+		animation = anger
+	}
+	right_portrait = {
+		character = scope:lr_byz_ally
+		animation = worry
+	}
+
+	trigger = {
+		exists = scope:lr_byz_war
+		is_available = yes
+		any_character_war = { this = scope:lr_byz_war }
+		scope:lr_byz_ally = {
+			is_alive = yes
+			any_character_war = { this = scope:lr_byz_war }
+		}
+	}
+
+	option = { # pay more
+		name = LR_byz_war.0111.a
+		trigger = { short_term_gold >= medium_gold_value }
+		pay_short_term_gold = {
+			target = scope:lr_byz_ally
+			gold = medium_gold_value
+		}
+		custom_tooltip = LR_byz_war.0111.stays.tt
+		hidden_effect = { LR_byz_war_ally_news_effect = yes }
+		ai_chance = { base = 50 }
+	}
+	option = { # a debt of honour
+		name = LR_byz_war.0111.b
+		trigger = {
+			scope:lr_byz_ally = {
+				can_add_hook = {
+					target = root
+					type = favor_hook
+				}
+			}
+		}
+		scope:lr_byz_ally = {
+			add_hook = {
+				target = root
+				type = favor_hook
+			}
+		}
+		custom_tooltip = LR_byz_war.0111.stays.tt
+		hidden_effect = { LR_byz_war_ally_news_effect = yes }
+		ai_chance = { base = 30 }
+	}
+	option = { # before the whole army
+		name = LR_byz_war.0111.c
+		random_list = {
+			60 = {
+				modifier = {
+					add = 20
+					diplomacy >= 15
+				}
+				show_chance = yes
+				desc = LR_byz_war.0111.c.stays
+				add_prestige = medium_prestige_gain
+				hidden_effect = { LR_byz_war_ally_news_effect = yes }
+			}
+			40 = {
+				modifier = {
+					add = 40
+					exists = scope:lr_byz_gold
+				}
+				show_chance = yes
+				desc = LR_byz_war.0111.c.leaves
+				scope:lr_byz_ally = {
+					add_opinion = {
+						target = root
+						modifier = insult_opinion
+						opinion = -30
+					}
+				}
+				hidden_effect = { LR_byz_war_ally_leaves_effect = yes }
+			}
+		}
+		ai_chance = {
+			base = 20
+			modifier = { add = 30 has_trait = arrogant }
+		}
+	}
+	option = { # let him go
+		name = LR_byz_war.0111.d
+		custom_tooltip = LR_byz_war.0111.d.tt
+		scope:lr_byz_ally = {
+			add_opinion = {
+				target = root
+				modifier = respect_opinion
+				opinion = 20
+			}
+		}
+		hidden_effect = { LR_byz_war_ally_leaves_effect = yes }
+		ai_chance = { base = 5 }
+	}
+}
+
+# root = the lord of Constantinople, a player: what came of it
+LR_byz_war.0112 = {
+	type = character_event
+	title = LR_byz_war.0110.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:lr_byz_ally_left }
+				desc = LR_byz_war.0112.desc_left
+			}
+			desc = LR_byz_war.0112.desc_stayed
+		}
+	}
+	theme = diplomacy
+	override_background = { reference = ep3_byzantium_throneroom }
+	left_portrait = {
+		character = root
+		animation = thinking
+	}
+	right_portrait = {
+		character = scope:lr_byz_ally
+		animation = personality_rational
+	}
+
+	trigger = { scope:lr_byz_ally = { is_alive = yes } }
+
+	option = {
+		name = LR_byz_war.0112.a
+	}
+}
+
+# root = the lord of Constantinople. To whom does he trust the walls?
+LR_byz_war.0120 = {
+	type = character_event
+	title = LR_byz_war.0120.t
+	desc = LR_byz_war.0120.desc
+	theme = war
+	override_background = { reference = ep3_city_gate }
+	left_portrait = {
+		character = root
+		animation = worry
+	}
+
+	trigger = {
+		exists = scope:lr_byz_war
+		is_available = yes
+		any_character_war = { this = scope:lr_byz_war }
+		title:c_byzantion.holder = root
+	}
+
+	option = { # the guard
+		name = LR_byz_war.0120.a
+		title:c_byzantion = {
+			add_county_modifier = {
+				modifier = LR_byz_war_guard_on_walls_modifier
+				years = 3
+			}
+		}
+		set_global_variable = {
+			name = LR_byz_war_gatekeeper
+			value = flag:guard
+		}
+		ai_chance = { base = 40 }
+	}
+	option = { # the guilds
+		name = LR_byz_war.0120.b
+		title:c_byzantion = {
+			add_county_modifier = {
+				modifier = LR_byz_war_guilds_on_walls_modifier
+				years = 3
+			}
+		}
+		custom_tooltip = LR_byz_war.0120.b.tt
+		set_global_variable = {
+			name = LR_byz_war_gatekeeper
+			value = flag:guilds
+		}
+		ai_chance = { base = 30 }
+	}
+	option = { # stone
+		name = LR_byz_war.0120.c
+		trigger = { short_term_gold >= medium_gold_value }
+		remove_short_term_gold = medium_gold_value
+		title:c_byzantion = {
+			add_county_modifier = {
+				modifier = LR_byz_war_walls_mended_modifier
+				years = 10
+			}
+		}
+		ai_chance = { base = 30 }
+	}
+}
+
+# root = the claimant. A man in the City offers to leave a gate unbarred
+LR_byz_war.0121 = {
+	type = character_event
+	title = LR_byz_war.0121.t
+	desc = LR_byz_war.0121.desc
+	theme = intrigue
+	override_background = { reference = army_camp }
+	left_portrait = {
+		character = root
+		animation = scheme
+	}
+
+	trigger = {
+		exists = scope:lr_byz_war
+		is_available = yes
+		any_character_war = { this = scope:lr_byz_war }
+		title:c_byzantion.holder = scope:lr_byz_war.primary_defender
+	}
+
+	option = { # pay him
+		name = LR_byz_war.0121.a
+		trigger = { short_term_gold >= medium_gold_value }
+		remove_short_term_gold = medium_gold_value
+		random_list = {
+			45 = {
+				modifier = {
+					add = 30
+					global_var:LR_byz_war_gatekeeper ?= flag:guilds
+				}
+				modifier = {
+					add = -25
+					global_var:LR_byz_war_gatekeeper ?= flag:guard
+				}
+				show_chance = no
+				desc = LR_byz_war.0121.a.opens
+				add_character_modifier = {
+					modifier = LR_byz_war_open_gate_modifier
+					days = 180
+				}
+			}
+			55 = {
+				show_chance = no
+				desc = LR_byz_war.0121.a.trap
+				add_character_modifier = {
+					modifier = LR_byz_war_gate_trap_modifier
+					days = 180
+				}
+			}
+		}
+		ai_chance = {
+			base = 60
+			modifier = { add = -30 has_trait = honest }
+		}
+	}
+	option = { # openly or not at all
+		name = LR_byz_war.0121.b
+		add_prestige = medium_prestige_gain
+		ai_chance = { base = 30 }
+	}
+	option = { # betray him to his master
+		name = LR_byz_war.0121.c
+		custom_tooltip = LR_byz_war.0121.c.tt
+		hidden_effect = {
+			title:c_byzantion = {
+				add_county_modifier = {
+					modifier = LR_byz_war_suspicion_modifier
+					years = 1
+				}
+			}
+		}
+		add_dread = minor_dread_gain
+		ai_chance = {
+			base = 10
+			modifier = { add = 30 has_trait = deceitful }
+		}
+	}
+}
+
+# root = the claimant, the night before the end
+LR_byz_war.0130 = {
+	type = character_event
+	title = LR_byz_war.0130.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:lr_byz_war = { attacker_war_score >= 0 } }
+				desc = LR_byz_war.0130.desc_winning
+			}
+			desc = LR_byz_war.0130.desc_losing
+		}
+	}
+	theme = war
+	override_background = { reference = army_camp }
+	left_portrait = {
+		character = root
+		animation = thinking
+	}
+
+	trigger = {
+		exists = scope:lr_byz_war
+		is_available = yes
+		any_character_war = { this = scope:lr_byz_war }
+	}
+
+	option = { # among the fires
+		name = LR_byz_war.0130.a
+		add_character_modifier = {
+			modifier = LR_byz_war_among_the_fires_modifier
+			years = 1
+		}
+		ai_chance = { base = 50 }
+	}
+	option = { # the City is to be spared
+		name = LR_byz_war.0130.b
+		add_legitimacy = medium_legitimacy_gain
+		title:c_byzantion = {
+			add_county_modifier = {
+				modifier = LR_byz_war_city_spared_modifier
+				years = 10
+			}
+		}
+		ai_chance = {
+			base = 30
+			modifier = { add = 40 has_trait = compassionate }
+		}
+	}
+	option = { # three days of plunder
+		name = LR_byz_war.0130.c
+		add_character_modifier = {
+			modifier = LR_byz_war_plunder_promised_modifier
+			years = 1
+		}
+		add_dread = medium_dread_gain
+		title:c_byzantion = {
+			add_county_modifier = {
+				modifier = LR_byz_war_city_in_fear_modifier
+				years = 10
+			}
+		}
+		ai_chance = {
+			base = 10
+			modifier = { add = 40 has_trait = callous }
+			modifier = { factor = 0 has_trait = compassionate }
+		}
+	}
+}
+
+# root = the lord of Constantinople, the night before the end
+LR_byz_war.0131 = {
+	type = character_event
+	title = LR_byz_war.0130.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:lr_byz_war = { attacker_war_score >= 0 } }
+				desc = LR_byz_war.0131.desc_losing
+			}
+			desc = LR_byz_war.0131.desc_winning
+		}
+	}
+	theme = war
+	override_background = { reference = ep3_byzantium_throneroom }
+	left_portrait = {
+		character = root
+		animation = worry
+	}
+
+	trigger = {
+		exists = scope:lr_byz_war
+		is_available = yes
+		any_character_war = { this = scope:lr_byz_war }
+	}
+
+	option = { # on the walls
+		name = LR_byz_war.0131.a
+		add_character_modifier = {
+			modifier = LR_byz_war_on_the_walls_modifier
+			years = 1
+		}
+		stress_impact = { craven = medium_stress_impact_gain }
+		ai_chance = { base = 50 }
+	}
+	option = { # the chapel
+		name = LR_byz_war.0131.b
+		add_piety = medium_piety_gain
+		add_stress = medium_stress_loss
+		ai_chance = {
+			base = 20
+			modifier = { add = 40 has_trait = craven }
+		}
+	}
+	option = { # open the gates
+		name = LR_byz_war.0131.c
+		trigger = { scope:lr_byz_war = { attacker_war_score >= 50 } }
+		custom_tooltip = LR_byz_war.0131.c.tt
+		hidden_effect = {
+			add_character_flag = LR_byz_war_surrendered
+			scope:lr_byz_war = { end_war = attacker }
+		}
+		ai_chance = { base = 0 }
 	}
 }

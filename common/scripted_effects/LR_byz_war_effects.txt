@@ -182,3 +182,84 @@ LR_byz_war_raise_guard_effect = {
 		}
 	}
 }
+
+# Root: the lord of Constantinople, scope:lr_byz_war the war. One matter at a time
+LR_byz_war_course_effect = {
+	scope:lr_byz_war.primary_attacker = { save_scope_as = lr_byz_claimant }
+	save_scope_as = lr_byz_lord
+	if = { # the night before the end, in both camps
+		limit = {
+			NOT = { exists = global_var:LR_byz_war_night }
+			scope:lr_byz_war = {
+				OR = {
+					attacker_war_score >= 50
+					defender_war_score >= 50
+				}
+			}
+		}
+		set_global_variable = LR_byz_war_night
+		trigger_event = LR_byz_war.0131
+		scope:lr_byz_claimant = { trigger_event = LR_byz_war.0130 }
+	}
+	else_if = { # who keeps the walls
+		limit = {
+			NOT = { exists = global_var:LR_byz_war_walls }
+			scope:lr_byz_war = { war_days >= 20 }
+			title:c_byzantion.holder = root
+		}
+		set_global_variable = LR_byz_war_walls
+		trigger_event = LR_byz_war.0120
+	}
+	else_if = { # an ally wavers
+		limit = {
+			NOT = { exists = global_var:LR_byz_war_ally }
+			scope:lr_byz_war = {
+				war_days >= 90
+				any_war_attacker = { LR_byz_war_may_waver_trigger = yes }
+			}
+		}
+		random = {
+			chance = 60
+			scope:lr_byz_war = {
+				random_war_attacker = {
+					limit = { LR_byz_war_may_waver_trigger = yes }
+					save_scope_as = lr_byz_ally
+				}
+			}
+			set_global_variable = LR_byz_war_ally
+			trigger_event = LR_byz_war.0110
+		}
+	}
+	else_if = { # a gate is offered
+		limit = {
+			NOT = { exists = global_var:LR_byz_war_gate }
+			exists = global_var:LR_byz_war_walls
+			title:c_byzantion.holder = root
+			scope:lr_byz_war = { war_days >= 150 }
+			scope:lr_byz_claimant = { is_available = yes }
+		}
+		random = {
+			chance = 60
+			set_global_variable = LR_byz_war_gate
+			scope:lr_byz_claimant = { trigger_event = LR_byz_war.0121 }
+		}
+	}
+}
+
+# scope:lr_byz_ally leaves the war, and a player in Constantinople hears of it
+LR_byz_war_ally_leaves_effect = {
+	scope:lr_byz_war = { remove_participant = scope:lr_byz_ally }
+	save_scope_value_as = {
+		name = lr_byz_ally_left
+		value = yes
+	}
+	LR_byz_war_ally_news_effect = yes
+}
+LR_byz_war_ally_news_effect = {
+	scope:lr_byz_lord = {
+		if = {
+			limit = { is_ai = no }
+			trigger_event = { id = LR_byz_war.0112 days = 5 }
+		}
+	}
+}
