@@ -5,6 +5,8 @@ use std::{path::{Path, PathBuf}, time::Instant};
 
 const HELP: &str = "lrt: Lux Renata toolkit. Only commands with --yes and 'undo' touch the mod.
 
+  lrt audit [check ...]         every standing check in one run; says what is new since the last list of known ones
+                                (--mod <folder>: of another copy; --all: the known ones too; --accept: what stands now is known)
   lrt check [kind]              faults in titles, history and characters
   lrt sets [--clones]           title sets: map covered, copies of other titles, what is missing
   lrt state <date> [title]      who rules what; with a title, everything about it
@@ -88,10 +90,11 @@ fn run() -> Result<(), String> {
     let (to_mod, take, faces) = (flag("--write"), flag("--take"), flag("--faces"));
     let (fill, drop_roads) = (flag("--fill"), flag("--drop-roads"));
     let (yes, clear, to_list) = (flag("--yes"), flag("--clear"), flag("--add"));
+    let (accept, all_of_it) = (flag("--accept"), flag("--all"));
     let mut opt = |n: &str| args.iter().position(|a| a == n).filter(|i| i + 1 < args.len()).map(|i| (args.remove(i), args.remove(i)).1);
     let (project, csv, at) = (opt("--project"), opt("--csv"), opt("--at"));
     let (draft, lend, out_to) = (opt("--draft"), opt("--stand-in"), opt("--out"));
-    let as_key = opt("--as");
+    let (as_key, other_mod) = (opt("--as"), opt("--mod"));
     let Some(cmd) = args.first().cloned() else {
         println!("{HELP}");
         return Ok(());
@@ -102,7 +105,20 @@ fn run() -> Result<(), String> {
     }
     let arg = |i: usize| args.get(i).map(|s| s.as_str());
     let need = |i: usize, what: &str| arg(i).ok_or_else(|| format!("{cmd} needs {what}"));
-    let p = Project::open(project.as_deref())?;
+    let mut p = Project::open(project.as_deref())?;
+    if let Some(m) = &other_mod {
+        if cmd != "audit" {
+            return Err("--mod goes with audit only".into());
+        }
+        p.mod_path = m.into();
+        if !p.mod_path.join("common").is_dir() {
+            return Err(format!("No mod at {m}"));
+        }
+        if accept {
+            return Err("What is known is kept for the mod itself, not for its copies.".into());
+        }
+    }
+    let p = p;
     let out = |v: serde_json::Value| println!("{}", serde_json::to_string_pretty(&v).unwrap());
     let date = |s: &str| p.calendar.read(s).ok_or_else(|| format!("'{s}' is not a date. Write 6066.1.1, \"1066 AD\" or \"44 BC\"."));
 
@@ -251,6 +267,51 @@ fn run() -> Result<(), String> {
                 v.iter().for_each(|i| *m.entry((i.level, i.kind)).or_default() += 1);
                 m.iter().for_each(|((l, k), n)| println!("{l:<8}{n:>6}  {k:<22}{}", checks::about(k)));
                 println!("loaded in {took:.2} s");
+            }
+        }
+        "audit" => {
+            let rows = audit::run(&w, &args[1..])?;
+            if js {
+                out(json!(rows));
+            } else {
+                for r in &rows {
+                    let errors = r.new.iter().filter(|i| i.level == "error").count();
+                    let state = if r.skipped.is_some() { "-" } else if r.new.is_empty() { "ok" } else if errors > 0 { "ERROR" } else { "look" };
+                    let mut more: Vec<String> = vec![];
+                    for (n, t) in [(r.new.len(), "new"), (r.known, "known"), (r.gone, "gone"), (r.info, "remarks")] {
+                        if n > 0 {
+                            more.push(format!("{n} {t}"));
+                        }
+                    }
+                    println!("{state:<6}{:<16}{:>6.2} s  {}{}", r.check, r.seconds, r.about, if more.is_empty() { String::new() } else { format!(": {}", more.join(", ")) });
+                    if let Some(e) = &r.skipped {
+                        println!("        not run: {e}");
+                    }
+                }
+                for r in rows.iter().filter(|r| !r.new.is_empty()) {
+                    println!("\n{}: {}", r.check, r.otherwise);
+                    let show = if all_of_it || args.len() > 1 { usize::MAX } else { 8 };
+                    for i in r.new.iter().take(show) {
+                        println!("  {:<8}{:<20} {} | {} | {} {}", i.level, i.kind, i.key, i.text, i.place, i.date);
+                    }
+                    if r.new.len() > show {
+                        println!("  and {} more: lrt audit {}", r.new.len() - show, r.check);
+                    }
+                }
+                if all_of_it {
+                    for r in rows.iter().filter(|r| r.known > 0) {
+                        println!("\n{}, known:", r.check);
+                        let new: Vec<String> = r.new.iter().map(audit::id).collect();
+                        r.ids.iter().filter(|i| !new.contains(i)).for_each(|i| println!("  {i}"));
+                    }
+                }
+                println!("\n{} in {:.1} s", p.mod_path.file_name().unwrap_or_default().to_string_lossy(), t.elapsed().as_secs_f64());
+            }
+            if accept {
+                audit::accept(&p, &rows)?;
+                println!("Known from now on: {}", rows.iter().map(|r| r.ids.len()).sum::<usize>());
+            } else if rows.iter().any(|r| r.skipped.is_some() || r.new.iter().any(|i| i.level == "error")) {
+                std::process::exit(1);
             }
         }
         "sets" => {

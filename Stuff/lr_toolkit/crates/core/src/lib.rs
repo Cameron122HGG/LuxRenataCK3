@@ -1,4 +1,5 @@
 //! Core of the Lux Renata toolkit. Reads a CK3 mod; never writes into it. Everything it makes goes to the toolkit's drafts.
+pub mod audit;
 pub mod calendar;
 pub mod cards;
 pub mod checks;
@@ -27,6 +28,7 @@ pub mod world;
 pub mod write;
 
 pub use calendar::{Calendar, Date};
+pub use checks::Issue;
 pub use project::Project;
 pub use world::World;
 
